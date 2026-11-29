@@ -390,11 +390,41 @@ table.ab-tab td .lz{ min-height:0; }
 .zelle-kopf .lz{ min-height:0; }
 .malfeld{ flex:1 1 auto; min-height:30mm; border:.5mm dashed #9aa9b2; border-radius:4mm; position:relative; }
 .malfeld svg{ position:absolute; left:6%; top:7%; width:88%; height:86%; }
+@font-face{ font-family:"Playwrite DE Grund"; src:url("schriften/playwrite-de-grund-400.woff2") format("woff2"); font-display:swap; }
+.blatt.grundschrift{ font-family:"Playwrite DE Grund","Andika",sans-serif; line-height:1.45; }
+.blatt.grundschrift .af-text, .blatt.grundschrift .blatt-titel{ font-weight:400; }
+.blatt.grundschrift table.ab-tab th{ font-weight:400; }
+.ek-liste.zwei .ek-kopf .bild, .ek-liste.zwei .ek-o.nurbild .bild{ width:2.05em !important; height:2.05em !important; }
+.ek-liste{ display:flex; flex-direction:column; gap:calc(.45em * var(--z)); }
+.ek-zeile{ display:flex; align-items:center; gap:.6em; border-bottom:.25mm dotted #c3ccd2; padding-bottom:calc(.3em * var(--z)); }
+.ek-kopf{ display:flex; align-items:center; gap:.45em; flex:0 0 30%; min-width:0; }
+.ek-kopf.lang{ flex-basis:48%; }
+.ek-kopf{ background:#eef3e6; border-radius:2mm; padding:.15em .45em; font-weight:700; }
+.ek-kopf::after{ content:"→"; color:#8a979c; font-weight:400; margin-left:.2em; }
+.zelle-kopf .bild{ width:2em; height:2em; }
+.ek-kopf.emoji{ font-size:1.45em; letter-spacing:.05em; font-weight:400; flex:0 0 40%; white-space:nowrap; }
+.ek-liste.zwei .ek-kopf.emoji{ flex:0 1 auto; }
+.ek-o.emoji{ font-size:1.9em; line-height:1.1; }
+.ek-liste.zwei .ek-kopf::after{ content:none; }
+.ek-liste.zwei{ display:grid; grid-template-columns:1fr 1fr; column-gap:9mm; }
+.ek-liste.zwei .ek-kopf{ flex:0 0 auto; }
+.ek-zeile{ min-width:0; overflow:hidden; }
+.ek-liste.zwei .ek-wahl{ gap:.2em; }
+.ek-liste.zwei .ek-o{ padding:.1em .15em; }
+.ek-liste.zwei .ek-wahl{ justify-content:space-evenly; }
+.ek-wahl{ flex:1; display:flex; justify-content:space-around; gap:.6em; align-items:center; }
+.ek-o{ display:inline-flex; align-items:center; gap:.25em; padding:.1em .5em; white-space:nowrap; }
+.ek-o.nurbild .bild{ width:2.2em; height:2.2em; }
+.blatt.kl1 .ek-kopf .bild, .blatt.kl1 .ek-o.nurbild .bild{ width:2.6em; height:2.6em; }
+.blatt.kl1 .zu-r .bild{ width:2.5em; height:2.5em; }
+.blatt.kl1 .ek-o{ font-size:1.12em; }
 .satz-liste{ display:flex; flex-direction:column; gap:calc(.5em * var(--z)); }
 .satz{ display:flex; gap:.4em; }
 .satz .snr{ font-weight:700; flex:0 0 1.2em; padding-top:.15em; }
 .satz .snr.mit-linie{ padding-top:calc(1.9em * var(--z) - 1.35em); }
 .satz .sinhalt{ flex:1; }
+.satz-bild{ flex:0 0 auto; align-self:flex-end; }
+.satz-bild .bild{ width:1.9em; height:1.9em; }
 
 /* Stundenvorbereitung (Lehrkraft) – Druck */
 .lehrer-druck{ font-family:"Nunito",sans-serif; font-size:10.5pt; line-height:1.45; color:#1f2d36; background:white; }
@@ -541,6 +571,9 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
 <?php foreach ($vorlagenDateien as $vd): ?>
 <script src="<?= htmlspecialchars(basename($vd)) ?>?v=<?= @filemtime($vd) ?: 1 ?>"></script>
 <?php endforeach; ?>
+<?php if ($BEREICH === "lernangebot" && is_file(__DIR__ . "/lernangebot-blaetter.js")): ?>
+<script src="lernangebot-blaetter.js?v=<?= @filemtime(__DIR__ . "/lernangebot-blaetter.js") ?: 1 ?>"></script>
+<?php endif; ?>
 <?php if ($BEREICH === "sozial"): $nfDateien = glob(__DIR__ . "/sozial-notfall*.js") ?: []; natsort($nfDateien); foreach ($nfDateien as $nf): ?>
 <script src="<?= htmlspecialchars(basename($nf)) ?>?v=<?= @filemtime($nf) ?: 1 ?>"></script>
 <?php endforeach; endif; ?>
@@ -612,6 +645,7 @@ const TYPEN = {
     tabelle:   "Tabelle",
     gesichter: "Gesichter / Gefühle",
     malen:     "Malfeld",
+    einkreisen: "Einkreisen: je Zeile eine Auswahl",
     daumen:    "Einkreisen: 👍/👎 oder grün/rot",
     gefuehle:  "Einkreisen: Gesichter je Zeile"
 };
@@ -865,9 +899,22 @@ const DAUMEN_ZEICHEN = {
     daumen: ['<span class="dz-emoji">👍</span>', '<span class="dz-emoji">👎</span>'],
     ampel: ['<span class="dz-punkt" style="background:#2e8b57"></span>', '<span class="dz-punkt" style="background:#e74c3c"></span>']
 };
+// Richtige Antwort mit * markiert (z. B. "*M") – auf dem Blatt unsichtbar, für die Lösung an der Tafel
+const ohneStern = t => String(t ?? "").replace(/^\s*\*\s*/, "");
+const istRichtig = t => /^\s*\*/.test(String(t ?? ""));
+function einkreisZeile(z){ return String(z ?? "").split("|").map(x => x.trim()); }
+// Lösung einer Aufgabe als Text (oder Liste) – für die Kontrolle an der Tafel
+function aufgabeLoesung(a){
+    if (!a) return [];
+    if (a.loesung) return Array.isArray(a.loesung) ? a.loesung : [a.loesung];
+    if (a.typ === "einkreisen") return (a.zeilen || []).map(z => { const t = einkreisZeile(z); const kopf = bildUndText(t[0], false).text.trim(); const r = t.slice(1).filter(istRichtig).map(ohneStern).map(x => bildUndText(x, false).text.trim() || x).join(", "); return (kopf ? kopf + " → " : "") + r; });
+    if (a.typ === "ankreuzen" && (a.optionen || []).some(istRichtig)) return [(a.optionen || []).filter(istRichtig).map(ohneStern).join(", ")];
+    return [];
+}
+window.aufgabeLoesung = aufgabeLoesung;
 function aufgabeHtml(a, stufe = "34"){
     const typ = a.typ || "schreiben";
-    const klein = stufe === "1" || stufe === "2" || stufe === "12";    // Bilder für Klasse 1/2
+    const klein = (stufe === "1" || stufe === "2" || stufe === "12") && !a.ohneBild;    // Bilder für Klasse 1/2 (ohneBild: Wörter sollen gelesen werden)
     const k1 = stufe === "1" || stufe === "12";                         // Farbsymbole (Vorlesen: „Beim roten Kreis …“)
     const eintrag = (text, i) => {
         const b = bildUndText(text, klein);
@@ -878,17 +925,20 @@ function aufgabeHtml(a, stufe = "34"){
             return Array.from({ length: Math.max(1, Math.min(15, +a.zeilen || 2)) }, () => '<div class="schreiblinie"></div>').join("");
         case "luecken":
             return '<div class="satz-liste">' + (a.saetze || []).map((s, i) =>
-                `<div class="satz">${a.nummern ? `<span class="snr${/_{3,}/.test(s.split("\n")[0]) ? " mit-linie" : ""}">${i + 1}.</span>` : ""}<div class="sinhalt">${linienText(s)}</div></div>`).join("") + "</div>";
+                { const b = bildUndText(s, /^\s*\[bild:/i.test(s)); return `<div class="satz">${a.nummern ? `<span class="snr${/_{3,}/.test(s.split("\n")[0]) ? " mit-linie" : ""}">${i + 1}.</span>` : ""}${b.svg ? `<span class="satz-bild">${b.svg}</span>` : ""}<div class="sinhalt">${linienText(b.text)}</div></div>`; }).join("") + "</div>";
         case "ankreuzen":
             return `<div class="kreuz-liste${a.nebeneinander ? " reihe" : ""}">` + (a.optionen || []).map((o, i) => {
-                const x = eintrag(o, i);
+                const x = eintrag(ohneStern(o), i);
                 return `<div class="kreuz">${x.vorn}<span class="box"></span>${x.bild}${String(x.text).trim() || !x.bild ? linienText(x.text) : ""}</div>`;
             }).join("") + "</div>";
         case "zuordnen": {
             const l = a.links || [], r = a.rechts || [], n = Math.max(l.length, r.length);
+            // Stehen rechts Bilder, bekommt die linke Seite KEINE automatischen Bilder – sonst ist die Lösung schon da
+            const rechtsBild = r.some(t => /^\s*\[(bild|gesicht):/i.test(String(t)) || /\p{Extended_Pictographic}/u.test(String(t)));
             let html = '<div class="zuordnen">';
             for (let i = 0; i < n; i++) {
-                const x = l[i] != null ? eintrag(l[i], i) : null, y = r[i] != null ? bildUndText(r[i], klein) : null;
+                const x = l[i] != null ? (rechtsBild ? { vorn: k1 ? symbol(i) : "", ...bildUndText(l[i], klein && /^\s*\[/.test(String(l[i]))) } : eintrag(l[i], i)) : null, y = r[i] != null ? bildUndText(r[i], klein) : null;
+                if (x && x.svg !== undefined) x.bild = x.svg;
                 html += `<div class="zu-l">${x ? `${x.vorn}${x.bild}<span>${inline(x.text)}</span><span class="punkt"></span>` : ""}</div><div></div>`;
                 html += `<div class="zu-r">${y ? `<span class="punkt"></span>${y.svg}<span>${inline(y.text)}</span>` : ""}</div>`;
             }
@@ -909,11 +959,23 @@ function aufgabeHtml(a, stufe = "34"){
             return speicher + '<table class="ab-tab">' +
                 (sp.length ? "<tr>" + sp.map((s, i) => `<th${breite[i] ? ` style="width:${breite[i]}"` : ""}>${inline(s)}</th>`).join("") + "</tr>" : "") +
                 (a.zeilen || []).map((z, zi) => "<tr>" + (sp.length ? sp.map((_, i) => z[i]) : z).map((c, ci) => {
-                    if (ci === 0 && c) { const x = eintrag(c, zi); return `<td><div class="zelle-kopf">${x.vorn}${x.bild}<div>${linienText(x.text)}</div></div></td>`; }
+                    if (ci === 0 && c) { const x = /^\s*\[bild:/i.test(c) && !klein ? { vorn: k1 ? symbol(zi) : "", ...bildUndText(c, true) } : eintrag(c, zi); if (x.svg !== undefined) x.bild = x.svg; return `<td><div class="zelle-kopf">${x.vorn}${x.bild}${String(x.text).trim() ? `<div>${linienText(x.text)}</div>` : ""}</div></td>`; }
                     if (!c && kreuzSpalte[ci]) return '<td class="tab-kreuz-zelle"><span class="tab-kreuz"></span></td>';
                     return `<td>${c ? linienText(c) : ""}</td>`;
                 }).join("") + "</tr>").join("") +
                 "</table>";
+        }
+        case "einkreisen": {   // je Zeile: (Symbol) · Bild/Wort · Auswahl zum Einkreisen
+            // kurze Zeilen (Bilder, einzelne Buchstaben/Zahlen) stehen in zwei Spalten – so bleiben Bilder groß
+            const kurz = (a.zeilen || []).length >= 4 && (a.zeilen || []).every(z => einkreisZeile(z).length <= 4 && einkreisZeile(z).every((t, j) => { const b = bildUndText(ohneStern(t), false).text.replace(/\*\*/g, "").trim(); return b.length <= (j ? 6 : 7); }));
+            const langListe = (a.zeilen || []).some(z => bildUndText(einkreisZeile(z)[0], false).text.replace(/\*\*/g, "").trim().length > 14);
+            return `<div class="ek-liste${kurz ? " zwei" : ""}">` + (a.zeilen || []).map((z, i) => {
+                const t = einkreisZeile(z), b0 = bildUndText(t[0], klein || /^\s*\[/.test(t[0])), x = { vorn: k1 ? symbol(i) : "", bild: b0.svg, text: b0.text };
+                const wahl = t.slice(1).map(o => { const b = bildUndText(ohneStern(o), klein || /^\s*\[/.test(ohneStern(o))); return `<span class="ek-o${b.svg && !b.text.trim() ? " nurbild" : ""}${/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(b.text.trim()) && b.text.trim() ? " emoji" : ""}">${b.svg}${b.text.trim() ? `<span>${inline(b.text)}</span>` : ""}</span>`; }).join("");
+                const nurEmoji = /^[\p{Extended_Pictographic}\uFE0F\u200D\s+▲■●▬⬠⬡♥★,]+$/u.test(x.text.trim());
+                const kopf = x.bild || x.text.trim() ? `<span class="ek-kopf${langListe && !nurEmoji ? " lang" : ""}${nurEmoji ? " emoji" : ""}">${x.bild}${x.text.trim() ? `<span>${inline(x.text)}</span>` : ""}</span>` : "";
+                return `<div class="ek-zeile">${x.vorn}${kopf}<span class="ek-wahl">${wahl}</span></div>`;
+            }).join("") + "</div>";
         }
         case "gesichter":
             return '<div class="gesichter">' + (a.gefuehle || []).map(g =>
@@ -942,6 +1004,7 @@ function blattBauen(e, stufe){
     const ab = (stufe === "34" ? e.ab34 : e.ab12) || { titel: "", aufgaben: [] };
     const blatt = document.createElement("div");
     blatt.className = "blatt " + (stufe === "34" ? "stufe34" : "stufe12 kl" + (stufe === "12" ? "1" : stufe));
+    if (window.BEREICH && window.BEREICH.key === "lernangebot") blatt.classList.add("grundschrift");   // Grundschule: Grundschrift
     const aufgaben = (ab.aufgaben || []).filter(a => stufe === "34" || (stufe === "12" ? (gemeinsam12() || aufgabeFuer(a) !== "2") : (!aufgabeFuer(a) || aufgabeFuer(a) === stufe)));
     let nr = 0, teile = [];
     for (const a0 of aufgaben) {
@@ -966,7 +1029,7 @@ function blattBauen(e, stufe){
     inhaltHtml += '<div class="luft"></div>';
     blatt.innerHTML =
         `<div class="blatt-kopf"><div class="blatt-titel">${inline(ab.titel || e.titel || "Arbeitsblatt")}</div>` +
-        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)}<br>Klasse ${stufe === "34" ? "3/4" : stufe === "12" ? "1/2" : stufe}</div></div>` +
+        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)}<br>${window.BEREICH.key === "lernangebot" && stufe !== "34" ? "Klasse " + (stufe === "2" ? "2 · ⭐⭐" : "1 · ⭐") : "Klasse " + (stufe === "34" ? "3/4" : stufe === "12" ? "1/2" : stufe)}</div></div>` +
         `<div class="blatt-name"><span>Name:</span><span class="ln"></span>${stufe === "1" || stufe === "12" ? "" : '<span>Datum:</span><span class="ln kurz"></span>'}</div>` +
         (ab.kontext ? `<div class="blatt-kontext">📖 ${inline(ab.kontext)}</div>` : "") +
         `<div class="blatt-inhalt">${inhaltHtml}</div>` + FUSS;
@@ -1116,7 +1179,8 @@ function leseEinpassen(blatt){
 
 // Größte Schrift suchen, bei der alles auf genau eine Seite passt; der Rest der Seite
 // geht an Malfelder bzw. gleichmäßig an die Abstände.
-function passt(b){ return b.scrollHeight <= b.clientHeight + 1; }
+// passt: nichts ragt unten heraus – und keine Einkreis-Zeile ist zu breit
+function passt(b){ return b.scrollHeight <= b.clientHeight + 1 && [...b.querySelectorAll(".ek-zeile")].every(z => z.scrollWidth <= z.clientWidth + 1); }
 function einpassen(blatt){
     const [min, max] = blatt.classList.contains("kl1") ? [11, 20] : blatt.classList.contains("stufe12") ? [10, 19] : [9, 16];
     blatt.style.setProperty("--z", "1");
@@ -1150,7 +1214,7 @@ function einpassen(blatt){
 let schriftenBereit = null;
 function schriften(){
     if (!schriftenBereit) schriftenBereit = Promise.race([
-        Promise.all([document.fonts.load("700 16px Andika"), document.fonts.load("400 16px Andika"), document.fonts.load("900 16px Nunito")]).then(() => document.fonts.ready),
+        Promise.all([document.fonts.load("700 16px Andika"), document.fonts.load("400 16px Andika"), document.fonts.load("900 16px Nunito"), document.fonts.load("400 16px \"Playwrite DE Grund\"")]).then(() => document.fonts.ready),
         new Promise(r => setTimeout(r, 2500))
     ]);
     return schriftenBereit;
@@ -1696,10 +1760,10 @@ function zeigeStunde(id){
             <div class="vorschau-paar"><div><div class="stufe-label s34">Klasse 3/4</div><div class="vorschau" id="v34"></div><div class="vorschau-status"></div></div></div></div>` : `<div class="karte"><h2>Arbeitsblätter</h2>
             ${gemeinsam12() ? `<p class="ed-hilfe" style="margin:0 0 12px">Ein Blatt für alle Kinder aus Kl. 1 und 2 – ohne Lesen und Schreiben: Lies jede Aufgabe und jede Zeile vor („Beim roten Kreis steht …“). Die Kinder malen, kreuzen Bilder an oder kreisen 👍/👎 bzw. ein Gesicht ein.</p>
             <div class="vorschau-paar">
-            <div><div class="stufe-label">Klasse 1/2</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>` : `<p class="ed-hilfe" style="margin:0 0 12px"><b>Gemischte Gruppe Kl. 1/2 (oder nur Kl. 1):</b> Vorlese-Fassung ohne Schreibaufgaben – lies Aufgaben und Antworten vor, die Farbsymbole zeigen die Zeile. <b>Nur Kl. 2:</b> mit Schreibaufgaben.</p>
+            <div><div class="stufe-label">Klasse 1/2</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>` : (window.BEREICH.key === "lernangebot" ? `<p class="ed-hilfe" style="margin:0 0 12px">Das Blatt übt genau das, was vorher an der Tafel geübt wurde – mit anderen Wörtern. <b>⭐ Klasse 1:</b> Bilder ankreuzen, einkreisen, verbinden – kaum Schreiben. <b>⭐⭐ Klasse 2:</b> mit Schreiben. In der gemischten Gruppe bekommt jede Klasse ihr Blatt. Die Lösungen deckst du danach in der Präsentation beim „Check“ auf.</p>` : `<p class="ed-hilfe" style="margin:0 0 12px"><b>Gemischte Gruppe Kl. 1/2 (oder nur Kl. 1):</b> Vorlese-Fassung ohne Schreibaufgaben – lies Aufgaben und Antworten vor, die Farbsymbole zeigen die Zeile. <b>Nur Kl. 2:</b> mit Schreibaufgaben.</p>`) + `
             <div class="vorschau-paar drei">
-            <div><div class="stufe-label">Kl. 1/2 gemischt</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>
-            <div><div class="stufe-label">nur Kl. 2</div><div class="vorschau" id="v2"></div><div class="vorschau-status"></div></div>`}
+            <div><div class="stufe-label">${window.BEREICH.key === "lernangebot" ? "⭐ Klasse 1" : "Kl. 1/2 gemischt"}</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>
+            <div><div class="stufe-label">${window.BEREICH.key === "lernangebot" ? "⭐⭐ Klasse 2" : "nur Kl. 2"}</div><div class="vorschau" id="v2"></div><div class="vorschau-status"></div></div>`}
             <div><div class="stufe-label s34">Klasse 3/4</div><div class="vorschau" id="v34"></div><div class="vorschau-status"></div></div>
         </div></div>`}`;
 
@@ -1846,6 +1910,9 @@ function aufgabeEditor(stufe, i, a, anzahl){
         case "gefuehle":
             spezial = `<label class="feld">Zeilen zum Vorlesen (eine pro Zeile)</label><textarea rows="4" data-pfad="${p}.zeilen" data-art="liste">${esc((a.zeilen || []).join("\n"))}</textarea>
                 <label class="feld">Gesichter (eines pro Zeile)</label><textarea rows="3" data-pfad="${p}.gefuehle" data-art="liste">${esc((a.gefuehle || ["froh", "traurig", "wütend", "ängstlich"]).join("\n"))}</textarea>`; break;
+        case "einkreisen":
+            spezial = `<label class="feld">Zeilen (eine pro Zeile): Bild oder Wort | Auswahl | Auswahl | …</label><textarea rows="5" data-pfad="${p}.zeilen" data-art="liste">${esc((a.zeilen || []).join("\n"))}</textarea>
+                <div class="ed-hilfe">Beispiel: <code>[bild:maus] | *M | N | W</code> – das * markiert die richtige Antwort (steht nicht auf dem Blatt, nur in der Lösung).</div>`; break;
         case "malen":
             spezial = `<label class="feld">Bild zum Ausmalen</label><select data-pfad="${p}.bild">${Object.entries(BILDER).map(([k, v]) => `<option value="${k}" ${a.bild === k ? "selected" : ""}>${v}</option>`).join("")}</select>
                 <div class="ed-hilfe">Das Malfeld wächst automatisch und füllt den freien Platz der Seite.</div>`; break;
@@ -1869,7 +1936,7 @@ function standardAufgabe(typ){
         schreiben: { typ, text: "", zeilen: 3 }, luecken: { typ, text: "", saetze: ["___"], nummern: true },
         ankreuzen: { typ, text: "", optionen: [], nebeneinander: false }, zuordnen: { typ, text: "", links: [], rechts: [] },
         tabelle: { typ, text: "", spalten: ["", ""], zeilen: [["", ""]] }, gesichter: { typ, text: "", gefuehle: ["froh", "traurig", "wütend", "ängstlich"], leer: true },
-        malen: { typ, text: "", bild: "" },
+        malen: { typ, text: "", bild: "" }, einkreisen: { typ, text: "", zeilen: [] },
         daumen: { typ, text: "", zeilen: [], art: "daumen" }, gefuehle: { typ, text: "", zeilen: [], gefuehle: ["froh", "traurig", "wütend", "ängstlich"] }
     })[typ];
 }

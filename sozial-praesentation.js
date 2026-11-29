@@ -421,6 +421,8 @@ const CSS = `
 #praes .l-tipp[hidden], #praes .l-sch[hidden], #praes .l-loesung[hidden]{ display:none; }
 #praes .l-loesung{ background:#b5e48c; color:#1d4634; font:400 clamp(20px,min(2.8vw,4.4vh),46px)/1.2 "Patrick Hand","Andika",sans-serif; padding:.3em 1em; border-radius:16px; margin-top:1vh; animation:lStempel .45s cubic-bezier(.2,1.6,.4,1); max-width:min(86vw,1200px); }
 #praes .l-loesung b{ font-weight:400; }
+#praes .l-ab-loesung{ text-align:left; font-size:clamp(16px,min(2vw,3.2vh),30px); }
+#praes .l-ab-loesung ol{ margin:.2em 0 0; padding-left:1.4em; columns:2; column-gap:2em; }
 #praes .l-loesung small{ display:block; font-size:.6em; color:#2f6b50; }
 #praes .l-erkl{ margin-top:1vh; }
 #praes .l-erkl .l-blase{ margin-bottom:3vh; font-size:clamp(18px,min(2.5vw,4vh),42px); }
@@ -734,8 +736,11 @@ function profiZeigen(e, f){
 }
 function aufgabeGross(e, k){
     const a = trainingsAufgaben(e)[k]; if (!a || !window.aufgabeHtml) return;
+    const loes = window.aufgabeLoesung ? window.aufgabeLoesung(a) : [];
     const o = overlay(`<div class="l-level">AUFGABE ${k + 1}</div><h2 style="font-size:clamp(22px,3vw,44px)">${inline(a.text || "")}</h2><div class="l-heft-aufgabe">${window.aufgabeHtml(a, trainingsStufe())}</div>
-        <div class="p-reihe"><button class="p-knopf gold" data-p="rad">🎡 Wer löst an der Tafel?</button></div>`);
+        ${loes.length ? `<div class="l-loesung l-ab-loesung" hidden>🔑 <b>Lösung</b>${loes.length > 1 ? `<ol>${loes.map(x => `<li>${inline(String(x))}</li>`).join("")}</ol>` : `<div>${inline(String(loes[0]))}</div>`}</div>` : ""}
+        <div class="p-reihe"><button class="p-knopf gold" data-p="rad">🎡 Wer löst an der Tafel?</button>${loes.length ? '<button class="p-knopf" data-abloes="1">🔑 Lösung zeigen</button>' : ""}</div>`);
+    const lk = o.querySelector("[data-abloes]"); if (lk) lk.addEventListener("click", () => { const l = o.querySelector(".l-ab-loesung"); l.hidden = !l.hidden; lk.textContent = l.hidden ? "🔑 Lösung zeigen" : "🔑 Lösung verstecken"; });
     o.querySelector(".p-dialog").style.maxWidth = "min(1200px,96vw)";
 }
 function folienBauenLern(e, stufe){
@@ -1195,7 +1200,7 @@ function folieHtml(f, e){
         if (f.typ === "check") {
             const af = trainingsAufgaben(e);
             return `${KRITZEL()}<div class="l-stempel">CHECK</div><h2>✅ Checkt euer Training!</h2>
-                <div class="l-check klein"><div><b>1</b> Mit dem Nachbarn vergleichen</div><div><b>2</b> Anders? Zusammen nachdenken</div><div><b>3</b> Noch unklar? Aufgabe antippen – ein Kind löst sie an der Tafel</div></div>
+                <div class="l-check klein"><div><b>1</b> Mit dem Nachbarn vergleichen</div><div><b>2</b> Anders? Zusammen nachdenken</div><div><b>3</b> Aufgabe antippen – ein Kind löst sie an der Tafel, dann 🔑 Lösung aufdecken</div></div>
                 ${af.length ? `<div class="l-afliste">${af.map((a, k) => `<button class="l-afknopf" data-aufg="${k}"><b>${k + 1}</b>${inline(String(a.text || "").replace(/\*\*/g, "").slice(0, 60))}${String(a.text || "").length > 60 ? " …" : ""}</button>`).join("")}</div>` : ""}
                 <div class="p-reihe"><button class="p-knopf hell" data-p="rad">🎡 Wer löst an der Tafel?</button></div>`;
         }
