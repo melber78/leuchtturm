@@ -95,7 +95,7 @@ table.tab td{ border:.3mm solid #9aa9b2; height:2.2em; padding:.2em .4em; }
 <style id="lt-druckschutz">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}</style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
-<link rel="stylesheet" href="marke/druck-wachsen.css">
+<link rel="stylesheet" href="marke/druck-wachsen.css?v=<?= @filemtime(__DIR__ . "/marke/druck-wachsen.css") ?: 1 ?>">
 </head>
 <body>
 <header class="kopf"><div class="kopf-innen">

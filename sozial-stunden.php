@@ -517,7 +517,7 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
 <style id="lt-druckschutz">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}</style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
-<link rel="stylesheet" href="marke/druck-wachsen.css">
+<link rel="stylesheet" href="marke/druck-wachsen.css?v=<?= @filemtime(__DIR__ . "/marke/druck-wachsen.css") ?: 1 ?>">
 </head>
 <body class="<?= !empty($LT_FREIGABE) ? "freigabe" : "" ?>">
 
