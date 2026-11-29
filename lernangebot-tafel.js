@@ -1545,6 +1545,10 @@ const CSS = `
 }
 @media (prefers-reduced-motion:reduce){ .lw-gluehwurm, .lw-zzz span, .lw-eule-koerper, .lw-geschenk{ animation:none; } }
 /* Übersicht im Leuchtturm */
+.lt-runde-ende{ display:flex; flex-direction:column; align-items:center; gap:10px; color:#ffe066; font-family:"Patrick Hand",cursive; text-align:center; }
+.lt-runde-ende .gross{ font-size:clamp(60px,12vh,120px); line-height:1; }
+.lt-runde-ende b{ font-size:clamp(34px,6vh,64px); font-weight:400; }
+.lt-runde-ende span{ font-size:clamp(20px,3vh,32px); color:#fff; }
 .lt-uebersicht h3{ font-size:15px; font-weight:900; color:#7c8a85; text-transform:uppercase; letter-spacing:.04em; margin:22px 0 10px; }
 .lt-karten{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
 .lt-karte{ background:#fff; border-radius:18px; box-shadow:0 6px 24px rgba(47,74,31,.1); padding:16px 18px; display:flex; flex-direction:column; gap:8px; cursor:pointer; border:2px solid transparent; text-align:left; font:inherit; color:inherit; }
@@ -1588,6 +1592,7 @@ function starten(id, einstellung = {}){
     const inhalt = el.querySelector(".lt-inhalt"), antw = el.querySelector(".lt-antworten"), loes = el.querySelector(".lt-loesung");
     const kWeiter = el.querySelector("[data-weiter]"), kLoes = el.querySelector("[data-loes]"), kNochmal = el.querySelector("[data-nochmal]");
     let aufgabe = null, gezeigt = false, nr = 0, timer = [], blitzT = null;
+    const RUNDE = w.runde || 10, schon = new Set();
     let aufr = [];
     const stop = () => { timer.forEach(clearInterval); timer = []; aufr.forEach(f => { try { f(); } catch (x) {} }); aufr = []; };
     const api = {
@@ -1609,9 +1614,17 @@ function starten(id, einstellung = {}){
     const neu = () => {
         stop(); clearTimeout(blitzT); gezeigt = false; loes.innerHTML = ""; antw.innerHTML = ""; kNochmal.hidden = true;
         if (w.eigen) { aufgabe = null; kLoes.hidden = true; api.weiter = null; kWeiter.textContent = "Nochmal ▶"; w.eigen(inhalt, e, api); el.querySelector(".lt-zaehler").textContent = ""; return; }
-        aufgabe = w.aufgabe(e); nr++;
+        // Eine Runde = RUNDE Aufgaben, ohne Wiederholung – danach ist Schluss (kein endloses Weiterklicken)
+        if (nr >= RUNDE) { aufgabe = null; kLoes.hidden = true; kNochmal.hidden = true;
+            inhalt.innerHTML = `<div class="lt-runde-ende"><div class="gross">🎉</div><b>Runde geschafft!</b><span>${RUNDE} Aufgaben – stark!</span></div>`;
+            el.querySelector(".lt-zaehler").textContent = ""; kWeiter.textContent = "Neue Runde ▶";
+            api.weiter = () => { api.weiter = null; nr = 0; schon.clear(); kWeiter.textContent = "Nächste ▶"; neu(); };
+            klang(660, .15); setTimeout(() => klang(880, .25), 160); return; }
+        kLoes.hidden = false;
+        for (let v = 0; v < 40; v++) { aufgabe = w.aufgabe(e); const k = String(aufgabe.loesung || "") + "|" + aufgabe.html.replace(/style="[^"]*"/g, ""); if (!schon.has(k) || v === 39) { schon.add(k); break; } }
+        nr++;
         inhalt.innerHTML = aufgabe.html;
-        el.querySelector(".lt-zaehler").textContent = "Aufgabe " + nr;
+        el.querySelector(".lt-zaehler").textContent = "Aufgabe " + nr + " von " + RUNDE;
         if (aufgabe.antworten) antw.innerHTML = aufgabe.antworten.map((a, k) => `<button class="lt-antwort" data-a="${k}"><span class="nr">${k + 1}</span>${esc(a)}</button>`).join("");
         antw.querySelectorAll(".lt-antwort").forEach(b => b.addEventListener("click", () => { antw.querySelectorAll(".lt-antwort").forEach(x => x.classList.toggle("gewaehlt", x === b)); }));
         if (aufgabe.blitz) {
@@ -1626,7 +1639,7 @@ function starten(id, einstellung = {}){
     const optSichtbar = () => { (w.optionen || []).forEach(o => { const l = el.querySelector(`[data-optlabel="${o.k}"]`); if (l) l.style.display = o.zeigen && !o.zeigen(e) ? "none" : ""; });
         const erkl = el.querySelector(".lt-erkl"); if (erkl && w.erklaerung) erkl.textContent = "ℹ️ " + (w.erklaerung[e.modus] || ""); };
     optSichtbar();
-    el.querySelectorAll("[data-opt]").forEach(s => s.addEventListener("change", () => { e[s.dataset.opt] = JSON.parse(s.value); nr = 0; optSichtbar(); neu(); }));
+    el.querySelectorAll("[data-opt]").forEach(s => s.addEventListener("change", () => { e[s.dataset.opt] = JSON.parse(s.value); nr = 0; schon.clear(); api.weiter = null; kWeiter.textContent = "Nächste ▶"; optSichtbar(); neu(); }));
     el.querySelector("[data-zu]").addEventListener("click", schliessen);
     // Leise-Wald: im Vollbild nur kleine Knöpfe oben rechts, Einstellungen über ⚙
     if (w.vollKompakt) {
