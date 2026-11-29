@@ -32,6 +32,7 @@ if (file_exists($vtEigen)) { $d = json_decode((string)file_get_contents($vtEigen
 <?php foreach ($vtDateien as $f): ?><script src="<?= basename($f) ?>?v=<?= @filemtime($f) ?>"></script>
 <?php endforeach; ?>
 <script>window.VK_EIGENE = <?= json_encode($vtEigeneStunden, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;</script>
+<script src="la-deutsch.js?v=<?= @filemtime(__DIR__ . "/la-deutsch.js") ?>"></script>
 <script src="vertretung-stationen.js?v=<?= @filemtime(__DIR__ . "/vertretung-stationen.js") ?>"></script>
 <script src="vertretung-umbau.js?v=<?= @filemtime(__DIR__ . "/vertretung-umbau.js") ?>"></script>
 <style>
@@ -256,6 +257,35 @@ body.fall{ background-attachment:fixed !important; color:#efe7d4; background:rad
 .a4 .lk-zeile{ font-size:calc(9.5pt * var(--f,1)); margin:0 0 1mm; }
 .a4 .lk-liste{ font-size:calc(9.5pt * var(--f,1)); margin:0; padding-left:5mm; columns:2; column-gap:6mm; }
 .a4 .lk-liste li{ break-inside:avoid; margin-bottom:.6mm; }
+@font-face{ font-family:"Playwrite DE Grund"; src:url("schriften/playwrite-de-grund-400.woff2") format("woff2"); font-display:swap; }
+.a4.blattneu{ font-family:"Playwrite DE Grund","Andika",sans-serif; }
+.a4.blattneu h1{ font-family:"Playwrite DE Grund","Andika",sans-serif; font-size:calc(22pt * var(--f,1)); }
+.a4.blattneu .box h2{ font-weight:400; font-size:calc(12.5pt * var(--f,1)); line-height:1.3; }
+.a4.blattneu .box h2 b{ flex:0 0 auto; font-family:"Nunito",sans-serif; }
+.a4 .kopfzeile em{ flex:0 0 auto; font-style:normal; font-size:.85em; color:#888; align-self:flex-end; }
+.ab-kreis{ display:flex; flex-direction:column; flex:1; justify-content:space-evenly; gap:1mm; }
+.ab-kreis.zwei{ display:grid; grid-template-columns:1fr 1fr; column-gap:8mm; align-content:space-evenly; }
+.ab-z{ min-width:0; overflow:hidden; display:flex; align-items:center; gap:3mm; font-size:calc(13.5pt * var(--f,1)); border-bottom:1px dotted #bbb; padding:.6mm 0; }
+.ab-k{ flex:0 0 27%; background:#f0f3ee; border-radius:2mm; padding:.4mm 2mm; }
+.ab-k.lang{ flex-basis:44%; }
+.ab-kreis.zwei .ab-k{ flex:0 0 auto; }
+.ab-k.bild{ font-size:1.6em; line-height:1.1; text-align:center; padding:0 1.5mm; }
+.ab-k::after{ content:" →"; color:#999; font-size:.8em; }
+.ab-o{ flex:1; display:flex; justify-content:space-around; gap:1mm; min-width:0; }
+.ab-o span{ padding:0 1.5mm; white-space:nowrap; }
+.ab-o .bild{ font-size:1.6em; line-height:1.1; }
+.a4 .zeile span{ white-space:nowrap; }
+.a4 .zeile.lang{ flex-wrap:wrap; }
+.a4 .zeile.lang span{ white-space:normal; flex:1 1 100%; }
+.code-leiste{ display:flex; gap:4mm; flex-wrap:wrap; margin:1mm 0 3mm; }
+.code-leiste div{ display:flex; flex-direction:column; align-items:center; gap:1mm; font-size:10pt; }
+.code-leiste span{ width:12mm; height:12mm; border:2px solid #333; }
+.loes-tafel{ max-width:1000px; margin:10px auto; background:#fffdf6; border-radius:16px; padding:18px 22px; color:#222; font-family:"Nunito",sans-serif; }
+.loes-tafel h2{ margin:6px 0 10px; }
+.loes-a{ display:flex; gap:12px; margin:0 0 12px; font-size:1.2rem; }
+.loes-a > b{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:#333; color:#fff; display:flex; align-items:center; justify-content:center; }
+.loes-a small{ display:block; color:#666; font-size:.85rem; }
+.loes-a span{ display:inline-block; background:#e7f4e3; border-radius:8px; padding:2px 10px; margin:3px 6px 3px 0; font-weight:800; }
 .a4 .fuss{ font-size:8pt; color:#888; margin-top:2mm; text-align:right; }
 
 </style>
@@ -615,7 +645,7 @@ function zeigeSchloss(){
           <p class="auftrag" style="margin-top:14px">${esc(F.geloest)}</p>
           <p class="frage">Nachbesprechung: Welcher Hinweis war am kniffligsten – und wie habt ihr ihn geknackt? Zeigt die Nummer mit den Fingern.</p>
           <ul class="liste-stationen">${R.stationen.map((s, i) => `<li><b>${i + 1}</b>${esc((FALL_ART[s.typ] || ["Hinweis"])[0])}</li>`).join("")}</ul>
-          <div class="knoepfe"><button class="knopf" id="neuFall"><i class="fa-solid fa-rotate"></i> Neuer Fall</button></div>
+          <div class="knoepfe">${R.blatt ? '<button class="knopf hell" id="loesBlatt">🔑 Lösungen zum Arbeitsblatt</button>' : ""}<button class="knopf" id="neuFall"><i class="fa-solid fa-rotate"></i> Neuer Fall</button></div>
         </div>
     </div></div>`;
     kopfAktiv();
@@ -631,6 +661,7 @@ function zeigeSchloss(){
         sch.classList.add("offen");
         setTimeout(() => { document.getElementById("geloest").hidden = false; document.getElementById("geloest").scrollIntoView({ behavior: "smooth", block: "start" }); }, 1000);
     };
+    { const lb = document.getElementById("loesBlatt"); if (lb) lb.onclick = loesungenZeigen; }
     document.getElementById("neuFall").onclick = () => { R = null; try { localStorage.removeItem(KEY); } catch (x) {} zeigeStart(); };
 }
 function zeigeKarte(lauf){
@@ -766,40 +797,102 @@ function zeigeStation(k){
 }
 
 /* ---------- Drucken (wenn Zeit zur Vorbereitung ist) ---------- */
+/* ---------- Arbeitsblatt zur Vertretung (Konzept: übt, was an der Tafel dran war – mit neuen Aufgaben) ----------
+   ⭐ Klasse 1: einkreisen (Bild/Zahl + Auswahl), kein Schreiben · ⭐⭐ Klasse 2 und 3/4: mit Schreiben.
+   3–4 Aufgaben mit je 6 Einträgen, kein Malfeld. Lösungen auf der Lehrkraft-Seite und am Ende an der Tafel. */
+const LA_D = window.LA_DEUTSCH || [];
+const D_TITEL = { "d1-anlaut": "Womit fängt das Wort an? Kreise den Buchstaben ein.", "d1-silben": "Wie viele Silben? Sprich und schwinge. Kreise die Zahl ein.", "d1-reime": "Was reimt sich? Kreise das Reimbild ein.",
+    "d1-lesen": "Lies das Wort. Kreise das passende Bild ein.", "d2-trennen": "Wie trennt man das Wort? Kreise ein.", "d2-nomen": "Welches Wort ist ein Nomen? Kreise es ein.",
+    "d2-mehrzahl": "Wie heißt die Mehrzahl? Kreise ein.", "d2-zeichen": "Welches Zeichen fehlt? Kreise ein.", "d3-wortarten": "Welches Wort gehört zu dieser Wortart? Kreise ein.",
+    "d3-verlaengern": "Welcher Buchstabe fehlt? Verlängere! Kreise ein.", "d3-doppelt": "Welches Wort ist richtig geschrieben? Kreise ein.", "d3-vergangenheit": "Wie heißt es in der Vergangenheit? Kreise ein.",
+    "d4-dasdass": "das oder dass? Kreise ein.", "d4-zeitformen": "Welche Zeitform ist das? Kreise ein.", "d4-ableiten": "Welcher Buchstabe fehlt? Kreise ein." };
+const fett = f => { const m = String(f).match(/\*\*(.+?)\*\*/); return m ? m[1] : ""; };
+function deutschAufgabe(thema, st){
+    const zeilen = [], schon = new Set();
+    for (let v = 0; zeilen.length < (thema.klasse === "1" ? 6 : thema.klasse === "2" ? 5 : 4) && v < 120; v++) {
+        const a = thema.aufgabe(st); if (a.tippen) return null;
+        let kopf = ["d1-anlaut", "d1-silben", "d1-reime"].includes(thema.id) ? (a.bild || "") : thema.id === "d3-wortarten" ? fett(a.f) : thema.id === "d2-zeichen" || thema.id === "d4-dasdass" || thema.id === "d4-zeitformen" ? fett(a.f) || a.f : fett(a.f);
+        if (thema.id === "d2-nomen" || thema.id === "d3-doppelt") kopf = "";
+        if (thema.id === "d4-dasdass") kopf = a.f.replace(/\*\*/g, "");
+        const opts = a.bilder && a.bilder.every(Boolean) ? a.bilder : a.opts;
+        const richtig = a.opts[[].concat(a.r)[0]];
+        const k = kopf ? kopf + "|" + richtig : a.opts.slice().sort().join();
+        if (schon.has(k) || (!kopf && schon.has("r:" + richtig)) || (/\p{Extended_Pictographic}/u.test(kopf) && schon.has("b:" + kopf))) continue; schon.add(k); schon.add("r:" + richtig); schon.add("b:" + kopf);
+        const r = [].concat(a.r)[0];
+        zeilen.push({ kopf, opts, r, loes: (kopf && !/\p{Extended_Pictographic}/u.test(kopf) ? kopf + " → " : "") + a.opts[r] });
+    }
+    return zeilen.length >= 4 ? { titel: D_TITEL[thema.id] || thema.titel, art: "kreis", zeilen } : null;
+}
+function matheAufgabe(gen, st, k1){
+    let it = GEN[gen] ? GEN[gen](st) : [];
+    if (gen === "schatzrechnen" && !k1) it = it.slice(0, 6);
+    if (!it.length) return null;
+    const rf = x => String(x.f).replace(/\s*=\s*\?$/, "");
+    if (gen === "muster" && st === "34") it = it.slice(0, 3);
+    if (gen === "muster") return k1 ? { titel: "Welche Zahl kommt als Nächstes? Kreise ein.", art: "kreis", zeilen: it.map(x => { const n = +String(x.a).split(" ")[0]; const opts = misch([n, n + 1, Math.max(0, n - 1)].filter((v, i, a) => a.indexOf(v) === i)); return { kopf: rf(x).replace(" · ? · ?", " · ?"), opts: opts.map(String), r: opts.indexOf(n), loes: String(n) }; }) }
+        : { titel: "Setze die Zahlenfolge fort und schreibe die Regel dazu.", art: "schreib", zeilen: it.map(x => ({ f: rf(x), loes: x.a })) };
+    if (gen === "sachaufgaben") return k1 ? null : { titel: "Lies und rechne. Schreibe die Rechnung auf.", art: "schreib", lang: true, zeilen: it.slice(0, 3).map(x => ({ f: x.f, loes: x.a })) };
+    if (gen === "detektiv") return null;
+    if (k1) return { titel: "Rechne und kreise das Ergebnis ein.", art: "kreis", zeilen: it.slice(0, 6).map(x => { const n = +x.a; const opts = misch([n, n + 1, n > 0 ? n - 1 : n + 2]); return { kopf: rf(x).replace("▢", "?"), opts: opts.map(String), r: opts.indexOf(n), loes: rf(x).replace("▢", x.a) + (/▢/.test(x.f) ? "" : " = " + x.a) }; }) };
+    return { titel: "Rechne.", art: "schreib", zeilen: it.map(x => ({ f: rf(x).replace("▢", "___") + (/▢/.test(x.f) ? "" : " ="), loes: x.a })) };
+}
+function blattAufgaben(st){
+    const k1 = st === "1", kl = st === "34" ? "3" : st;
+    const nr = typ => R.stationen.findIndex(s => s.typ === typ);
+    const bezug = (typ) => { const i = nr(typ); return i >= 0 ? `Wie bei ${istFall() ? "Hinweis" : "Station"} ${i + 1}: ` : ""; };
+    const mathe = R.stationen.filter(s => s.typ === "rechnen" && s.gen).map(s => s.gen);
+    const deutschStation = R.stationen.some(s => ["woerter", "lesen"].includes(s.typ));
+    const fach = R.fach || "gemischt";
+    const plan = [];   // [art, quelle]
+    const gens = [...new Set(mathe.concat(fach === "deutsch" ? [] : ["schatzrechnen", "muster"]))].filter(g => !(k1 && (g === "sachaufgaben" || g === "detektiv")));
+    const themen = misch(LA_D.filter(t => t.klasse === kl));
+    const anzahl = st === "34" ? 4 : 3;
+    const nMathe = fach === "mathe" ? anzahl - (st === "34" ? 1 : 0) : fach === "deutsch" ? 0 : mathe.length ? 2 : 1;
+    const out = [];
+    gens.slice(0, nMathe).forEach(g => { const a = matheAufgabe(g, st, k1); if (a) { a.titel = (mathe.includes(g) ? bezug("rechnen") : "") + a.titel; out.push(a); } });
+    for (const t of themen) { if (out.length >= anzahl - (st === "34" ? 1 : 0)) break; const a = deutschAufgabe(t, out.length ? 2 : 1); if (a) { if (deutschStation && !out.some(x => x.d)) a.titel = (bezug("woerter") || bezug("lesen")) + a.titel; a.d = true; out.push(a); } }
+    while (out.length < anzahl - (st === "34" ? 1 : 0)) { const a = matheAufgabe("schatzrechnen", st, k1); out.push(a); }
+    if (st === "34") { for (const t of misch(LA_D.filter(x => x.klasse === "4"))) { const a = deutschAufgabe(t, 2); if (a) { a.titel = "⭐⭐ " + a.titel; out.push(a); break; } } }
+    return out;
+}
+function blattHtml(aufg, k1, titel, stufeText, oben){
+    const kreis = (a, i) => `<div class="ab-kreis${a.zeilen.every(z => String(z.kopf).length <= 9 && z.opts.every(o => String(o).length <= 3)) ? " zwei" : ""}">${a.zeilen.map(z => `<div class="ab-z">${z.kopf ? `<span class="ab-k${a.zeilen.some(y => String(y.kopf).length > 14) ? " lang" : ""}${/^[\p{Extended_Pictographic}️‍\s]+$/u.test(z.kopf) ? " bild" : ""}">${md(z.kopf)}</span>` : ""}<span class="ab-o">${z.opts.map(o => `<span${/^[\p{Extended_Pictographic}️‍\s]+$/u.test(o) ? ' class="bild"' : ""}>${esc(o)}</span>`).join("")}</span></div>`).join("")}</div>`;
+    const schreib = a => `<div class="zeilen"${a.lang ? ' style="grid-template-columns:1fr"' : ""}>${a.zeilen.map((z, k) => `<div class="zeile${a.lang ? " lang" : ""}">${k + 1})&nbsp;<span>${esc(z.f)}</span><i></i></div>`).join("")}</div>`;
+    return `<div class="a4 gs blattneu">
+        <h1>${esc(titel)}</h1>
+        <div class="kopfzeile"><span>Name:</span>${k1 ? "" : "<span>Datum:</span>"}<em>${esc(stufeText)}</em></div>${oben || ""}
+        <div class="inhalt">${aufg.map((a, i) => `<div class="box"><h2><b>${i + 1}</b>${md(a.titel)}</h2>${a.art === "kreis" ? kreis(a, i) : schreib(a)}</div>`).join("")}</div></div>`;
+}
+function loesungenHtml(blaetter){
+    return blaetter.map(b => `<p class="lk-zeile"><b>Lösungen Arbeitsblatt ${esc(b.text)}</b></p>${b.aufg.map((a, i) => `<p class="lk-zeile"><b>${i + 1}.</b> ${a.zeilen.map(z => esc(z.loes)).join(" · ")}</p>`).join("")}`).join("");
+}
+function blattSichern(){
+    if (R.blatt && R.blatt.v === 2) return R.blatt;
+    const st = R.stufe === "12" ? [["1", "Klasse 1 · ⭐"], ["2", "Klasse 2 · ⭐⭐"]] : [[R.stufe, R.stufe === "34" ? "Klasse 3/4" : "Klasse " + R.stufe + (R.stufe === "1" ? " · ⭐" : " · ⭐⭐")]];
+    R.blatt = { v: 2, blaetter: st.map(([s, text]) => ({ s, text, aufg: blattAufgaben(s) })) };
+    merken(); return R.blatt;
+}
+function loesungenZeigen(){
+    const B = blattSichern();
+    const o = document.createElement("div"); o.className = "druck-ansicht";
+    o.innerHTML = `<div class="druck-leiste"><button class="knopf hell" id="lZu">Schließen</button></div><div class="loes-tafel">${B.blaetter.map(b => `<h2>🔑 Lösungen · ${esc(b.text)}</h2>${b.aufg.map((a, i) => `<div class="loes-a"><b>${i + 1}</b><div><small>${md(a.titel)}</small><div>${a.zeilen.map(z => `<span>${esc(z.loes)}</span>`).join("")}</div></div></div>`).join("")}`).join("")}</div>`;
+    document.body.appendChild(o); o.querySelector("#lZu").onclick = () => o.remove();
+}
 function druckenZeigen(){
     const fall = istFall(), F = fall ? fallDaten() : null, n = R.stationen.length;
     const name = (s, i) => fall ? `Hinweis ${i + 1}: ${(FALL_ART[s.typ] || ["Hinweis"])[0]}` : `Station ${i + 1}: ${s.ort}`;
     const schreibbar = s => ["rechnen", "raetsel", "wissen", "woerter", "lesen", "englisch"].includes(s.typ) && (s.items || []).length;
-    const blatt = (k1, schluessel, zusatz) => {
-    // Blatt für die Kinder
-    const boxen = R.stationen.map((s, i) => {
-        const kurz = x => !/\n/.test(x.f) && String(x.f).length < 22;
-        const it = (s[schluessel] || s.items || []).filter(x => !k1 || kurz(x)).slice(0, k1 ? (s.typ === "rechnen" ? 4 : 0) : s.typ === "rechnen" ? 6 : 4);
-        let koerper;
-        if (k1 && !it.length) koerper = `<div class="geschafft"><span></span> geschafft!</div>${s.typ === "raetsel" || s.typ === "lesen" ? '<div class="malfeld"></div>' : ""}`;
-        else if (schreibbar(s) && it.length) {
-            const rf = x => String(x.f).replace(/\*\*/g, "").replace(/\s*=\s*\?$/, "");
-            const lang = s.typ === "rechnen" && it.some(x => rf(x).length > 18);
-            koerper = `<div class="zeilen"${lang ? ' style="grid-template-columns:1fr"' : ""}>${it.map((x, k) => `<div class="zeile">${k + 1})&nbsp;${s.typ === "rechnen" && !/\n/.test(x.f) && rf(x).length < 60 ? esc(rf(x)) + (/[?▢]/.test(rf(x)) ? "" : " =") : ""}<i></i></div>`).join("")}</div>`;
-        }
-        else koerper = `<div class="geschafft"><span></span> geschafft!</div>`;
-        return `<div class="box"><h2><b>${i + 1}</b>${esc(name(s, i))}${fall ? '<span class="ziffer"></span>' : ""}</h2>${koerper}</div>`;
-    }).join("");
-    const kind = `<div class="a4 ${R.stufe === "34" ? "" : "gs"}${fall ? " fallblatt" : ""}">
-        <h1>${fall ? "Ermittlungsprotokoll · Fall " + esc(F.nr) : "Meine Schatzkarte" + (zusatz ? " · " + zusatz : "")}</h1>
-        <div class="kopfzeile"><span>Name:</span>${k1 ? "" : "<span>Datum:</span>"}</div>
-        ${fall ? `<p class="lk-zeile"><b>${esc(F.titel)}</b> – Trage bei jedem Hinweis deine Ziffer ins Kästchen ein. Zum Schluss knackt ihr damit das Zahlenschloss.</p>` : ""}
-        <div class="inhalt">${boxen}
-            <div class="box" style="flex:0 0 auto"><h2>${k1 ? "Das hat mir am besten gefallen – male es:" : "Am besten war Nummer ___, weil …"}</h2>${k1 ? '<div class="malfeld" style="min-height:28mm"></div>' : '<div class="zeilen" style="grid-template-columns:1fr"><div class="zeile"><i></i></div><div class="zeile"><i></i></div></div>'}</div>
-        </div></div>`;
-    return kind; };
-    const kind = R.stufe === "12" ? blatt(true, "items", "Klasse 1") + blatt(false, "items2", "Klasse 2") : blatt(R.stufe === "1", "items", "");
+    const BL = blattSichern();
+    const codeLeiste = fall ? `<p class="lk-zeile"><b>${esc(F.titel)}</b> – Trage bei jedem Hinweis die Ziffer ein. Zum Schluss knackt ihr damit das Zahlenschloss.</p>
+        <div class="code-leiste">${R.stationen.map((s, i) => `<div><small>Hinweis ${i + 1}</small><span></span></div>`).join("")}</div>` : "";
+    const kind = BL.blaetter.map(b => blattHtml(b.aufg, b.s === "1", fall ? "Ermittlungsprotokoll · Fall " + F.nr : "Schatzsucher-Training", b.text, codeLeiste)).join("");
     // Ablauf für die Lehrkraft mit Lösungen
     const quellen = [...new Map(R.stationen.filter(s => s.quelleId).map(s => [s.quelleId, s.quelle])).entries()];
     const lehr = `<div class="a4"><h1>Ablauf · ${fall ? "Escape-Fall " + esc(F.nr) : "Schatzkarte"}</h1>
         <p class="lk-zeile">Klasse ${R.stufe === "34" ? "3/4" : R.stufe === "12" ? "1/2 gemischt" : R.stufe} · ${R.zeit} Min · ${n} ${fall ? "Hinweise" : "Stationen"}${fall ? ` · <b>Code: ${R.code.join(" ")}</b>` : ""}</p>
         <div class="inhalt" style="gap:2mm">${R.stationen.map((s, i) => `<div class="box" style="flex:0 1 auto"><h2><b>${i + 1}</b>${esc(name(s, i))}${s.titel && s.titel !== s.ort ? " – " + esc(s.titel) : ""}${fall ? ` <span style="margin-left:auto">Ziffer ${R.code[i]}</span>` : ""}</h2>
             <p class="lk-zeile">${md(s.lk || "")}</p>${(s.items || []).length ? `${s.items2 ? "<p class='lk-zeile'><b>Klasse 1:</b></p>" : ""}<ol class="lk-liste">${s.items.slice(0, 10).map(x => `<li>${md(x.f)}${x.a ? ` → <b>${md(x.a)}</b>` : ""}</li>`).join("")}</ol>` : ""}${s.items2 ? `<p class="lk-zeile"><b>Klasse 2:</b></p><ol class="lk-liste">${s.items2.slice(0, 10).map(x => `<li>${md(x.f)}${x.a ? ` → <b>${md(x.a)}</b>` : ""}</li>`).join("")}</ol>` : ""}</div>`).join("")}
+            <div class="box" style="flex:0 1 auto">${loesungenHtml(BL.blaetter)}</div>
             ${quellen.length ? `<p class="lk-zeile" style="margin-top:auto">Passende Arbeitsblätter aus den Stunden: ${quellen.map(q => "„" + esc(q[1]) + "“").join(", ")} – über die Knöpfe unter der Vorschau.</p>` : ""}
         </div></div>`;
     let d = document.getElementById("druck"); if (!d) { d = document.createElement("div"); d.id = "druck"; document.body.appendChild(d); }
@@ -807,19 +900,22 @@ function druckenZeigen(){
     const o = document.createElement("div"); o.className = "druck-ansicht";
     o.innerHTML = `<div class="druck-leiste"><button class="knopf" id="dDruck"><i class="fa-solid fa-print"></i> Drucken</button><button class="knopf hell" id="dZu">Schließen</button>
         ${quellen.map(q => `<a class="knopf hell" style="text-decoration:none" target="_blank" href="sozial-stunden.php?bereich=vertretung&amp;liste=1#stunde/${encodeURIComponent(q[0])}"><i class="fa-solid fa-file-lines"></i> AB „${esc(q[1])}“</a>`).join("")}</div>
-        <p style="text-align:center;color:#eee;font-weight:800;margin:4px 12px">${R.stufe === "12" ? "Seite 1: Blatt für Kl. 1 · Seite 2: Blatt für Kl. 2 · Seite 3" : "Seite 1: Blatt für jedes Kind · Seite 2"}: Ablauf mit Lösungen für dich</p>${kind}${lehr}`;
+        <p style="text-align:center;color:#eee;font-weight:800;margin:4px 12px">${R.stufe === "12" ? "Seite 1: Blatt ⭐ Kl. 1 · Seite 2: Blatt ⭐⭐ Kl. 2" : "Seite 1: Arbeitsblatt"}${fall ? " · Protokoll-Seite mit Code-Kästchen" : ""} · letzte Seite: Ablauf mit allen Lösungen für dich</p>${kind}${lehr}`;
     document.body.appendChild(o);
     // jede Seite passt auf genau eine A4-Seite: Schrift verkleinern, bis nichts mehr übersteht
     const passen = wurzel => wurzel.querySelectorAll(".a4").forEach(a => {
-        const ueber = () => a.scrollHeight > a.clientHeight + 1 || [...a.querySelectorAll(".box")].some(b => b.scrollHeight > b.clientHeight + 2);
+        const ueber = () => a.scrollHeight > a.clientHeight + 1 || [...a.querySelectorAll(".box")].some(b => b.scrollHeight > b.clientHeight + 2) || [...a.querySelectorAll(".ab-z")].some(z => z.scrollWidth > z.clientWidth + 1);
         let f = 1; a.style.setProperty("--f", f);
         while (ueber() && f > .5) { f = Math.round((f - .05) * 100) / 100; a.style.setProperty("--f", f); }
     });
-    requestAnimationFrame(() => { passen(o); passen(d);
+    const fertig = document.fonts && document.fonts.ready ? Promise.all([document.fonts.load('400 16px "Playwrite DE Grund"'), document.fonts.ready]).catch(() => {}) : Promise.resolve();
+    fertig.then(() => requestAnimationFrame(() => { passen(o); passen(d);
         // Vorschau am Handy: Seiten verkleinert zeigen (gedruckt wird immer A4)
-        const z = Math.min(1, (innerWidth - 16) / 794); if (z < 1) o.querySelectorAll(".a4").forEach(a => a.style.zoom = z.toFixed(3)); });
+        const z = Math.min(1, (innerWidth - 16) / 794); if (z < 1) o.querySelectorAll(".a4").forEach(a => a.style.zoom = z.toFixed(3)); uebertragen(); }));
+    // Das Druck-Element ist am Bildschirm unsichtbar und kann nicht gemessen werden: Schriftgröße aus der Vorschau übernehmen
+    const uebertragen = () => { const q = o.querySelectorAll(".a4"); d.querySelectorAll(".a4").forEach((a, i) => { if (q[i]) a.style.setProperty("--f", q[i].style.getPropertyValue("--f") || 1); }); };
     o.querySelector("#dZu").onclick = () => o.remove();
-    o.querySelector("#dDruck").onclick = () => { d.innerHTML = kind + lehr; requestAnimationFrame(() => { passen(d); window.print(); }); };
+    o.querySelector("#dDruck").onclick = () => { d.innerHTML = kind + lehr; uebertragen(); requestAnimationFrame(() => window.print()); };
 }
 
 /* ---------- Schatz (Kl. 1/2) ---------- */
@@ -840,11 +936,12 @@ function zeigeSchatz(){
         <p class="frage" style="text-align:center">Zum Schluss: Welche Station hat euch am besten gefallen? Zeigt die Nummer mit den Fingern!</p>
         <ul class="liste-stationen">${R.stationen.map((s, i) => `<li><b>${i + 1}</b>${esc(s.ort)}</li>`).join("")}</ul>
         <p style="text-align:center;font-weight:800">Und dann: eine große Applauswelle für die Schatzsucher-Klasse! 👏</p>
-        <div class="knoepfe"><button class="knopf hell" id="karte"><i class="fa-solid fa-map"></i> Karte ansehen</button><button class="knopf" id="neu"><i class="fa-solid fa-rotate"></i> Neue Reise</button></div>
+        <div class="knoepfe">${R.blatt ? '<button class="knopf hell" id="loesBlatt">🔑 Lösungen zum Arbeitsblatt</button>' : ""}<button class="knopf hell" id="karte"><i class="fa-solid fa-map"></i> Karte ansehen</button><button class="knopf" id="neu"><i class="fa-solid fa-rotate"></i> Neue Reise</button></div>
     </div></div>`;
     kopfAktiv();
     setTimeout(() => document.getElementById("kiste").classList.add("offen"), 200);
     document.getElementById("karte").onclick = () => zeigeKarte();
+    const lb = document.getElementById("loesBlatt"); if (lb) lb.onclick = loesungenZeigen;
     document.getElementById("neu").onclick = () => { R = null; try { localStorage.removeItem(KEY); } catch (x) {} zeigeStart(); };
 }
 

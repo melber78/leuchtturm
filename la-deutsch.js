@@ -125,7 +125,7 @@ const ADJ2 = ["schnell", "rot", "warm", "leise", "müde", "lustig", "kalt", "kle
 // Sätze ganz klein geschrieben, genau ein Nomen (nicht am Satzanfang)
 const SAETZE_NOMEN = [["die katze schläft lange.", 1], ["der ball rollt weg.", 1], ["morgen kommt oma.", 2], ["wir malen ein bild.", 3], ["dort steht ein baum.", 3], ["ich trinke milch.", 2],
     ["leise schleicht der fuchs.", 3], ["schnell fährt der bus.", 3], ["gestern las ich ein buch.", 4], ["heute scheint die sonne.", 3], ["laut bellt der hund.", 3], ["wir spielen mit dem ball.", 4]];
-const ARTIKEL = { Baum: "der", Haus: "das", Maus: "die", Hand: "die", Ball: "der", Kind: "das", Hund: "der", Buch: "das", Apfel: "der", Blume: "die", Katze: "die", Auto: "das", Stuhl: "der", Vogel: "der", Fuß: "der", Glas: "das", Kuh: "die", Zahn: "der", Brot: "das" };
+const ARTIKEL = { Baum: "der", Haus: "das", Maus: "die", Hand: "die", Ball: "der", Kind: "das", Hund: "der", Buch: "das", Apfel: "der", Blume: "die", Katze: "die", Auto: "das", Stuhl: "der", Vogel: "der", Fuß: "der", Glas: "das", Kuh: "die", Zahn: "der", Brot: "das", Nuss: "die" };
 const PLURAL = [["Baum", "Bäume", ["Baume", "Bäumer"]], ["Haus", "Häuser", ["Hause", "Häuse"]], ["Maus", "Mäuse", ["Mauser", "Mausen"]], ["Hand", "Hände", ["Handen", "Händer"]], ["Ball", "Bälle", ["Balls", "Ballen"]],
     ["Kind", "Kinder", ["Kinde", "Kindern"]], ["Hund", "Hunde", ["Hunder", "Hünde"]], ["Buch", "Bücher", ["Buche", "Büche"]], ["Apfel", "Äpfel", ["Apfeln", "Apfels"]], ["Blume", "Blumen", ["Blumer", "Blümen"]],
     ["Katze", "Katzen", ["Katzer", "Kätze"]], ["Auto", "Autos", ["Auten", "Autoe"]], ["Stuhl", "Stühle", ["Stuhle", "Stühlen"]], ["Vogel", "Vögel", ["Vogeln", "Vögels"]], ["Fuß", "Füße", ["Fuße", "Füßer"]],
