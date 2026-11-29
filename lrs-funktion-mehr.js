@@ -352,15 +352,310 @@ function fyRa_lagesaetze(ctx){
         <div class="fs-reihen fs-fuell"></div>` };
 }
 
+
+/* =================================================================
+   Runde 2 – noch mehr Abwechslung (je 2–4 weitere Blattarten)
+   ================================================================= */
+const FREMD2 = /^(Avocado|Croissant|Hotdog|Donut|Burger|Pommes|Popcorn|Mango|Kiwi|Aubergine|Chili|Ananas|Kokosnuss|Muffin|Lolli|Koala|Panda|Lama|Känguru|Gorilla|Flamingo|T-Rex|Einhorn|Dinosaurier|Tropenfisch|Kugelfisch|Streifenhörnchen|Faultier|Keyboard|Giraffe|Shorts)$/;
+const mitTag = tag => (window.LT_BILDER ? Object.keys(LT_BILDER).filter(k => { const [n, t] = LT_BILDER[k]; return (" " + t + " ").includes(" " + tag + " ") && /^[A-ZÄÖÜ][a-zäöüß]+$/.test(n) && n.length <= 10 && !FREMD2.test(n); }) : []);
+const nameVon = k => LT_BILDER[k][0];
+const klasseVon = ctx => Number((ctx && ctx.g && ctx.g.klasse) || lt_klasse());
+
+/* ---------- Optische Differenzierung ---------- */
+function fz2O_schatten(ctx){
+    const st = fs_st(ctx), n = [3, 4, 4, 5][st];
+    const tags = ["tier", "obst", "fahrzeug", "kleidung", "spiel", "haushalt", "werkzeug", "musik"];
+    const schatten = (k, gr = 46) => `<img src="${bild_url(k)}" alt="" style="width:${gr}px; height:${gr}px; filter:brightness(0); opacity:.82;">`;
+    const zeile = i => {
+        const pool = st >= 2 ? mitTag(zufallsElement(tags)) : bilder();
+        const quelle = pool.length > n + 2 ? pool : bilder();
+        const alle = mische(quelle).slice(0, n), ziel = alle[0];
+        return `<div class="fs-kachel-reihe">${nummer(i)}<div class="fs-vorlage">${bildImg(ziel, 54)}</div><div class="fs-optionen">${mische(alle).map(k => k === ziel ? LM(schatten(k)) : schatten(k)).join("")}</div></div>`;
+    };
+    return { titel: "Welcher Schatten passt?", zeile, html: `
+        ${ws_aufgabe(1, "Links siehst du ein Bild. Rechts sind Schatten. Nur <b>ein</b> Schatten gehört genau zu dem Bild. Kreise ihn ein.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const WORTGRUPPEN = [["Haus", "Maus", "Laus", "Haut"], ["Hund", "Mund", "rund", "Hand"], ["Rose", "Hose", "Dose", "Nase"], ["Bein", "Wein", "Stein", "Schein"], ["Wald", "Wand", "Welt", "Wild"],
+    ["Kanne", "Tanne", "Wanne", "Panne"], ["Baum", "Raum", "Saum", "Schaum"], ["Kopf", "Topf", "Zopf", "Knopf"], ["Nadel", "Nudel", "Nabel", "Adel"], ["Biene", "Birne", "Bühne", "Beine"],
+    ["Ente", "Ernte", "Rente", "Ende"], ["Tor", "Ohr", "Rohr", "Tier"], ["Kamm", "Lamm", "Damm", "Kram"], ["Rabe", "Robbe", "Rübe", "Rebe"], ["Wiese", "Weise", "Riese", "Reise"],
+    ["Seife", "Seite", "Saite", "Reife"], ["Ring", "Rind", "Rang", "Ding"], ["Mond", "Mund", "Mohn", "Mode"], ["Bad", "Bart", "Brot", "Boot"], ["Kind", "Rind", "Wind", "Kinn"],
+    ["Hase", "Nase", "Hose", "Vase"], ["Dach", "Bach", "Fach", "Dachs"], ["Fell", "Feld", "Fest", "Feder"]];
+const WORTGRUPPEN_GROSS = [["Schlange", "Schlinge", "Schlauch", "Stange"], ["Erfahrung", "Ernährung", "Erfindung", "Erholung"], ["Brücke", "Bücher", "Lücke", "Rücken"],
+    ["Kartoffel", "Pantoffel", "Kartei", "Karton"], ["Gewitter", "Gewicht", "Gewinner", "Gewinde"], ["Zeitung", "Zeichnung", "Leitung", "Zeitlupe"], ["Verbindung", "Vermutung", "Verbreitung", "Verbesserung"],
+    ["Bremse", "Brause", "Brille", "Bresche"], ["Mitteilung", "Mittelung", "Mitleid", "Mittwoch"], ["Abteilung", "Ableitung", "Anleitung", "Aufteilung"], ["Beobachtung", "Betrachtung", "Bewertung", "Beachtung"]];
+const gruppen = st => st >= 2 ? WORTGRUPPEN.concat(WORTGRUPPEN_GROSS, WORTGRUPPEN_GROSS) : WORTGRUPPEN;
+function fz2O_wortGleich(ctx){
+    const st = fs_st(ctx), laenge = [7, 9, 9, 11][st];
+    const zeile = i => {
+        const g = zufallsElement(gruppen(st)), ziel = zufallsElement(g);
+        const reihe = [...Array(laenge)].map(() => Math.random() < .3 ? ziel : zufallsElement(g.filter(w => w !== ziel)));
+        if (!reihe.includes(ziel)) reihe[zufallsZahl(0, laenge - 1)] = ziel;
+        const anzahl = reihe.filter(w => w === ziel).length, gr = ziel.length > 8 ? 17 : 20;
+        return fx_karte(i, `<span style="${schrift(22, "color:#557428; min-width:110px; font-weight:700;")}">${ws_esc(ziel)}</span><span style="${schrift(gr, "flex:1; display:flex; flex-wrap:wrap; gap:4px 14px;")}">${reihe.map(w => w === ziel ? LM(ws_esc(w)) : ws_esc(w)).join(" ")}</span>${BOX(L(anzahl, "font-size:18px;"), 42)}`);
+    };
+    return { titel: "Das gleiche Wort finden", zeile, html: `
+        ${ws_aufgabe(1, "Die Wörter sehen sich sehr ähnlich. Kreise in der Reihe nur das grüne Wort ein – Buchstabe für Buchstabe prüfen! Schreibe ins Kästchen, wie oft es vorkommt.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Optisches Gedächtnis ---------- */
+function fz2G_raster(ctx){
+    const st = fs_st(ctx), N = [3, 4, 4, 5][st], k = [3, 4, 6, 8][st], gr = N >= 5 ? 22 : 26;
+    const gitter = (voll, loesung) => `<div style="display:grid; grid-template-columns:repeat(${N}, ${gr}px); gap:3px;">${[...Array(N * N)].map((_, z) => `<span style="width:${gr}px; height:${gr}px; border:1.5px solid #8FA3B8; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; ${voll.includes(z) && !loesung ? "background:#557428;" : ""}">${loesung && voll.includes(z) ? L("●", "font-size:16px;") : ""}</span>`).join("")}</div>`;
+    const zeile = i => { const voll = mische([...Array(N * N).keys()]).slice(0, k); return fx_karte(i, `${gitter(voll, false)}${FALTE}<div style="flex:1; display:flex; justify-content:center;">${gitter(voll, true)}</div>`); };
+    return { titel: "Punkte-Raster merken", zeile, html: `
+        ${ws_aufgabe(1, "Falte das Blatt an der gestrichelten Linie. Merk dir links, welche Kästchen grün sind. Klappe um und male rechts genau dieselben Kästchen an.")}
+        <div class="fs-reihen fs-fuell" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>` };
+}
+function fz2G_wortbild(ctx){
+    const st = fs_st(ctx), anz = st >= 2 ? 2 : 1;
+    const zeile = i => {
+        const gs = mische(gruppen(st)).slice(0, anz), ziele = gs.map(g => zufallsElement(g)), alle = mische(gs.flat());
+        return fx_karte(i, `<div style="min-width:${anz * 120}px; display:flex; gap:12px;">${ziele.map(w => `<span style="${schrift(24, "font-weight:700;")}">${ws_esc(w)}</span>`).join("")}</div>${FALTE}<div style="flex:1; display:flex; flex-wrap:wrap; gap:6px 16px; ${schrift(20)}">${alle.map(w => ziele.includes(w) ? LM(ws_esc(w)) : ws_esc(w)).join(" ")}</div>`);
+    };
+    return { titel: "Wortbild merken", zeile, html: `
+        ${ws_aufgabe(1, `Falte das Blatt. Schau dir links ${st >= 2 ? "die Wörter" : "das Wort"} ganz genau an. Klappe um: Rechts stehen sehr ähnliche Wörter. Kreise nur ${st >= 2 ? "die" : "das"} ein, ${st >= 2 ? "die" : "das"} du gesehen hast.`)}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Optische Serialität ---------- */
+function fz2S_perlen(ctx){
+    const st = fs_st(ctx), einheit = [2, 3, 4, 5][st];
+    const perle = (c, leer, n) => leer ? `<span style="display:inline-flex; width:28px; height:28px; border-radius:50%; border:2px solid #555; margin:1px; align-items:center; justify-content:center;">${L(n.slice(0, 2), "font-size:10px;")}</span>`
+        : `<span style="display:inline-block; width:28px; height:28px; border-radius:50%; background:${c}; margin:1px;"></span>`;
+    const zeile = i => {
+        const farben = mische(FS_FARBEN).slice(0, Math.min(einheit, 3 + (st >= 2 ? 1 : 0)));
+        const muster = [...Array(einheit)].map((_, j) => j < farben.length ? farben[j] : zufallsElement(farben));
+        const zeigen = [...muster, ...muster], weiter = [...muster, ...muster].slice(0, Math.max(4, einheit + 2));
+        return fx_karte(i, `<div style="display:flex; align-items:center; flex-wrap:wrap;">${zeigen.map(f => perle(f.c)).join("")}<span style="margin:0 4px; font-size:20px; color:#7c8a94;">…</span>${weiter.map(f => perle(null, true, f.n)).join("")}</div>`);
+    };
+    return { titel: "Perlenkette fortsetzen", zeile, html: `
+        ${ws_aufgabe(1, "Die Perlen kommen immer in derselben Reihenfolge. Finde das Muster und male die leeren Perlen richtig an. Du brauchst Buntstifte.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+function fz2S_ordnen(ctx){
+    const st = fs_st(ctx), n = [5, 6, 6, 7][st];
+    const zahlen = () => {
+        if (st === 0){ const s = new Set(); while (s.size < n) s.add(zufallsZahl(1, 20)); return [...s]; }
+        if (st === 1){ const z = [zufallsZahl(1, 9), zufallsZahl(1, 9)], s = new Set([z[0] * 10 + z[1], z[1] * 10 + z[0]]); while (s.size < n) s.add(zufallsZahl(10, 99)); return [...s]; }
+        if (st === 2){ const d = mische([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), s = new Set(); const p = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]; mische(p).forEach(q => s.size < n && s.add(d[q[0]] * 100 + d[q[1]] * 10 + d[q[2]])); while (s.size < n) s.add(zufallsZahl(100, 999)); return [...s]; }
+        const g = zufallsZahl(1, 8), s = new Set([g + .5, g + .45, g + .05, g + .54, g + .4, g + .504].map(x => Math.round(x * 1000) / 1000)); while (s.size < n) s.add(Math.round((g + Math.random()) * 100) / 100); return [...s].slice(0, n);
+    };
+    const f = x => String(x).replace(".", ",");
+    const zeile = i => { const z = mische(zahlen()); return fx_karte(i, `<div style="flex:1.2; display:flex; flex-wrap:wrap; gap:6px 16px; ${schrift(22)}">${z.map(f).join("&nbsp;&nbsp; ")}</div>${fx_boxen([...z].sort((a, b) => a - b).map(f))}`); };
+    return { titel: "Ordnen: vom Kleinsten zum Größten", zeile, html: `
+        ${ws_aufgabe(1, "Ordne die Zahlen der Größe nach. Fang mit der <b>kleinsten</b> an und schreibe sie in die Kästchen. Hake jede Zahl ab, die du schon benutzt hast.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Akustische Differenzierung ---------- */
+const EIN_VOKAL = { a: ["Ball", "Glas", "Kamm", "Dach", "Schal", "Gans", "Hand", "Bank", "Sack", "Rad"], e: ["Bett", "Zelt", "Stern", "Netz", "Fell", "Berg", "Pech", "Welt", "Nest"], i: ["Fisch", "Tisch", "Ring", "Kind", "Milch", "Schiff", "Zimt", "Wind"],
+    o: ["Topf", "Mond", "Korb", "Rock", "Frosch", "Brot", "Zoo", "Moos", "Dorf"], u: ["Hut", "Bus", "Hund", "Wurm", "Mund", "Turm", "Schuh", "Fuß", "Kuh"], "ä": ["Bär", "Kälte", "Bäcker"], "ö": ["Föhn", "Frösche", "Löffel"], "ü": ["Tür", "Glück", "Mütze"] };
+function fz2A_vokal(ctx){
+    const st = fs_st(ctx), V = st >= 2 ? ["a", "e", "i", "o", "u", "ä", "ö", "ü"] : ["a", "e", "i", "o", "u"];
+    const pool = V.flatMap(v => EIN_VOKAL[v].filter(w => st >= 2 || w.replace(/[^aeiouäöü]/gi, "").replace(/(.)\1/g, "$1").length === 1).map(w => [w, v]));
+    const ziehen = fx_ziehen(pool);
+    const zeile = i => { const [w, v] = ziehen();
+        return fx_karte(i, `${fx_ansage("Lehrkraft sagt", ws_esc(w))}<div style="display:flex; gap:10px; flex:1; justify-content:center;">${V.map(x => `<span style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;"><span style="${schrift(24)}">${x}</span>${kreuz(x === v)}</span>`).join("")}</div>`); };
+    return { titel: "Welchen Selbstlaut hörst du?", zeile, html: `
+        ${ws_aufgabe(1, `Die Lehrkraft sagt ein Wort. Welchen Selbstlaut hörst du darin${st >= 2 ? " – den ersten, wenn es mehrere sind" : ""}? Sprich das Wort langsam nach und kreuze an.`)}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const SILBENWOERTER = ["To-ma-te", "Ba-na-ne", "Me-lo-ne", "Ra-ke-te", "Ka-nin-chen", "Te-le-fon", "Ka-mel", "Pi-rat", "Ka-rot-te", "Son-ne", "Ta-sche", "Fens-ter", "Ha-se", "Ap-fel", "Blu-me", "Kat-ze",
+    "Bir-ne", "Wol-ke", "Gar-ten", "Re-gen-bo-gen", "Pa-ket", "Pa-pier", "Lö-we", "Mö-we", "Na-se", "Ro-se", "So-fa", "Li-mo", "Ku-chen", "Kis-sen", "Mon-tag", "Zi-tro-ne", "Do-se", "Ga-bel", "Be-sen", "Le-se-buch", "Scho-ko-la-de", "Ma-ri-en-kä-fer"];
+function fz2A_silbeDrin(ctx){
+    const st = fs_st(ctx);
+    const pool = SILBENWOERTER.filter(w => w.split("-").length <= [3, 4, 5, 5][st]);
+    const zeile = i => {
+        const w = zufallsElement(pool), sb = w.toLowerCase().split("-"), ja = Math.random() < .5;
+        let s;
+        if (ja) s = zufallsElement(sb);
+        else { for (let v = 0; v < 40; v++){ const t = zufallsElement(zufallsElement(SILBENWOERTER).toLowerCase().split("-")); if (!w.toLowerCase().replace(/-/g, "").includes(t)){ s = t; break; } } s = s || "pu"; }
+        return fx_karte(i, `${fx_ansage("Lehrkraft sagt", `Silbe: <b style="display:inline;">${ws_esc(s)}</b> – Wort: ${ws_esc(w.replace(/-/g, ""))}`)}<div style="flex:1; display:flex; gap:28px; justify-content:center; align-items:center; font-weight:700;">ja ${kreuz(ja)} nein ${kreuz(!ja)}</div>`);
+    };
+    return { titel: "Steckt die Silbe drin?", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft sagt zuerst eine Silbe, dann ein Wort. Hörst du die Silbe in dem Wort? Klatsche das Wort leise in Silben und kreuze ja oder nein an.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Akustisches Gedächtnis ---------- */
+const KINDER = [["Lena", "sie", "ihrer"], ["Paul", "er", "seiner"], ["Emma", "sie", "ihrer"], ["Ben", "er", "seiner"], ["Mia", "sie", "ihrer"], ["Jonas", "er", "seiner"], ["Lea", "sie", "ihrer"], ["Finn", "er", "seiner"], ["Hanna", "sie", "ihrer"], ["Tom", "er", "seiner"], ["Marie", "sie", "ihrer"], ["Max", "er", "seiner"]];
+const WOCHENTAG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const ORTE = [["zum Bäcker", ["Brötchen", "Brezeln", "Kekse"]], ["auf den Markt", ["Äpfel", "Birnen", "Möhren", "Tomaten"]], ["in den Supermarkt", ["Bananen", "Joghurts", "Eier"]], ["in die Bücherei", ["Bücher", "Hefte", "Comics"]], ["in den Bastelladen", ["Stifte", "Pinsel", "Kleber"]]];
+const BEGLEITER = ["Oma", "Tante", "Schwester", "Freundin", "Mutter"];
+const BEGLEITER_M = ["Opa", "Onkel", "Bruder", "Freund", "Vater"];
+const TIERE = ["eine schwarze Katze", "einen braunen Hund", "ein weißes Pferd", "einen kleinen Igel", "eine graue Taube", "ein rotes Eichhörnchen", "eine dicke Ente"];
+const ZAHLW = ["zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht"];
+function fz2H_geschichte(ctx){
+    const st = fs_st(ctx), fragen = [3, 4, 5, 6][st];
+    const zeile = i => {
+        const [n, er, sein] = zufallsElement(KINDER), tag = zufallsElement(WOCHENTAG), [ort, dinge] = zufallsElement(ORTE), ding = zufallsElement(dinge), z = zufallsElement(ZAHLW), tier = zufallsElement(TIERE);
+        const mitM = Math.random() < .5, beg = zufallsElement(mitM ? BEGLEITER_M : BEGLEITER), artikel = mitM ? (sein === "ihrer" ? "ihrem" : "seinem") : sein;
+        const uhr = zufallsZahl(2, 6), euro = zufallsZahl(3, 12);
+        const satz = [`Am ${tag} geht ${n} mit ${artikel} ${beg} ${ort}.`, `Dort kauft ${er} ${z} ${ding}.`, `Auf dem Heimweg sieht ${er} ${tier}.`];
+        if (st >= 1) satz.splice(1, 0, `Sie gehen um ${uhr} Uhr los.`);
+        if (st >= 2) satz.splice(satz.length - 1, 0, `Das kostet zusammen ${euro} Euro.`);
+        const F = [[`Wohin geht ${n}?`, ort], [`Wie viele ${ding} kauft ${er}?`, z], [`Welches Tier sieht ${er}?`, tier], [`Mit wem geht ${n} los?`, `mit ${artikel} ${beg}`], [`An welchem Tag ist das?`, tag]];
+        if (st >= 1) F.push([`Um wie viel Uhr gehen sie los?`, `um ${uhr} Uhr`]);
+        if (st >= 2) F.push([`Wie viel kostet der Einkauf?`, `${euro} Euro`]);
+        const auswahl = mische(F).slice(0, fragen);
+        return `<div class="fs-karte" style="align-items:stretch;"><div class="fs-reihe-nr">${i + 1}</div>${fx_ansage("Lehrkraft liest einmal vor", satz.join(" "))}<div style="flex:1; display:flex; flex-direction:column; gap:2px;">${auswahl.map(([f, a]) => `<div style="display:flex; gap:8px; align-items:flex-end; font-size:15px;"><span style="min-width:190px;">${ws_esc(f)}</span>${fx_linie(a, 15)}</div>`).join("")}</div></div>`;
+    };
+    return { titel: "Geschichte merken", zeile, html: `
+        ${ws_aufgabe(1, "Hör gut zu: Die Lehrkraft liest eine kurze Geschichte <b>einmal</b> vor. Danach liest du die Fragen und schreibst die Antworten auf.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const KAT = [["tier", "Tiere"], ["essen", "Sachen zum Essen"], ["fahrzeug", "Fahrzeuge"], ["kleidung", "Kleidungsstücke"], ["musik", "Instrumente"], ["schule", "Sachen für die Schule"]];
+function fz2H_kategorie(ctx){
+    const st = fs_st(ctx), n = [6, 8, 10, 12][st], treffer = [2, 3, 4, 5][st];
+    const zeile = i => {
+        const kats = KAT.filter(([t]) => mitTag(t).length >= 6), [tag, name] = zufallsElement(kats);
+        const ja = mische(mitTag(tag)).slice(0, treffer).map(nameVon);
+        const andere = mische(kats.filter(([t]) => t !== tag).flatMap(([t]) => mitTag(t))).map(nameVon).filter(w => !ja.includes(w) && !mitTag(tag).map(nameVon).includes(w));
+        const liste = mische(ja.concat([...new Set(andere)].slice(0, n - treffer)));
+        return `<div class="fs-karte">${fx_ansage("Lehrkraft liest vor", liste.join(" · "))}<div style="flex:1;"><div style="font-weight:700; margin-bottom:2px;">Nur ${ws_esc(name)}:</div>${fx_linie(liste.filter(w => ja.includes(w)).join(", "), 16)}</div></div>`;
+    };
+    return { titel: "Nur die … merken", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft liest eine Wortliste vor. Merk dir dabei nur die Wörter, die zu der Gruppe auf deiner Karte passen, und schreibe nur diese auf.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+function fz2H_sortiert(ctx){
+    const st = fs_st(ctx), k = [3, 4, 5, 6][st];
+    const zeile = i => {
+        const s = new Set(); while (s.size < k) s.add(st >= 2 ? zufallsZahl(10, 99) : zufallsZahl(1, 9));
+        const z = [...s];
+        return `<div class="fs-karte">${fx_ansage("Lehrkraft sagt", z.join(" – "))}${fx_boxen([...z].sort((a, b) => a - b))}</div>`;
+    };
+    return { titel: "Zahlen hören und ordnen", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft sagt Zahlen einmal vor. Merk sie dir im Kopf und schreibe sie <b>der Größe nach</b> auf – die kleinste zuerst. Erst schreiben, wenn sie fertig ist!")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Akustische Serialität ---------- */
+function fz2R_silbenRueck(ctx){
+    const st = fs_st(ctx), pool = SILBENWOERTER.filter(w => { const n = w.split("-").length; return n >= 2 && n <= [2, 3, 4, 5][st] + 0; });
+    const zeile = i => { const w = zufallsElement(pool), sb = w.split("-");
+        return `<div class="fs-karte">${fx_ansage("Lehrkraft sagt", sb.join(" – "))}${fx_boxen([...sb].reverse().map(s => s.toLowerCase()))}</div>`; };
+    return { titel: "Silben rückwärts", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft sagt ein Wort in Silben, zum Beispiel „Ba – na – ne“. Schreibe die Silben <b>rückwärts</b> in die Kästchen: „ne – na – ba“.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+function fz2R_silbenPuzzle(ctx){
+    const st = fs_st(ctx), pool = SILBENWOERTER.filter(w => { const n = w.split("-").length; return n >= [2, 3, 3, 4][st] && n <= [3, 3, 4, 5][st]; });
+    const zeile = i => { const w = zufallsElement(pool), sb = w.toLowerCase().split("-"); let m = mische(sb); for (let v = 0; v < 10 && m.join() === sb.join(); v++) m = mische(sb);
+        return `<div class="fs-karte">${fx_ansage("Lehrkraft sagt", m.join(" – "))}${fx_linie(w.replace(/-/g, ""), 22)}</div>`; };
+    return { titel: "Silben-Puzzle hören", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft sagt die Silben eines Wortes durcheinander, zum Beispiel „te – ma – to“. Welches Wort ist es? Setze die Silben im Kopf richtig zusammen und schreibe es auf.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const GEHEIM = ["Hut", "Tor", "Rad", "Mut", "Dose", "Rose", "Nase", "Hose", "Sofa", "Limo", "Oma", "Opa", "Ofen", "Igel", "Esel", "Gabel", "Tomate", "Nudel", "Kamel", "Rabe", "Lupe", "Tal", "Mond", "Zelt", "Ball", "Kino", "Wolke", "Hafen", "Pilot", "Roller"];
+function fz2R_geheimwort(ctx){
+    const st = fs_st(ctx);
+    const start = {}; bilder().map(nameVon).filter(w => !/^(Sch|Ch|St|Sp|Ph|Qu|Ei|Eu|Au|Äu|Y|C|J|V)/.test(w) && !FREMD2.test(w)).forEach(w => { const a = w[0].toLowerCase(); (start[a] = start[a] || []).push(w); });
+    const moeglich = GEHEIM.filter(g => [...g.toLowerCase()].every(z => start[z]) && g.length <= [3, 4, 5, 6][st] && g.length >= (st >= 2 ? 4 : 3));
+    const ziehen = fx_ziehen(moeglich.length ? moeglich : ["Hut"]);
+    const zeile = i => { const g = ziehen(), woerter = [...g.toLowerCase()].map(z => zufallsElement(start[z] || ["?"]));
+        return `<div class="fs-karte">${fx_ansage("Lehrkraft sagt", woerter.join(" – "))}<div style="flex:1; display:flex; align-items:center; gap:12px;">${fx_boxen([...g.toLowerCase()])}<span style="font-weight:700;">=</span>${fx_linie(g, 20)}</div></div>`; };
+    return { titel: "Geheimwort aus Anlauten", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft sagt mehrere Wörter. Schreibe von jedem Wort nur den <b>ersten Laut</b> in ein Kästchen – in der gehörten Reihenfolge. Zusammen ergeben sie ein Geheimwort!")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+function fz2R_stelle(ctx){
+    const st = fs_st(ctx), k = [4, 5, 6, 7][st], fragen = st >= 2 ? 2 : 1, ORD = ["erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebte"];
+    const zeile = i => { const w = mische(bilder()).slice(0, k).map(nameVon), pos = mische([...Array(k).keys()]).slice(0, fragen);
+        return `<div class="fs-karte" style="align-items:stretch;">${fx_ansage("Lehrkraft liest vor", w.join(" – ") + "<br><i>dann die Frage stellen</i>")}<div style="flex:1; display:flex; flex-direction:column; gap:2px;">${pos.map(p => `<div style="display:flex; gap:8px; align-items:flex-end;"><span style="min-width:170px; font-size:15px;">Das ${ORD[p]} Wort war:</span>${fx_linie(w[p], 17)}</div>`).join("")}</div></div>`; };
+    return { titel: "Das wievielte Wort?", zeile, html: `
+        ${ws_aufgabe(1, "Die Lehrkraft liest Wörter vor. Merk dir die Reihenfolge! Danach fragt sie zum Beispiel: „Welches Wort war das dritte?“ Schreibe es auf. Tipp: Zähle beim Zuhören leise an den Fingern mit.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Körperschema ---------- */
+const OBEN_UNTEN_GS = ["Haare", "Auge", "Nase", "Mund", "Hals", "Bauch", "Knie", "Fuß"];
+const OBEN_UNTEN_GROSS = ["Haare", "Stirn", "Augenbraue", "Auge", "Nase", "Mund", "Kinn", "Hals", "Schlüsselbein", "Brust", "Bauchnabel", "Hüfte", "Oberschenkel", "Knie", "Schienbein", "Knöchel", "Ferse"];
+function fz2K_ordnen(ctx){
+    const st = fs_st(ctx), quelle = st >= 1 ? OBEN_UNTEN_GROSS : OBEN_UNTEN_GS, k = [4, 5, 6, 7][st];
+    const zeile = i => { const idx = mische([...quelle.keys()]).slice(0, k).sort((a, b) => a - b), zeigen = mische(idx);
+        return fx_karte(i, `<div style="flex:1; display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:center;">${zeigen.map(j => `<span style="display:inline-flex; align-items:center; gap:6px;">${BOX(L(idx.indexOf(j) + 1, "font-size:15px;"), 30)}<span style="${schrift(19)}">${ws_esc(quelle[j])}</span></span>`).join("")}</div>`); };
+    return { titel: "Von Kopf bis Fuß", zeile, html: `
+        ${ws_aufgabe(1, "Stell dich gerade hin. Welcher Körperteil ist am weitesten <b>oben</b>? Nummeriere von oben (1) nach unten. Du darfst an dir nachfühlen.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const WIEVIELE = [["Wie viele Finger hast du an einer Hand?", 5], ["Wie viele Zehen hast du insgesamt?", 10], ["Wie viele Ohren hast du?", 2], ["Wie viele Ellenbogen hast du?", 2], ["Wie viele Knie hast du?", 2],
+    ["Wie viele Daumen hast du?", 2], ["Wie viele Nasenlöcher hast du?", 2], ["Wie viele Fingernägel hast du insgesamt?", 10], ["Wie viele Glieder hat dein Zeigefinger? (Fühl die Knicke!)", 3], ["Wie viele Glieder hat dein Daumen?", 2],
+    ["Wie viele Augenbrauen hast du?", 2], ["Wie viele Finger hast du an beiden Händen zusammen?", 10], ["Wie viele Handgelenke hast du?", 2], ["Wie viele Fersen hast du?", 2], ["Wie viele Zehen hast du an einem Fuß?", 5],
+    ["Wie viele Arme und Beine hast du zusammen?", 4], ["Wie viele Augen, Ohren und Nasen hast du zusammen?", 5], ["Wie viele Knöchel hast du an den Füßen? (innen und außen)", 4], ["Wie viele Finger und Zehen hast du zusammen?", 20], ["Wie viele Schultern hast du?", 2]];
+function fz2K_wieviele(ctx){
+    // ab Klasse 5 nur die kniffligen Fragen (Glieder, Knöchel, Summen) – nichts Kindliches
+    const ziehen = fx_ziehen(fs_st(ctx) >= 1 ? WIEVIELE.filter(([f]) => /Glieder|Knöchel|zusammen|insgesamt|Fersen|Handgelenke/.test(f)) : WIEVIELE);
+    const zeile = i => { const [f, a] = ziehen(); return fx_karte(i, `<span style="flex:1; font-size:18px;">${ws_esc(f)}</span>${BOX(L(a, "font-size:18px;"), 44)}`); };
+    return { titel: "Wie viele hast du?", zeile, html: `
+        ${ws_aufgabe(1, "Zähle an deinem eigenen Körper nach – nicht raten! Schreibe die Zahl ins Kästchen.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const KTEIL = [["Stirn", 0], ["Kinn", 0], ["Wange", 0], ["Ohr", 0], ["Augenbraue", 0], ["Lippe", 0], ["Bauch", 1], ["Rücken", 1], ["Brust", 1], ["Bauchnabel", 1], ["Hüfte", 1], ["Po", 1],
+    ["Ellenbogen", 2], ["Handgelenk", 2], ["Daumen", 2], ["Oberarm", 2], ["Unterarm", 2], ["Handfläche", 2], ["Knie", 3], ["Ferse", 3], ["Wade", 3], ["Oberschenkel", 3], ["Knöchel", 3], ["Zeh", 3], ["Schienbein", 3], ["Fußsohle", 3]];
+function fz2K_sortieren(ctx){
+    const ziehen = fx_ziehen(KTEIL);
+    const zeile = () => { const [w, z] = ziehen(); return `<tr><td style="${schrift(20)}">${ws_esc(w)}</td>${[0, 1, 2, 3].map(k => `<td>${kreuz(k === z)}</td>`).join("")}</tr>`; };
+    return { titel: "Wo sitzt der Körperteil?", zeile, html: `
+        ${ws_aufgabe(1, "Gehört der Körperteil zum Kopf, zum Rumpf, zum Arm oder zum Bein? Fühl an dir nach und kreuze an.")}
+        <table class="fs-vergleich"><thead><tr><th>Körperteil</th><th>Kopf</th><th>Rumpf</th><th>Arm</th><th>Bein</th></tr></thead><tbody class="fs-fuell"></tbody></table>` };
+}
+
+/* ---------- Raumorientierung ---------- */
+function fz2Ra_ankommen(ctx){
+    const st = fs_st(ctx), N = 4, schritte = [1, 2, 3, 3][st], fragen = [2, 2, 2, 3][st];
+    const R = [[1, 0, "nach rechts"], [-1, 0, "nach links"], [0, -1, "nach oben"], [0, 1, "nach unten"]];
+    const zeile = i => {
+        const b = mische(bilder()).slice(0, N * N);
+        const aufg = [...Array(fragen)].map(() => {
+            let x = zufallsZahl(0, 3), y = zufallsZahl(0, 3); const start = b[y * N + x], t = [];
+            for (let s = 0; s < schritte; s++) for (let v = 0; v < 30; v++){ const [dx, dy, w] = zufallsElement(R), n = zufallsZahl(1, 2), nx = x + dx * n, ny = y + dy * n; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; x = nx; y = ny; t.push(`${n} ${w}`); break; }
+            return { t: `Start: ${nameVon(start)}. Geh ${t.join(", dann ")}.`, a: nameVon(b[y * N + x]) };
+        });
+        const gitter = `<div style="display:grid; grid-template-columns:repeat(${N}, 40px); gap:3px; border:2px solid #b3c69a; border-radius:8px; padding:4px; flex:none;">${b.map(k => bildImg(k, 38)).join("")}</div>`;
+        return `<div class="fs-karte" style="align-items:center;">${gitter}<div style="flex:1; display:flex; flex-direction:column; gap:6px;">${aufg.map(a => `<div><div style="font-size:15px;">${ws_esc(a.t)}</div><div style="display:flex; gap:8px; align-items:flex-end;"><span style="font-weight:700;">Ziel:</span>${fx_linie(a.a, 16)}</div></div>`).join("")}</div></div>`;
+    };
+    return { titel: "Wo kommst du an?", zeile, html: `
+        ${ws_aufgabe(1, "Setze deinen Finger auf das Start-Bild und geh die Schritte im Gitter. Ein Schritt ist ein Bild weiter. Bei welchem Bild kommst du an? Schreibe es auf.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const HAND = (() => {
+    const teile = `<rect x="17" y="42" width="42" height="48" rx="15"/><rect x="18" y="14" width="10" height="42" rx="5"/><rect x="29" y="7" width="10" height="46" rx="5"/><rect x="40" y="11" width="10" height="42" rx="5"/><rect x="51" y="23" width="9" height="32" rx="4.5"/><rect x="6" y="44" width="11" height="32" rx="5.5" transform="rotate(-32 12 76)"/>`;
+    const naegel = [[23, 20], [34, 13], [45, 17], [55.5, 29]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="4" fill="#fff" stroke="#b98" stroke-width="1.4"/>`).join("") + `<ellipse cx="11.5" cy="50" rx="3" ry="4" fill="#fff" stroke="#b98" stroke-width="1.4" transform="rotate(-32 12 76)"/>`;
+    return `<g stroke="#2d3530" stroke-width="5" stroke-linejoin="round">${teile}</g><g fill="#F6E3D3">${teile}</g>${naegel}`;
+})();
+function fz2Ra_hand(ctx){
+    const st = fs_st(ctx), n = [4, 5, 6, 6][st], DREH = st === 0 ? [0] : st === 1 ? [0, 90, 270] : [0, 90, 180, 270];
+    const zeile = i => {
+        const haende = [...Array(n)].map(() => ({ rechts: Math.random() < .5, dreh: zufallsElement(DREH) }));
+        return fx_karte(i, `<div style="flex:1; display:flex; gap:12px; justify-content:space-around;">${haende.map(h => `<span style="display:inline-flex; flex-direction:column; align-items:center; gap:4px;"><svg width="66" height="80" viewBox="0 0 72 100" style="transform:rotate(${h.dreh}deg)${h.rechts ? "" : " scaleX(-1)"};">${HAND}</svg><span style="font-size:13px;">L ${kreuz(!h.rechts)} R ${kreuz(h.rechts)}</span></span>`).join("")}</div>`);
+    };
+    return { titel: "Linke oder rechte Hand?", zeile, html: `
+        ${ws_aufgabe(1, `Du siehst Hände von oben, also den Handrücken mit den Fingernägeln. Ist es eine linke (L) oder eine rechte (R) Hand? Leg deine Hände zum Vergleich auf den Tisch${st >= 1 ? " – manche Hände sind gedreht" : ""}.`)}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+const SPIEGELW = ["Hund", "Sonne", "Blume", "Fenster", "Garten", "Tasche", "Brot", "Lampe", "Kerze", "Wolke", "Regen", "Schule", "Pferd", "Mantel", "Zebra", "Tafel", "Ampel", "Insel", "Kiste", "Nebel"];
+const SPIEGELW_GROSS = ["Bahnhof", "Fahrrad", "Bleistift", "Turnhalle", "Kühlschrank", "Wochenende", "Schlüssel", "Geburtstag", "Taschenlampe", "Mittagspause", "Gewitter", "Rucksack", "Pausenhof"];
+function fz2Ra_spiegelschrift(ctx){
+    const st = fs_st(ctx), pool = st >= 2 ? SPIEGELW.concat(SPIEGELW_GROSS) : SPIEGELW, ziehen = fx_ziehen(pool);
+    const zeile = i => { const w = ziehen(), kopf = st >= 3 && Math.random() < .4;
+        return fx_karte(i, `<span style="${schrift(28, `display:inline-block; min-width:220px; transform:${kopf ? "scaleY(-1)" : "scaleX(-1)"};`)}">${ws_esc(w)}</span>${fx_linie(w, 22)}`); };
+    return { titel: "Spiegelschrift lesen", zeile, html: `
+        ${ws_aufgabe(1, `Diese Wörter stehen in Spiegelschrift${st >= 3 ? " – manche stehen sogar auf dem Kopf" : ""}. Entschlüssle sie Buchstabe für Buchstabe und schreibe sie richtig auf die Linie. Ein kleiner Spiegel hilft beim Nachprüfen.`)}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
 /* ---------- Anmelden: wird im Hauptskript an FS_SERIEN angehängt ---------- */
 window.FX_MEHR = {
-    optdiff: [["Fantasiewörter", "Fantasiewörter vergleichen", fyO_fantasie], ["Gleiche Form", "Die gleiche Form finden", fyO_gleicheForm], ["Ziffern-Suchbild", "Ziffern-Suchbild", fyO_zahlenSuch], ["Kennzeichen", "Autokennzeichen vergleichen", fyO_kennzeichen]],
-    optged: [["Bilder merken", "Bilder merken", fyG_bilder], ["Farbenfolge", "Farbenfolge merken", fyG_farben], ["Pfeile merken", "Pfeile merken", fyG_pfeile], ["Kennzeichen merken", "Kennzeichen merken", fyG_kennzeichen]],
-    optser: [["Zahlen-Lücken", "Zahlenreihen mit Lücken", fyS_zahlenLuecken], ["Tage & Monate", "Tage und Monate ordnen", fyS_kalender], ["Nachbarn", "Nachbarn finden", fyS_nachbarn], ["Abschreiben", "Zeichen genau abschreiben", fyS_abschreiben]],
-    akdiff: [["Echt/erfunden", "Echtes Wort oder erfunden?", fyA_echt], ["Weich/hart", "Weich oder hart? (d/t · b/p · g/k)", fyA_hartWeich], ["Länger?", "Welches Wort ist länger?", fyA_laenger], ["Starke Silbe", "Welche Silbe klingt stark?", fyA_betont]],
-    akged: [["Wortpaare", "Wortpaare merken", fyH_paare], ["Telefonnummern", "Telefonnummern merken", fyH_telefon], ["Hören & malen", "Hören und malen", fyH_anweisung]],
-    akser: [["Silbenketten", "Silbenketten", fyR_silbenkette], ["Bilder-Reihenfolge", "In welcher Reihenfolge?", fyR_bildfolge], ["Lautsynthese", "Laute zum Wort verbinden", fyR_lautsynthese]],
-    koerper: [["Körper-Rätsel", "Körper-Rätsel", fyK_raetsel], ["Kleidung", "Was trägt man wo?", fyK_kleidung], ["Figur ergänzen", "Was fehlt der Figur?", fyK_figur]],
-    raum: [["Gitter-Diktat", "Gitter-Diktat", fyRa_gitterdiktat], ["b/d/p/q-Lage", "Wohin zeigt der Bauch?", fyRa_lage], ["Lagewörter", "Stimmt das? Lagewörter", fyRa_lagesaetze]],
+    optdiff: [["Fantasiewörter", "Fantasiewörter vergleichen", fyO_fantasie], ["Gleiche Form", "Die gleiche Form finden", fyO_gleicheForm], ["Ziffern-Suchbild", "Ziffern-Suchbild", fyO_zahlenSuch], ["Kennzeichen", "Autokennzeichen vergleichen", fyO_kennzeichen], ["Schatten", "Welcher Schatten passt?", fz2O_schatten], ["Gleiches Wort", "Das gleiche Wort finden", fz2O_wortGleich]],
+    optged: [["Bilder merken", "Bilder merken", fyG_bilder], ["Farbenfolge", "Farbenfolge merken", fyG_farben], ["Pfeile merken", "Pfeile merken", fyG_pfeile], ["Kennzeichen merken", "Kennzeichen merken", fyG_kennzeichen], ["Punkte-Raster", "Punkte-Raster merken", fz2G_raster], ["Wortbild", "Wortbild merken", fz2G_wortbild]],
+    optser: [["Zahlen-Lücken", "Zahlenreihen mit Lücken", fyS_zahlenLuecken], ["Tage & Monate", "Tage und Monate ordnen", fyS_kalender], ["Nachbarn", "Nachbarn finden", fyS_nachbarn], ["Abschreiben", "Zeichen genau abschreiben", fyS_abschreiben], ["Perlenkette", "Perlenkette fortsetzen", fz2S_perlen], ["Ordnen", "Ordnen: vom Kleinsten zum Größten", fz2S_ordnen]],
+    akdiff: [["Echt/erfunden", "Echtes Wort oder erfunden?", fyA_echt], ["Weich/hart", "Weich oder hart? (d/t · b/p · g/k)", fyA_hartWeich], ["Länger?", "Welches Wort ist länger?", fyA_laenger], ["Starke Silbe", "Welche Silbe klingt stark?", fyA_betont], ["Selbstlaut", "Welchen Selbstlaut hörst du?", fz2A_vokal], ["Silbe drin?", "Steckt die Silbe drin?", fz2A_silbeDrin]],
+    akged: [["Wortpaare", "Wortpaare merken", fyH_paare], ["Telefonnummern", "Telefonnummern merken", fyH_telefon], ["Hören & malen", "Hören und malen", fyH_anweisung], ["Geschichte", "Geschichte merken", fz2H_geschichte], ["Nur die …", "Nur die … merken (Gruppe)", fz2H_kategorie], ["Zahlen ordnen", "Zahlen hören und ordnen", fz2H_sortiert]],
+    akser: [["Silbenketten", "Silbenketten", fyR_silbenkette], ["Bilder-Reihenfolge", "In welcher Reihenfolge?", fyR_bildfolge], ["Lautsynthese", "Laute zum Wort verbinden", fyR_lautsynthese], ["Silben rückwärts", "Silben rückwärts", fz2R_silbenRueck], ["Silben-Puzzle", "Silben-Puzzle hören", fz2R_silbenPuzzle], ["Geheimwort", "Geheimwort aus Anlauten", fz2R_geheimwort], ["Das wievielte?", "Das wievielte Wort?", fz2R_stelle]],
+    koerper: [["Körper-Rätsel", "Körper-Rätsel", fyK_raetsel], ["Kleidung", "Was trägt man wo?", fyK_kleidung], ["Figur ergänzen", "Was fehlt der Figur?", fyK_figur], ["Kopf bis Fuß", "Von Kopf bis Fuß", fz2K_ordnen], ["Wie viele?", "Wie viele hast du?", fz2K_wieviele], ["Kopf/Rumpf/Arm/Bein", "Wo sitzt der Körperteil?", fz2K_sortieren]],
+    raum: [["Gitter-Diktat", "Gitter-Diktat", fyRa_gitterdiktat], ["b/d/p/q-Lage", "Wohin zeigt der Bauch?", fyRa_lage], ["Lagewörter", "Stimmt das? Lagewörter", fyRa_lagesaetze], ["Wo kommst du an?", "Wo kommst du an?", fz2Ra_ankommen], ["Linke/rechte Hand", "Linke oder rechte Hand?", fz2Ra_hand], ["Spiegelschrift", "Spiegelschrift lesen", fz2Ra_spiegelschrift]],
 };
 })();
