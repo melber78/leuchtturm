@@ -1145,7 +1145,7 @@ function zusammenfassungBlatt(e, stufe){
         ${d.woerter.length ? `<div class="zus-woerter">${d.woerter.map(w => `<div><span>${w[0]}</span><b>${esc(w[1])}</b><span class="de">${esc(w[2])}</span></div>`).join("")}</div>` : ""}
         ${d.punkte.length ? titel("Das habe ich heute gelernt", "📌") + `<ul class="zus-punkte">${d.punkte.map(p => `<li>${lin(p)}</li>`).join("")}</ul>` : ""}
         ${wz && wz.w && wz.w.length ? titel("Meine Werkzeuge", "🧰") + `<div class="zus-wz">${wz.w.map(w => `<div class="zus-wz-k"><span class="sym">${w[0]}</span><div><b>${esc(w[1])}</b><span>${inline(w[2])}</span></div><span class="hak" title="ausprobiert"></span></div>`).join("")}</div><div class="zus-wz-hinweis">✔ Hake ab, welches Werkzeug du schon ausprobiert hast.</div>` : ""}
-        ${wz && wz.satz ? `<div class="zus-satz"><b>💬 Mein Satz:</b> <span>${inline(wz.satz)}</span></div>` : ""}
+        ${wz && wz.satz ? `<div class="zus-satz"><b>${window.BEREICH && window.BEREICH.key === "lernangebot" ? "💡 So geht's:" : "💬 Mein Satz:"}</b> <span>${inline(wz.satz)}</span></div>` : ""}
         <div class="zus-auftrag"><b>🎯 Das probiere ich diese Woche aus:</b> ${wz && wz.auftrag ? `<span>${inline(wz.auftrag)}</span>` : '<span class="ln" style="flex:1;min-width:60mm"></span>'}
             <div class="zus-tage">${["Mo","Di","Mi","Do","Fr"].map(t => `<span><i></i>${t}</span>`).join("")}<em>geschafft?</em></div></div>
         <div class="zus-feld"><b>✏️ Das merke ich mir – schreibe oder male:</b><div class="linien"></div></div>
