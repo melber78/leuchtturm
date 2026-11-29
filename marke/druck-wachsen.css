@@ -8,7 +8,7 @@
 @font-face{ font-family:"Nunito LT"; font-weight:700; src:url("../schriften/nunito-700.woff2") format("woff2"); }
 @font-face{ font-family:"Nunito LT"; font-weight:800; src:url("../schriften/nunito-800.woff2") format("woff2"); }
 .blatt{ --ink:#2d3530; --moos:#557428; --salbei:#b3c69a; --salbeih:#edf2e3; --holz:#8a6a4b; --creme:#f8f4ec; color:var(--ink) !important; }
-/* Kopf: Logo · Titel · Bereich */
+/* Kopf: Titel · Bereich */
 .blatt .blatt-kopf, .blatt .b-kopf{ align-items:center !important; gap:4mm !important; border-bottom:.4mm solid var(--salbei) !important; padding-bottom:2.2mm !important; }
 /* kein Logo auf den Blättern der Kinder */
 .blatt .blatt-titel, .blatt .b-titel{ flex:1 1 auto; font-family:"Fraunces", Georgia, serif !important; font-weight:600 !important; color:var(--moos) !important; letter-spacing:-.012em; }

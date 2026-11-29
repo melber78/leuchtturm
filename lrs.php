@@ -1254,7 +1254,7 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 /* Kopf: Keimling + Reihe/Blatt + Samenpunkte, rechts Name */
 .ws-kopf, .fs-reif .ws-kopf{ align-items:center; font-size:13px; padding:0 0 2px; border:none; font-family:var(--klein); }
 .ws-pille, .fs-reif .ws-pille{ display:inline-flex !important; align-items:center; gap:7px; background:none !important; color:var(--holz) !important; padding:0 !important; border-radius:0 !important; font:700 11.5px var(--klein) !important; letter-spacing:.13em; text-transform:uppercase; }
-.ws-pille::before{ content:""; width:66px; height:36px; flex:none; background:url("marke/mewe-leuchtturm.svg") left center/contain no-repeat; margin-right:4px; }
+.ws-pille::before{ content:none; }   /* kein Logo auf den Arbeitsblättern */
 .ws-pille{ white-space:nowrap; min-width:0; overflow:hidden; }
 .ws-kopf{ gap:14px; }
 .ws-saat{ display:inline-flex; gap:5px; margin-left:4px; flex:none; }
@@ -2154,6 +2154,7 @@ function ws_schriftSetzen(w){
 <script src="bilder.js"></script>
 <script src="buchstaben-wege.js"></script>
 <script src="lrs-buchstabenkurs.js"></script>
+<script src="lrs-funktion-mehr.js"></script>
 <script>
 
 function zufallsZahl(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -9723,6 +9724,9 @@ const FS_SERIEN = {
         { nr: "9", kurz: "Weg aufschreiben", name: "Weg aufschreiben", bau: fxRO_wegAblesen },
     ]},
 };
+// zusätzliche Blattarten fürs Funktionstraining (lrs-funktion-mehr.js) – Nummern laufen weiter
+Object.entries(window.FX_MEHR || {}).forEach(([k, liste]) => { const S = FS_SERIEN[k]; if (!S || !Array.isArray(S.blaetter)) return;
+    liste.forEach(([kurz, name, bau]) => { const nr = String(S.blaetter.reduce((m, b) => Math.max(m, parseInt(b.nr, 10) || 0), 0) + 1); S.blaetter.push({ nr, kurz, name, bau }); }); });
 
 
 ["optdiff", "optged", "optser", "akdiff", "akged", "akser", "koerper", "raum"].forEach(k => FS_SERIEN[k].blaetter.forEach(b => { const bau = b.bau; b.bau = ctx => bau(fx_breit(ctx)); }));
