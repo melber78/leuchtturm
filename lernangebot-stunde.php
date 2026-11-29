@@ -161,14 +161,14 @@ let S = null;   // laufende Stunde
 
 function kopf(unter){
     return `<div class="kopf"><h1>Übungsstunde Deutsch<small>${esc(unter)}</small></h1>
-        ${S ? `<button class="mini${S.auto ? " an" : ""}" id="auto" title="Aufgaben automatisch vorlesen"><i class="fa-solid fa-volume-high"></i><span>vorlesen</span></button>` : ""}
+        ${S ? `<button class="mini${S.auto ? " an" : ""}" id="auto" title="Aufgaben automatisch vorlesen – an/aus"><i class="fa-solid ${S.auto ? "fa-volume-high" : "fa-volume-xmark"}"></i><span>${S.auto ? "vorlesen an" : "vorlesen aus"}</span></button>` : ""}
         <button class="mini" id="vollbild" title="Vollbild"><i class="fa-solid fa-expand"></i><span>Vollbild</span></button>
         ${S ? `<button class="mini" id="ende" title="Stunde beenden"><i class="fa-solid fa-xmark"></i><span>Beenden</span></button>`
             : `<a class="mini nur-normal" href="sozial-stunden.php?bereich=lernangebot"><i class="fa-solid fa-arrow-left"></i><span>Lernangebot</span></a>`}</div>`;
 }
 function kopfAktiv(){
     const v = document.getElementById("vollbild"); if (v) v.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
-    const a = document.getElementById("auto"); if (a) a.onclick = () => { S.auto = !S.auto; a.classList.toggle("an", S.auto); };
+    const a = document.getElementById("auto"); if (a) a.onclick = () => { S.auto = !S.auto; merke("lt-la-auto", S.auto); a.classList.toggle("an", S.auto); a.querySelector("span").textContent = S.auto ? "vorlesen an" : "vorlesen aus"; if (!S.auto) { try { speechSynthesis.cancel(); } catch (x) {} } };
     const e = document.getElementById("ende"); if (e) e.onclick = () => { if (confirm("Stunde beenden?")) { S = null; zeigeStart(); } };
 }
 function zeigeStart(){
@@ -211,7 +211,7 @@ function starten(){
     ["leicht", "mittel", "knifflig"].forEach((n, r) => { if (P.r[r]) phasen.push({ art: "runde", name: "Runde " + (r + 1), sym: ["🟢", "🟡", "🔴"][r], stufe: n, aufgaben: je(k => liste(thema(k), P.r[r], r + 1)) }); });
     phasen.push({ art: "duell", name: "Ella-Duell", sym: "⚡", aufgaben: je(k => liste(thema(k), P.duell, i => 1 + (i % 3))) });
     phasen.push({ art: "ende", name: "Abschluss", sym: "⭐", aufgaben: [] });
-    S = { ks, themen: je(thema), phasen, p: 0, j: -1, punkte: { klasse: 0, ella: 0 }, auto: ks.includes("1"), daumen: {} };
+    S = { ks, themen: je(thema), phasen, p: 0, j: -1, punkte: { klasse: 0, ella: 0 }, auto: lade("lt-la-auto", false), daumen: {} };
     ks.forEach(k => merke("lt-la-zuletzt-" + k, wahl.themen[k]));
     zeige();
 }
