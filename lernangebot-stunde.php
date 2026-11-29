@@ -241,12 +241,13 @@ function zeigeStart(){
 }
 
 /* ---------- Stunde zusammenstellen ---------- */
-function liste(thema, n, stufe){
-    const out = [], schon = new Set();
+// schon: gemeinsames Set für die ganze Stunde – kein Wort kommt zweimal dran
+function liste(thema, n, stufe, schon){
+    const out = []; schon = schon || new Set();
     for (let v = 0; out.length < n && v < n * 12; v++) {
         const st = typeof stufe === "function" ? stufe(out.length) : stufe;
-        const a = thema.aufgabe(st); const k = a.f + "|" + a.opts.join("|");
-        if (schon.has(k) && v < n * 8) continue; schon.add(k); out.push(a);
+        const a = thema.aufgabe(st); const k = a.wort ? thema.id + "|" + a.wort : a.f + "|" + a.opts.join("|");
+        if (schon.has(k) && v < n * 10) continue; schon.add(k); out.push(a);
     }
     return out;
 }
@@ -255,12 +256,13 @@ function starten(){
     const thema = k => T.find(t => t.id === wahl.themen[k]);
     const vorher = k => { const id = lade("lt-la-zuletzt-" + k, null); return T.find(t => t.id === id && id !== wahl.themen[k]); };
     const je = (fn) => ks.map(k => fn(k));
+    const SCHON = {}; ks.forEach(k => SCHON[k] = new Set());
     const phasen = [];
     const wdhThemen = je(k => vorher(k) || thema(k));
-    phasen.push({ art: "wdh", name: "Wiederholen", sym: "🔁", aufgaben: je(k => liste(wdhThemen[ks.indexOf(k)], P.wdh, i => i < 2 ? 1 : 2)), titel: wdhThemen });
-    phasen.push({ art: "erkl", name: "Verstehen", sym: "🦉", aufgaben: je(k => liste(thema(k), P.bsp, 1)) });
-    ["leicht", "mittel", "knifflig"].forEach((n, r) => { if (P.r[r]) phasen.push({ art: "runde", name: "Runde " + (r + 1), sym: ["🟢", "🟡", "🔴"][r], stufe: n, aufgaben: je(k => liste(thema(k), P.r[r], r + 1)) }); });
-    phasen.push({ art: "duell", name: "Ella-Duell", sym: "⚡", aufgaben: je(k => liste(thema(k), P.duell, i => 1 + (i % 3))) });
+    phasen.push({ art: "wdh", name: "Wiederholen", sym: "🔁", aufgaben: je(k => liste(wdhThemen[ks.indexOf(k)], P.wdh, i => i < 2 ? 1 : 2, SCHON[k])), titel: wdhThemen });
+    phasen.push({ art: "erkl", name: "Verstehen", sym: "🦉", aufgaben: je(k => liste(thema(k), P.bsp, 1, SCHON[k])) });
+    ["leicht", "mittel", "knifflig"].forEach((n, r) => { if (P.r[r]) phasen.push({ art: "runde", name: "Runde " + (r + 1), sym: ["🟢", "🟡", "🔴"][r], stufe: n, aufgaben: je(k => liste(thema(k), P.r[r], r + 1, SCHON[k])) }); });
+    phasen.push({ art: "duell", name: "Ella-Duell", sym: "⚡", aufgaben: je(k => liste(thema(k), P.duell, i => 1 + (i % 3), SCHON[k])) });
     phasen.push({ art: "ende", name: "Abschluss", sym: "⭐", aufgaben: [] });
     S = { ks, themen: je(thema), phasen, p: 0, j: -1, punkte: { klasse: 0, ella: 0 }, auto: lade("lt-la-auto", false), daumen: {} };
     ks.forEach(k => merke("lt-la-zuletzt-" + k, wahl.themen[k]));

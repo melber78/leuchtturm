@@ -18,45 +18,51 @@ function wahl(f, richtig, falsch, extra){
     const opts = misch([richtig, ...falsch.filter(x => x !== richtig)]);
     return Object.assign({ f, opts, r: opts.indexOf(richtig) }, extra || {});
 }
-const BILD = { Affe: "🐒", Ball: "⚽", Banane: "🍌", Ente: "🦆", Fisch: "🐟", Gabel: "🍴", Hund: "🐶", Igel: "🦔", Katze: "🐱", Löwe: "🦁", Maus: "🐭", Nase: "👃",
-    Pilz: "🍄", Rose: "🌹", Sonne: "☀️", Tomate: "🍅", Uhr: "⌚", Wal: "🐳", Zebra: "🦓", Mond: "🌙", Tasse: "☕", Buch: "📖", Kuh: "🐮", Lampe: "💡", Rakete: "🚀",
-    Hase: "🐰", Dino: "🦕", Nuss: "🌰", Pferd: "🐴", Apfel: "🍎", Haus: "🏠", Hose: "👖", Mund: "👄", Hand: "✋", Eis: "🍦", Ei: "🥚", Bus: "🚌", Kuchen: "🍰",
+const BILD = { Affe: "🐒", Ball: "⚽", Banane: "🍌", Ente: "🦆", Fisch: "🐟", Hund: "🐶", Igel: "🦔", Katze: "🐱", Löwe: "🦁", Maus: "🐭", Nase: "👃",
+    Pilz: "🍄", Rose: "🌹", Sonne: "☀️", Tomate: "🍅", Uhr: "⌚", Wal: "🐳", Zebra: "🦓", Mond: "🌙", Tasse: "☕", Buch: "📖", Kuh: "🐮", Rakete: "🚀",
+    Hase: "🐰", Dino: "🦕", Pferd: "🐴", Apfel: "🍎", Haus: "🏠", Hose: "👖", Mund: "👄", Hand: "✋", Eis: "🍦", Ei: "🥚", Bus: "🚌", Kuchen: "🍰",
     Mais: "🌽", Elefant: "🐘", Schmetterling: "🦋", Marienkäfer: "🐞", Krokodil: "🐊", Ananas: "🍍", Kaninchen: "🐇", Schildkröte: "🐢", Erdbeere: "🍓", Giraffe: "🦒",
     Hubschrauber: "🚁", Regenschirm: "☂️", Schneemann: "⛄", Auto: "🚗", Zitrone: "🍋", Kartoffel: "🥔", Käse: "🧀", Stern: "⭐", Baum: "🌳", Herz: "❤️", Kerze: "🕯️",
-    Brot: "🍞", Glocke: "🔔", Hut: "👒", Schuh: "👟", Socke: "🧦", Fuß: "🦶", Ohr: "👂", Topf: "🍲", Tisch: "🪑", Schaf: "🐑", Frosch: "🐸", Biene: "🐝", Schnecke: "🐌",
-    Kamm: "🪮", Zug: "🚂", Tanne: "🌲", Schiff: "🚢", Bett: "🛏️", Brille: "👓", Suppe: "🥣", Löffel: "🥄", Puppe: "🪆", Koffer: "🧳", Teller: "🍽️" };
+    Brot: "🍞", Glocke: "🔔", Hut: "👒", Schuh: "👟", Socke: "🧦", Fuß: "🦶", Ohr: "👂", Schaf: "🐑", Frosch: "🐸", Biene: "🐝", Schnecke: "🐌",
+    Zug: "🚂", Tanne: "🌲", Schiff: "🚢", Bett: "🛏️", Brille: "👓", Suppe: "🥣", Löffel: "🥄", Koffer: "🧳" };
+Object.assign(BILD, { Ampel: "🚦", Ameise: "🐜", Insel: "🏝️", Oma: "👵", Sofa: "🛋️", Säge: "🪚", Leiter: "🪜", Wolke: "☁️", Ufo: "🛸", Pinguin: "🐧", Tiger: "🐯",
+    Gurke: "🥒", Dose: "🥫", Vase: "🏺", Stein: "🪨", Schwein: "🐷", Bein: "🦵", Tatze: "🐾", Zelt: "⛺", Geld: "💶", Welt: "🌍", Spiegel: "🪞", Schal: "🧣",
+    Zahn: "🦷", Hahn: "🐓", Kreis: "⭕", Grille: "🦗", Kanne: "🫖" });
 const bild = w => BILD[w] || "";
 
 /* ====================== KLASSE 1 ====================== */
-const ANLAUT = ["Affe", "Ball", "Banane", "Ente", "Fisch", "Gabel", "Hund", "Igel", "Katze", "Löwe", "Maus", "Nase", "Pilz", "Rose", "Sonne", "Tomate", "Wal", "Zebra", "Mond", "Tasse", "Buch", "Kuh", "Lampe", "Rakete", "Hase", "Dino", "Nuss", "Apfel", "Herz", "Kerze", "Igel"];
-const AEHNLICH = { M: ["N", "W"], N: ["M", "L"], B: ["P", "D"], P: ["B", "T"], D: ["T", "B"], T: ["D", "K"], G: ["K", "D"], K: ["G", "T"], F: ["W", "V"], W: ["F", "V"], L: ["N", "R"], R: ["L", "N"], S: ["Z", "F"], Z: ["S", "T"], H: ["K", "F"], A: ["E", "O"], E: ["I", "A"], I: ["E", "U"] };
+// Stufe 1: gut hörbare, dehnbare Anlaute (Selbstlaute, M, S, L, R, N, F, W) – Stufe 2: leicht verwechselbare (B/P, D/T, G/K, H, Z)
+const ANLAUT1 = ["Affe", "Ampel", "Ameise", "Ente", "Igel", "Insel", "Oma", "Ohr", "Maus", "Mond", "Mais", "Sonne", "Sofa", "Säge", "Löwe", "Leiter", "Rose", "Rakete", "Nase", "Fisch", "Fuß", "Wal", "Wolke", "Ufo"];
+const ANLAUT2 = ["Ball", "Banane", "Buch", "Baum", "Pilz", "Pferd", "Pinguin", "Dino", "Tomate", "Tasse", "Tiger", "Giraffe", "Glocke", "Gurke", "Katze", "Kuh", "Kerze", "Kuchen", "Hund", "Hase", "Haus", "Zebra", "Zug", "Zitrone", "Herz"];
+const ANLAUT = ANLAUT1.concat(ANLAUT2);
+const AEHNLICH = { M: ["N", "W"], N: ["M", "L"], B: ["P", "D"], P: ["B", "T"], D: ["T", "B"], T: ["D", "K"], G: ["K", "D"], K: ["G", "T"], F: ["W", "V"], W: ["F", "V"], L: ["N", "R"], R: ["L", "N"], S: ["Z", "F"], Z: ["S", "T"], H: ["K", "F"], A: ["E", "O"], E: ["I", "A"], I: ["E", "U"], O: ["A", "U"], U: ["O", "I"] };
 const anlaut = w => w[0].toUpperCase();
 const SILBEN = [["Ball"], ["Hund"], ["Maus"], ["Fisch"], ["Kuh"], ["Brot"], ["Stern"], ["Herz"], ["Baum"], ["Schuh"],
-    ["Son", "ne"], ["Na", "se"], ["Kat", "ze"], ["Lam", "pe"], ["Ha", "se"], ["Tas", "se"], ["I", "gel"], ["Ap", "fel"], ["Au", "to"], ["Ker", "ze"], ["Schnee", "mann"], ["Bie", "ne"],
+    ["Son", "ne"], ["Na", "se"], ["Kat", "ze"], ["Wol", "ke"], ["Ha", "se"], ["Tas", "se"], ["I", "gel"], ["Ap", "fel"], ["Au", "to"], ["Ker", "ze"], ["Schnee", "mann"], ["Bie", "ne"],
     ["Ba", "na", "ne"], ["To", "ma", "te"], ["Ra", "ke", "te"], ["E", "le", "fant"], ["Schmet", "ter", "ling"], ["Kro", "ko", "dil"], ["A", "na", "nas"], ["Ka", "nin", "chen"], ["Schild", "krö", "te"],
     ["Erd", "bee", "re"], ["Gi", "raf", "fe"], ["Hub", "schrau", "ber"], ["Re", "gen", "schirm"], ["Zi", "tro", "ne"], ["Kar", "tof", "fel"], ["Ma", "ri", "en", "kä", "fer"]];
-const REIME = [["Haus", "Maus", "Laus"], ["Hose", "Rose", "Dose"], ["Kanne", "Tanne", "Pfanne"], ["Bein", "Stein", "Schwein"], ["Hand", "Sand", "Wand"], ["Baum", "Traum", "Schaum"],
-    ["Tisch", "Fisch"], ["Ball", "Stall", "Knall"], ["Nase", "Hase", "Vase"], ["Topf", "Kopf", "Zopf"], ["Sonne", "Tonne"], ["Katze", "Tatze", "Glatze"], ["Hut", "Mut", "gut"], ["Kuchen", "suchen"],
-    ["Mund", "Hund", "rund"], ["Socke", "Glocke", "Locke"], ["Schnecke", "Ecke", "Decke"]];
-const LESEN = [["Hase", "Nase", "Hose", "Rose"], ["Maus", "Haus", "Mais"], ["Hund", "Mund", "Mond"], ["Ei", "Eis", "Uhr"], ["Ball", "Bus", "Buch"], ["Kuh", "Schuh", "Uhr"], ["Hand", "Hut", "Herz"], ["Fisch", "Frosch", "Fuß"], ["Käse", "Kuchen", "Kerze"], ["Topf", "Tasse", "Tomate"]];
+// nur Wörter mit eindeutigem Bild – die Kinder hören die Wörter (🔊), lesen müssen sie nicht
+const REIME = [["Haus", "Maus"], ["Hose", "Rose", "Dose"], ["Nase", "Hase", "Vase"], ["Socke", "Glocke"], ["Hund", "Mund"], ["Bein", "Stein", "Schwein"], ["Kuh", "Schuh"],
+    ["Katze", "Tatze"], ["Zelt", "Geld", "Welt"], ["Igel", "Spiegel"], ["Wal", "Schal"], ["Zahn", "Hahn"], ["Eis", "Mais", "Kreis"], ["Brille", "Grille"], ["Tanne", "Kanne"]];
+const LESEN = [["Hase", "Nase", "Hose", "Rose"], ["Maus", "Haus", "Mais"], ["Hund", "Mund", "Mond"], ["Ei", "Eis", "Uhr"], ["Ball", "Bus", "Buch"], ["Kuh", "Schuh", "Uhr"], ["Hand", "Hut", "Herz"], ["Fisch", "Frosch", "Fuß"], ["Käse", "Kuchen", "Kerze"], ["Tanne", "Tasse", "Tomate"]];
 
 const K1 = [
 { id: "d1-anlaut", klasse: "1", titel: "Anlaute hören", ziel: "Den ersten Laut eines Wortes hören und dem Buchstaben zuordnen",
   merke: "Ich spreche das Wort langsam und höre genau auf den ersten Laut.",
   erklaer: ["Sprich das Wort ganz langsam: **Mmmmaus**.", "Hörst du den ersten Laut? **Mmm**!", "Der Laut **M** gehört zum Buchstaben **M m**.", "Also: **Maus** fängt mit **M** an."],
   aufgabe(st){
-    if (st === 3) {   // Welches Wort fängt mit … an? (Bilder antippen)
+    if (st === 3) {   // Welches Bild fängt mit … an? Nur Bilder, Wörter hört man über 🔊
         const w = eins(ANLAUT), L = anlaut(w), aehnl = (AEHNLICH[L] || []);
         const nah = misch(ANLAUT.filter(x => aehnl.includes(anlaut(x)))), fern = misch(ANLAUT.filter(x => anlaut(x) !== L && !aehnl.includes(anlaut(x))));
         const falsch = nah.slice(0, 1).concat(fern).filter((x, i, a) => a.findIndex(y => anlaut(y) === anlaut(x)) === i).slice(0, 2);
-        const o = wahl(`Welches Bild fängt mit **${L} ${L.toLowerCase()}** an?`, w, falsch, { hoer: `Welches Wort fängt mit ${L} an?`, erkl: `**${w}** fängt mit **${L}** an.` });
-        o.bilder = o.opts.map(bild); o.optsVorlesen = true; return o;
+        const o = wahl(`Welches Bild fängt mit **${L} ${L.toLowerCase()}** an?`, w, falsch, { wort: w, hoer: `Welches Wort fängt mit ${L} an?`, erkl: `**${w}** fängt mit **${L}** an.` });
+        o.bilder = o.opts.map(bild); o.nurBild = true; o.optsVorlesen = true; o.hoer += " " + o.opts.join(", "); return o;
     }
-    const w = eins(ANLAUT), L = anlaut(w);
+    const w = eins(st === 1 ? ANLAUT1 : ANLAUT2), L = anlaut(w);
     const pool = st === 2 ? (AEHNLICH[L] || []).concat(misch(Object.keys(AEHNLICH))).filter(x => x !== L) : misch(Object.keys(AEHNLICH).filter(x => x !== L && !(AEHNLICH[L] || []).includes(x)));
     const falsch = [...new Set(pool)].slice(0, 2);
     // Das Wort steht NICHT da – sonst sieht man den Anfangsbuchstaben. Bild ansehen, Wort hören (🔊).
-    const o = wahl("Womit fängt das Wort an? Schau das Bild an und hör genau hin.", L, falsch, { bild: bild(w), hoer: `Womit fängt ${w} an?`, erkl: `**${w[0]}**${w.slice(1)} – der erste Laut ist **${L}**.` });
+    const o = wahl("Womit fängt das Wort an? Schau das Bild an und hör genau hin.", L, falsch, { wort: w, bild: bild(w), hoer: `Womit fängt ${w} an?`, erkl: `**${w[0]}**${w.slice(1)} – der erste Laut ist **${L}**.` });
     o.opts = o.opts.map(x => x + " " + x.toLowerCase()); return o;
   } },
 { id: "d1-silben", klasse: "1", titel: "Silben klatschen", ziel: "Wörter in Silben sprechen, klatschen und die Silben zählen",
@@ -66,7 +72,7 @@ const K1 = [
     const pool = SILBEN.filter(s => st === 1 ? s.length <= 2 : st === 2 ? s.length >= 2 && s.length <= 3 : s.length >= 3);
     const s = eins(pool), w = s.join(""), n = s.length;
     const opts = st === 3 ? [3, 4, 5] : [1, 2, 3];
-    return { f: `Wie viele Silben hat **${w}**?`, bild: bild(w), hoer: `Wie viele Silben hat ${w}?`, opts: opts.map(String), r: opts.indexOf(n), erkl: `**${s.join(" – ")}** → ${n} ${n === 1 ? "Silbe" : "Silben"}` };
+    return { wort: w, f: `Wie viele Silben hat **${w}**?`, bild: bild(w), hoer: `Wie viele Silben hat ${w}?`, opts: opts.map(String), r: opts.indexOf(n), erkl: `**${s.join(" – ")}** → ${n} ${n === 1 ? "Silbe" : "Silben"}` };
   } },
 { id: "d1-reime", klasse: "1", titel: "Reime finden", ziel: "Hören, ob sich zwei Wörter reimen",
   merke: "Wörter reimen sich, wenn sie hinten gleich klingen: Haus – Maus.",
@@ -78,14 +84,14 @@ const K1 = [
         const gross = REIME.filter(x => x.length >= 3), g3 = eins(gross), drei = misch(g3).slice(0, 2);
         const andere3 = REIME.filter(x => x !== g3).flat(), gleich = andere3.filter(x => x[0] === drei[0][0]);
         const fremd = eins(gleich.length ? gleich : andere3);
-        const o = wahl("Welches Wort reimt sich **nicht**?", fremd, drei, { hoer: "Welches Wort reimt sich nicht? " , erkl: `**${drei.join(" – ")}** reimen sich. **${fremd}** passt nicht.` });
-        o.hoer += o.opts.join(", "); o.bilder = o.opts.map(bild); return o;
+        const o = wahl("Welches Wort reimt sich **nicht**?", fremd, drei, { wort: fremd + drei.join(), hoer: "Welches Wort reimt sich nicht? " , erkl: `**${drei.join(" – ")}** reimen sich. **${fremd}** passt nicht.` });
+        o.hoer += o.opts.join(", "); o.bilder = o.opts.map(bild); o.nurBild = true; o.optsVorlesen = true; return o;
     }
     // Stufe 2: falsche Antworten fangen gleich an wie das Wort (nicht vom Anfang ablenken lassen!)
     const gleicherAnfang = andere.filter(x => x[0] === a[0] && x !== a);
     const falsch = misch(st === 2 && gleicherAnfang.length ? gleicherAnfang.concat(andere) : andere).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 2);
-    const o = wahl(`Was reimt sich auf **${a}**?`, b, falsch, { bild: bild(a), hoer: `Was reimt sich auf ${a}?`, erkl: `**${a} – ${b}**: Das Ende klingt gleich.` });
-    o.hoer += " " + o.opts.join(", "); o.bilder = o.opts.map(bild); return o;
+    const o = wahl(`Was reimt sich auf **${a}**?`, b, falsch, { wort: a, bild: bild(a), hoer: `Was reimt sich auf ${a}?`, erkl: `**${a} – ${b}**: Das Ende klingt gleich.` });
+    o.hoer += " " + o.opts.join(", "); o.bilder = o.opts.map(bild); o.nurBild = true; o.optsVorlesen = true; return o;
   } },
 { id: "d1-lesen", klasse: "1", titel: "Wörter lesen", ziel: "Kurze Wörter lesen und dem passenden Bild zuordnen",
   merke: "Ich lese Buchstabe für Buchstabe und schleife sie zusammen.",
@@ -101,8 +107,8 @@ const K1 = [
         const satz = { Hase: "Der Hase hoppelt.", Nase: "Ich putze mir die Nase.", Hose: "Die Hose ist blau.", Rose: "Die Rose ist rot.", Maus: "Die Maus frisst Käse.", Haus: "Das Haus hat ein Dach.",
             Mais: "Der Mais ist gelb.", Hund: "Der Hund bellt.", Mund: "Ich öffne den Mund.", Mond: "Der Mond scheint.", Ei: "Das Ei ist im Nest.", Eis: "Das Eis ist kalt.", Uhr: "Die Uhr tickt.",
             Ball: "Der Ball rollt.", Bus: "Der Bus hält an.", Buch: "Ich lese ein Buch.", Kuh: "Die Kuh gibt Milch.", Schuh: "Der Schuh ist zu klein.", Hand: "Ich hebe die Hand.", Hut: "Opa trägt einen Hut.",
-            Herz: "Ich male ein Herz.", Fisch: "Der Fisch schwimmt.", Frosch: "Der Frosch quakt.", Fuß: "Mein Fuß tut weh.", Kamm: "Ich nehme den Kamm.", Käse: "Der Käse hat Löcher.", Kuchen: "Der Kuchen schmeckt.",
-            Topf: "Die Suppe ist im Topf.", Tasse: "Die Tasse ist heiß.", Tomate: "Die Tomate ist rot.", Kerze: "Die Kerze brennt." }[w];
+            Herz: "Ich male ein Herz.", Fisch: "Der Fisch schwimmt.", Frosch: "Der Frosch quakt.", Fuß: "Mein Fuß tut weh.", Käse: "Der Käse hat Löcher.", Kuchen: "Der Kuchen schmeckt.",
+            Tasse: "Die Tasse ist heiß.", Tomate: "Die Tomate ist rot.", Kerze: "Die Kerze brennt." }[w];
         const o = wahl(`Lies den Satz: **${satz}**`, w, falsch, { leseWort: true, erkl: `Im Satz steht **${w}**.` }); o.bilder = o.opts.map(bild); o.nurBild = true; return o;
     }
     const o = wahl(`Lies: **${w}**`, w, falsch, { leseWort: true, erkl: `Das Wort heißt **${w}** – schau auf jeden Buchstaben.` }); o.bilder = o.opts.map(bild); o.nurBild = true; return o;
@@ -119,7 +125,7 @@ const ADJ2 = ["schnell", "rot", "warm", "leise", "müde", "lustig", "kalt", "kle
 // Sätze ganz klein geschrieben, genau ein Nomen (nicht am Satzanfang)
 const SAETZE_NOMEN = [["die katze schläft lange.", 1], ["der ball rollt weg.", 1], ["morgen kommt oma.", 2], ["wir malen ein bild.", 3], ["dort steht ein baum.", 3], ["ich trinke milch.", 2],
     ["leise schleicht der fuchs.", 3], ["schnell fährt der bus.", 3], ["gestern las ich ein buch.", 4], ["heute scheint die sonne.", 3], ["laut bellt der hund.", 3], ["wir spielen mit dem ball.", 4]];
-const ARTIKEL = { Baum: "der", Haus: "das", Maus: "die", Hand: "die", Ball: "der", Kind: "das", Hund: "der", Buch: "das", Apfel: "der", Blume: "die", Katze: "die", Auto: "das", Stuhl: "der", Vogel: "der", Fuß: "der", Glas: "das", Kuh: "die", Nuss: "die", Zahn: "der", Brot: "das" };
+const ARTIKEL = { Baum: "der", Haus: "das", Maus: "die", Hand: "die", Ball: "der", Kind: "das", Hund: "der", Buch: "das", Apfel: "der", Blume: "die", Katze: "die", Auto: "das", Stuhl: "der", Vogel: "der", Fuß: "der", Glas: "das", Kuh: "die", Zahn: "der", Brot: "das" };
 const PLURAL = [["Baum", "Bäume", ["Baume", "Bäumer"]], ["Haus", "Häuser", ["Hause", "Häuse"]], ["Maus", "Mäuse", ["Mauser", "Mausen"]], ["Hand", "Hände", ["Handen", "Händer"]], ["Ball", "Bälle", ["Balls", "Ballen"]],
     ["Kind", "Kinder", ["Kinde", "Kindern"]], ["Hund", "Hunde", ["Hunder", "Hünde"]], ["Buch", "Bücher", ["Buche", "Büche"]], ["Apfel", "Äpfel", ["Apfeln", "Apfels"]], ["Blume", "Blumen", ["Blumer", "Blümen"]],
     ["Katze", "Katzen", ["Katzer", "Kätze"]], ["Auto", "Autos", ["Auten", "Autoe"]], ["Stuhl", "Stühle", ["Stuhle", "Stühlen"]], ["Vogel", "Vögel", ["Vogeln", "Vögels"]], ["Fuß", "Füße", ["Fuße", "Füßer"]],
