@@ -5083,6 +5083,59 @@ function fsO_suchbild(ctx){
         <div class="fs-suchbild fs-fuell" style="grid-template-columns:repeat(${sp}, minmax(0,1fr));${sp > 12 ? " font-size:27px;" : ""}"></div>` };
 }
 
+
+/* ---------- Kreis-Rechnen (Optische Differenzierung): graue Felder zusammenlegen oder wegnehmen ----------
+   + = alle grauen Felder beider Kreise zusammen · − = die grauen Felder des 2. Kreises werden weggenommen.
+   Stufe: leicht 4 Felder · mittel 8 Felder · schwer 2 Ringe × 4 · Profi 2 Ringe × 8. Jedes Blatt wird neu gewürfelt. */
+function fxO_kreisSvg(f, ringe, teile, g){
+    const R = g, ri = ringe === 2 ? g * .52 : 0, c = g + 2, pt = (r, w) => [c + r * Math.sin(w), c - r * Math.cos(w)].map(v => v.toFixed(1));
+    let s = "";
+    for (let ring = 0; ring < ringe; ring++) for (let t = 0; t < teile; t++) {
+        const idx = ring * teile + t, a1 = t / teile * 2 * Math.PI, a2 = (t + 1) / teile * 2 * Math.PI;
+        const ro = ringe === 2 ? (ring === 0 ? R : ri) : R, rn = ringe === 2 && ring === 0 ? ri : 0;
+        const [x1, y1] = pt(ro, a1), [x2, y2] = pt(ro, a2);
+        const d = rn ? (() => { const [x3, y3] = pt(rn, a2), [x4, y4] = pt(rn, a1); return `M${x1} ${y1} A${ro} ${ro} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${rn} ${rn} 0 0 0 ${x4} ${y4} Z`; })()
+                     : `M${c} ${c} L${x1} ${y1} A${ro} ${ro} 0 0 1 ${x2} ${y2} Z`;
+        s += `<path d="${d}" fill="${f[idx] ? "#7d8790" : "#fff"}" stroke="#3a4148" stroke-width="1.6"/>`;
+    }
+    return `<svg width="${2 * c}" height="${2 * c}" viewBox="0 0 ${2 * c} ${2 * c}" style="display:block">${s}</svg>`;
+}
+function fxO_kreisRechnen(ctx){
+    const st = fs_st(ctx);
+    const [ringe, teile] = [[1, 4], [1, 8], [2, 4], [2, 8]][st];
+    const n = ringe * teile, g = st >= 2 ? 30 : 32;
+    const zuf = k => { const f = Array(n).fill(0); mische([...Array(n).keys()]).slice(0, k).forEach(i => f[i] = 1); return f; };
+    const k = f => f.join("");
+    const zeile = i => {
+        for (let v = 0; v < 400; v++) {
+            const minus = st > 0 && (i % 2 === 1 || (st >= 2 && Math.random() < .5));
+            let a, b, r;
+            if (minus) { a = zuf(Math.min(n - 1, 2 + st + Math.floor(Math.random() * Math.max(2, n / 3)))); const an = a.map((x, j) => x ? j : -1).filter(j => j >= 0); if (an.length < 2) continue;
+                b = Array(n).fill(0); mische(an).slice(0, 1 + Math.floor(Math.random() * (an.length - 1))).forEach(j => b[j] = 1); r = a.map((x, j) => x && !b[j] ? 1 : 0); }
+            else { a = zuf(1 + Math.floor(Math.random() * Math.max(2, n / 3))); b = zuf(1 + Math.floor(Math.random() * Math.max(2, n / 3)));
+                if (st < 2 && a.some((x, j) => x && b[j])) continue;   // leicht/mittel: keine Überschneidung
+                r = a.map((x, j) => x || b[j] ? 1 : 0); }
+            if (k(r) === k(a) || k(r) === k(b) || !r.some(Boolean) || r.every(Boolean)) continue;
+            // Fallen: falsche Rechenart, ein Feld zu viel/zu wenig, nur der erste Kreis
+            const falsch = [];
+            const andere = minus ? a.map((x, j) => x || b[j] ? 1 : 0) : a.map((x, j) => x && !b[j] ? 1 : 0);
+            falsch.push(andere);
+            for (let t = 0; t < 6; t++) { const x = r.slice(), j = Math.floor(Math.random() * n); x[j] = x[j] ? 0 : 1; falsch.push(x); }
+            if (st >= 2 && teile === 8) { falsch.push(r.slice(teile).concat(r.slice(0, teile))); }   // Ringe vertauscht
+            const opt = [], schon = new Set([k(r)]);
+            for (const f of mische(falsch)) { if (opt.length >= 2) break; if (!schon.has(k(f)) && f.some(Boolean)) { schon.add(k(f)); opt.push(f); } }
+            if (opt.length < 2) continue;
+            const alle = mische([r, ...opt]);
+            const sym = `<span style="font:900 26px var(--klein,Nunito);color:#3a4148;padding:0 6px">${minus ? "−" : "+"}</span>`;
+            return `<div class="fs-kachel-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-vorlage" style="display:flex;align-items:center">${fxO_kreisSvg(a, ringe, teile, g)}${sym}${fxO_kreisSvg(b, ringe, teile, g)}<span style="font:900 26px var(--klein,Nunito);color:#3a4148;padding-left:6px">=</span></div><div class="fs-optionen">${alle.map(f => f === r ? LM(fxO_kreisSvg(f, ringe, teile, g)) : fxO_kreisSvg(f, ringe, teile, g)).join("")}</div></div>`;
+        }
+        return "";
+    };
+    return { titel: "Kreis-Rechnen", zeile, html: `
+        ${ws_aufgabe(1, `Schau genau auf die grauen Felder. <b>+</b> heißt: Lege die grauen Felder beider Kreise zusammen.${st > 0 ? " <b>−</b> heißt: Nimm die grauen Felder vom zweiten Kreis weg." : ""} Welcher Kreis ist das Ergebnis? Kreise ihn ein.`)}
+        <div class="fs-kacheln fs-fuell"></div>` };
+}
+
 /* ---------- Optisches Gedächtnis ---------- */
 
 function fsG_formenreihen(ctx){
@@ -9571,6 +9624,7 @@ const FS_SERIEN = {
         { nr: "8", kurz: "Doppelgänger", name: "Doppelgänger finden", bau: fxO_doppelgaenger },
         { nr: "9", kurz: "Abschreibfehler", name: "Abschreibfehler finden", bau: fxO_abschreibfehler },
         { nr: "10", kurz: "Gedreht/gespiegelt", name: "Gedreht oder gespiegelt?", bau: fxO_gedreht },
+        { nr: "11", kurz: "Kreis-Rechnen", name: "Kreis-Rechnen (Felder zusammenlegen und wegnehmen)", bau: fxO_kreisRechnen },
     ]},
     bd: { tab: "optdiff", mat: "optdiff", wert: "bd-serie", reif: true,
         optionText: "b/d-Training – 10 Blätter gegen die Verwechslung von b und d",
