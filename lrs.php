@@ -5101,38 +5101,55 @@ function fxO_kreisSvg(f, ringe, teile, g){
     return `<svg width="${2 * c}" height="${2 * c}" viewBox="0 0 ${2 * c} ${2 * c}" style="display:block">${s}</svg>`;
 }
 function fxO_kreisRechnen(ctx){
-    const st = fs_st(ctx);
-    const [ringe, teile] = [[1, 4], [1, 8], [2, 4], [2, 8]][st];
-    const n = ringe * teile, g = st >= 2 ? 30 : 32;
+    // eigene Stufen (unabhängig von der Klasse): leicht · mittel · schwer · Profi
+    const st = fs_profi(ctx) ? 3 : ({ leicht: 0, mittel: 1, schwer: 2 }[ctx && ctx.g && ctx.g.schwierigkeit] ?? 1);
+    const [ringe, teile] = [[1, 4], [1, 8], [2, 8], [2, 8]][st];
+    const n = ringe * teile, g = st >= 2 ? 27 : 32, nOpt = st >= 2 ? 4 : 3;
     const zuf = k => { const f = Array(n).fill(0); mische([...Array(n).keys()]).slice(0, k).forEach(i => f[i] = 1); return f; };
-    const k = f => f.join("");
+    const k = f => f.join(""), anz = f => f.filter(Boolean).length;
+    const plus = (a, b) => a.map((x, j) => x || b[j] ? 1 : 0), minus = (a, b) => a.map((x, j) => x && !b[j] ? 1 : 0);
+    const teilVon = (a, min) => { const an = a.map((x, j) => x ? j : -1).filter(j => j >= 0); const b = Array(n).fill(0); mische(an).slice(0, Math.max(1, min + Math.floor(Math.random() * Math.max(1, an.length - min)))).forEach(j => b[j] = 1); return b; };
+    const zeichen = t => `<span style="font:900 ${st >= 2 ? 22 : 26}px var(--klein,Nunito);color:#3a4148;padding:0 ${st >= 2 ? 3 : 6}px">${t}</span>`;
     const zeile = i => {
-        for (let v = 0; v < 400; v++) {
-            const minus = st > 0 && (i % 2 === 1 || (st >= 2 && Math.random() < .5));
-            let a, b, r;
-            if (minus) { a = zuf(Math.min(n - 1, 2 + st + Math.floor(Math.random() * Math.max(2, n / 3)))); const an = a.map((x, j) => x ? j : -1).filter(j => j >= 0); if (an.length < 2) continue;
-                b = Array(n).fill(0); mische(an).slice(0, 1 + Math.floor(Math.random() * (an.length - 1))).forEach(j => b[j] = 1); r = a.map((x, j) => x && !b[j] ? 1 : 0); }
-            else { a = zuf(1 + Math.floor(Math.random() * Math.max(2, n / 3))); b = zuf(1 + Math.floor(Math.random() * Math.max(2, n / 3)));
-                if (st < 2 && a.some((x, j) => x && b[j])) continue;   // leicht/mittel: keine Überschneidung
-                r = a.map((x, j) => x || b[j] ? 1 : 0); }
-            if (k(r) === k(a) || k(r) === k(b) || !r.some(Boolean) || r.every(Boolean)) continue;
-            // Fallen: falsche Rechenart, ein Feld zu viel/zu wenig, nur der erste Kreis
-            const falsch = [];
-            const andere = minus ? a.map((x, j) => x || b[j] ? 1 : 0) : a.map((x, j) => x && !b[j] ? 1 : 0);
-            falsch.push(andere);
-            for (let t = 0; t < 6; t++) { const x = r.slice(), j = Math.floor(Math.random() * n); x[j] = x[j] ? 0 : 1; falsch.push(x); }
-            if (st >= 2 && teile === 8) { falsch.push(r.slice(teile).concat(r.slice(0, teile))); }   // Ringe vertauscht
+        for (let v = 0; v < 500; v++) {
+            let terme, ops, r, falsch = [];
+            if (st === 3) {   // Profi: Kette aus drei Kreisen, z. B. A + B − C
+                const a = zuf(2 + Math.floor(Math.random() * 4)), b = zuf(2 + Math.floor(Math.random() * 4));
+                const erst = Math.random() < .5 ? "+" : "−";
+                const z1 = erst === "+" ? plus(a, b) : minus(a, b); if (anz(z1) < 2 || k(z1) === k(a)) continue;
+                const zweit = erst === "+" ? "−" : "+";
+                const c = zweit === "−" ? teilVon(z1, 1) : zuf(2 + Math.floor(Math.random() * 3));
+                r = zweit === "−" ? minus(z1, c) : plus(z1, c);
+                terme = [a, b, c]; ops = [erst, zweit];
+                falsch.push(zweit === "−" ? plus(z1, c) : minus(z1, c));                  // zweite Rechnung falsch herum
+                falsch.push(zweit === "−" ? minus(a, c) : plus(a, c));                     // mittleren Kreis vergessen
+                falsch.push(erst === "+" ? (zweit === "−" ? minus(minus(a, b), c) : plus(minus(a, b), c)) : (zweit === "−" ? minus(plus(a, b), c) : plus(plus(a, b), c)));
+            } else {
+                const mi = st > 0 && (i % 2 === 1 || (st >= 2 && Math.random() < .5));
+                let a, b;
+                if (mi) { a = zuf(Math.min(n - 1, 3 + st * 2 + Math.floor(Math.random() * 3))); b = st >= 2 && Math.random() < .5 ? zuf(2 + Math.floor(Math.random() * 4)) : teilVon(a, 1); r = minus(a, b); }
+                else { a = zuf(1 + st + Math.floor(Math.random() * (st >= 2 ? 4 : 2))); b = zuf(1 + st + Math.floor(Math.random() * (st >= 2 ? 4 : 2)));
+                    if (st < 2 && a.some((x, j) => x && b[j])) continue;   // leicht/mittel: keine Überschneidung
+                    r = plus(a, b); }
+                terme = [a, b]; ops = [mi ? "−" : "+"];
+                falsch.push(mi ? plus(a, b) : minus(a, b));
+                if (mi && st >= 2) falsch.push(minus(b, a));                                 // falsch herum abgezogen
+            }
+            if (!r.some(Boolean) || r.every(Boolean) || terme.some(t => k(t) === k(r))) continue;
+            for (let t = 0; t < 8; t++) { const x = r.slice(), j = Math.floor(Math.random() * n); x[j] = x[j] ? 0 : 1; if (st >= 2 && Math.random() < .5) { const j2 = Math.floor(Math.random() * n); x[j2] = x[j2] ? 0 : 1; } falsch.push(x); }
+            if (ringe === 2) falsch.push(r.slice(teile).concat(r.slice(0, teile)));          // innen und außen vertauscht
+            if (st >= 2) { const d = []; for (let ring = 0; ring < ringe; ring++) { const s2 = r.slice(ring * teile, (ring + 1) * teile); d.push(...s2.slice(-1), ...s2.slice(0, -1)); } falsch.push(d); }   // um ein Feld gedreht
             const opt = [], schon = new Set([k(r)]);
-            for (const f of mische(falsch)) { if (opt.length >= 2) break; if (!schon.has(k(f)) && f.some(Boolean)) { schon.add(k(f)); opt.push(f); } }
-            if (opt.length < 2) continue;
+            for (const f of [...falsch.slice(0, st >= 2 ? 2 : 1), ...mische(falsch.slice(st >= 2 ? 2 : 1))]) { if (opt.length >= nOpt - 1) break; if (!schon.has(k(f)) && f.some(Boolean)) { schon.add(k(f)); opt.push(f); } }
+            if (opt.length < nOpt - 1) continue;
             const alle = mische([r, ...opt]);
-            const sym = `<span style="font:900 26px var(--klein,Nunito);color:#3a4148;padding:0 6px">${minus ? "−" : "+"}</span>`;
-            return `<div class="fs-kachel-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-vorlage" style="display:flex;align-items:center">${fxO_kreisSvg(a, ringe, teile, g)}${sym}${fxO_kreisSvg(b, ringe, teile, g)}<span style="font:900 26px var(--klein,Nunito);color:#3a4148;padding-left:6px">=</span></div><div class="fs-optionen">${alle.map(f => f === r ? LM(fxO_kreisSvg(f, ringe, teile, g)) : fxO_kreisSvg(f, ringe, teile, g)).join("")}</div></div>`;
+            const aufg = terme.map((t, j) => (j ? zeichen(ops[j - 1]) : "") + fxO_kreisSvg(t, ringe, teile, g)).join("") + zeichen("=");
+            return `<div class="fs-kachel-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-vorlage" style="display:flex;align-items:center">${aufg}</div><div class="fs-optionen">${alle.map(f => f === r ? LM(fxO_kreisSvg(f, ringe, teile, g)) : fxO_kreisSvg(f, ringe, teile, g)).join("")}</div></div>`;
         }
         return "";
     };
     return { titel: "Kreis-Rechnen", zeile, html: `
-        ${ws_aufgabe(1, `Schau genau auf die grauen Felder. <b>+</b> heißt: Lege die grauen Felder beider Kreise zusammen.${st > 0 ? " <b>−</b> heißt: Nimm die grauen Felder vom zweiten Kreis weg." : ""} Welcher Kreis ist das Ergebnis? Kreise ihn ein.`)}
+        ${ws_aufgabe(1, `Schau genau auf die grauen Felder. <b>+</b> heißt: Lege die grauen Felder zusammen.${st > 0 ? " <b>−</b> heißt: Nimm die grauen Felder des Kreises dahinter weg." : ""}${st === 3 ? " Rechne Schritt für Schritt von links nach rechts." : ""} Welcher Kreis ist das Ergebnis? Kreise ihn ein.${st >= 2 ? " Achtung: Achte auf innen und außen!" : ""}`)}
         <div class="fs-kacheln fs-fuell"></div>` };
 }
 
