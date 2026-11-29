@@ -55,7 +55,8 @@ const K1 = [
     const w = eins(ANLAUT), L = anlaut(w);
     const pool = st === 2 ? (AEHNLICH[L] || []).concat(misch(Object.keys(AEHNLICH))).filter(x => x !== L) : misch(Object.keys(AEHNLICH).filter(x => x !== L && !(AEHNLICH[L] || []).includes(x)));
     const falsch = [...new Set(pool)].slice(0, 2);
-    const o = wahl(`Womit fängt **${w}** an?`, L, falsch, { bild: bild(w), hoer: `Womit fängt ${w} an?`, erkl: `**${w[0]}**${w.slice(1)} – der erste Laut ist **${L}**.` });
+    // Das Wort steht NICHT da – sonst sieht man den Anfangsbuchstaben. Bild ansehen, Wort hören (🔊).
+    const o = wahl("Womit fängt das Wort an? Schau das Bild an und hör genau hin.", L, falsch, { bild: bild(w), hoer: `Womit fängt ${w} an?`, erkl: `**${w[0]}**${w.slice(1)} – der erste Laut ist **${L}**.` });
     o.opts = o.opts.map(x => x + " " + x.toLowerCase()); return o;
   } },
 { id: "d1-silben", klasse: "1", titel: "Silben klatschen", ziel: "Wörter in Silben sprechen, klatschen und die Silben zählen",
