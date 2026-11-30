@@ -197,8 +197,7 @@ function testDiktat(stufe){
         <table class="lsv-diktat" style="width:100%;border-collapse:collapse">${liste.map(([w, sp], i) => `<tr><td style="width:40px">${i + 1}.</td><td class="w">${esc(w)}</td>
             <td><button class="knopf" data-sag="${esc(w)}">🔊</button></td><td><label><input type="checkbox" data-f="${i}"> falsch</label><small style="color:#7c8a94">${esc(DIKTAT_NAMEN[sp] || sp)}</small></td></tr>`).join("")}</table>
         <label>Notiz</label><input type="text" id="lsv-notiz" placeholder="z. B. lässt Endungen weg">
-        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>
-        <button class="knopf voll" id="lsv-stunde" style="margin-top:8px">Speichern &amp; zur Stundenplanung</button>`;
+        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>`;
     inhalt.querySelectorAll("[data-sag]").forEach(b => b.onclick = () => sprich(b.dataset.sag));
     inhalt.querySelector("#lsv-ok").onclick = () => {
         const falsch = [...inhalt.querySelectorAll("[data-f]:checked")].map(c => +c.dataset.f);
@@ -214,7 +213,8 @@ function testBuchstaben(){
     inhalt.innerHTML = `<p class="lsv-hilfe">Das Kind nennt zu jedem Buchstaben den Laut. Tippe die an, die es <b>nicht</b> sicher kann.</p>
         <div class="lsv-bst${(parseInt(AKTE.klasse, 10) || 1) < 5 ? " gs" : ""}">${reihe.map(z => `<button data-z="${esc(z)}"${z.length > 1 ? ' class="lang"' : ""}>${esc(z.length === 1 ? z.toUpperCase() + " " + z : z[0].toUpperCase() + z.slice(1) + " " + z)}</button>`).join("")}</div>
         <label style="margin-top:14px"><input type="checkbox" id="lsv-plan" checked style="width:auto"> Sichere Buchstaben übernehmen – in Förderplan, Stundenplanung und Lernspiele</label>
-        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>`;
+        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>
+        <button class="knopf voll" id="lsv-stunde" style="margin-top:8px">Speichern &amp; zur Stundenplanung</button>`;
     inhalt.querySelectorAll("[data-z]").forEach(b => b.onclick = () => b.classList.toggle("falsch"));
     const abschliessen = async (direktPlanen = false) => {
         const unsicher = [...inhalt.querySelectorAll("[data-z].falsch")].map(b => b.dataset.z);
