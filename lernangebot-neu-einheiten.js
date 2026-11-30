@@ -1,325 +1,200 @@
 /* ============================================================
-   Leuchtturm – Neue Lernangebote Klasse 1/2
-   Eigenständige Themenbibliothek. Klasse 1 wird intern als Stufe 12,
-   Klasse 2 als Stufe 34 geführt, damit die bestehende Druck- und
-   Präsentationslogik für die Grundschule genutzt werden kann.
+   Leuchtturm – Lernangebot 2.0
+   Neue, eigenständige Themenbibliothek für Klasse 1 und Klasse 2.
+   Interne Stufen 12/34 werden in der Oberfläche als Klasse 1/2 gezeigt.
    ============================================================ */
-
-window.SOZIAL_KATEGORIEN = [
-    "Deutsch", "Mathematik", "Lernen lernen", "Fächerübergreifend"
-];
+window.SOZIAL_KATEGORIEN = ["Deutsch", "Mathematik", "Lernen lernen", "Fächerübergreifend"];
 window.SOZIAL_RITUALE_STANDARD = "";
 window.SOZIAL_VORLAGEN = window.SOZIAL_VORLAGEN || [];
 window.SOZIAL_EINHEIT = window.SOZIAL_EINHEIT || function (o) {
     o.dauer = o.dauer || 40;
-    if (!o.verlauf) {
-        const namen = stufe => (o.uebungen || []).filter(u => u.fuer === "alle" || u.fuer === stufe).map(u => u.titel).join(", ");
-        o.verlauf = [
-            { zeit: "0–5", phase: "Ankommen", k12: "Begrüßung, Lernziel zeigen", k34: "Begrüßung, Lernziel zeigen" },
-            { zeit: "5–10", phase: "Einstieg", k12: (o.lerntext12 && o.lerntext12.titel ? o.lerntext12.titel + " – " : "") + "gemeinsam entdecken", k34: (o.lerntext34 && o.lerntext34.titel ? o.lerntext34.titel + " – " : "") + "gemeinsam entdecken" },
-            { zeit: "10–17", phase: "Erklären & üben", k12: namen("12"), k34: namen("34") },
-            { zeit: "17–32", phase: "Arbeitsphase", k12: "Arbeitsblatt Klasse 1: " + (o.ab12 && o.ab12.titel || ""), k34: "Arbeitsblatt Klasse 2: " + (o.ab34 && o.ab34.titel || "") },
-            { zeit: "32–37", phase: "Zusatz", k12: "Freiwillige Knobel- oder Gestaltungsaufgabe", k34: "Freiwillige Knobel- oder Gestaltungsaufgabe" },
-            { zeit: "37–40", phase: "Abschluss", k12: "Lernziel sichern: Das kann ich jetzt", k34: "Lernziel sichern: Das kann ich jetzt" }
-        ];
-    }
+    if (!o.verlauf) o.verlauf = [
+        { zeit:"0–5", phase:"Ankommen", k12:"Lernziel zeigen und Material bereitlegen", k34:"Lernziel zeigen und Material bereitlegen" },
+        { zeit:"5–10", phase:"Entdecken", k12:o.lerntext12.titel, k34:o.lerntext34.titel },
+        { zeit:"10–17", phase:"Gemeinsam üben", k12:o.uebungen[0].titel, k34:o.uebungen[1].titel },
+        { zeit:"17–32", phase:"Arbeitsphase", k12:"Arbeitsblatt: "+o.ab12.titel, k34:"Arbeitsblatt: "+o.ab34.titel },
+        { zeit:"32–37", phase:"Vertiefen", k12:"Zusatzaufgabe nach Wahl", k34:"Zusatzaufgabe nach Wahl" },
+        { zeit:"37–40", phase:"Abschluss", k12:"Ein Lernerfolg wird benannt", k34:"Ein Lernerfolg wird benannt" }
+    ];
     return o;
 };
 window.SOZIAL_VERLAUF_STANDARD = [
-    { zeit: "0–5", phase: "Ankommen", k12: "Kurzer Lernstart und Ziel zeigen", k34: "Kurzer Lernstart und Ziel zeigen" },
-    { zeit: "5–10", phase: "Gemeinsamer Einstieg", k12: "Thema mit Bild, Frage oder kurzem Spiel entdecken", k34: "Thema mit Bild, Frage oder kurzem Spiel entdecken" },
-    { zeit: "10–17", phase: "Erklären & gemeinsam üben", k12: "Vormachen, laut denken, ein Beispiel gemeinsam lösen", k34: "Vormachen, laut denken, ein Beispiel gemeinsam lösen" },
-    { zeit: "17–32", phase: "Arbeitsphase", k12: "Arbeitsblatt Klasse 1", k34: "Arbeitsblatt Klasse 2" },
-    { zeit: "32–37", phase: "Zusatz / Austausch", k12: "Freiwillige Knobel- oder Gestaltungsaufgabe", k34: "Freiwillige Knobel- oder Gestaltungsaufgabe" },
-    { zeit: "37–40", phase: "Abschluss", k12: "Lernziel kurz sichern: Das kann ich jetzt", k34: "Lernziel kurz sichern: Das kann ich jetzt" }
+    {zeit:"0–5",phase:"Ankommen",k12:"Ruhig starten und Ziel ansehen",k34:"Ruhig starten und Ziel ansehen"},
+    {zeit:"5–10",phase:"Entdecken",k12:"Beispiel gemeinsam anschauen",k34:"Beispiel gemeinsam anschauen"},
+    {zeit:"10–17",phase:"Gemeinsam üben",k12:"Vormachen und mitsprechen",k34:"Vormachen und Lösungsweg erklären"},
+    {zeit:"17–32",phase:"Arbeitsphase",k12:"Arbeitsblatt Klasse 1",k34:"Arbeitsblatt Klasse 2"},
+    {zeit:"32–37",phase:"Vertiefen",k12:"Zusatzaufgabe nach Wahl",k34:"Zusatzaufgabe nach Wahl"},
+    {zeit:"37–40",phase:"Abschluss",k12:"Ergebnis zeigen",k34:"Ergebnis erklären"}
 ];
-
 window.SOZIAL_VORLAGEN.push(
-
 SOZIAL_EINHEIT({
-    id: "ln12-deutsch-silben",
-    titel: "Silben-Detektive: Wörter zerlegen",
-    kategorie: "Deutsch",
-    ziel12: "Kurze Wörter deutlich sprechen, Silben schwingen und Silben zählen",
-    ziel34: "Zwei- bis viersilbige Wörter zerlegen und Silben sicher verbinden",
-    material: "Tafel und passende Arbeitsblätter für Klasse 1 und 2",
-    warmup12: "Namen klatschen: Wie oft klatscht dein Name?",
-    warmup34: "Silben-Blitz: Wer findet ein Wort mit drei Silben?",
-    tafel: [{ werkzeug: "silben", titel: "Silben hören und zählen", fuer: "12", einstellung: {} }, { werkzeug: "blitzlesen", titel: "Wörter in Silben lesen", fuer: "34", einstellung: { art: "woerter12" } }],
-    lerntext12: { titel: "Jeder Schwung ist eine Silbe", text: "Wir sprechen das Wort langsam. Bei jeder Silbe schwingen wir mit dem Arm: So-ne. Zwei Schwünge – zwei Silben." },
-    lerntext34: { titel: "Lange Wörter werden kleine Stücke", text: "Wir zerlegen lange Wörter in Silben. Zum Beispiel: Re-gen-bo-gen. Die Silben helfen uns beim Lesen und Schreiben." },
-    uebungen: [
-        { titel: "Hören und schwingen", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Sprich jedes Wort langsam und schwinge die Silben mit dem Arm. Zeige anschließend die Anzahl mit den Fingern.", folie: "Sprich langsam. Schwinge jede Silbe mit. Wie viele Schwünge hörst du?", fragen12: [["Wie viele Silben hat Sonne?", ["2", "1", "3"]], ["Wie viele Silben hat Maus?", ["1", "2", "3"]], ["Wie viele Silben hat Banane?", ["3", "2", "1"]], ["Wie viele Silben hat Auto?", ["2", "1", "3"]]], emoji: "👋", warum: "Silben helfen beim Lesen und Schreiben." },
-        { titel: "Silben zusammensetzen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Silben nacheinander. Verbinde sie im Kopf zu einem Wort und tippe das passende Ergebnis an.", folie: "Lies die Silben langsam. Welches Wort entsteht?", fragen34: [["Son – ne", ["Sonne", "Sonneblume", "Sofa"]], ["Re – gen – bo – gen", ["Regenbogen", "Regenschirm", "Regenjacke"]], ["Ta – schen – lam – pe", ["Taschenlampe", "Taschenuhr", "Tannenbaum"]], ["Feu – er – wehr", ["Feuerwehr", "Feuerzeug", "Feuerwerk"]]], emoji: "🧩", warum: "Silben machen lange Wörter leichter." }
-    ],
-    ab12: { titel: "Meine Silben", aufgaben: [
-        { typ: "zuordnen", text: "Verbinde das Bild mit der passenden Silbenzahl.", links: ["[bild:maus]", "[bild:sonne]", "[bild:banane]", "[bild:auto]"], rechts: ["3", "1", "2", "2"] },
-        { typ: "malen", text: "Male ein Tier mit einer Silbe und ein Tier mit zwei Silben.", bild: "" }
-    ]},
-    ab34: { titel: "Silben knacken", aufgaben: [
-        { typ: "luecken", text: "Setze die fehlende Silbe ein.", nummern: true, saetze: ["Son – ___", "Re – gen – ___ – gen", "Ta – schen – lam – ___", "Feu – er – ___"] },
-        { typ: "schreiben", text: "Schreibe drei Wörter auf und zeichne die Silbenbögen darunter.", zeilen: 3 }
-    ]}
+ id:"l20-deu-buchstabenwerkstatt", titel:"Buchstabenwerkstatt: Formen und Spuren", kategorie:"Deutsch",
+ ziel12:"Großbuchstaben wiedererkennen, nachspuren und mit passenden Lauten verbinden",
+ ziel34:"Groß- und Kleinbuchstaben sicher zuordnen und Buchstabenfolgen alphabetisch sortieren",
+ material:"Buchstabenkarten, Sandtablett oder abwischbare Folie, Bleistift",
+ warmup12:"Formen mit dem Finger in die Luft schreiben",
+ warmup34:"Buchstabenpaare blitzschnell zusammenfinden",
+ tafel:[{werkzeug:"blitzlesen",titel:"Buchstaben kurz erkennen",fuer:"alle",einstellung:{art:"buchstaben"}}],
+ lerntext12:{titel:"Ein Buchstabe hat eine Form",text:"Wir schauen genau hin. Ein Buchstabe kann gerade Linien, Bögen oder Kreise haben. Wir fahren seine Form langsam mit dem Finger nach."},
+ lerntext34:{titel:"Buchstaben gehören zusammen",text:"Zu vielen Großbuchstaben gehört ein Kleinbuchstabe: M und m, S und s. Wir vergleichen die Formen und sortieren Buchstaben in eine Reihenfolge."},
+ uebungen:[
+  {titel:"Formen entdecken",fuer:"12",dauer:"7 Min",kern:["12"],text:"Fahre den Buchstaben erst in der Luft, dann auf dem Tisch nach. Suche dieselbe Form auf der Buchstabenkarte.",folie:"Schauen – nachfahren – wiederfinden.",fragen12:[["Welcher Buchstabe hat einen runden Bauch?",["B","L","T"]],["Welcher Buchstabe hat nur gerade Linien?",["E","O","C"]],["Welcher Buchstabe beginnt das Wort Sonne?",["S","M","A"]]],emoji:"✍️",warum:"Genaues Hinschauen und Nachspuren unterstützt das sichere Schreiben."},
+  {titel:"Groß und klein verbinden",fuer:"34",dauer:"7 Min",kern:["34"],text:"Finde zu jedem Großbuchstaben den passenden Kleinbuchstaben. Sortiere anschließend drei Buchstaben alphabetisch.",folie:"Finde die passenden Buchstabenpaare.",fragen34:[["Was gehört zu G?",["g","q","d"]],["Was gehört zu R?",["r","n","p"]],["Welcher Buchstabe kommt nach D?",["E","C","B"]]],emoji:"🔤",warum:"Buchstaben sicher zu unterscheiden erleichtert Lesen und Schreiben."}
+ ],
+ ab12:{titel:"Meine Buchstabenspuren",aufgaben:[{typ:"zuordnen",text:"Verbinde jeden Buchstaben mit dem passenden Bild-Anlaut.",links:["A","M","S","L"],rechts:["Sonne","Maus","Lampe","Apfel"]},{typ:"malen",text:"Spure drei Buchstaben nach und male etwas, das mit einem davon beginnt.",bild:""}]},
+ ab34:{titel:"Buchstaben-Paare",aufgaben:[{typ:"tabelle",text:"Ergänze die Kleinbuchstaben.",spalten:["Großbuchstabe","Kleinbuchstabe"],zeilen:[["M",""],["R",""],["G",""],["B",""]]},{typ:"schreiben",text:"Schreibe die Buchstaben von A bis H in der richtigen Reihenfolge.",zeilen:2}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-deutsch-saetze",
-    titel: "Satz-Baumeister: Wörter werden Sätze",
-    kategorie: "Deutsch",
-    ziel12: "Wörter zu einem einfachen Satz ordnen und den Satzanfang erkennen",
-    ziel34: "Sätze sinnvoll bilden, Satzanfang großschreiben und Satzzeichen setzen",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Wort-Blitz: Aus drei gesprochenen Wörtern einen Satz machen",
-    warmup34: "Satzzeichen zeigen: Aussage, Frage oder Ausruf?",
-    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter lesen und ordnen", fuer: "12", einstellung: { art: "woerter12" } }],
-    lerntext12: { titel: "Wörter gehören zusammen", text: "Ein Satz erzählt etwas. Die Wörter stehen in einer passenden Reihenfolge. Am Anfang steht ein großes Wort. Am Ende steht ein Punkt." },
-    lerntext34: { titel: "Ein Satz braucht Ordnung", text: "Ein Satz beginnt groß. Die Wörter stehen in einer sinnvollen Reihenfolge. Am Ende steht ein Punkt, ein Fragezeichen oder ein Ausrufezeichen." },
-    uebungen: [
-        { titel: "Wer macht was?", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Lies die Wörter und bilde gemeinsam einen Satz. Sprich den Satz laut.", folie: "Ordne die Wörter. Sprich den fertigen Satz.", fragen12: [["Welche Wörter passen zusammen?", ["Der Hund bellt.", "Hund der bellt", "bellt der Hund"]], ["Was ist ein Satzanfang?", ["Das erste Wort", "Das letzte Wort", "Ein Komma"]], ["Was steht am Satzende?", ["Ein Punkt", "Ein Großbuchstabe", "Ein Leerzeichen"]]], emoji: "🧱", warum: "Wörter in der richtigen Reihenfolge ergeben Sinn." },
-        { titel: "Satzzeichen-Check", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Satz und entscheide, welches Satzzeichen passt.", folie: "Welches Satzzeichen passt ans Ende?", fragen34: [["Wie heißt du?", ["?", ".", "!"]], ["Die Sonne scheint", [".", "?", "!"]], ["Pass auf!", ["!", ".", "?"]], ["Wo ist mein Ball", ["?", "!", "."]]], emoji: "❓", warum: "Satzzeichen zeigen, wie ein Satz gemeint ist." }
-    ],
-    ab12: { titel: "Satz-Baumeister", aufgaben: [
-        { typ: "zuordnen", text: "Verbinde die Satzteile.", links: ["Der Hund", "Die Katze", "Das Kind"], rechts: ["spielt.", "bellt.", "schläft."] },
-        { typ: "malen", text: "Male einen Satz: Die Katze schläft.", bild: "" }
-    ]},
-    ab34: { titel: "Sätze richtig bauen", aufgaben: [
-        { typ: "luecken", text: "Setze das passende Satzzeichen ein.", nummern: true, saetze: ["Wie spät ist es ___", "Der Ball ist rot ___", "Hör bitte zu ___", "Wo ist mein Heft ___"] },
-        { typ: "schreiben", text: "Schreibe zwei eigene Sätze. Achte auf Großbuchstaben und Satzzeichen.", zeilen: 3 }
-    ]}
+ id:"l20-deu-wortbausteine", titel:"Wortlabor: Neue Wörter zusammensetzen", kategorie:"Deutsch",
+ ziel12:"Zwei bekannte Wortteile zu einem zusammengesetzten Wort verbinden und das Wortbild erkennen",
+ ziel34:"Zusammengesetzte Nomen bilden, sinnvoll zerlegen und den Artikel bestimmen",
+ material:"Wortkarten, Bildkarten, Stifte",
+ warmup12:"Zwei Bildkarten zeigen – welches neue Wort könnte entstehen?",
+ warmup34:"Wortteile tauschen und neue Zusammensetzungen finden",
+ tafel:[{werkzeug:"blitzlesen",titel:"Wortteile verbinden",fuer:"alle",einstellung:{art:"woerter"}}],
+ lerntext12:{titel:"Zwei Wörter werden eins",text:"Sonnen + Schirm wird Sonnenschirm. Wir sprechen beide Teile und verbinden sie zu einem neuen Wort."},
+ lerntext34:{titel:"Zusammengesetzte Wörter",text:"Ein zusammengesetztes Nomen besteht aus zwei Wörtern. Das letzte Wort bestimmt den Artikel: der Regen + der Bogen = der Regenbogen."},
+ uebungen:[
+  {titel:"Wortbilder verbinden",fuer:"12",dauer:"7 Min",kern:["12"],text:"Sprich die beiden Wörter. Verbinde die passenden Wortteile und zeige auf das entstandene Bild.",folie:"Welche zwei Teile passen zusammen?",fragen12:[["Sonnen + Brille ergibt …",["Sonnenbrille","Brillensonne","Sonnenball"]],["Zahn + Bürste ergibt …",["Zahnbürste","Bürstenzahn","Zahnrad"]],["Regen + Jacke ergibt …",["Regenjacke","Jackenregen","Regenbogen"]]],emoji:"🧩",warum:"Wortteile helfen dabei, neue Wörter zu verstehen."},
+  {titel:"Wörter bauen und prüfen",fuer:"34",dauer:"7 Min",kern:["34"],text:"Bilde zusammengesetzte Nomen. Schreibe sie zusammen und setze den passenden Artikel davor.",folie:"Wortteile verbinden – Artikel prüfen.",fragen34:[["Welche Zusammensetzung ist richtig?",["der Fußballplatz","die Ballfußplatz","das Platzfuß"]],["Welcher Artikel passt zu Haustür?",["die","der","das"]],["Welches Wort passt zu Hand + Schuh?",["Handschuh","Schuhhand","Handschuhe"]]],emoji:"🧱",warum:"Wortbausteine erweitern den Wortschatz und helfen beim Rechtschreiben."}
+ ],
+ ab12:{titel:"Wortteile-Puzzle",aufgaben:[{typ:"zuordnen",text:"Verbinde die Wortteile.",links:["Sonnen","Zahn","Regen","Fuß"],rechts:["Ball","Bürste","Schirm","Schuh"]},{typ:"malen",text:"Male eines der zusammengesetzten Wörter.",bild:""}]},
+ ab34:{titel:"Wortlabor",aufgaben:[{typ:"luecken",text:"Ergänze den passenden Wortteil.",nummern:true,saetze:["Regen + ___ = Regenbogen","Haus + ___ = Haustür","Fuß + ___ = Fußball","Hand + ___ = Handschuh"]},{typ:"schreiben",text:"Bilde zwei eigene zusammengesetzte Nomen und schreibe den Artikel dazu.",zeilen:3}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-deutsch-lesespur",
-    titel: "Lese-Detektive: Genau lesen und verstehen",
-    kategorie: "Deutsch",
-    ziel12: "Kurze Wörter und einfache Sätze lesen oder vorgelesen verstehen",
-    ziel34: "Kurze Texte sinnerfassend lesen und Informationen finden",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Bild-Wort-Blitz: Welches Wort passt zum Bild?",
-    warmup34: "Lese-Spürnase: Eine Information im Satz finden",
-    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter kurz aufblitzen lassen", fuer: "alle", einstellung: { art: "woerter12" } }],
-    lerntext12: { titel: "Mia findet einen Ball", text: "Mia geht in den Garten. Unter dem Baum liegt ein roter Ball. Mia nimmt ihn und spielt." },
-    lerntext34: { titel: "Ein Nachmittag im Garten", text: "Mia entdeckt im Garten einen roten Ball unter dem Apfelbaum. Sie holt ihren Bruder Ben. Gemeinsam spielen sie bis zum Abend." },
-    uebungen: [
-        { titel: "Genau hinhören", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Lies oder höre den kurzen Text. Zeige auf das passende Bild oder beantworte die Frage.", folie: "Höre genau zu. Was hast du erfahren?", fragen12: [["Welche Farbe hat der Ball?", ["rot", "blau", "grün"]], ["Wo liegt der Ball?", ["unter dem Baum", "im Haus", "auf dem Dach"]], ["Was macht Mia?", ["Sie spielt.", "Sie schläft.", "Sie kocht."]]], emoji: "🔎", warum: "Wer genau zuhört, versteht Geschichten." },
-        { titel: "Informationen finden", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Text und suche die Antwort direkt im Text.", folie: "Finde die Antwort im Text. Lies genau.", fragen34: [["Welche Farbe hat der Ball?", ["rot", "blau", "gelb"]], ["Wer kommt dazu?", ["Ben", "Oma", "der Hund"]], ["Wann endet das Spielen?", ["am Abend", "am Mittag", "am Morgen"]]], emoji: "📖", warum: "Gute Leserinnen und Leser suchen Textstellen." }
-    ],
-    ab12: { titel: "Was passt zur Geschichte?", aufgaben: [
-        { typ: "ankreuzen", text: "Kreuze das passende Bild an.", optionen: ["[bild:ball]", "[bild:sonne]", "[bild:haus]"] },
-        { typ: "malen", text: "Male Mia beim Spielen im Garten.", bild: "" }
-    ]},
-    ab34: { titel: "Lese-Detektive", aufgaben: [
-        { typ: "luecken", text: "Ergänze die Informationen aus dem Text.", nummern: true, saetze: ["Der Ball ist ___.", "Mia holt ihren ___.", "Sie spielen bis zum ___."] },
-        { typ: "schreiben", text: "Schreibe einen eigenen Satz zum Text.", zeilen: 2 }
-    ]}
+ id:"l20-deu-geschichte-bilder", titel:"Geschichten-Baukasten: Was passiert zuerst?", kategorie:"Deutsch",
+ ziel12:"Drei Bildhandlungen in eine sinnvolle Reihenfolge bringen und mündlich beschreiben",
+ ziel34:"Eine kurze Bildergeschichte mit passenden Satzanfängen und zeitlicher Reihenfolge erzählen",
+ material:"Bildkarten mit Alltagssituationen, Satzstreifen",
+ warmup12:"Was könnte zuerst passiert sein? Ein Bild auswählen",
+ warmup34:"Satzanfänge ordnen: zuerst, danach, zum Schluss",
+ tafel:[{werkzeug:"blitzlesen",titel:"Satzanfänge entdecken",fuer:"34",einstellung:{art:"saetze"}}],
+ lerntext12:{titel:"Eine Geschichte hat eine Reihenfolge",text:"Zuerst zieht Ben seine Schuhe an. Dann geht er nach draußen. Zum Schluss spielt er mit dem Ball."},
+ lerntext34:{titel:"Eine Geschichte braucht einen roten Faden",text:"Eine Geschichte erzählt, was nacheinander passiert. Wörter wie zuerst, danach und zum Schluss helfen beim Erzählen und Schreiben."},
+ uebungen:[
+  {titel:"Bilder in Ordnung bringen",fuer:"12",dauer:"7 Min",kern:["12"],text:"Schau dir drei Bildkarten an. Lege sie in die Reihenfolge: Anfang, Mitte, Ende. Erzähle zu jedem Bild einen Satz.",folie:"Was geschieht am Anfang? Was danach?",fragen12:[["Was kommt zuerst?",["Schuhe anziehen","Ball weglegen","Schlafen gehen"]],["Was passt ans Ende?",["Mit dem Ball spielen","Aufstehen","Schuhe suchen"]]],emoji:"🖼️",warum:"Eine Reihenfolge macht Erlebnisse verständlich."},
+  {titel:"Bildergeschichte erzählen",fuer:"34",dauer:"7 Min",kern:["34"],text:"Ordne vier Bilder. Erzähle zu jedem Bild einen Satz und benutze zuerst, danach, anschließend und zum Schluss.",folie:"Verbinde die Bilder mit passenden Satzanfängen.",fragen34:[["Welcher Satzanfang zeigt den Beginn?",["Zuerst","Zum Schluss","Trotzdem"]],["Welcher Satzanfang passt zum Ende?",["Zum Schluss","Danach","Zuerst"]],["Was verbindet eine Bildergeschichte?",["Eine sinnvolle Reihenfolge","Nur einzelne Wörter","Eine Einkaufsliste"]]],emoji:"📚",warum:"Zeitliche Wörter helfen beim mündlichen und schriftlichen Erzählen."}
+ ],
+ ab12:{titel:"Anfang – Mitte – Ende",aufgaben:[{typ:"zuordnen",text:"Ordne die drei Schritte.",links:["Anfang","Mitte","Ende"],rechts:["Ben zieht Schuhe an","Ben geht nach draußen","Ben spielt Ball"]},{typ:"malen",text:"Male ein eigenes Bild für das Ende einer Geschichte.",bild:""}]},
+ ab34:{titel:"Meine Bildergeschichte",aufgaben:[{typ:"luecken",text:"Ergänze passende Satzanfänge.",nummern:true,saetze:["___ packt Mia ihre Tasche.","___ geht sie zur Schule.","___ trifft sie ihre Freundin."]},{typ:"schreiben",text:"Schreibe zu drei Bildern je einen Satz. Nutze zuerst, danach und zum Schluss.",zeilen:5}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-mathe-zahlenhaus",
-    titel: "Zahlenhäuser: Zahlen zerlegen",
-    kategorie: "Mathematik",
-    ziel12: "Zahlen bis 10 mit Material, Fingern und Bildern zerlegen",
-    ziel34: "Zahlen bis 20 in passende Teile zerlegen und Ergänzungen finden",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Finger-Blitz: Ich zeige 4 Finger – wie viele fehlen bis 5 oder 10?",
-    warmup34: "Zahl des Tages: Welche zwei Zahlen ergeben zusammen 20?",
-    tafel: [{ werkzeug: "blitzrechnen", titel: "Zahlen zerlegen bis 10", fuer: "12", einstellung: { art: "ergaenzen", bis: 10 } }, { werkzeug: "blitzrechnen", titel: "Ergänzen bis 20", fuer: "34", einstellung: { art: "ergaenzen", bis: 20 } }],
-    lerntext12: { titel: "Zahlen können geteilt werden", text: "Die 5 kann aus 2 und 3 bestehen. Zusammen sind es wieder 5. Wir legen, zeigen und sprechen die Zahlen." },
-    lerntext34: { titel: "Zahlenfreunde finden", text: "Die 10 hat viele Zahlenfreunde: 1 und 9, 2 und 8, 3 und 7. Auch bis 20 suchen wir passende Paare." },
-    uebungen: [
-        { titel: "Zahlenfreunde bis 10", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Zeige die Zahl mit Fingern oder Punkten. Finde zwei Teile, die zusammen die Zahl ergeben.", folie: "Welche zwei Zahlen wohnen zusammen im Zahlenhaus?", fragen12: [["4 besteht aus …", ["1 und 3", "1 und 2", "2 und 3"]], ["5 besteht aus …", ["2 und 3", "1 und 3", "2 und 2"]], ["6 besteht aus …", ["4 und 2", "3 und 1", "5 und 2"]]], emoji: "🏠", warum: "Zahlen zerlegen hilft beim Rechnen." },
-        { titel: "Ergänzen bis 20", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Finde die fehlende Zahl. Denke an den nächsten Zehner und nutze deine Zahlenfreunde.", folie: "Welche Zahl fehlt bis 20?", fragen34: [["12 + ? = 20", ["8", "7", "9"]], ["7 + ? = 15", ["8", "7", "6"]], ["14 + ? = 20", ["6", "5", "7"]]], emoji: "🧠", warum: "Wer Zahlen zerlegen kann, rechnet flexibler." }
-    ],
-    ab12: { titel: "Mein Zahlenhaus", aufgaben: [
-        { typ: "tabelle", text: "Ergänze die Zahlenpaare.", spalten: ["Zahl", "Teil", "Teil"], zeilen: [["5", "2", ""], ["6", "4", ""], ["7", "3", ""], ["8", "5", ""]] },
-        { typ: "malen", text: "Male 8 Punkte in zwei Farben: Wie kannst du sie aufteilen?", bild: "" }
-    ]},
-    ab34: { titel: "Zahlenfreunde bis 20", aufgaben: [
-        { typ: "luecken", text: "Ergänze die fehlende Zahl.", nummern: true, saetze: ["9 + ___ = 20", "13 + ___ = 20", "7 + ___ = 15", "16 + ___ = 20"] },
-        { typ: "schreiben", text: "Finde drei verschiedene Zerlegungen der Zahl 12.", zeilen: 3 }
-    ]}
+ id:"l20-mat-zahlenband", titel:"Zahlenwege: Nachbarn und Sprünge", kategorie:"Mathematik",
+ ziel12:"Zahlen bis 20 auf dem Zahlenband finden sowie Vorgänger und Nachfolger benennen",
+ ziel34:"Zahlen bis 100 am Zahlenstrahl einordnen und Zehner- sowie Einer-Schritte unterscheiden",
+ material:"Zahlenband, Wäscheklammern, Zahlenkarten",
+ warmup12:"Zahlkarte ziehen und die Nachbarzahlen nennen",
+ warmup34:"Zehnersprung oder Einerschritt? Bewegungssignal vereinbaren",
+ tafel:[{werkzeug:"blitzrechnen",titel:"Zahlen finden und Nachbarn bestimmen",fuer:"alle",einstellung:{art:"zahlenstrahl"}}],
+ lerntext12:{titel:"Jede Zahl hat Nachbarn",text:"Auf dem Zahlenband steht 8 zwischen 7 und 9. Die 7 ist der Vorgänger, die 9 der Nachfolger."},
+ lerntext34:{titel:"Zehner und Einer auf dem Zahlenstrahl",text:"Auf dem Zahlenstrahl liegen 10, 20, 30 und so weiter in gleichen Abständen. Von 34 zu 35 ist es ein Einer-Schritt, von 34 zu 44 ein Zehner-Schritt."},
+ uebungen:[
+  {titel:"Zahlennachbarn finden",fuer:"12",dauer:"7 Min",kern:["12"],text:"Setze eine Zahlenkarte auf das Zahlenband. Nenne die Zahl davor und danach.",folie:"Welche Zahl steht direkt davor und danach?",fragen12:[["Was kommt nach 9?",["10","8","11"]],["Was steht vor 15?",["14","16","13"]],["Welche Zahl liegt zwischen 11 und 13?",["12","10","14"]]],emoji:"🛤️",warum:"Zahlennachbarn geben Sicherheit beim Orientieren im Zahlenraum."},
+  {titel:"Zahlenstrahl bis 100",fuer:"34",dauer:"7 Min",kern:["34"],text:"Ordne Zahlenkarten auf dem Zahlenstrahl. Springe zehn weiter oder gehe einen Schritt zurück.",folie:"Zehner erkennen und Einer genau bestimmen.",fragen34:[["Was kommt zehn nach 40?",["50","41","60"]],["Was ist der Vorgänger von 72?",["71","73","62"]],["Welche Zahl liegt zwischen 58 und 60?",["59","57","61"]]],emoji:"📏",warum:"Der Zahlenstrahl macht Abstände und Zahlbeziehungen sichtbar."}
+ ],
+ ab12:{titel:"Meine Zahlen-Nachbarn",aufgaben:[{typ:"tabelle",text:"Ergänze Vorgänger und Nachfolger.",spalten:["Davor","Zahl","Danach"],zeilen:[["","6",""],["","10",""],["","14",""],["","19",""]]},{typ:"malen",text:"Zeichne ein Zahlenband von 0 bis 10 und markiere die 7.",bild:""}]},
+ ab34:{titel:"Zahlenstrahl bis 100",aufgaben:[{typ:"tabelle",text:"Ergänze die Nachbarzahlen.",spalten:["Vorgänger","Zahl","Nachfolger"],zeilen:[["","34",""],["","50",""],["","79",""],["","90",""]]},{typ:"schreiben",text:"Schreibe drei Zahlen auf, die zwischen 40 und 50 liegen. Markiere die größte.",zeilen:3}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-mathe-plusminus",
-    titel: "Rechenwerkstatt: Plus und Minus",
-    kategorie: "Mathematik",
-    ziel12: "Plus- und Minusaufgaben im Zahlenraum bis 10 handelnd lösen",
-    ziel34: "Plus und Minus im Zahlenraum bis 20 sicher lösen und Rechenwege erklären",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Würfel-Blitz: Würfelbild zeigen und die Anzahl nennen",
-    warmup34: "Kopfrechen-Staffel mit Plus und Minus bis 20",
-    tafel: [{ werkzeug: "blitzrechnen", titel: "Plus und Minus bis 10", fuer: "12", einstellung: { art: "plusminus", bis: 10 } }, { werkzeug: "blitzrechnen", titel: "Plus und Minus bis 20", fuer: "34", einstellung: { art: "plusminus", bis: 20 } }],
-    lerntext12: { titel: "Dazu oder weg?", text: "Plus heißt: Es kommt etwas dazu. Minus heißt: Etwas wird weggenommen. Wir können mit Fingern, Plättchen oder Bildern rechnen." },
-    lerntext34: { titel: "Rechenwege finden", text: "Bei Plus und Minus helfen Zahlenfreunde, das Ergänzen zum Zehner und das schrittweise Rechnen." },
-    uebungen: [
-        { titel: "Rechnen mit Bildern", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau dir die Punkte an. Zähle dazu oder nimm etwas weg. Sprich die Rechnung laut.", folie: "Was kommt dazu? Was wird weggenommen?", fragen12: [["3 + 2 = ?", ["5", "4", "6"]], ["6 − 1 = ?", ["5", "4", "7"]], ["4 + 4 = ?", ["8", "7", "9"]]], emoji: "➕", warum: "Bilder und Material machen Rechenwege sichtbar." },
-        { titel: "Rechnen bis 20", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Löse die Aufgaben im Kopf oder mit einem Rechenweg. Erkläre, wie du gerechnet hast.", folie: "Rechne geschickt. Welcher Weg hilft dir?", fragen34: [["8 + 7 = ?", ["15", "14", "16"]], ["16 − 9 = ?", ["7", "8", "6"]], ["9 + 6 = ?", ["15", "16", "14"]], ["18 − 7 = ?", ["11", "12", "10"]]], emoji: "🧮", warum: "Ein guter Rechenweg hilft auch bei schwierigen Aufgaben." }
-    ],
-    ab12: { titel: "Plus und Minus bis 10", aufgaben: [
-        { typ: "luecken", text: "Rechne die Aufgaben.", nummern: true, saetze: ["2 + 3 = ___", "5 + 2 = ___", "8 − 3 = ___", "6 − 4 = ___"] },
-        { typ: "malen", text: "Male 4 rote und 3 blaue Punkte. Wie viele sind es zusammen?", bild: "" }
-    ]},
-    ab34: { titel: "Plus und Minus bis 20", aufgaben: [
-        { typ: "luecken", text: "Rechne und ergänze.", nummern: true, saetze: ["8 + 7 = ___", "16 − 9 = ___", "9 + 6 = ___", "18 − 7 = ___", "12 + 5 = ___"] },
-        { typ: "schreiben", text: "Erkläre mit einem Beispiel, wie du über den Zehner rechnest.", zeilen: 2 }
-    ]}
+ id:"l20-mat-zehnerbuendel", titel:"Zehner-Päckchen: Mengen geschickt bündeln", kategorie:"Mathematik",
+ ziel12:"Mengen bis 20 zählen und zehn Einer als einen Zehner erkennen",
+ ziel34:"Zahlen bis 100 in Zehner und Einer zerlegen und mit Bündelmaterial darstellen",
+ material:"Strohhalme oder Steckwürfel, Gummibänder, Zehnerkarten",
+ warmup12:"Plättchen in Zehnergruppen schieben",
+ warmup34:"Eine Zahl nennen und in Zehner und Einer zerlegen",
+ tafel:[{werkzeug:"blitzrechnen",titel:"Zehner und Einer darstellen",fuer:"alle",einstellung:{art:"stellenwert"}}],
+ lerntext12:{titel:"Zehn Einer sind ein Zehner",text:"Wir zählen zehn einzelne Plättchen. Dann legen wir sie zusammen. Ein Zehner ist leichter zu sehen als zehn einzelne Dinge."},
+ lerntext34:{titel:"Zahlen haben Zehner und Einer",text:"Die Zahl 36 besteht aus drei Zehnern und sechs Einern. Die Stelle zeigt, welchen Wert eine Ziffer hat."},
+ uebungen:[
+  {titel:"Zehner entdecken",fuer:"12",dauer:"7 Min",kern:["12"],text:"Lege Plättchen. Schiebe immer zehn zusammen und zähle die übrigen Einer.",folie:"Bündele zehn Einer zu einem Zehner.",fragen12:[["Wie viele Einer sind ein Zehner?",["10","5","20"]],["Du hast 10 und 3 Plättchen. Wie viele sind es?",["13","12","10"]],["Was ist mehr?",["Ein Zehner","Fünf Einer","Beides gleich"]]],emoji:"🧺",warum:"Bündeln macht größere Mengen übersichtlich."},
+  {titel:"Zahlen zerlegen",fuer:"34",dauer:"7 Min",kern:["34"],text:"Baue die Zahl mit Zehnerstangen und Einerwürfeln. Schreibe die Zerlegung dazu.",folie:"Wie viele Zehner und Einer stecken in der Zahl?",fragen34:[["Wie viele Zehner hat 47?",["4","7","47"]],["36 besteht aus …",["3 Zehnern und 6 Einern","6 Zehnern und 3 Einern","36 Zehnern"]],["Welche Zahl hat 5 Zehner und 2 Einer?",["52","25","502"]]],emoji:"🧮",warum:"Das Stellenwertverständnis ist eine Grundlage für das Rechnen."}
+ ],
+ ab12:{titel:"Zehner und Einer",aufgaben:[{typ:"tabelle",text:"Zähle und ergänze.",spalten:["Zehner","Einer","Zahl"],zeilen:[["1","2",""],["1","5",""],["0","8",""],["2","0",""]]},{typ:"malen",text:"Male zehn Punkte in einem Rahmen und drei daneben.",bild:""}]},
+ ab34:{titel:"Stellenwert-Tabelle",aufgaben:[{typ:"tabelle",text:"Zerlege die Zahlen.",spalten:["Zahl","Zehner","Einer"],zeilen:[["24","",""],["51","",""],["68","",""],["90","",""]]},{typ:"schreiben",text:"Zeichne 42 als vier Zehner und zwei Einer. Schreibe einen Erklärungssatz.",zeilen:3}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-lernen-arbeitsplan",
-    titel: "Lernen lernen: Erst schauen, dann starten",
-    kategorie: "Lernen lernen",
-    ziel12: "Einen Arbeitsauftrag anhören, das Material bereitlegen und mit Schritt 1 beginnen",
-    ziel34: "Arbeitsaufträge in Schritte zerlegen, Material organisieren und die Arbeit selbst prüfen",
-    material: "Federmäppchen und Tafel",
-    warmup12: "Was brauche ich? Bleistift, Radiergummi und Arbeitsblatt zeigen",
-    warmup34: "Drei Schritte merken und in der richtigen Reihenfolge wiedergeben",
-    tafel: [{ werkzeug: "timer", titel: "Startklar-Timer", fuer: "alle", einstellung: { minuten: 2 } }],
-    lerntext12: { titel: "Milo fängt an", text: "Milo schaut auf sein Blatt. Er hört den Auftrag: Male zuerst den Kreis aus. Dann lege den Stift weg. Milo macht einen Schritt nach dem anderen." },
-    lerntext34: { titel: "Aufgaben haben eine Reihenfolge", text: "Lina liest den Auftrag ganz. Sie markiert, was sie tun soll, legt das Material bereit und prüft am Ende, ob sie alle Schritte geschafft hat." },
-    uebungen: [
-        { titel: "Auftrag hören und tun", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Höre einen kurzen Auftrag. Wiederhole ihn mit eigenen Worten und führe ihn Schritt für Schritt aus.", folie: "1. Zuhören. 2. Wiederholen. 3. Beginnen. 4. Prüfen.", fragen12: [["Was machst du zuerst?", ["Zuhören", "Losrennen", "Aufräumen"]], ["Was hilft dir beim Arbeiten?", ["Ein Schritt nach dem anderen", "Alles gleichzeitig", "Schnell raten"]]], emoji: "👂", warum: "Ein klarer Start macht Aufgaben leichter." },
-        { titel: "Auftrag in Schritte teilen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Auftrag und finde die einzelnen Arbeitsschritte. Sage, was du zuerst, danach und zum Schluss machst.", folie: "Lies den Auftrag. Unterstreiche die Tätigkeitswörter. Plane deine Schritte.", fragen34: [["Was hilft vor dem Start?", ["Auftrag lesen", "Sofort abgeben", "Erst einmal warten"]], ["Was gehört zum Schluss dazu?", ["Kontrollieren", "Blatt zerknüllen", "Aufgabe überspringen"]]], emoji: "🪜", warum: "Planen hilft, selbstständig zu arbeiten." }
-    ],
-    ab12: { titel: "So starte ich", aufgaben: [
-        { typ: "ankreuzen", text: "Kreuze an: Was hilft beim Lernen?", optionen: ["[bild:auge]", "[bild:stift]", "[bild:ball]"] },
-        { typ: "tabelle", text: "Bringe die Schritte in Ordnung.", spalten: ["Schritt", "Zuerst", "Danach"], zeilen: [["Zuhören", "", ""], ["Material holen", "", ""], ["Beginnen", "", ""]] }
-    ]},
-    ab34: { titel: "Mein Lernfahrplan", aufgaben: [
-        { typ: "tabelle", text: "Ordne die Arbeitsschritte.", spalten: ["Vorher", "Währenddessen", "Zum Schluss"], zeilen: [["Auftrag lesen", "Aufgabe bearbeiten", "Kontrollieren"], ["Material bereitlegen", "Schritt für Schritt", "Verbessern"]] },
-        { typ: "schreiben", text: "Schreibe einen Tipp auf, der dir beim konzentrierten Arbeiten hilft.", zeilen: 2 }
-    ]}
+ id:"l20-mat-geld", titel:"Münzdetektive: Geld erkennen und passend legen", kategorie:"Mathematik",
+ ziel12:"1-, 2- und 5-Cent-Münzen unterscheiden und kleine Beträge abzählen",
+ ziel34:"Cent- und Eurobeträge bis 5 Euro auf verschiedene Arten legen und vergleichen",
+ material:"Spielgeld, Preiskarten, kleine Gegenstände als Waren",
+ warmup12:"Münzen sortieren: gleich und verschieden",
+ warmup34:"Ein Preis wird gezeigt – welche Münzen passen?",
+ tafel:[{werkzeug:"blitzrechnen",titel:"Geldbeträge legen",fuer:"alle",einstellung:{art:"geld"}}],
+ lerntext12:{titel:"Münzen sehen unterschiedlich aus",text:"Wir schauen auf Zahl und Größe. Eine 1-Cent-Münze, eine 2-Cent-Münze und eine 5-Cent-Münze haben verschiedene Werte."},
+ lerntext34:{titel:"Ein Betrag kann verschieden gelegt werden",text:"50 Cent können aus fünf 10-Cent-Münzen oder zwei 20-Cent-Münzen und einer 10-Cent-Münze bestehen. Wir zählen den Wert, nicht die Anzahl der Münzen."},
+ uebungen:[
+  {titel:"Münzen sortieren und zählen",fuer:"12",dauer:"7 Min",kern:["12"],text:"Sortiere die Münzen nach ihrem Wert. Lege 1, 2, 5 und 8 Cent und zähle laut.",folie:"Erkenne die Münze und zähle den Wert.",fragen12:[["Welche Münze hat den Wert 2 Cent?",["2-Cent-Münze","5-Cent-Münze","1-Cent-Münze"]],["Wie viel sind 2 Cent und 1 Cent?",["3 Cent","2 Cent","5 Cent"]],["Wie viel sind 5 Cent und 2 Cent?",["7 Cent","6 Cent","8 Cent"]]],emoji:"🪙",warum:"Geldwerte erkennen hilft in Alltagssituationen."},
+  {titel:"Beträge passend legen",fuer:"34",dauer:"7 Min",kern:["34"],text:"Lege den Preis mit Spielgeld. Suche, wenn möglich, eine zweite Möglichkeit und vergleiche die Münzen.",folie:"Lege den gleichen Betrag auf zwei Arten.",fragen34:[["Welche Münzen ergeben 1 Euro?",["2 × 50 Cent","1 × 20 Cent","2 × 10 Cent"]],["Wie viel sind 2 Euro und 50 Cent?",["2,50 €","2,05 €","2,20 €"]],["Was ist mehr?",["1,20 €","90 Cent","gleich viel"]]],emoji:"💶",warum:"Beträge auf unterschiedliche Weise darzustellen stärkt das Zahlverständnis."}
+ ],
+ ab12:{titel:"Münzen zählen",aufgaben:[{typ:"zuordnen",text:"Verbinde den Münzwert mit der passenden Zahl.",links:["1 Cent","2 Cent","5 Cent","10 Cent"],rechts:["10","5","1","2"]},{typ:"luecken",text:"Zähle zusammen.",nummern:true,saetze:["1 Cent + 2 Cent = ___ Cent","5 Cent + 1 Cent = ___ Cent","2 Cent + 2 Cent = ___ Cent"]}]},
+ ab34:{titel:"Geldbeträge legen",aufgaben:[{typ:"luecken",text:"Ergänze den fehlenden Betrag.",nummern:true,saetze:["50 Cent + ___ Cent = 1 Euro","2 Euro + ___ Cent = 2,50 Euro","1 Euro + 1 Euro = ___ Euro"]},{typ:"schreiben",text:"Zeichne zwei verschiedene Möglichkeiten, 1 Euro zu legen.",zeilen:4}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-gemischt-wochenmarkt",
-    titel: "Fächerübergreifend: Auf dem Wochenmarkt",
-    kategorie: "Fächerübergreifend",
-    ziel12: "Einfache Waren benennen, Mengen zählen und kleine Plusaufgaben lösen",
-    ziel34: "Einkaufsliste lesen, Mengen addieren und kurze Sätze zum Einkauf schreiben",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Marktstand: Obst- und Gemüsebilder benennen und zählen",
-    warmup34: "Einkaufsliste merken und passende Mengen zusammenrechnen",
-    tafel: [{ werkzeug: "blitzrechnen", titel: "Mengen am Marktstand", fuer: "alle", einstellung: { art: "plus", bis: 20 } }],
-    lerntext12: { titel: "Am Obststand", text: "Mia kauft 3 Äpfel. Dann nimmt sie noch 2 Birnen. Wir zählen die Früchte und sagen, was Mia gekauft hat." },
-    lerntext34: { titel: "Lenas Einkaufsliste", text: "Lena kauft 4 Äpfel, 3 Birnen und 2 Bananen. Sie liest ihre Liste, zählt die Früchte zusammen und schreibt einen Satz über ihren Einkauf." },
-    uebungen: [
-        { titel: "Zählen und benennen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Benenne die Früchte, zähle die Mengen und bilde eine Plusaufgabe.", folie: "Was liegt auf dem Stand? Zähle und rechne.", fragen12: [["3 Äpfel und 2 Birnen sind zusammen …", ["5 Früchte", "4 Früchte", "6 Früchte"]], ["Welche Frucht ist gelb?", ["Banane", "Apfel", "Kirsche"]]], emoji: "🍎", warum: "Lesen, sprechen und rechnen gehören im Alltag zusammen." },
-        { titel: "Einkaufsliste lesen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Einkaufsliste und addiere die Mengen. Schreibe anschließend einen Satz.", folie: "Lies die Liste. Wie viele Früchte sind es insgesamt?", fragen34: [["4 Äpfel + 3 Birnen = ?", ["7", "6", "8"]], ["7 Früchte + 2 Bananen = ?", ["9", "8", "10"]]], emoji: "🛒", warum: "Mathematik und Deutsch helfen im Alltag." }
-    ],
-    ab12: { titel: "Mein Marktstand", aufgaben: [
-        { typ: "tabelle", text: "Zähle die Früchte.", spalten: ["Frucht", "Anzahl"], zeilen: [["Äpfel 🍎", ""], ["Birnen 🍐", ""], ["Bananen 🍌", ""]] },
-        { typ: "malen", text: "Male 3 Äpfel und 2 Birnen. Wie viele Früchte sind es?", bild: "" }
-    ]},
-    ab34: { titel: "Einkaufsliste", aufgaben: [
-        { typ: "luecken", text: "Rechne die Mengen zusammen.", nummern: true, saetze: ["4 Äpfel + 3 Birnen = ___", "7 Früchte + 2 Bananen = ___", "5 Birnen + 5 Äpfel = ___"] },
-        { typ: "schreiben", text: "Schreibe zwei Sätze über deinen Einkauf auf dem Markt.", zeilen: 3 }
-    ]}
+ id:"l20-mat-formenraum", titel:"Formenforscher: Flächen und Körper entdecken", kategorie:"Mathematik",
+ ziel12:"Kreis, Dreieck, Quadrat und Rechteck in der Umgebung erkennen und benennen",
+ ziel34:"Flächenformen nach Eigenschaften beschreiben und einfache Körper unterscheiden",
+ material:"Formenkarten, Bauklötze, Gegenstände aus dem Klassenraum",
+ warmup12:"Im Raum eine runde und eine eckige Form entdecken",
+ warmup34:"Einen Körper ertasten und seine Eigenschaften beschreiben",
+ tafel:[{werkzeug:"blitzlesen",titel:"Formen erkennen",fuer:"alle",einstellung:{art:"formen"}}],
+ lerntext12:{titel:"Formen sind überall",text:"Ein Fenster kann rechteckig sein. Ein Teller ist rund. Wir suchen Formen und fahren ihren Rand mit dem Finger nach."},
+ lerntext34:{titel:"Flächen und Körper",text:"Ein Quadrat ist eine Fläche mit vier gleich langen Seiten. Ein Würfel ist ein Körper: Er kann stehen und hat Ecken, Kanten und Flächen."},
+ uebungen:[
+  {titel:"Formen in der Umgebung",fuer:"12",dauer:"7 Min",kern:["12"],text:"Suche im Raum einen Kreis, ein Rechteck, ein Quadrat und ein Dreieck. Zeige auf den Gegenstand.",folie:"Welche Form erkennst du?",fragen12:[["Welche Form hat keine Ecke?",["Kreis","Dreieck","Quadrat"]],["Wie viele Ecken hat ein Dreieck?",["3","4","2"]],["Welche Form hat vier gleich lange Seiten?",["Quadrat","Kreis","Dreieck"]]],emoji:"🔺",warum:"Formen in der Umwelt wiederzuerkennen stärkt räumliches Denken."},
+  {titel:"Körper beschreiben",fuer:"34",dauer:"7 Min",kern:["34"],text:"Untersuche Würfel, Kugel und Quader. Beschreibe, ob sie rollen können und welche Flächen sie haben.",folie:"Fläche oder Körper? Finde die Merkmale.",fragen34:[["Welcher Körper kann rollen?",["Kugel","Würfel","Quader"]],["Wie viele Flächen hat ein Würfel?",["6","4","8"]],["Welche Form hat vier rechte Winkel?",["Rechteck","Kreis","Dreieck"]]],emoji:"🧊",warum:"Eigenschaften helfen, geometrische Formen zu unterscheiden."}
+ ],
+ ab12:{titel:"Formen-Suche",aufgaben:[{typ:"zuordnen",text:"Verbinde Form und Namen.",links:["○","△","□","▭"],rechts:["Kreis","Dreieck","Quadrat","Rechteck"]},{typ:"malen",text:"Male ein Bild nur aus Kreisen, Dreiecken und Rechtecken.",bild:""}]},
+ ab34:{titel:"Formen beschreiben",aufgaben:[{typ:"tabelle",text:"Ergänze die Eigenschaften.",spalten:["Form/Körper","Ecken","Flächen"],zeilen:[["Dreieck","",""],["Rechteck","",""],["Würfel","",""],["Kugel","",""]]},{typ:"schreiben",text:"Erkläre den Unterschied zwischen einer Fläche und einem Körper.",zeilen:3}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-deutsch-nomen",
-    titel: "Wort-Detektive: Namenwörter finden",
-    kategorie: "Deutsch",
-    ziel12: "Namen von Menschen, Tieren und Dingen erkennen",
-    ziel34: "Nomen in kurzen Sätzen finden und großschreiben",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Ich sehe etwas: einen Menschen, ein Tier oder ein Ding",
-    warmup34: "Nomen-Blitz: Welches Wort kann einen Begleiter haben?",
-    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter sortieren", fuer: "alle", einstellung: { art: "woerter12" } }],
-    lerntext12: { titel: "Namen für Menschen, Tiere und Dinge", text: "Hund, Mia und Tisch sind Namenwörter. Sie sagen, wie Menschen, Tiere oder Dinge heißen." },
-    lerntext34: { titel: "Nomen erkennt man an Begleitern", text: "Nomen bezeichnen Menschen, Tiere, Pflanzen und Dinge. Oft passen der, die oder das davor. Nomen schreibt man groß." },
-    uebungen: [
-        { titel: "Mensch, Tier oder Ding?", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Lies oder höre das Wort. Entscheide: Ist es ein Mensch, ein Tier oder ein Ding?", folie: "Was ist es? Mensch, Tier oder Ding?", fragen12: [["Hund ist …", ["ein Tier", "ein Ding", "ein Mensch"]], ["Tisch ist …", ["ein Ding", "ein Tier", "ein Mensch"]], ["Mia ist …", ["ein Mensch", "ein Tier", "ein Ding"]]], emoji: "🔎", warum: "Namenwörter helfen uns, Dinge genau zu benennen." },
-        { titel: "Nomen mit Begleiter", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Setze der, die oder das vor das Wort. Achte auf den großen Anfangsbuchstaben.", folie: "Welcher Begleiter passt? der, die oder das?", fragen34: [["___ Sonne", ["die", "der", "das"]], ["___ Fenster", ["das", "der", "die"]], ["___ Hund", ["der", "die", "das"]], ["___ Blume", ["die", "das", "der"]]], emoji: "📝", warum: "Begleiter helfen, Nomen zu erkennen." }
-    ],
-    ab12: { titel: "Namenwörter entdecken", aufgaben: [
-        { typ: "zuordnen", text: "Ordne zu: Mensch, Tier oder Ding.", links: ["Mia", "Hund", "Tisch"], rechts: ["Ding", "Mensch", "Tier"] },
-        { typ: "malen", text: "Male ein Namenwort: einen Menschen, ein Tier oder ein Ding.", bild: "" }
-    ]},
-    ab34: { titel: "Nomen großschreiben", aufgaben: [
-        { typ: "luecken", text: "Setze den passenden Begleiter ein.", nummern: true, saetze: ["___ Sonne", "___ Fenster", "___ Hund", "___ Blume"] },
-        { typ: "schreiben", text: "Schreibe drei Nomen auf und setze der, die oder das davor.", zeilen: 3 }
-    ]}
+ id:"l20-lernen-arbeitsplatz", titel:"Arbeitsplatz-Check: Alles hat seinen Platz", kategorie:"Lernen lernen",
+ ziel12:"Benötigtes Material erkennen, den Arbeitsplatz vorbereiten und nach der Aufgabe aufräumen",
+ ziel34:"Arbeitsmaterial selbstständig organisieren und den Arbeitsplatz mit einer Checkliste überprüfen",
+ material:"Federmäppchen, Heft, Buch, Arbeitsblatt, Bild-Checkliste",
+ warmup12:"Was gehört auf den Tisch? Drei Dinge auswählen",
+ warmup34:"Ein absichtlich unordentlicher Arbeitsplatz wird gemeinsam geprüft",
+ tafel:[{werkzeug:"timer",titel:"Zwei-Minuten-Start",fuer:"alle",einstellung:{minuten:2}}],
+ lerntext12:{titel:"Ein guter Startplatz",text:"Auf meinem Tisch liegen nur die Dinge, die ich brauche. Ich hole mein Heft und meinen Stift. Nach der Arbeit räume ich alles zurück."},
+ lerntext34:{titel:"Material planen und prüfen",text:"Ich lese den Auftrag, lege die passenden Materialien bereit und halte den Tisch übersichtlich. Am Ende prüfe ich die Liste und räume auf."},
+ uebungen:[
+  {titel:"Bereit zum Start",fuer:"12",dauer:"7 Min",kern:["12"],text:"Höre den Auftrag. Wähle die drei Dinge aus, die du dafür brauchst. Lege sie bereit.",folie:"Was brauche ich für diese Aufgabe?",fragen12:[["Was brauchst du zum Schreiben?",["Bleistift","Ball","Löffel"]],["Was hilft beim Radieren?",["Radiergummi","Lineal","Buch"]],["Was machst du nach der Arbeit?",["Aufräumen","Alles liegen lassen","Material verstecken"]]],emoji:"🎒",warum:"Ein vorbereiteter Arbeitsplatz erleichtert den Einstieg."},
+  {titel:"Mein Materialplan",fuer:"34",dauer:"7 Min",kern:["34"],text:"Lies drei Arbeitsaufträge und notiere, welches Material du jeweils brauchst. Prüfe danach deinen Tisch.",folie:"Auftrag lesen – Material wählen – abhaken.",fragen34:[["Für eine Zeichnung brauchst du …",["Bleistift und Buntstifte","Löffel und Teller","Turnschuhe"]],["Was gehört zur Abschlusskontrolle?",["Material zurücklegen","Neues Material holen","Aufgabe vergessen"]],["Was hilft gegen Ablenkung?",["Nur benötigtes Material auf dem Tisch","Alle Spielsachen auf dem Tisch","Viele offene Hefte"]]],emoji:"✅",warum:"Materialorganisation unterstützt selbstständiges Arbeiten."}
+ ],
+ ab12:{titel:"Mein Startplatz",aufgaben:[{typ:"ankreuzen",text:"Kreuze an, was auf deinen Arbeitstisch gehört.",optionen:["Bleistift","Arbeitsblatt","Radiergummi","Spielzeugauto"]},{typ:"tabelle",text:"Was mache ich zuerst und zum Schluss?",spalten:["Zuerst","Zum Schluss"],zeilen:[["Material holen",""],["","Aufräumen"]]}]},
+ ab34:{titel:"Material-Checkliste",aufgaben:[{typ:"tabelle",text:"Plane dein Material.",spalten:["Aufgabe","Das brauche ich"],zeilen:[["Lesen",""],["Schreiben",""],["Rechnen",""]]},{typ:"schreiben",text:"Schreibe drei Schritte auf, mit denen du deinen Arbeitsplatz startklar machst.",zeilen:4}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-mathe-vergleichen",
-    titel: "Zahlen-Checker: größer, kleiner, gleich",
-    kategorie: "Mathematik",
-    ziel12: "Zahlen und Mengen bis 20 vergleichen und ordnen",
-    ziel34: "Zahlen bis 100 vergleichen, Nachbarzahlen finden und ordnen",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Punkte-Blitz: Wo sind mehr Punkte?",
-    warmup34: "Zahlen-Duell: Welche Zahl ist größer?",
-    tafel: [{ werkzeug: "zahlenstrahl", titel: "Zahlen bis 20 vergleichen", fuer: "12", einstellung: { bis: 20 } }, { werkzeug: "zahlenstrahl", titel: "Zahlen bis 100 vergleichen", fuer: "34", einstellung: { bis: 100 } }],
-    lerntext12: { titel: "Mehr, weniger oder gleich viel", text: "Wir vergleichen Mengen und Zahlen. 8 ist größer als 5. 3 ist kleiner als 6. Wenn beide gleich sind, sagen wir: gleich." },
-    lerntext34: { titel: "Zahlen ordnen", text: "Beim Vergleichen schauen wir zuerst auf die Zehner, dann auf die Einer. So können wir Zahlen der Größe nach ordnen." },
-    uebungen: [
-        { titel: "Mengen vergleichen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau auf die Mengen. Zähle und entscheide, wo mehr, weniger oder gleich viel ist.", folie: "Welche Menge ist größer?", fragen12: [["Was ist mehr: 8 oder 5?", ["8", "5", "gleich"]], ["Was ist kleiner: 4 oder 7?", ["4", "7", "gleich"]], ["Sind 6 und 6 gleich?", ["Ja", "Nein"]]], emoji: "⚖️", warum: "Vergleichen hilft beim sicheren Umgang mit Zahlen." },
-        { titel: "Zahlen ordnen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Vergleiche die Zahlen. Achte zuerst auf die Zehner und dann auf die Einer.", folie: "Welche Zahl ist größer? Ordne von klein nach groß.", fragen34: [["Welche Zahl ist größer: 42 oder 24?", ["42", "24", "gleich"]], ["Welche Zahl ist kleiner: 58 oder 85?", ["58", "85", "gleich"]], ["Was ist die nächste Zahl nach 69?", ["70", "68", "79"]]], emoji: "🔢", warum: "Zahlen ordnen macht Rechnen übersichtlicher." }
-    ],
-    ab12: { titel: "Zahlen vergleichen bis 20", aufgaben: [
-        { typ: "tabelle", text: "Kreise die größere Zahl ein.", spalten: ["Zahlen", "größer"], zeilen: [["8 oder 5", ""], ["4 oder 9", ""], ["12 oder 10", ""], ["7 oder 7", "gleich"]] },
-        { typ: "schreiben", text: "Schreibe zwei Zahlen auf, die größer als 10 sind.", zeilen: 2 }
-    ]},
-    ab34: { titel: "Zahlen ordnen bis 100", aufgaben: [
-        { typ: "luecken", text: "Setze das passende Zeichen ein: größer, kleiner oder gleich.", nummern: true, saetze: ["42 ___ 24", "58 ___ 85", "36 ___ 36", "71 ___ 17"] },
-        { typ: "schreiben", text: "Ordne diese Zahlen von klein nach groß: 34, 43, 29, 52.", zeilen: 2 }
-    ]}
+ id:"l20-fach-jahreszeiten", titel:"Jahreszeiten-Labor: Was verändert sich?", kategorie:"Fächerübergreifend",
+ ziel12:"Die vier Jahreszeiten anhand typischer Bilder und Merkmale unterscheiden",
+ ziel34:"Veränderungen in Natur und Alltag den Jahreszeiten zuordnen und begründen",
+ material:"Jahreszeitenbilder, Sortierkarten, Buntstifte",
+ warmup12:"Ein Kleidungsstück oder Bild einer Jahreszeit zuordnen",
+ warmup34:"Vier Naturbilder vergleichen: Was verändert sich?",
+ tafel:[{werkzeug:"blitzlesen",titel:"Jahreszeiten-Wörter",fuer:"alle",einstellung:{art:"woerter"}}],
+ lerntext12:{titel:"Das Jahr hat vier Jahreszeiten",text:"Im Frühling wird es wärmer. Im Sommer ist es oft heiß. Im Herbst fallen viele Blätter. Im Winter kann es kalt sein und schneien."},
+ lerntext34:{titel:"Die Natur verändert sich im Jahreslauf",text:"Pflanzen, Tiere und Menschen passen sich an die Jahreszeiten an. Wir beobachten Temperatur, Tageslicht, Pflanzen und Kleidung."},
+ uebungen:[
+  {titel:"Bilder zuordnen",fuer:"12",dauer:"7 Min",kern:["12"],text:"Ordne jedes Bild einer Jahreszeit zu. Nenne ein Merkmal, das du auf dem Bild erkennst.",folie:"Welche Jahreszeit passt zum Bild?",fragen12:[["Wann fallen viele Blätter?",["Herbst","Sommer","Frühling"]],["Wann blühen viele Blumen?",["Frühling","Winter","Herbst"]],["Wann ist es oft besonders warm?",["Sommer","Winter","Herbst"]]],emoji:"🍂",warum:"Bilder und Merkmale helfen, jahreszeitliche Veränderungen wahrzunehmen."},
+  {titel:"Merkmale vergleichen",fuer:"34",dauer:"7 Min",kern:["34"],text:"Ordne Beobachtungen zu den Jahreszeiten. Erkläre, woran du deine Entscheidung erkennst.",folie:"Beobachtung nennen und begründen.",fragen34:[["Welche Veränderung passt zum Herbst?",["Blätter färben sich und fallen","Knospen öffnen sich","Tage werden am längsten"]],["Welche Kleidung passt häufig zum Winter?",["Mütze und Schal","Badehose","Sandalen"]],["Wann sind die Tage in der Regel am längsten?",["Sommer","Winter","Herbst"]]],emoji:"🌦️",warum:"Beobachten und Begründen fördert Sachwissen und Sprache."}
+ ],
+ ab12:{titel:"Mein Jahreszeiten-Kreis",aufgaben:[{typ:"zuordnen",text:"Verbinde Jahreszeit und Merkmal.",links:["Frühling","Sommer","Herbst","Winter"],rechts:["Blätter fallen","Blumen blühen","Es ist oft heiß","Es kann schneien"]},{typ:"malen",text:"Male deine Lieblingsjahreszeit mit zwei passenden Dingen.",bild:""}]},
+ ab34:{titel:"Jahreszeiten vergleichen",aufgaben:[{typ:"tabelle",text:"Ergänze passende Beobachtungen.",spalten:["Jahreszeit","Wetter","Natur"],zeilen:[["Frühling","",""],["Sommer","",""],["Herbst","",""],["Winter","",""]]},{typ:"schreiben",text:"Wähle zwei Jahreszeiten und beschreibe einen Unterschied.",zeilen:4}]}
 }),
-
 SOZIAL_EINHEIT({
-    id: "ln12-lernen-selbstkontrolle",
-    titel: "Fehler-Detektive: Prüfen und verbessern",
-    kategorie: "Lernen lernen",
-    ziel12: "Eine Aufgabe nach dem Bearbeiten noch einmal anschauen und mit einem Beispiel vergleichen",
-    ziel34: "Eigene Arbeit mit einer kurzen Checkliste kontrollieren und Fehler selbst verbessern",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Fehler finden: Was stimmt auf dem Bild nicht?",
-    warmup34: "Mini-Check: Was prüfe ich vor der Abgabe?",
-    tafel: [{ werkzeug: "timer", titel: "Zwei-Minuten-Prüfzeit", fuer: "alle", einstellung: { minuten: 2 } }],
-    lerntext12: { titel: "Ich schaue noch einmal hin", text: "Ich bin fertig? Dann schaue ich noch einmal. Habe ich alles gemacht? Ist mein Name auf dem Blatt? So finde ich kleine Fehler." },
-    lerntext34: { titel: "Kontrollieren gehört zum Lernen", text: "Ich lese den Auftrag noch einmal. Ich prüfe jede Aufgabe und verbessere Fehler. Erst danach gebe ich meine Arbeit ab." },
-    uebungen: [
-        { titel: "Finde den Fehler", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Schau auf die Aufgabe. Vergleiche mit dem Beispiel. Zeige, was noch verbessert werden muss.", folie: "Stopp – schau noch einmal. Was passt noch nicht?", fragen12: [["Auf dem Blatt fehlt der Name. Was machst du?", ["Namen schreiben", "Blatt weglegen"]], ["Eine Aufgabe ist leer. Was machst du?", ["Noch bearbeiten", "Sofort abgeben"]]], emoji: "🕵️", warum: "Noch einmal hinschauen hilft, Fehler zu entdecken." },
-        { titel: "Meine Prüf-Checkliste", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Checkliste und entscheide, was du vor dem Abgeben prüfen solltest.", folie: "Prüfe: Auftrag, alle Aufgaben, Name, Lesbarkeit.", fragen34: [["Was prüfst du zuerst?", ["Habe ich den Auftrag erfüllt?", "Ist das Blatt bunt?", "Bin ich am schnellsten?"]], ["Was gehört zur Schlusskontrolle?", ["Alle Aufgaben ansehen", "Blatt sofort abgeben", "Die Rückseite ignorieren"]]], emoji: "✅", warum: "Selbstkontrolle macht dich unabhängiger." }
-    ],
-    ab12: { titel: "Mein Lern-Check", aufgaben: [
-        { typ: "ankreuzen", text: "Kreuze an, was du vor dem Abgeben machst.", optionen: ["Ich schaue noch einmal.", "Ich prüfe meinen Namen.", "Ich gebe sofort ab."] },
-        { typ: "malen", text: "Male ein Zeichen für: Ich habe meine Arbeit geprüft.", bild: "" }
-    ]},
-    ab34: { titel: "Meine Checkliste", aufgaben: [
-        { typ: "ankreuzen", text: "Kreuze an, was du vor dem Abgeben kontrollierst.", optionen: ["Ich habe alle Aufgaben bearbeitet.", "Ich habe meinen Namen geschrieben.", "Ich habe meinen Auftrag gelesen.", "Ich gebe ab, ohne zu prüfen."] },
-        { typ: "schreiben", text: "Schreibe einen eigenen Kontroll-Tipp auf.", zeilen: 2 }
-    ]}
-}),
-
-SOZIAL_EINHEIT({
-    id: "ln12-gemischt-wetter",
-    titel: "Fächerübergreifend: Wetterforscher",
-    kategorie: "Fächerübergreifend",
-    ziel12: "Wetterbilder erkennen, benennen und einfache Mengen zählen",
-    ziel34: "Wetterdaten in einer Tabelle lesen, vergleichen und einen kurzen Wetterbericht schreiben",
-    material: "Tafel und Arbeitsblätter",
-    warmup12: "Wetter-Fenster: Wie sieht es heute draußen aus?",
-    warmup34: "Wetter-Symbole sortieren und die passende Beschreibung finden",
-    tafel: [{ werkzeug: "blitzlesen", titel: "Wetterwörter lesen", fuer: "alle", einstellung: { art: "woerter12" } }],
-    lerntext12: { titel: "Wie ist das Wetter?", text: "Die Sonne scheint. Es regnet. Der Wind weht. Wir schauen aus dem Fenster und finden das passende Wetterbild." },
-    lerntext34: { titel: "Wetter beobachten und beschreiben", text: "Wetter kann sonnig, bewölkt, regnerisch oder windig sein. Wir sammeln Beobachtungen, zählen die Tage und vergleichen unsere Ergebnisse." },
-    uebungen: [
-        { titel: "Wetterbilder erkennen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau auf das Wetterbild. Benenne das Wetter und zähle die passenden Symbole.", folie: "Welches Wetter siehst du? Sage das passende Wort.", fragen12: [["☀️ bedeutet …", ["sonnig", "regnerisch", "windig"]], ["🌧️ bedeutet …", ["regnerisch", "sonnig", "schneereich"]], ["❄️ bedeutet …", ["Schnee", "Sonne", "Wind"]]], emoji: "🌦️", warum: "Beobachten, sprechen und zählen gehören zusammen." },
-        { titel: "Wetterdaten lesen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die kleine Wettertabelle. Vergleiche, an welchem Tag die Sonne am längsten zu sehen war und wie oft es geregnet hat.", folie: "Lies die Tabelle. Welche Information findest du?", fragen34: [["An wie vielen Tagen war es sonnig?", ["3", "2", "4"]], ["An wie vielen Tagen hat es geregnet?", ["1", "2", "3"]]], emoji: "🌤️", warum: "Tabellen helfen, Beobachtungen zu ordnen." }
-    ],
-    ab12: { titel: "Mein Wetterblatt", aufgaben: [
-        { typ: "zuordnen", text: "Verbinde das Wetterbild mit dem Wort.", links: ["☀️", "🌧️", "❄️"], rechts: ["Schnee", "Sonne", "Regen"] },
-        { typ: "malen", text: "Male das Wetter von heute.", bild: "" }
-    ]},
-    ab34: { titel: "Wetter beobachten", aufgaben: [
-        { typ: "tabelle", text: "Trage die Anzahl ein.", spalten: ["Wetter", "Anzahl"], zeilen: [["Sonnig", ""], ["Bewölkt", ""], ["Regnerisch", ""]] },
-        { typ: "schreiben", text: "Schreibe einen kurzen Wetterbericht mit zwei Sätzen.", zeilen: 3 }
-    ]}
+ id:"l20-fach-sinne", titel:"Sinne-Werkstatt: Genau wahrnehmen", kategorie:"Fächerübergreifend",
+ ziel12:"Die fünf Sinne benennen und passende Sinnesorgane zuordnen",
+ ziel34:"Beschreiben, mit welchem Sinn Informationen aufgenommen werden und mehrere Sinne vergleichen",
+ material:"Alltagsgegenstände, Bildkarten, Geräuschdose, Fühlbeutel",
+ warmup12:"Ein Geräusch hören und vermuten, was es ist",
+ warmup34:"Einen Gegenstand ohne Hinsehen ertasten und Merkmale nennen",
+ tafel:[{werkzeug:"blitzlesen",titel:"Sinne und Sinnesorgane",fuer:"alle",einstellung:{art:"woerter"}}],
+ lerntext12:{titel:"Mit fünf Sinnen entdecken wir die Welt",text:"Mit den Augen sehen wir. Mit den Ohren hören wir. Mit der Nase riechen wir. Mit der Zunge schmecken wir. Mit der Haut fühlen wir."},
+ lerntext34:{titel:"Unsere Sinne sammeln Informationen",text:"Wir nehmen unsere Umgebung mit verschiedenen Sinnen wahr. Manchmal helfen mehrere Sinne zusammen, einen Gegenstand oder eine Situation zu erkennen."},
+ uebungen:[
+  {titel:"Sinnesorgane zuordnen",fuer:"12",dauer:"7 Min",kern:["12"],text:"Schau dir die Bildkarten an. Verbinde jedes Sinnesorgan mit dem passenden Tun.",folie:"Welcher Sinn hilft dir dabei?",fragen12:[["Womit hörst du Musik?",["Ohren","Augen","Nase"]],["Womit riechst du eine Blume?",["Nase","Haut","Ohren"]],["Womit fühlst du eine raue Oberfläche?",["Haut","Zunge","Augen"]]],emoji:"👀",warum:"Die Sinne bewusst wahrzunehmen hilft beim Beobachten und Beschreiben."},
+  {titel:"Wahrnehmung beschreiben",fuer:"34",dauer:"7 Min",kern:["34"],text:"Untersuche einen Gegenstand mit zwei Sinnen. Beschreibe, welche Informationen du jeweils erhältst.",folie:"Ein Gegenstand – verschiedene Sinneseindrücke.",fragen34:[["Welche Information erhältst du durch das Hören?",["Ein Geräusch","Eine Farbe","Einen Geschmack"]],["Welcher Sinn hilft bei der Oberflächenstruktur?",["Tasten","Hören","Riechen"]],["Warum helfen mehrere Sinne?",["Sie ergänzen Informationen","Sie machen alles gleich","Sie ersetzen das Denken"]]],emoji:"🖐️",warum:"Vergleichen und Beschreiben schult genaue Wahrnehmung."}
+ ],
+ ab12:{titel:"Meine fünf Sinne",aufgaben:[{typ:"zuordnen",text:"Verbinde Sinn und Sinnesorgan.",links:["Sehen","Hören","Riechen","Schmecken","Fühlen"],rechts:["Augen","Ohren","Nase","Zunge","Haut"]},{typ:"malen",text:"Male etwas, das du gern hörst, riechst oder fühlst.",bild:""}]},
+ ab34:{titel:"Sinnesprotokoll",aufgaben:[{typ:"tabelle",text:"Beschreibe deine Beobachtung.",spalten:["Gegenstand","Sehen","Fühlen","Hören"],zeilen:[["Schlüssel","","",""],["Papier","","",""],["Becher","","",""]]},{typ:"schreiben",text:"Erkläre an einem Beispiel, wie zwei Sinne zusammenarbeiten.",zeilen:4}]}
 })
-
 );
