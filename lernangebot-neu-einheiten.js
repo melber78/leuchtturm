@@ -216,8 +216,7 @@ SOZIAL_EINHEIT({
         { typ: "luecken", text: "Rechne die Mengen zusammen.", nummern: true, saetze: ["4 Äpfel + 3 Birnen = ___", "7 Früchte + 2 Bananen = ___", "5 Birnen + 5 Äpfel = ___"] },
         { typ: "schreiben", text: "Schreibe zwei Sätze über deinen Einkauf auf dem Markt.", zeilen: 3 }
     ]}
-})
-
+}),
 
 SOZIAL_EINHEIT({
     id: "ln12-deutsch-nomen",
