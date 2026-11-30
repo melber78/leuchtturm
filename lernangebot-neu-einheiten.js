@@ -218,4 +218,109 @@ SOZIAL_EINHEIT({
     ]}
 })
 
+
+SOZIAL_EINHEIT({
+    id: "ln12-deutsch-nomen",
+    titel: "Wort-Detektive: Namenwörter finden",
+    kategorie: "Deutsch",
+    ziel12: "Namen von Menschen, Tieren und Dingen erkennen",
+    ziel34: "Nomen in kurzen Sätzen finden und großschreiben",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Ich sehe etwas: einen Menschen, ein Tier oder ein Ding",
+    warmup34: "Nomen-Blitz: Welches Wort kann einen Begleiter haben?",
+    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter sortieren", fuer: "alle", einstellung: { art: "woerter12" } }],
+    lerntext12: { titel: "Namen für Menschen, Tiere und Dinge", text: "Hund, Mia und Tisch sind Namenwörter. Sie sagen, wie Menschen, Tiere oder Dinge heißen." },
+    lerntext34: { titel: "Nomen erkennt man an Begleitern", text: "Nomen bezeichnen Menschen, Tiere, Pflanzen und Dinge. Oft passen der, die oder das davor. Nomen schreibt man groß." },
+    uebungen: [
+        { titel: "Mensch, Tier oder Ding?", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Lies oder höre das Wort. Entscheide: Ist es ein Mensch, ein Tier oder ein Ding?", folie: "Was ist es? Mensch, Tier oder Ding?", fragen12: [["Hund ist …", ["ein Tier", "ein Ding", "ein Mensch"]], ["Tisch ist …", ["ein Ding", "ein Tier", "ein Mensch"]], ["Mia ist …", ["ein Mensch", "ein Tier", "ein Ding"]]], emoji: "🔎", warum: "Namenwörter helfen uns, Dinge genau zu benennen." },
+        { titel: "Nomen mit Begleiter", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Setze der, die oder das vor das Wort. Achte auf den großen Anfangsbuchstaben.", folie: "Welcher Begleiter passt? der, die oder das?", fragen34: [["___ Sonne", ["die", "der", "das"]], ["___ Fenster", ["das", "der", "die"]], ["___ Hund", ["der", "die", "das"]], ["___ Blume", ["die", "das", "der"]]], emoji: "📝", warum: "Begleiter helfen, Nomen zu erkennen." }
+    ],
+    ab12: { titel: "Namenwörter entdecken", aufgaben: [
+        { typ: "zuordnen", text: "Ordne zu: Mensch, Tier oder Ding.", links: ["Mia", "Hund", "Tisch"], rechts: ["Ding", "Mensch", "Tier"] },
+        { typ: "malen", text: "Male ein Namenwort: einen Menschen, ein Tier oder ein Ding.", bild: "" }
+    ]},
+    ab34: { titel: "Nomen großschreiben", aufgaben: [
+        { typ: "luecken", text: "Setze den passenden Begleiter ein.", nummern: true, saetze: ["___ Sonne", "___ Fenster", "___ Hund", "___ Blume"] },
+        { typ: "schreiben", text: "Schreibe drei Nomen auf und setze der, die oder das davor.", zeilen: 3 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-mathe-vergleichen",
+    titel: "Zahlen-Checker: größer, kleiner, gleich",
+    kategorie: "Mathematik",
+    ziel12: "Zahlen und Mengen bis 20 vergleichen und ordnen",
+    ziel34: "Zahlen bis 100 vergleichen, Nachbarzahlen finden und ordnen",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Punkte-Blitz: Wo sind mehr Punkte?",
+    warmup34: "Zahlen-Duell: Welche Zahl ist größer?",
+    tafel: [{ werkzeug: "blitzrechnen", titel: "Zahlen vergleichen", fuer: "alle", einstellung: { art: "zahlen" } }],
+    lerntext12: { titel: "Mehr, weniger oder gleich viel", text: "Wir vergleichen Mengen und Zahlen. 8 ist größer als 5. 3 ist kleiner als 6. Wenn beide gleich sind, sagen wir: gleich." },
+    lerntext34: { titel: "Zahlen ordnen", text: "Beim Vergleichen schauen wir zuerst auf die Zehner, dann auf die Einer. So können wir Zahlen der Größe nach ordnen." },
+    uebungen: [
+        { titel: "Mengen vergleichen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau auf die Mengen. Zähle und entscheide, wo mehr, weniger oder gleich viel ist.", folie: "Welche Menge ist größer?", fragen12: [["Was ist mehr: 8 oder 5?", ["8", "5", "gleich"]], ["Was ist kleiner: 4 oder 7?", ["4", "7", "gleich"]], ["Sind 6 und 6 gleich?", ["Ja", "Nein"]]], emoji: "⚖️", warum: "Vergleichen hilft beim sicheren Umgang mit Zahlen." },
+        { titel: "Zahlen ordnen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Vergleiche die Zahlen. Achte zuerst auf die Zehner und dann auf die Einer.", folie: "Welche Zahl ist größer? Ordne von klein nach groß.", fragen34: [["Welche Zahl ist größer: 42 oder 24?", ["42", "24", "gleich"]], ["Welche Zahl ist kleiner: 58 oder 85?", ["58", "85", "gleich"]], ["Was ist die nächste Zahl nach 69?", ["70", "68", "79"]]], emoji: "🔢", warum: "Zahlen ordnen macht Rechnen übersichtlicher." }
+    ],
+    ab12: { titel: "Zahlen vergleichen bis 20", aufgaben: [
+        { typ: "tabelle", text: "Kreise die größere Zahl ein.", spalten: ["Zahlen", "größer"], zeilen: [["8 oder 5", ""], ["4 oder 9", ""], ["12 oder 10", ""], ["7 oder 7", "gleich"]] },
+        { typ: "schreiben", text: "Schreibe zwei Zahlen auf, die größer als 10 sind.", zeilen: 2 }
+    ]},
+    ab34: { titel: "Zahlen ordnen bis 100", aufgaben: [
+        { typ: "luecken", text: "Setze das passende Zeichen ein: größer, kleiner oder gleich.", nummern: true, saetze: ["42 ___ 24", "58 ___ 85", "36 ___ 36", "71 ___ 17"] },
+        { typ: "schreiben", text: "Ordne diese Zahlen von klein nach groß: 34, 43, 29, 52.", zeilen: 2 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-lernen-selbstkontrolle",
+    titel: "Fehler-Detektive: Prüfen und verbessern",
+    kategorie: "Lernen lernen",
+    ziel12: "Eine Aufgabe nach dem Bearbeiten noch einmal anschauen und mit einem Beispiel vergleichen",
+    ziel34: "Eigene Arbeit mit einer kurzen Checkliste kontrollieren und Fehler selbst verbessern",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Fehler finden: Was stimmt auf dem Bild nicht?",
+    warmup34: "Mini-Check: Was prüfe ich vor der Abgabe?",
+    tafel: [{ werkzeug: "timer", titel: "Zwei-Minuten-Prüfzeit", fuer: "alle", einstellung: { minuten: 2 } }],
+    lerntext12: { titel: "Ich schaue noch einmal hin", text: "Ich bin fertig? Dann schaue ich noch einmal. Habe ich alles gemacht? Ist mein Name auf dem Blatt? So finde ich kleine Fehler." },
+    lerntext34: { titel: "Kontrollieren gehört zum Lernen", text: "Ich lese den Auftrag noch einmal. Ich prüfe jede Aufgabe und verbessere Fehler. Erst danach gebe ich meine Arbeit ab." },
+    uebungen: [
+        { titel: "Finde den Fehler", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Schau auf die Aufgabe. Vergleiche mit dem Beispiel. Zeige, was noch verbessert werden muss.", folie: "Stopp – schau noch einmal. Was passt noch nicht?", fragen12: [["Auf dem Blatt fehlt der Name. Was machst du?", ["Namen schreiben", "Blatt weglegen"]], ["Eine Aufgabe ist leer. Was machst du?", ["Noch bearbeiten", "Sofort abgeben"]]], emoji: "🕵️", warum: "Noch einmal hinschauen hilft, Fehler zu entdecken." },
+        { titel: "Meine Prüf-Checkliste", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Checkliste und entscheide, was du vor dem Abgeben prüfen solltest.", folie: "Prüfe: Auftrag, alle Aufgaben, Name, Lesbarkeit.", fragen34: [["Was prüfst du zuerst?", ["Habe ich den Auftrag erfüllt?", "Ist das Blatt bunt?", "Bin ich am schnellsten?"]], ["Was gehört zur Schlusskontrolle?", ["Alle Aufgaben ansehen", "Blatt sofort abgeben", "Die Rückseite ignorieren"]]], emoji: "✅", warum: "Selbstkontrolle macht dich unabhängiger." }
+    ],
+    ab12: { titel: "Mein Lern-Check", aufgaben: [
+        { typ: "ankreuzen", text: "Kreuze an, was du vor dem Abgeben machst.", optionen: ["Ich schaue noch einmal.", "Ich prüfe meinen Namen.", "Ich gebe sofort ab."] },
+        { typ: "malen", text: "Male ein Zeichen für: Ich habe meine Arbeit geprüft.", bild: "" }
+    ]},
+    ab34: { titel: "Meine Checkliste", aufgaben: [
+        { typ: "ankreuzen", text: "Kreuze an, was du vor dem Abgeben kontrollierst.", optionen: ["Ich habe alle Aufgaben bearbeitet.", "Ich habe meinen Namen geschrieben.", "Ich habe meinen Auftrag gelesen.", "Ich gebe ab, ohne zu prüfen."] },
+        { typ: "schreiben", text: "Schreibe einen eigenen Kontroll-Tipp auf.", zeilen: 2 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-gemischt-wetter",
+    titel: "Fächerübergreifend: Wetterforscher",
+    kategorie: "Fächerübergreifend",
+    ziel12: "Wetterbilder erkennen, benennen und einfache Mengen zählen",
+    ziel34: "Wetterdaten in einer Tabelle lesen, vergleichen und einen kurzen Wetterbericht schreiben",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Wetter-Fenster: Wie sieht es heute draußen aus?",
+    warmup34: "Wetter-Symbole sortieren und die passende Beschreibung finden",
+    tafel: [{ werkzeug: "blitzlesen", titel: "Wetterwörter lesen", fuer: "alle", einstellung: { art: "woerter12" } }],
+    lerntext12: { titel: "Wie ist das Wetter?", text: "Die Sonne scheint. Es regnet. Der Wind weht. Wir schauen aus dem Fenster und finden das passende Wetterbild." },
+    lerntext34: { titel: "Wetter beobachten und beschreiben", text: "Wetter kann sonnig, bewölkt, regnerisch oder windig sein. Wir sammeln Beobachtungen, zählen die Tage und vergleichen unsere Ergebnisse." },
+    uebungen: [
+        { titel: "Wetterbilder erkennen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau auf das Wetterbild. Benenne das Wetter und zähle die passenden Symbole.", folie: "Welches Wetter siehst du? Sage das passende Wort.", fragen12: [["☀️ bedeutet …", ["sonnig", "regnerisch", "windig"]], ["🌧️ bedeutet …", ["regnerisch", "sonnig", "schneereich"]], ["❄️ bedeutet …", ["Schnee", "Sonne", "Wind"]]], emoji: "🌦️", warum: "Beobachten, sprechen und zählen gehören zusammen." },
+        { titel: "Wetterdaten lesen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die kleine Wettertabelle. Vergleiche, an welchem Tag die Sonne am längsten zu sehen war und wie oft es geregnet hat.", folie: "Lies die Tabelle. Welche Information findest du?", fragen34: [["An wie vielen Tagen war es sonnig?", ["3", "2", "4"]], ["An wie vielen Tagen hat es geregnet?", ["1", "2", "3"]]], emoji: "🌤️", warum: "Tabellen helfen, Beobachtungen zu ordnen." }
+    ],
+    ab12: { titel: "Mein Wetterblatt", aufgaben: [
+        { typ: "zuordnen", text: "Verbinde das Wetterbild mit dem Wort.", links: ["☀️", "🌧️", "❄️"], rechts: ["Schnee", "Sonne", "Regen"] },
+        { typ: "malen", text: "Male das Wetter von heute.", bild: "" }
+    ]},
+    ab34: { titel: "Wetter beobachten", aufgaben: [
+        { typ: "tabelle", text: "Trage die Anzahl ein.", spalten: ["Wetter", "Anzahl"], zeilen: [["Sonnig", ""], ["Bewölkt", ""], ["Regnerisch", ""]] },
+        { typ: "schreiben", text: "Schreibe einen kurzen Wetterbericht mit zwei Sätzen.", zeilen: 3 }
+    ]}
+})
+
 );
