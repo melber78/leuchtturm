@@ -100,7 +100,7 @@ table.tab td{ border:.3mm solid #9aa9b2; height:2.2em; padding:.2em .4em; }
 <body>
 <header class="kopf"><div class="kopf-innen">
     <a href="sozial-stunden.php?bereich=lernangebot"><i class="fa-solid fa-arrow-left"></i> Lernangebot</a>
-    <h1><i class="fa-solid fa-wand-magic-sparkles"></i> Arbeitsblätter Deutsch &amp; Mathe</h1>
+    <h1><i class="fa-solid fa-wand-magic-sparkles"></i> Arbeitsblätter Deutsch, Mathe &amp; LRS</h1>
 </div></header>
 
 <main class="seite">
@@ -131,6 +131,7 @@ table.tab td{ border:.3mm solid #9aa9b2; height:2.2em; padding:.2em .4em; }
 
 <script src="bilder.js?v=<?= @filemtime(__DIR__ . "/bilder.js") ?: 1 ?>"></script>
 <script src="lernangebot-woerter.js?v=<?= @filemtime(__DIR__ . "/lernangebot-woerter.js") ?: 1 ?>"></script>
+<script src="lernangebot-lrs.js?v=<?= @filemtime(__DIR__ . "/lernangebot-lrs.js") ?: 1 ?>"></script>
 <script>
 "use strict";
 const D = window.LERN_DATEN;
@@ -243,6 +244,10 @@ const U = {
             return `<div><div class="spur">${(g + " " + k + " ").repeat(3)}</div><div style="border-bottom:.35mm solid #555;height:1.6em"></div></div>`; } }
 };
 
+// LRS-Übungen ergänzen; alle bisherigen Fächer bleiben auch für höhere Klassen verfügbar.
+Object.values(U).forEach(u => { if (u.fach !== "LRS") u.klassen = [1,2,3,4,5,6,7]; });
+Object.assign(U, window.LRS_UEBUNGEN({ D, esc, z, wahl, mischen, L }));
+
 /* ---------- Zustand ---------- */
 let E = { klasse: 1, fach: "Mathe", art: "plusminus" };
 try { Object.assign(E, JSON.parse(localStorage.getItem("lern-gen") || "{}")); } catch (x) {}
@@ -251,8 +256,8 @@ const merken = () => { try { localStorage.setItem("lern-gen", JSON.stringify(E))
 
 function arten(){ return Object.entries(U).filter(([, u]) => u.fach === E.fach && u.klassen.includes(+E.klasse)); }
 function oberflaeche(){
-    document.getElementById("klasse").innerHTML = [1, 2, 3, 4].map(k => `<button class="wahl ${+E.klasse === k ? "an" : ""}" data-k="${k}">Klasse ${k}</button>`).join("");
-    document.getElementById("fach").innerHTML = ["Mathe", "Deutsch"].map(f => `<button class="wahl ${E.fach === f ? "an" : ""}" data-f="${f}">${f}</button>`).join("");
+    document.getElementById("klasse").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(k => `<button class="wahl ${+E.klasse === k ? "an" : ""}" data-k="${k}">Klasse ${k}</button>`).join("");
+    document.getElementById("fach").innerHTML = ["Mathe", "Deutsch", "LRS"].map(f => `<button class="wahl ${E.fach === f ? "an" : ""}" data-f="${f}">${f}</button>`).join("");
     const a = arten(); if (!a.some(([id]) => id === E.art)) E.art = a[0][0];
     document.getElementById("art").innerHTML = a.map(([id, u]) => `<option value="${id}" ${id === E.art ? "selected" : ""}>${esc(u.titel)}</option>`).join("");
     const u = U[E.art];
