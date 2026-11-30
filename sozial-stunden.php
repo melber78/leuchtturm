@@ -2383,7 +2383,7 @@ function zeigeJahresplan(){
             ${klassen.length ? `<details class="ed-block" style="margin:14px 0 0"><summary style="font-weight:900;cursor:pointer">Meine Klassen (${klassen.map(k => esc(k.name)).join(", ")}) bearbeiten</summary>
                 <div id="klassenListe" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${klassen.map((k, i) => `<div class="kl-zeile" data-i="${i}">
                     <input type="text" class="kl-name" value="${esc(k.name)}" maxlength="12" style="max-width:140px">
-                    <select class="kl-stufe" style="max-width:190px" title="Klassenstufe – bestimmt z. B. den Zahlenraum beim Rechnen">${[["1","12","Klasse 1"],["2","12","Klasse 2"],["","12","Kl. 1/2 gemischt"],["3","34","Klasse 3"],["4","34","Klasse 4"],["","34","Kl. 3/4 gemischt"]].map(([kl, st, t]) => `<option value="${kl}|${st}" ${k.stufe === st && (k.klasse || "") === kl ? "selected" : ""}>${t}</option>`).join("")}</select>
+                    <select class="kl-stufe" style="max-width:190px" title="Klassenstufe – bestimmt z. B. den Zahlenraum beim Rechnen">${(NEUES_LERNANGEBOT ? [["1","12","Klasse 1"],["2","34","Klasse 2"]] : [["1","12","Klasse 1"],["2","12","Klasse 2"],["","12","Kl. 1/2 gemischt"],["3","34","Klasse 3"],["4","34","Klasse 4"],["","34","Kl. 3/4 gemischt"]]).map(([kl, st, t]) => `<option value="${kl}|${st}" ${k.stufe === st && (k.klasse || "") === kl ? "selected" : ""}>${t}</option>`).join("")}</select>
                     <button class="btn klein rot kl-weg" title="Klasse entfernen"><i class="fa-solid fa-trash"></i></button></div>`).join("")}</div>
                 <button class="btn klein" id="klasseNeu" style="margin-top:10px"><i class="fa-solid fa-plus"></i> Klasse hinzufügen</button>
                 <p class="ed-hilfe">Nur Klassenbezeichnungen – keine Namen von Kindern.</p></details>` : ""}
@@ -2397,7 +2397,7 @@ function zeigeJahresplan(){
         <div class="karte" style="padding:12px 14px">
             ${klassen.length ? `<p class="ed-hilfe" style="margin:0 0 8px">Klick auf das Kästchen einer Klasse: ○ offen → ✓ gehalten → ◐ angefangen (dieselbe Stunde wird für diese Klasse automatisch in die nächste Woche übernommen) → ✗ ausgefallen (kommt auf die Nachhol-Liste – mit ⏭ verschieben rückt die Stunde in die nächste Woche, alle folgenden eine Woche nach hinten) → – entfällt (z. B. Ausflug, kein Termin – wird nicht nachgeholt). ${jeKl ? "Das Thema wählst du direkt bei jeder Klasse. Mit <i class=\"fa-solid fa-sliders\"></i> trägst du eine Notiz je Klasse ein." : "Mit <i class=\"fa-solid fa-sliders\"></i> kannst du für eine Klasse ein anderes Thema (z. B. Nachholstunde) und eine Notiz eintragen."}</p>` : ""}
             <div style="overflow-x:auto"><table class="plan">
-            <thead><tr><th>KW</th><th>Woche ab</th>${jeKl ? "" : zweiStufen ? "<th>Thema Kl. 1/2</th><th>Thema Kl. 3/4</th>" : "<th>Stunde</th>"}${klassen.map(k => `<th class="kl-th${jeKl ? " breit" : ""}" title="${stufeName(k.stufe, k.klasse)}">${esc(k.name)}${jeKl ? ` <small>${stufeName(k.stufe, k.klasse)}</small>` : ""}</th>`).join("")}<th>Notiz</th>${klassen.length ? "" : `<th title="erledigt"><i class="fa-solid fa-check"></i></th>`}<th></th></tr></thead>
+            <thead><tr><th>KW</th><th>Woche ab</th>${jeKl ? "" : zweiStufen ? `<th>Thema ${LABEL_12}</th><th>Thema ${LABEL_34}</th>` : "<th>Stunde</th>"}${klassen.map(k => `<th class="kl-th${jeKl ? " breit" : ""}" title="${stufeName(k.stufe, k.klasse)}">${esc(k.name)}${jeKl ? ` <small>${stufeName(k.stufe, k.klasse)}</small>` : ""}</th>`).join("")}<th>Notiz</th>${klassen.length ? "" : `<th title="erledigt"><i class="fa-solid fa-check"></i></th>`}<th></th></tr></thead>
             <tbody>${wochen.map(d => {
                 const k = iso(d), w = p.wochen[k] || {};
                 const wahlZelle = (st, label) => {
@@ -2429,7 +2429,7 @@ function zeigeJahresplan(){
                         <input type="text" class="kl-d-notiz" value="${esc(x.notiz)}" placeholder="Notiz (z. B. Ausflug, Wandertag)"></div>`; }).join("")}</div></td></tr>` : "";
                 return `<tr data-woche="${k}" class="${+d === +heute ? "jetzt" : ""} ${w.frei ? "frei" : ""} ${w.erledigt ? "erledigt" : ""}">
                     <td class="kw">KW ${kw(d)}</td><td class="datum">${kurzDatum(d)}${+d === +heute ? ' <span class="chip gold">jetzt</span>' : ""}</td>
-                    ${jeKl ? "" : zweiStufen ? wahlZelle("12", "Thema Kl. 1/2") + wahlZelle("34", "Thema Kl. 3/4") : wahlZelle(klassen.length ? klassen[0].stufe : "34", "Stunde")}
+                    ${jeKl ? "" : zweiStufen ? wahlZelle("12", "Thema " + LABEL_12) + wahlZelle("34", "Thema " + LABEL_34) : wahlZelle(klassen.length ? klassen[0].stufe : "34", "Stunde")}
                     ${zellen}
                     <td data-label="Notiz"><input type="text" class="plan-notiz" value="${esc(w.notiz || "")}" placeholder="Notiz"></td>
                     ${klassen.length ? "" : `<td><input type="checkbox" class="plan-erledigt" ${w.erledigt ? "checked" : ""} ${w.frei ? "disabled" : ""} title="erledigt"></td>`}
