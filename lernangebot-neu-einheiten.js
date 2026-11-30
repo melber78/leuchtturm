@@ -253,7 +253,7 @@ SOZIAL_EINHEIT({
     material: "Tafel und Arbeitsblätter",
     warmup12: "Punkte-Blitz: Wo sind mehr Punkte?",
     warmup34: "Zahlen-Duell: Welche Zahl ist größer?",
-    tafel: [{ werkzeug: "blitzrechnen", titel: "Zahlen vergleichen", fuer: "alle", einstellung: { art: "zahlen" } }],
+    tafel: [{ werkzeug: "zahlenstrahl", titel: "Zahlen bis 20 vergleichen", fuer: "12", einstellung: { bis: 20 } }, { werkzeug: "zahlenstrahl", titel: "Zahlen bis 100 vergleichen", fuer: "34", einstellung: { bis: 100 } }],
     lerntext12: { titel: "Mehr, weniger oder gleich viel", text: "Wir vergleichen Mengen und Zahlen. 8 ist größer als 5. 3 ist kleiner als 6. Wenn beide gleich sind, sagen wir: gleich." },
     lerntext34: { titel: "Zahlen ordnen", text: "Beim Vergleichen schauen wir zuerst auf die Zehner, dann auf die Einer. So können wir Zahlen der Größe nach ordnen." },
     uebungen: [
