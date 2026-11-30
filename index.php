@@ -142,7 +142,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 
 <header class="portal-header">
 <h1 class="portal-logo"><img src="marke/mewe-leuchtturm.svg" alt="MeWe Leuchtturm" width="1253" height="789"></h1>
-<p>Orientierung &amp; Material für LRS-Förderung, Sozialtraining, Lernangebot und Vertretung</p>
+<p>Orientierung &amp; Material für LRS-Förderung, Sozialtraining, Lernangebote 1/2 und Vertretung</p>
 </header>
 
 <?php
