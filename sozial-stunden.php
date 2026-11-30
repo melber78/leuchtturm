@@ -573,7 +573,7 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
 <?php foreach ($vorlagenDateien as $vd): ?>
 <script src="<?= htmlspecialchars(basename($vd)) ?>?v=<?= @filemtime($vd) ?: 1 ?>"></script>
 <?php endforeach; ?>
-<?php if ($IST_LERNANGEBOT && is_file(__DIR__ . "/lernangebot-blaetter.js") && $BEREICH === "lernangebot"): ?>
+<?php if ($IST_LERNANGEBOT && is_file(__DIR__ . "/lernangebot-blaetter.js")): ?>
 <script src="lernangebot-blaetter.js?v=<?= @filemtime(__DIR__ . "/lernangebot-blaetter.js") ?: 1 ?>"></script>
 <?php endif; ?>
 <?php if ($BEREICH === "sozial"): $nfDateien = glob(__DIR__ . "/sozial-notfall*.js") ?: []; natsort($nfDateien); foreach ($nfDateien as $nf): ?>
