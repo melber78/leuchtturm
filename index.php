@@ -263,8 +263,8 @@ $BEREICHE = [
     ]],
     ["gs", "fa-people-group", "Grundschule", [
         ["Stunden", [
-            ["sozial-stunden.php?bereich=lernangebot", "fa-seedling", "Lernangebot", "40-Minuten-Stunden Deutsch, Mathe &amp; Lernen lernen", true],
-            ["lernangebot-stunde.php", "fa-pen-nib", "Übungsstunde Deutsch", "Volle Stunde an der Tafel, Kl. 1–4, auch gemischt"],
+            ["sozial-stunden.php?bereich=lernangebot-neu", "fa-book-open", "Lernangebote 1/2", "Neue Themenstunden: Deutsch, Mathematik &amp; Lernen lernen", true],
+            ["BISHERIGE_LERNANGEBOTE", "fa-box-archive", "Bisherige Lernangebote", "Alte Vorlagen und Funktionen bleiben erhalten"],
             ["vertretung-karte.php", "fa-shuffle", "Vertretung", "Ohne Vorbereitung: Kl. 1/2 Schatzkarte, Kl. 3/4 Escape-Fall"],
         ]],
         ["Werkzeuge", [
@@ -334,6 +334,7 @@ $BEREICHE = [
 <details class="bereich" data-id="<?= $id ?>"<?= $id === "familie" ? "" : " open" ?>>
     <summary><i class="fa-solid <?= $icon ?>"></i> <?= $titel ?><span class="zahl"><?= array_sum(array_map(fn($g) => count($g[1]), $gruppen)) ?></span><i class="fa-solid fa-chevron-down pfeil"></i></summary>
     <?php foreach ($gruppen as [$gTitel, $kacheln]): ?>
+    <?php if ($gTitel === "Bisherige Lernangebote"): ?><details class="untergruppe alt-lernangebote"><summary style="cursor:pointer;font-weight:900;color:#7c8a85;padding:4px 0 10px;list-style:none"><i class="fa-solid fa-chevron-right"></i> Bisherige Lernangebote anzeigen</summary><div class="kacheln"><a href="sozial-stunden.php?bereich=lernangebot" class="kachel"><i class="fa-solid fa-box-archive"></i><span><b>Alte Lernangebot-Bibliothek</b><small>Bestehende Stunden, Jahresplan und Methoden</small></span></a><a href="lernangebot-stunde.php" class="kachel"><i class="fa-solid fa-pen-nib"></i><span><b>Übungsstunde Deutsch (alt)</b><small>Bisherige Tafel-Übungsstunde</small></span></a></div></details><?php else: ?>
     <div class="untergruppe">
         <?php if ($gTitel): ?><h3><?= $gTitel ?></h3><?php endif; ?>
         <div class="kacheln">
@@ -342,6 +343,7 @@ $BEREICHE = [
         <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
     <?php endforeach; ?>
 </details>
 <?php endforeach; ?>
