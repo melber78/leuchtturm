@@ -17,7 +17,7 @@ $BEREICHE = [
     "sozial"      => ["name" => "Sozialtraining", "titel" => "Sozialtraining-Stunden", "icon" => "fa-people-group", "datei" => "sozialtraining.json", "vorlagen" => "sozial-einheiten"],
     "vertretung"  => ["name" => "Vertretung", "titel" => "Vertretungsstunden", "icon" => "fa-shuffle", "datei" => "vertretung.json", "vorlagen" => "vertretung-einheiten"],
     "lernangebot" => ["name" => "Bisherige Lernangebote", "titel" => "Bisherige Lernangebote", "icon" => "fa-box-archive", "datei" => "lernangebot.json", "vorlagen" => "lernangebot-einheiten"],
-    "lernangebot-neu" => ["name" => "Lernangebote 1/2", "titel" => "Lernangebote · Klasse 1/2", "icon" => "fa-book-open", "datei" => "lernangebot-neu.json", "vorlagen" => "lernangebot-neu-einheiten"],
+    "lernangebot-neu" => ["name" => "Lernangebot 2.0", "titel" => "Lernangebot 2.0 · Klasse 1/2", "icon" => "fa-book-open", "datei" => "lernangebot-neu.json", "vorlagen" => "lernangebot-neu-einheiten"],
 ];
 $BEREICH = isset($BEREICHE[$_GET["bereich"] ?? ""]) ? $_GET["bereich"] : "sozial";
 $B_INFO = $BEREICHE[$BEREICH];
@@ -1299,7 +1299,7 @@ function uebungenFuer(e, st){
 window.uebungenFuer = uebungenFuer;
 function lehrerHtml(e, st){
     if (e.nur34 && !st) st = "34";
-    const kl = st === "12" ? "1/2" : st === "34" ? "3/4" : "";
+    const kl = st === "12" ? (NEUES_LERNANGEBOT ? "Klasse 1" : "1/2") : st === "34" ? (NEUES_LERNANGEBOT ? "Klasse 2" : "3/4") : "";
     const zeig12 = !e.nur34 && st !== "34", zeig34 = st !== "12";
     return `<div class="lehrer-druck">
         <div class="ld-kopf"><div class="ld-meta">${esc(window.BEREICH.name)} · ${esc(e.kategorie)} · ${esc(mitDauer(e).dauer || 40)} Minuten · ${kl ? (NEUES_LERNANGEBOT ? (kl === "1/2" ? "Klasse 1" : "Klasse 2") : "Klasse " + kl) : (NEUES_LERNANGEBOT ? "Klasse 1 und 2" : "Klasse 1/2 und 3/4")}</div><h1>${esc(e.titel)}</h1></div>
@@ -1355,7 +1355,7 @@ async function drucken(e, was){
         for (let k = 1; k < anzahl; k++) satz.forEach(b => ziel.appendChild(b.cloneNode(true)));
     } else if (was === "regie12" || was === "regie34") {
         const st = was.slice(5);
-        ziel.innerHTML = `<div class="lehrer-druck"><div class="ld-kopf"><div class="ld-meta">${esc(window.BEREICH.name)} · ${esc(e.kategorie)} · ${esc(mitDauer(e).dauer || 40)} Minuten · Klasse ${st === "12" ? "1/2" : "3/4"}</div><h1>${esc(e.titel)} – Schritt für Schritt</h1></div>${window.sozialRegie.bauen(mitDauer(e), st)}</div>`;
+        ziel.innerHTML = `<div class="lehrer-druck"><div class="ld-kopf"><div class="ld-meta">${esc(window.BEREICH.name)} · ${esc(e.kategorie)} · ${esc(mitDauer(e).dauer || 40)} Minuten · ${NEUES_LERNANGEBOT ? (st === "12" ? "Klasse 1" : "Klasse 2") : "Klasse " + (st === "12" ? "1/2" : "3/4")}</div><h1>${esc(e.titel)} – Schritt für Schritt</h1></div>${window.sozialRegie.bauen(mitDauer(e), st)}</div>`;
     } else if (was === "rituale") {
         ziel.innerHTML = `<div class="lehrer-druck"><div class="ld-kopf"><div class="ld-meta">Sozialtraining · gilt für jede Stunde</div><h1>Feste Rituale</h1></div><div class="md">${md(rituale())}</div></div>`;
     } else {
@@ -1465,7 +1465,7 @@ function dieseWocheZeigen(dw){
     }).join("") : (stufen.length ? stufen : ["12", "34"]).map(st => {
         const e = finde(stufenThema(w, st));
         const kl = klassen.filter(x => x.stufe === st);
-        return `<div class="dw-zeile"><span class="chip ${st === "34" ? "gold" : ""}">Kl. ${st === "34" ? "3/4" : "1/2"}</span>
+        return `<div class="dw-zeile"><span class="chip ${st === "34" ? "gold" : ""}">${NEUES_LERNANGEBOT ? (st === "34" ? "Klasse 2" : "Klasse 1") : "Kl. " + (st === "34" ? "3/4" : "1/2")}</span>
             <span class="dw-thema">${e ? esc(e.titel) : '<i style="color:var(--grau)">noch kein Thema</i>'}</span>
             ${e ? `<a class="btn klein blau" href="#stunde/${encodeURIComponent(e.id)}">Öffnen</a>` : `<a class="btn klein" href="#jahresplan">Planen</a>`}
             <span class="dw-klassen">${kl.map(x => { const st2 = klasseInWoche(w, x).status; return `<button class="kl-status ${st2 || "offen"}" data-dwkl="${esc(x.id)}" title="${esc(x.name)}: ${STATUS[st2].text} – tippen zum Ändern">${STATUS[st2].zeichen}</button><span class="dw-kl-name">${esc(x.name)}</span>`; }).join("")}</span></div>
@@ -2416,7 +2416,7 @@ function zeigeJahresplan(){
                         <button class="kl-status ${x.status || "offen"}" data-kl="${esc(kl.id)}" ${w.frei ? "disabled" : ""} title="${esc(kl.name)}: ${STATUS[x.status].text}">${STATUS[x.status].zeichen}</button>
                         <select class="plan-wahl" data-kl="${esc(kl.id)}">${optionen(w.frei ? "@frei" : id)}${id && !w.frei && !ee ? `<option value="${esc(id)}" selected>(gelöschte Stunde)</option>` : ""}</select>
                         ${ee ? `<a class="btn klein plan-oeffnen" href="#stunde/${encodeURIComponent(ee.id)}" title="${esc(ee.titel)} öffnen"><i class="fa-solid fa-arrow-right"></i></a>` : ""}</div>
-                        ${schonNachgeplant(k, kl) ? `<button class="plan-schieben schon" data-kl="${esc(kl.id)}" data-schon="${schonNachgeplant(k, kl)}" title="Die Stunde steht schon in der nächsten Woche – hier nur als verschoben markieren (dann ist sie nicht mehr auf der Nachhol-Liste).">⏭ steht in KW ${schonNachgeplant(k, kl)} – als verschoben markieren</button>` : ""}${kannVerschieben(k, kl) ? `<button class="plan-schieben" data-kl="${esc(kl.id)}" title="Die Stunde kommt in die nächste Woche, alle folgenden Stunden von ${esc(kl.name)} rücken eine Woche nach hinten.">⏭ verschieben</button>` : ""}${x.fortsetzung && ee ? '<div class="plan-aufbau">↻ Fortsetzung der Vorwoche</div>' : ""}${unpassend ? '<div class="plan-aufbau">⚠️ Stunde ist für Kl. 3/4 gedacht</div>' : ""}${fehlt.length ? `<div class="plan-aufbau">🔗 Baut auf ${fehlt.map(f => `„${esc(finde(f).titel)}“`).join(" und ")} – am besten vorher</div>` : ""}</td>`;
+                        ${schonNachgeplant(k, kl) ? `<button class="plan-schieben schon" data-kl="${esc(kl.id)}" data-schon="${schonNachgeplant(k, kl)}" title="Die Stunde steht schon in der nächsten Woche – hier nur als verschoben markieren (dann ist sie nicht mehr auf der Nachhol-Liste).">⏭ steht in KW ${schonNachgeplant(k, kl)} – als verschoben markieren</button>` : ""}${kannVerschieben(k, kl) ? `<button class="plan-schieben" data-kl="${esc(kl.id)}" title="Die Stunde kommt in die nächste Woche, alle folgenden Stunden von ${esc(kl.name)} rücken eine Woche nach hinten.">⏭ verschieben</button>` : ""}${x.fortsetzung && ee ? '<div class="plan-aufbau">↻ Fortsetzung der Vorwoche</div>' : ""}${unpassend ? '<div class="plan-aufbau">⚠️ Stunde ist für ${NEUES_LERNANGEBOT ? "für Klasse 2 gedacht" : "Kl. 3/4 gedacht"}</div>' : ""}${fehlt.length ? `<div class="plan-aufbau">🔗 Baut auf ${fehlt.map(f => `„${esc(finde(f).titel)}“`).join(" und ")} – am besten vorher</div>` : ""}</td>`;
                 }).join("") : klassen.map(kl => {
                     const x = klasseInWoche(w, kl);
                     const thema = stufenThema(w, kl.stufe), te = thema ? finde(thema) : null;
