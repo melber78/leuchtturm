@@ -144,8 +144,8 @@ function kurve(l){
             <text x="${x(i)}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#7c8a94">${af_datum(m.datum).slice(0, 6)}</text>`).join("")}</svg></div>`;
 }
 async function speichern(m){
-    try { await akte_api({ aktion: "lernstand_hinzu", messung: { datum: heute(), ...m } }); zeichnen(); }
-    catch (e){ alert(e.message); }
+    try { await akte_api({ aktion: "lernstand_hinzu", messung: { datum: heute(), ...m } }); zeichnen(); return true; }
+    catch (e){ alert(e.message); return false; }
 }
 function vollAuf(titel, rechts = ""){ voll.innerHTML = `<div class="lsv-kopf"><button class="knopf" id="lsv-zu">✕ Abbrechen</button><b>${titel}</b>${rechts}</div><div class="lsv-inhalt" id="lsv-inhalt"></div>`;
     voll.classList.add("an"); document.body.style.overflow = "hidden"; voll.querySelector("#lsv-zu").onclick = vollZu; return voll.querySelector("#lsv-inhalt"); }
@@ -197,7 +197,8 @@ function testDiktat(stufe){
         <table class="lsv-diktat" style="width:100%;border-collapse:collapse">${liste.map(([w, sp], i) => `<tr><td style="width:40px">${i + 1}.</td><td class="w">${esc(w)}</td>
             <td><button class="knopf" data-sag="${esc(w)}">🔊</button></td><td><label><input type="checkbox" data-f="${i}"> falsch</label><small style="color:#7c8a94">${esc(DIKTAT_NAMEN[sp] || sp)}</small></td></tr>`).join("")}</table>
         <label>Notiz</label><input type="text" id="lsv-notiz" placeholder="z. B. lässt Endungen weg">
-        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>`;
+        <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>
+        <button class="knopf voll" id="lsv-stunde" style="margin-top:8px">Speichern &amp; zur Stundenplanung</button>`;
     inhalt.querySelectorAll("[data-sag]").forEach(b => b.onclick = () => sprich(b.dataset.sag));
     inhalt.querySelector("#lsv-ok").onclick = () => {
         const falsch = [...inhalt.querySelectorAll("[data-f]:checked")].map(c => +c.dataset.f);
@@ -212,17 +213,24 @@ function testBuchstaben(){
     const inhalt = vollAuf("Buchstabenkenntnis");
     inhalt.innerHTML = `<p class="lsv-hilfe">Das Kind nennt zu jedem Buchstaben den Laut. Tippe die an, die es <b>nicht</b> sicher kann.</p>
         <div class="lsv-bst${(parseInt(AKTE.klasse, 10) || 1) < 5 ? " gs" : ""}">${reihe.map(z => `<button data-z="${esc(z)}"${z.length > 1 ? ' class="lang"' : ""}>${esc(z.length === 1 ? z.toUpperCase() + " " + z : z[0].toUpperCase() + z.slice(1) + " " + z)}</button>`).join("")}</div>
-        <label style="margin-top:14px"><input type="checkbox" id="lsv-plan" checked style="width:auto"> Sichere Buchstaben in den Förderplan übernehmen (für Buchstabenkurs & Lernspiele)</label>
+        <label style="margin-top:14px"><input type="checkbox" id="lsv-plan" checked style="width:auto"> Sichere Buchstaben übernehmen – in Förderplan, Stundenplanung und Lernspiele</label>
         <button class="knopf voll" id="lsv-ok" style="margin-top:12px">Speichern</button>`;
     inhalt.querySelectorAll("[data-z]").forEach(b => b.onclick = () => b.classList.toggle("falsch"));
-    inhalt.querySelector("#lsv-ok").onclick = async () => {
+    const abschliessen = async (direktPlanen = false) => {
         const unsicher = [...inhalt.querySelectorAll("[data-z].falsch")].map(b => b.dataset.z);
         const sicher = BUCHSTABEN.filter(z => !unsicher.includes(z));
-        const plan = inhalt.querySelector("#lsv-plan").checked;
+        const plan = direktPlanen || inhalt.querySelector("#lsv-plan").checked;
         vollZu();
-        if (plan){ try { await akte_api({ aktion: "lesebuchstaben", lb: sicher.join(" ") }); } catch (e){ alert(e.message); } }
-        speichern({ art: "buchstaben", wert: sicher.length, max: BUCHSTABEN.length, fehler: unsicher.length, details: { unsicher } });
+        const ok = await speichern({ art: "buchstaben", wert: sicher.length, max: BUCHSTABEN.length, fehler: unsicher.length, details: { unsicher } });
+        if (!ok) return;
+        if (plan){
+            try { await akte_api({ aktion: "lesebuchstaben", lb: sicher.join(" ") }); }
+            catch (e){ alert(e.message); return; }
+        }
+        if (direktPlanen) location.href = "lrs.php?stunde=" + encodeURIComponent(AKTE_KIND);
     };
+    inhalt.querySelector("#lsv-ok").onclick = () => abschliessen();
+    inhalt.querySelector("#lsv-stunde").onclick = () => abschliessen(true);
 }
 
 /* ---------- Eigene Messung ---------- */
