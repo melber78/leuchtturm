@@ -876,7 +876,7 @@ function zeigeWoche(){
             <button class="btn nacht" data-drucken><i class="fa-solid fa-print"></i> Woche drucken</button>
         </div>
         ${(window.TP_KINDER || []).length ? `<div class="lrs-kinder klein-zeile"><span><i class="fa-solid fa-children"></i> LRS-Kinder in der Planung:</span>${(window.TP_KINDER || []).map(k => `<button class="lrs-kind ${lrsAus().includes(k) ? "aus" : "an"}" data-lrskind="${esc(k)}">${esc(k)}</button>`).join("")}</div>` : ""}
-        ${ferien("sozial") || ferien("lernangebot") ? `<div class="hinweis"><i class="fa-solid fa-umbrella-beach"></i> Laut Jahresplan sind diese Woche Ferien bzw. ${ferien("sozial") && ferien("lernangebot") ? "Sozialtraining und Lernangebot fallen" : (ferien("sozial") ? "Sozialtraining fällt" : "Lernangebot fällt")} aus.</div>` : ""}
+        ${ferien("sozial") || ferien("lernangebot") || ferien("lernangebot-neu") ? `<div class="hinweis"><i class="fa-solid fa-umbrella-beach"></i> Laut Jahresplan sind diese Woche Ferien bzw. ${ferien("sozial") && (ferien("lernangebot") || ferien("lernangebot-neu")) ? "Sozialtraining und Lernangebote fallen" : (ferien("sozial") ? "Sozialtraining fällt" : "Lernangebote fallen")} aus.</div>` : ""}
         <div class="woche">${tage.map(d => {
             const t = tagDaten(d, false);
             const offeneTodos = [...t.todos, ...Object.values(t.slots).flatMap(x => Array.isArray(x.todos) ? x.todos : [])].filter(x => !x.ok).length;
