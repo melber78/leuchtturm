@@ -396,6 +396,7 @@ const BEREICHE = {
     vertretung:  { name: "Vertretung",     url: "sozial-stunden.php?bereich=vertretung" }
 };
 const KLASSEN_STANDARD = [{ id: "gs1", name: "GS1", stufe: "12" }, { id: "gs2", name: "GS2", stufe: "12" }, { id: "gs3", name: "GS3", stufe: "34" }, { id: "gs4", name: "GS4", stufe: "34" }];
+const KLASSEN_LERNANGEBOT_NEU = [{ id: "klasse1", name: "Klasse 1", stufe: "12" }, { id: "klasse2", name: "Klasse 2", stufe: "34" }];
 const STATUS = { gehalten: ["✓ gehalten", "gruen"], angefangen: ["◐ angefangen", "gold"], ausgefallen: ["✗ ausgefallen", "rot"], entfaellt: ["– entfällt", "grau"] };
 const TAGNAMEN = ["", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const TAGKURZ = ["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -485,7 +486,7 @@ function tagDaten(datum, anlegen){
 }
 function slotDaten(datum, zid){ const t = tagDaten(datum, true); if (!t.slots[zid] || Array.isArray(t.slots[zid])) t.slots[zid] = {}; return t.slots[zid]; }
 
-function klassenVon(b){ const p = PLAENE[b] && PLAENE[b].jahresplan; return (p && Array.isArray(p.klassen) && p.klassen.length) ? p.klassen : KLASSEN_STANDARD; }
+function klassenVon(b){ const p = PLAENE[b] && PLAENE[b].jahresplan; return (p && Array.isArray(p.klassen) && p.klassen.length) ? p.klassen : (b === "lernangebot-neu" ? KLASSEN_LERNANGEBOT_NEU : KLASSEN_STANDARD); }
 // Klassen für die Spalte „Klasse“: GS1–GS4, SEK1–SEK7 und weitere Klassen aus den Jahresplänen
 const KLASSEN_ALLE = [...KLASSEN_STANDARD, ...[1, 2, 3, 4, 5, 6, 7].map(n => ({ id: "sek" + n, name: "SEK" + n }))];
 function klassenListe(){
