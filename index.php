@@ -249,7 +249,7 @@ $BEREICHE = [
         ["Diagnostik", [
             ["anamnese.php", "fa-clipboard-user", "Anamnesebogen", "Elterngespräch ausfüllen oder leer drucken"],
             ["gutachten.php", "fa-file-signature", "Gutachten", "Förderdiagnostik-Gutachten (nur lokal)"],
-            ["trainingshefte.php?tab=lernstand", "fa-chart-line", "Lernstand &amp; Förderbericht", "Buchstabenkenntnis, Lesetempo-Test, Mini-Diktat &amp; Verlauf"],
+            ["trainingshefte.php?tab=lernstand", "fa-chart-line", "Lernstand &amp; Förderbericht", "Buchstabenkenntnis, Lesetempo, Mini-Diktat &amp; direkt zur Stundenplanung"],
         ]],
     ]],
     ["sozial", "fa-hands-holding-child", "Sozialtraining", [
