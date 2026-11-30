@@ -2158,7 +2158,9 @@ function zeigeEditor(id, entwurfBehalten = false){
 
 /* ---------- Jahresplan ---------- */
 /* ---------- Klassen im Jahresplan (z. B. GS1–GS4) ---------- */
-const KLASSEN_STANDARD = [{ id: "gs1", name: "GS1", stufe: "12" }, { id: "gs2", name: "GS2", stufe: "12" }, { id: "gs3", name: "GS3", stufe: "34" }, { id: "gs4", name: "GS4", stufe: "34" }];
+const KLASSEN_STANDARD = window.LT_BEREICH === "lernangebot-neu"
+    ? [{ id: "klasse1", name: "Klasse 1", stufe: "12" }, { id: "klasse2", name: "Klasse 2", stufe: "34" }]
+    : [{ id: "gs1", name: "GS1", stufe: "12" }, { id: "gs2", name: "GS2", stufe: "12" }, { id: "gs3", name: "GS3", stufe: "34" }, { id: "gs4", name: "GS4", stufe: "34" }];
 const STATUS = { "": { zeichen: "○", text: "offen" }, gehalten: { zeichen: "✓", text: "gehalten" }, angefangen: { zeichen: "◐", text: "angefangen – geht nächste Woche weiter" }, ausgefallen: { zeichen: "✗", text: "ausgefallen (nachholen)" }, entfaellt: { zeichen: "–", text: "entfällt (nicht nachholen)" } , verschoben: { zeichen: "⏭", text: "verschoben – die Stunde kommt in der nächsten Woche" } };
 const STATUS_FOLGE = ["", "gehalten", "angefangen", "ausgefallen", "entfaellt"];
 // Status einer Klasse setzen. „angefangen“: dieselbe Stunde wird in der nächsten Woche dieser Klasse fortgesetzt.
