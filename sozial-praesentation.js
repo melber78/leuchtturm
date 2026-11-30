@@ -450,6 +450,19 @@ const CSS = `
 #praes .l-endstand{ display:flex; align-items:center; gap:2vw; font:400 clamp(18px,2.1vw,34px) "Patrick Hand","Andika",sans-serif; }
 #praes .l-es{ display:flex; flex-direction:column; align-items:center; border:3px solid rgba(255,255,255,.7); border-radius:18px; padding:.2em 1em; }
 #praes .l-es b{ font-weight:400; font-size:1.7em; color:#ffe066; line-height:1; }
+
+/* Kurze Bildschirme: Werkzeugleiste kompakt halten. */
+@media (max-height:420px){
+    #praes .p-leiste{ gap:4px; padding:4px 8px; flex-wrap:nowrap; overflow-x:auto; }
+    #praes .p-leiste button{ padding:6px 8px; font-size:14px; min-width:36px; }
+    #praes .p-leiste .p-wort{ display:none; }
+    #praes .p-leiste .p-pos{ flex:0 0 auto; min-width:42px; }
+    #praes .p-punkte.l-pfad{ flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow:hidden; }
+    #praes .l-pfad .l-station{ padding:0 2px; }
+    #praes .l-pfad .l-station .l-name{ display:none; }
+    #praes .l-pfad .l-station .l-punkt{ width:28px; height:28px; font-size:15px; }
+    #praes .l-pfad .l-weg{ width:10px; }
+}
 #praes .l-es-mitte{ font-size:2em; opacity:.6; }
 `;
 const LERN = () => !!(window.BEREICH && window.BEREICH.key === "lernangebot");
