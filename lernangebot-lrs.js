@@ -22,7 +22,7 @@ window.LRS_UEBUNGEN = function(H){
     const basis = (titel,text,sp=2,optionen=[]) => ({titel,fach:"LRS",klassen,sp,text,optionen});
     return {
         optdiff_zeichen: {...basis("Optische Differenzierung – Zeichen finden","Suche das Zielzeichen. Kreise jedes passende Zeichen ein.",2),
-            aufgabe(e,k){const set=buchstabenMix(k),ziel=wahl(set),n=k<=2?12:k<=4?18:24,reihe=zeichen(n,set.concat(set)).map(x=>x);return zeile(`<b style="font-size:1.35em">${ziel}</b> &nbsp; ${reihe.map(x=>x===ziel?`<span class="lsg">${x}</span>`:x).join(" · ")}`);}},
+            aufgabe(e,k){const set=buchstabenMix(k),ziel=wahl(set),n=k<=2?12:k<=4?18:24,reihe=zeichen(n,set.concat(set)).map(x=>x);return zeile(`<b style="font-size:1.35em">${ziel}</b> &nbsp; ${reihe.join(" · ")} &nbsp; Anzahl: ${L(reihe.filter(x=>x===ziel).length)}`);}},
         optdiff_vergleich: {...basis("Optische Differenzierung – genau vergleichen","Sind die beiden Buchstabenfolgen genau gleich? Kreuze an.",2),
             aufgabe(e,k){const n=k<=2?4:k<=4?6:8,a=zeichen(n,buchstabenMix(k)).join(""),gleich=Math.random()<.5;let b=a;if(!gleich){const i=z(0,n-1),arr=[...a];arr[i]=wahl(buchstabenMix(k).filter(x=>x!==arr[i]));b=arr.join("");}return zeile(`${a} &nbsp;&nbsp; ${b} &nbsp;&nbsp; ☐ gleich &nbsp; ☐ verschieden ${loesung(gleich?"gleich":"verschieden")}`);}},
         optged_wortbild: {...basis("Optisches Gedächtnis – Wortbilder merken","Schau dir die Wörter kurz an. Decke sie ab und schreibe sie aus dem Gedächtnis auf.",1),
@@ -38,7 +38,7 @@ window.LRS_UEBUNGEN = function(H){
         akser_silben: {...basis("Auditive Serialität – Silbenfolge","Die Lehrkraft spricht die Silbenfolge vor. Schreibe sie in der richtigen Reihenfolge auf.",1),
             aufgabe(e,k){const sets=k<=2?[["ma","mi","mo"],["la","le","lu"],["sa","so","su"]]:k<=4?[["ma","na","la","mi"],["ta","ko","ra","ne"],["win","ter","son","ne"]]:[["ver","ste","hen","de"],["kon","zen","tra","tion","sü","bung"],["zu","sam","men","ar","beit"]];const a=wahl(sets);return `<div class="ae" style="flex-direction:column;align-items:stretch">${HORT("Silben vorlesen: "+a.join(" – "))}<div style="height:1.8em;border-bottom:1px solid #555"></div></div>`;}},
         raumlage_bdpq: {...basis("Raumlage – b, d, p und q","Achte auf die Richtung der Buchstaben. Ergänze den fehlenden Buchstaben.",2),
-            aufgabe(e,k){const paare=[["_all","b","Ball"],["_ose","d","Dose"],["_uppe","p","Puppe"],["_uelle","q","Quelle"],["_aum","b","Baum"],["_ach","d","Dach"]];const [w,l,wort]=wahl(k<=2?paare.slice(0,4):paare);return zeile(`${w} ${L(l)} ${loesung(wort)}`);}},
+            aufgabe(e,k){const paare=[["_all","b","Ball"],["_ose","d","Dose"],["_uppe","p","Puppe"],["_uelle","q","Quelle"],["_aum","b","Baum"],["_ach","d","Dach"]];const [w,l,wort]=wahl(k<=2?paare.slice(0,4):paare);return zeile(w.replace("_", L(l)) + " " + loesung(wort));}},
         raumlage_pfeile: {...basis("Raumlage – Richtungen","Bestimme die Richtung. Schreibe links, rechts, oben oder unten.",2),
             aufgabe(e,k){const p=wahl(["←","→","↑","↓"]),l={"←":"links","→":"rechts","↑":"oben","↓":"unten"}[p];return zeile(`<span style="font-size:2em">${p}</span> &nbsp; ${L(l)}`);}},
         lautbuchstaben_anlaut: {...basis("Laut-Buchstaben-Zuordnung – Anlaut","Sprich das Wort deutlich. Schreibe den ersten Laut auf.",2),
