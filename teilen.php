@@ -8,7 +8,7 @@
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 require_once __DIR__ . "/gast-zugang-pruefen.php";
 
-const LT_FREIGABE_BEREICHE = ["sozial", "lernangebot", "vertretung"];
+const LT_FREIGABE_BEREICHE = ["sozial", "lernangebot", "lernangebot-neu", "vertretung"];
 
 function lt_basisUrl(){
     $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https");

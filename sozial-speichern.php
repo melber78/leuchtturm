@@ -17,7 +17,7 @@ function antwort($ok, $daten = []){
 // Gast-Zugang (Kollegin testet): nur freigegebene Bereiche, eigene Daten
 require_once __DIR__ . "/gast-zugang-pruefen.php";
 $gast = empty($_SESSION["leuchtturm_eingeloggt"]) ? lt_gast() : null;
-$bereichKey = in_array($_GET["bereich"] ?? "", ["vertretung", "lernangebot"], true) ? $_GET["bereich"] : "sozial";
+$bereichKey = in_array($_GET["bereich"] ?? "", ["vertretung", "lernangebot", "lernangebot-neu"], true) ? $_GET["bereich"] : "sozial";
 if ($gast && !lt_gastDarf($gast, $bereichKey)) { http_response_code(403); antwort(false, ["fehler" => "Dieser Bereich ist für deinen Gast-Zugang nicht freigegeben."]); }
 if (empty($_SESSION["leuchtturm_eingeloggt"]) && !$gast) {
     http_response_code(401);
@@ -37,7 +37,7 @@ if (strlen($roh) > 2 * 1024 * 1024) antwort(false, ["fehler" => "Die Daten sind 
 $anfrage = json_decode($roh, true);
 if (!is_array($anfrage)) antwort(false, ["fehler" => "Ungültige Anfrage."]);
 
-$DATEIEN = ["vertretung" => "vertretung.json", "lernangebot" => "lernangebot.json"];
+$DATEIEN = ["vertretung" => "vertretung.json", "lernangebot" => "lernangebot.json", "lernangebot-neu" => "lernangebot-neu.json"];
 $datei = ($gast ? lt_gastOrdner($gast) : __DIR__ . "/material-daten") . "/" . ($DATEIEN[$_GET["bereich"] ?? ""] ?? "sozialtraining.json");
 if (!is_dir(dirname($datei))) mkdir(dirname($datei), 0775, true);
 if (!file_exists($datei)) file_put_contents($datei, json_encode(["einheiten" => [], "jahresplan" => null, "rituale" => null]));

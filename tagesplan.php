@@ -27,7 +27,7 @@ $tagesplan = $tagesplan ?: [];
 // Eigene Stunden und Jahrespläne der drei Bereiche (nur was der Tagesplan braucht)
 $PLAENE = [];
 $VORLAGEN = [];
-foreach (["sozial" => ["sozialtraining.json", "sozial-einheiten"], "lernangebot" => ["lernangebot.json", "lernangebot-einheiten"], "vertretung" => ["vertretung.json", "vertretung-einheiten"]] as $b => [$datei, $praefix]) {
+foreach (["sozial" => ["sozialtraining.json", "sozial-einheiten"], "lernangebot" => ["lernangebot.json", "lernangebot-einheiten"], "lernangebot-neu" => ["lernangebot-neu.json", "lernangebot-neu-einheiten"], "vertretung" => ["vertretung.json", "vertretung-einheiten"]] as $b => [$datei, $praefix]) {
     [$d] = tp_lesen($datei);
     $d = $d ?: [];
     $eigene = [];
@@ -373,13 +373,14 @@ window.TP_WIDGET = <?= json_encode(["schluessel" => is_array($w) ? (string)($w["
 const DATEN = window.TP_DATEN;
 if (!DATEN.tage || Array.isArray(DATEN.tage)) DATEN.tage = {};
 const PLAENE = window.TP_PLAENE;
-const VORL = { sozial: null, lernangebot: null, vertretung: null };   // fertige Stunden, werden nachgeladen
+const VORL = { sozial: null, lernangebot: null, "lernangebot-neu": null, vertretung: null };   // fertige Stunden, werden nachgeladen
 const inhalt = document.getElementById("inhalt");
 
 const ARTEN = {
     "":          { name: "frei",              farbe: "#b5c0c5", icon: "fa-mug-hot" },
     sozial:      { name: "Sozialtraining",    farbe: "#557428", icon: "fa-people-group", bereich: "sozial" },
-    lernangebot: { name: "Lernangebot",       farbe: "#2e8b57", icon: "fa-seedling", bereich: "lernangebot" },
+    lernangebot: { name: "Bisherige Lernangebote", farbe: "#84918a", icon: "fa-box-archive", bereich: "lernangebot" },
+    "lernangebot-neu": { name: "Lernangebote 1/2", farbe: "#2e8b57", icon: "fa-book-open", bereich: "lernangebot-neu" },
     lrs:         { name: "LRS-Förderung",     farbe: "#7b5cc4", icon: "fa-pen-nib" },
     foerder:     { name: "Fördergruppe",      farbe: "#c05a96", icon: "fa-hands-holding-child" },
     vertretung:  { name: "Vertretung",        farbe: "#e07a2f", icon: "fa-shuffle", bereich: "vertretung" },
@@ -390,10 +391,12 @@ const ARTEN = {
 };
 const BEREICHE = {
     sozial:      { name: "Sozialtraining", url: "sozial-stunden.php" },
-    lernangebot: { name: "Lernangebot",    url: "sozial-stunden.php?bereich=lernangebot" },
+    lernangebot: { name: "Bisherige Lernangebote", url: "sozial-stunden.php?bereich=lernangebot" },
+    "lernangebot-neu": { name: "Lernangebote 1/2", url: "sozial-stunden.php?bereich=lernangebot-neu" },
     vertretung:  { name: "Vertretung",     url: "sozial-stunden.php?bereich=vertretung" }
 };
 const KLASSEN_STANDARD = [{ id: "gs1", name: "GS1", stufe: "12" }, { id: "gs2", name: "GS2", stufe: "12" }, { id: "gs3", name: "GS3", stufe: "34" }, { id: "gs4", name: "GS4", stufe: "34" }];
+const KLASSEN_LERNANGEBOT_NEU = [{ id: "klasse1", name: "Klasse 1", stufe: "12" }, { id: "klasse2", name: "Klasse 2", stufe: "34" }];
 const STATUS = { gehalten: ["✓ gehalten", "gruen"], angefangen: ["◐ angefangen", "gold"], ausgefallen: ["✗ ausgefallen", "rot"], entfaellt: ["– entfällt", "grau"] };
 const TAGNAMEN = ["", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const TAGKURZ = ["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -483,12 +486,12 @@ function tagDaten(datum, anlegen){
 }
 function slotDaten(datum, zid){ const t = tagDaten(datum, true); if (!t.slots[zid] || Array.isArray(t.slots[zid])) t.slots[zid] = {}; return t.slots[zid]; }
 
-function klassenVon(b){ const p = PLAENE[b] && PLAENE[b].jahresplan; return (p && Array.isArray(p.klassen) && p.klassen.length) ? p.klassen : KLASSEN_STANDARD; }
+function klassenVon(b){ const p = PLAENE[b] && PLAENE[b].jahresplan; return (p && Array.isArray(p.klassen) && p.klassen.length) ? p.klassen : (b === "lernangebot-neu" ? KLASSEN_LERNANGEBOT_NEU : KLASSEN_STANDARD); }
 // Klassen für die Spalte „Klasse“: GS1–GS4, SEK1–SEK7 und weitere Klassen aus den Jahresplänen
 const KLASSEN_ALLE = [...KLASSEN_STANDARD, ...[1, 2, 3, 4, 5, 6, 7].map(n => ({ id: "sek" + n, name: "SEK" + n }))];
 function klassenListe(){
     const liste = KLASSEN_ALLE.map(k => ({ ...k }));
-    ["sozial", "lernangebot"].forEach(b => klassenVon(b).forEach(k => { if (!liste.some(x => x.id === k.id)) liste.push({ id: k.id, name: k.name }); }));
+    ["sozial", "lernangebot", "lernangebot-neu"].forEach(b => klassenVon(b).forEach(k => { if (!liste.some(x => x.id === k.id)) liste.push({ id: k.id, name: k.name }); }));
     return liste;
 }
 function klasseName(b, id){ const k = klassenVon(b).find(x => x.id === id) || klassenListe().find(x => x.id === id); return k ? k.name : id; }
@@ -605,7 +608,7 @@ function slotInfo(datum, zid, ohneLrs){
         einheit = einheitFinden(ov.einheit.b, ov.einheit.id) || { b: ov.einheit.b, id: ov.einheit.id, titel: ov.einheit.titel || "Stunde", fehlt: true };
         quelle = "eingefuegt";
     }
-    if ((art === "sozial" || art === "lernangebot") && klasse) {
+    if (["sozial", "lernangebot", "lernangebot-neu"].includes(art) && klasse) {
         plan = planEintrag(art, datum, klasse);
         if (!einheit && plan && plan.id && !ov.ohnePlan) {
             einheit = einheitFinden(art, plan.id) || { b: art, id: plan.id, titel: VORL[art] ? "Stunde nicht gefunden" : "wird geladen …", fehlt: !!VORL[art] };
@@ -668,7 +671,7 @@ function stundeHtml(info, zid){
     if (e) {
         const quelle = info.quelle === "plan" ? `<small><i class="fa-solid fa-calendar-week"></i> aus dem Jahresplan ${BEREICHE[e.b].name}${info.plan && info.plan.fortsetzung ? " · Fortsetzung" : ""}</small>` : `<small><i class="fa-solid fa-thumbtack"></i> eingefügt · ${BEREICHE[e.b].name}${e.kategorie ? " · " + esc(e.kategorie) : ""}</small>`;
         const st = info.plan && info.plan.status && STATUS[info.plan.status] && info.quelle === "plan" ? `<span class="chip ${STATUS[info.plan.status][1]}">${STATUS[info.plan.status][0]}</span>` : "";
-        const stufe = (e.b === "sozial" || e.b === "lernangebot") && info.klasse ? klasseStufe(info.art, info.klasse) : "";
+        const stufe = (e.b === "sozial" || e.b === "lernangebot" || e.b === "lernangebot-neu") && info.klasse ? klasseStufe(info.art, info.klasse) : "";
         const ziel = stufe === "34" ? e.ziel34 : stufe === "12" ? e.ziel12 : (e.ziel12 || e.ziel34);
         const mehr = (ziel || e.material) ? `<details><summary><i class="fa-solid fa-box-open"></i> Ziel &amp; Material</summary><div class="mat">${ziel ? "<b>Ziel:</b> " + esc(ziel) + "\n" : ""}${e.material ? "<b>Material:</b>\n" + esc(e.material) : ""}</div></details>` : "";
         return `<div class="slot-stunde"><div class="titel">${esc(e.titel)}${quelle}</div>${st}
@@ -677,7 +680,7 @@ function stundeHtml(info, zid){
             <button class="btn klein flach" data-stundeweg title="${info.quelle === "plan" ? "Heute nicht die Stunde aus dem Jahresplan" : "Stunde entfernen"}"><i class="fa-solid fa-xmark"></i></button></div>${mehr}`;
     }
     if (info.plan && info.plan.frei) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:#8a5a12">Laut Jahresplan: Ferien / fällt aus${info.plan.notiz ? " · " + esc(info.plan.notiz) : ""}</div><button class="btn klein" data-waehlen><i class="fa-solid fa-plus"></i> Stunde einfügen</button></div>`;
-    if (b || info.ov.ohnePlan) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">${(info.art === "sozial" || info.art === "lernangebot") && info.klasse && !info.ov.ohnePlan && klassenVon(info.art).some(k => k.id === info.klasse) ? "Im Jahresplan steht für diese Woche noch nichts" : "Noch keine Stunde geplant"}</div>
+    if (b || info.ov.ohnePlan) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">${(info.art === "sozial" || info.art === "lernangebot" || info.art === "lernangebot-neu") && info.klasse && !info.ov.ohnePlan && klassenVon(info.art).some(k => k.id === info.klasse) ? "Im Jahresplan steht für diese Woche noch nichts" : "Noch keine Stunde geplant"}</div>
         <button class="btn klein gold" data-waehlen><i class="fa-solid fa-plus"></i> Stunde einfügen</button>${info.ov.ohnePlan ? `<button class="btn klein flach" data-planzurueck title="Wieder die Stunde aus dem Jahresplan zeigen"><i class="fa-solid fa-rotate-left"></i> Jahresplan</button>` : ""}</div>`;
     return "";
 }
@@ -741,7 +744,7 @@ function zeigeTag(){
             <input type="date" id="datumWahl" value="${d}" aria-label="Datum wählen">
             <button class="btn nacht" data-drucken><i class="fa-solid fa-print"></i> Drucken</button>
         </div>
-        ${!spHatEtwas() ? `<div class="hinweis blau"><i class="fa-solid fa-circle-info"></i> Trag zuerst <a href="#stundenplan">deinen Stundenplan</a> ein – dann erscheinen hier jeden Tag deine Stunden, und Sozialtraining und Lernangebot holen sich die Stunde aus dem Jahresplan.</div>` : ""}
+        ${!spHatEtwas() ? `<div class="hinweis blau"><i class="fa-solid fa-circle-info"></i> Trag zuerst <a href="#stundenplan">deinen Stundenplan</a> ein – dann erscheinen hier jeden Tag deine Stunden, und Sozialtraining und Lernangebote holen sich die Stunde aus dem Jahresplan.</div>` : ""}
         ${wt > 5 ? `<div class="karte leer"><i class="fa-solid fa-umbrella-beach"></i> Wochenende – kein Stundenplan. Termine und To-dos gehen trotzdem.</div>` : slots}
         <div class="unten">
             <div class="karte"><h2><i class="fa-solid fa-clock"></i> Weitere Termine</h2>
@@ -839,7 +842,7 @@ function auswahl(d, zid){
         const alle = alleEinheiten(b).filter(e => !s || (e.titel + " " + e.kategorie).toLowerCase().includes(s));
         let vorschlag = "";
         // Vorschläge: was im Jahresplan steht / zuletzt nicht gehalten wurde
-        if (!s && (b === "sozial" || b === "lernangebot") && info.klasse && info.art === b) {
+        if (!s && (b === "sozial" || b === "lernangebot" || b === "lernangebot-neu") && info.klasse && info.art === b) {
             const p = planEintrag(b, d, info.klasse), e = p && p.id ? einheitFinden(b, p.id) : null;
             if (e) vorschlag = `<h4>Laut Jahresplan diese Woche</h4><button class="wahl vorschlag" data-id="${esc(e.id)}"><i class="fa-solid fa-calendar-week" style="color:var(--gold)"></i> ${esc(e.titel)}<small>${esc(e.kategorie)}</small></button>`;
         }
@@ -874,7 +877,7 @@ function zeigeWoche(){
             <button class="btn nacht" data-drucken><i class="fa-solid fa-print"></i> Woche drucken</button>
         </div>
         ${(window.TP_KINDER || []).length ? `<div class="lrs-kinder klein-zeile"><span><i class="fa-solid fa-children"></i> LRS-Kinder in der Planung:</span>${(window.TP_KINDER || []).map(k => `<button class="lrs-kind ${lrsAus().includes(k) ? "aus" : "an"}" data-lrskind="${esc(k)}">${esc(k)}</button>`).join("")}</div>` : ""}
-        ${ferien("sozial") || ferien("lernangebot") ? `<div class="hinweis"><i class="fa-solid fa-umbrella-beach"></i> Laut Jahresplan sind diese Woche Ferien bzw. ${ferien("sozial") && ferien("lernangebot") ? "Sozialtraining und Lernangebot fallen" : (ferien("sozial") ? "Sozialtraining fällt" : "Lernangebot fällt")} aus.</div>` : ""}
+        ${ferien("sozial") || ferien("lernangebot") || ferien("lernangebot-neu") ? `<div class="hinweis"><i class="fa-solid fa-umbrella-beach"></i> Laut Jahresplan sind diese Woche Ferien bzw. ${ferien("sozial") && (ferien("lernangebot") || ferien("lernangebot-neu")) ? "Sozialtraining und Lernangebote fallen" : (ferien("sozial") ? "Sozialtraining fällt" : "Lernangebote fallen")} aus.</div>` : ""}
         <div class="woche">${tage.map(d => {
             const t = tagDaten(d, false);
             const offeneTodos = [...t.todos, ...Object.values(t.slots).flatMap(x => Array.isArray(x.todos) ? x.todos : [])].filter(x => !x.ok).length;
@@ -943,7 +946,7 @@ function zeigeStundenplan(){
                 <span style="font-weight:800;color:var(--grau);font-size:13px">${TAGNAMEN[wt]} kopieren nach:</span>
                 ${[1, 2, 3, 4, 5].filter(i => i !== wt).map(i => `<button class="btn klein" data-kopie="${i}">${TAGKURZ[i]}</button>`).join("")}
             </div>
-            <p style="font-size:13px;color:var(--grau);font-weight:700;margin:12px 0 0"><i class="fa-solid fa-lightbulb"></i> Bei Sozialtraining und Lernangebot mit GS1–GS4 steht im Tagesplan automatisch die Stunde aus dem Jahresplan.</p>
+            <p style="font-size:13px;color:var(--grau);font-weight:700;margin:12px 0 0"><i class="fa-solid fa-lightbulb"></i> Bei Sozialtraining und Lernangeboten 1/2 wird die geplante Stunde automatisch aus dem passenden Jahresplan übernommen.</p>
         </div>
         ${lrsKinderKarte()}
         ${widgetKarte()}
@@ -1146,7 +1149,7 @@ function druckeWoche(mo){
    ============================================================ */
 function skriptLaden(src){ return new Promise(fertig => { const el = document.createElement("script"); el.src = src; el.onload = el.onerror = () => { el.remove(); fertig(); }; document.head.appendChild(el); }); }
 async function vorlagenLaden(){
-    for (const b of ["sozial", "lernangebot", "vertretung"]) {
+    for (const b of ["sozial", "lernangebot", "lernangebot-neu", "vertretung"]) {
         window.SOZIAL_VORLAGEN = undefined;
         for (const f of window.TP_VORLAGEN[b] || []) await skriptLaden(f);
         VORL[b] = (window.SOZIAL_VORLAGEN || []).filter(e => e && e.id).map(e => ({ id: e.id, titel: e.titel || "", kategorie: e.kategorie || "", material: e.material || "", ziel12: e.ziel12 || "", ziel34: e.ziel34 || "" }));

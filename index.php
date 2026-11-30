@@ -142,7 +142,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 
 <header class="portal-header">
 <h1 class="portal-logo"><img src="marke/mewe-leuchtturm.svg" alt="MeWe Leuchtturm" width="1253" height="789"></h1>
-<p>Orientierung &amp; Material für LRS-Förderung, Sozialtraining, Lernangebot und Vertretung</p>
+<p>Orientierung &amp; Material für LRS-Förderung, Sozialtraining, Lernangebot 2.0 und Vertretung</p>
 </header>
 
 <?php
@@ -197,8 +197,7 @@ $NEU = [
     ["2026-11-19", "Wochenhausaufgabe für die Eltern", "Statt Elternblatt: sechs Übungen für den Familienalltag (Frühstück, Unterwegs, Einkaufen, Küche, Abend …) passend zu dem, was in der Stunde geübt wurde – mit Wochenraster Mo–So zum Ankreuzen und Rückmeldung. In der Stundenplanung unter „Dazu“ ankreuzen; bei 2 Kindern bekommt jedes sein eigenes Blatt.", "lrs.php"],
     ["2026-11-18", "Zusammenfassung für die Kinder", "Zu jeder Stunde (Sozialtraining, Vertretung, Lernangebot) gibt es jetzt „Das habe ich heute gelernt“ zum Drucken: Merksatz und die wichtigsten Punkte, bei Englisch mit Vokabeln – ein A4-Blatt pro Kind.", "sozial-stunden.php"],
     ["2026-11-17", "Vertretung Englisch (Kl. 3/4)", "10 fertige Englischstunden: My family, Colours, Numbers, Animals, My body, Clothes, Food, School things, Weather & days, Christmas – mit Aussprachehilfe, Wortkarten zum Anhören, What's this? und Right or wrong? an der Tafel, Spiel und Arbeitsblatt.", "sozial-stunden.php?bereich=vertretung"],
-    ["2026-11-17", "Das kleine 1×1 als Tafelbild", "Interaktive 1×1-Tabelle: Feld antippen → Aufgabe groß mit Tauschaufgabe, Rechentrick und Punktefeld; Reihen leuchten auf; verdecken, Lücken, Kernaufgaben, Quadratzahlen – und Blitzrechnen Klasse gegen Ella.", "tafelbilder.php#einmaleins"],
-    ["2026-11-17", "b/d-Training", "Neue Reihe im Funktionstraining (Optische Differenzierung): Bett-Trick, Suchbild, Zählen, Lückenwörter, richtiges Wort finden, Bach oder Dach?, Sätze, Blitzlesen, Diktat und Sortieren – von leicht bis Profi mit p/q-Verwechslern. In der Stundenplanung unter Funktionstraining wählbar.", "lrs.php"],
+    ["2026-11-17", "Das kleine 1×1 als Tafelbild", "Interaktive 1×1-Tabelle: Feld antippen → Aufgabe groß mit Tauschaufgabe, Rechentrick und Punktefeld; Reihen leuchten auf; verdecken, Lücken, Kernaufgaben, Quadratzahlen – und Blitzrechnen Klasse gegen Ella.", "tafelbilder.php#einmaleins"],    ["2026-11-17", "b/d-Training", "Neue Reihe im Funktionstraining (Optische Differenzierung): Bett-Trick, Suchbild, Zählen, Lückenwörter, richtiges Wort finden, Bach oder Dach?, Sätze, Blitzlesen, Diktat und Sortieren – von leicht bis Profi mit p/q-Verwechslern. In der Stundenplanung unter Funktionstraining wählbar.", "lrs.php"],
     ["2026-11-26", "Stopp-Routine: Lernweg zum Selbstlernen", "8 Blätter, mit denen die Kinder die Stopp-Routine allein erarbeiten: Einführung, Signalstellen & Alarm-Fragen, alle sechs Werkzeuge mit So geht's und Muster, Üben Satz für Satz, Merken mit Klappkarten, Check mit Punkten – Kontrollstreifen zum Umknicken. Im Generator unter Werkzeuge und in der Stundenplanung.", "lrs.php"],
     ["2026-11-16", "Funktionstraining: viel mehr Abwechslung & Profi-Stufe", "38 neue Blattarten (z. B. Abschreibfehler, Gedreht oder gespiegelt?, Laute zählen, Lang oder kurz?, Einkaufszettel, Tierkonzert, Koordinaten, Weg aufschreiben), neue Schwierigkeit „Profi (sehr schwer)“, großer Wortschatz – und die Stundenplanung meidet Blätter, die das Kind zuletzt hatte.", "lrs.php"],
     ["2026-11-16", "Stunden verschieben", "In der Kinder-Akte geplante Stunden mit einem Tipp auf ein anderes Datum legen – gemeinsame Stunden mit 2 Kindern auf Wunsch gleich mit.", "trainingshefte.php"],
@@ -263,9 +262,11 @@ $BEREICHE = [
     ]],
     ["gs", "fa-people-group", "Grundschule", [
         ["Stunden", [
-            ["sozial-stunden.php?bereich=lernangebot", "fa-seedling", "Lernangebot", "40-Minuten-Stunden Deutsch, Mathe &amp; Lernen lernen", true],
-            ["lernangebot-stunde.php", "fa-pen-nib", "Übungsstunde Deutsch", "Volle Stunde an der Tafel, Kl. 1–4, auch gemischt"],
+            ["sozial-stunden.php?bereich=lernangebot-neu", "fa-book-open", "Lernangebot 2.0", "Neue Themenstunden: Deutsch, Mathematik &amp; Lernen lernen", true],
             ["vertretung-karte.php", "fa-shuffle", "Vertretung", "Ohne Vorbereitung: Kl. 1/2 Schatzkarte, Kl. 3/4 Escape-Fall"],
+        ]],
+        ["Bisherige Lernangebote", [
+            ["BISHERIGE_LERNANGEBOTE", "fa-box-archive", "Bisherige Lernangebote", "Alte Vorlagen und Funktionen bleiben erhalten"],
         ]],
         ["Werkzeuge", [
             ["ella-quiz.php", "fa-graduation-cap", "Ella-Quiz", "Üben nach Klasse, Fach und Thema – auch an der Tafel"],
@@ -334,6 +335,7 @@ $BEREICHE = [
 <details class="bereich" data-id="<?= $id ?>"<?= $id === "familie" ? "" : " open" ?>>
     <summary><i class="fa-solid <?= $icon ?>"></i> <?= $titel ?><span class="zahl"><?= array_sum(array_map(fn($g) => count($g[1]), $gruppen)) ?></span><i class="fa-solid fa-chevron-down pfeil"></i></summary>
     <?php foreach ($gruppen as [$gTitel, $kacheln]): ?>
+    <?php if ($gTitel === "Bisherige Lernangebote"): ?><details class="untergruppe alt-lernangebote"><summary style="cursor:pointer;font-weight:900;color:#7c8a85;padding:4px 0 10px;list-style:none"><i class="fa-solid fa-chevron-right"></i> Bisherige Lernangebote anzeigen</summary><div class="kacheln"><a href="sozial-stunden.php?bereich=lernangebot" class="kachel"><i class="fa-solid fa-box-archive"></i><span><b>Alte Lernangebot-Bibliothek</b><small>Bestehende Stunden, Jahresplan und Methoden</small></span></a><a href="lernangebot-stunde.php" class="kachel"><i class="fa-solid fa-pen-nib"></i><span><b>Übungsstunde Deutsch (alt)</b><small>Bisherige Tafel-Übungsstunde</small></span></a></div></details><?php else: ?>
     <div class="untergruppe">
         <?php if ($gTitel): ?><h3><?= $gTitel ?></h3><?php endif; ?>
         <div class="kacheln">
@@ -342,6 +344,7 @@ $BEREICHE = [
         <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
     <?php endforeach; ?>
 </details>
 <?php endforeach; ?>
