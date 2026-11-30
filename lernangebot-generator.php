@@ -244,8 +244,7 @@ const U = {
             return `<div><div class="spur">${(g + " " + k + " ").repeat(3)}</div><div style="border-bottom:.35mm solid #555;height:1.6em"></div></div>`; } }
 };
 
-// LRS-Übungen ergänzen; alle bisherigen Fächer bleiben auch für höhere Klassen verfügbar.
-Object.values(U).forEach(u => { if (u.fach !== "LRS") u.klassen = [1,2,3,4,5,6,7]; });
+// LRS-Übungen ergänzen; bestehende Deutsch- und Matheauswahl bleibt unverändert.
 Object.assign(U, window.LRS_UEBUNGEN({ D, esc, z, wahl, mischen, L }));
 
 /* ---------- Zustand ---------- */
@@ -256,8 +255,9 @@ const merken = () => { try { localStorage.setItem("lern-gen", JSON.stringify(E))
 
 function arten(){ return Object.entries(U).filter(([, u]) => u.fach === E.fach && u.klassen.includes(+E.klasse)); }
 function oberflaeche(){
+    if (+E.klasse > 4) E.fach = "LRS";
     document.getElementById("klasse").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(k => `<button class="wahl ${+E.klasse === k ? "an" : ""}" data-k="${k}">Klasse ${k}</button>`).join("");
-    document.getElementById("fach").innerHTML = ["Mathe", "Deutsch", "LRS"].map(f => `<button class="wahl ${E.fach === f ? "an" : ""}" data-f="${f}">${f}</button>`).join("");
+    document.getElementById("fach").innerHTML = (+E.klasse > 4 ? ["LRS"] : ["Mathe", "Deutsch", "LRS"]).map(f => `<button class="wahl ${E.fach === f ? "an" : ""}" data-f="${f}">${f}</button>`).join("");
     const a = arten(); if (!a.some(([id]) => id === E.art)) E.art = a[0][0];
     document.getElementById("art").innerHTML = a.map(([id, u]) => `<option value="${id}" ${id === E.art ? "selected" : ""}>${esc(u.titel)}</option>`).join("");
     const u = U[E.art];
