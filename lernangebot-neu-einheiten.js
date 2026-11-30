@@ -9,6 +9,22 @@ window.SOZIAL_KATEGORIEN = [
     "Deutsch", "Mathematik", "Lernen lernen", "Fächerübergreifend"
 ];
 window.SOZIAL_RITUALE_STANDARD = "";
+window.SOZIAL_VORLAGEN = window.SOZIAL_VORLAGEN || [];
+window.SOZIAL_EINHEIT = window.SOZIAL_EINHEIT || function (o) {
+    o.dauer = o.dauer || 40;
+    if (!o.verlauf) {
+        const namen = stufe => (o.uebungen || []).filter(u => u.fuer === "alle" || u.fuer === stufe).map(u => u.titel).join(", ");
+        o.verlauf = [
+            { zeit: "0–5", phase: "Ankommen", k12: "Begrüßung, Lernziel zeigen", k34: "Begrüßung, Lernziel zeigen" },
+            { zeit: "5–10", phase: "Einstieg", k12: (o.lerntext12 && o.lerntext12.titel ? o.lerntext12.titel + " – " : "") + "gemeinsam entdecken", k34: (o.lerntext34 && o.lerntext34.titel ? o.lerntext34.titel + " – " : "") + "gemeinsam entdecken" },
+            { zeit: "10–17", phase: "Erklären & üben", k12: namen("12"), k34: namen("34") },
+            { zeit: "17–32", phase: "Arbeitsphase", k12: "Arbeitsblatt Klasse 1: " + (o.ab12 && o.ab12.titel || ""), k34: "Arbeitsblatt Klasse 2: " + (o.ab34 && o.ab34.titel || "") },
+            { zeit: "32–37", phase: "Zusatz", k12: "Freiwillige Knobel- oder Gestaltungsaufgabe", k34: "Freiwillige Knobel- oder Gestaltungsaufgabe" },
+            { zeit: "37–40", phase: "Abschluss", k12: "Lernziel sichern: Das kann ich jetzt", k34: "Lernziel sichern: Das kann ich jetzt" }
+        ];
+    }
+    return o;
+};
 window.SOZIAL_VERLAUF_STANDARD = [
     { zeit: "0–5", phase: "Ankommen", k12: "Kurzer Lernstart und Ziel zeigen", k34: "Kurzer Lernstart und Ziel zeigen" },
     { zeit: "5–10", phase: "Gemeinsamer Einstieg", k12: "Thema mit Bild, Frage oder kurzem Spiel entdecken", k34: "Thema mit Bild, Frage oder kurzem Spiel entdecken" },
