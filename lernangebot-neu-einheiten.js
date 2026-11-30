@@ -1,0 +1,205 @@
+/* ============================================================
+   Leuchtturm – Neue Lernangebote Klasse 1/2
+   Eigenständige Themenbibliothek. Klasse 1 wird intern als Stufe 12,
+   Klasse 2 als Stufe 34 geführt, damit die bestehende Druck- und
+   Präsentationslogik für die Grundschule genutzt werden kann.
+   ============================================================ */
+
+window.SOZIAL_KATEGORIEN = [
+    "Deutsch", "Mathematik", "Lernen lernen", "Fächerübergreifend"
+];
+window.SOZIAL_RITUALE_STANDARD = "";
+window.SOZIAL_VERLAUF_STANDARD = [
+    { zeit: "0–5", phase: "Ankommen", k12: "Kurzer Lernstart und Ziel zeigen", k34: "Kurzer Lernstart und Ziel zeigen" },
+    { zeit: "5–10", phase: "Gemeinsamer Einstieg", k12: "Thema mit Bild, Frage oder kurzem Spiel entdecken", k34: "Thema mit Bild, Frage oder kurzem Spiel entdecken" },
+    { zeit: "10–17", phase: "Erklären & gemeinsam üben", k12: "Vormachen, laut denken, ein Beispiel gemeinsam lösen", k34: "Vormachen, laut denken, ein Beispiel gemeinsam lösen" },
+    { zeit: "17–32", phase: "Arbeitsphase", k12: "Arbeitsblatt Klasse 1", k34: "Arbeitsblatt Klasse 2" },
+    { zeit: "32–37", phase: "Zusatz / Austausch", k12: "Freiwillige Knobel- oder Gestaltungsaufgabe", k34: "Freiwillige Knobel- oder Gestaltungsaufgabe" },
+    { zeit: "37–40", phase: "Abschluss", k12: "Lernziel kurz sichern: Das kann ich jetzt", k34: "Lernziel kurz sichern: Das kann ich jetzt" }
+];
+
+window.SOZIAL_VORLAGEN.push(
+
+SOZIAL_EINHEIT({
+    id: "ln12-deutsch-silben",
+    titel: "Silben-Detektive: Wörter zerlegen",
+    kategorie: "Deutsch",
+    ziel12: "Kurze Wörter deutlich sprechen, Silben schwingen und Silben zählen",
+    ziel34: "Zwei- bis viersilbige Wörter zerlegen und Silben sicher verbinden",
+    material: "Tafel und passende Arbeitsblätter für Klasse 1 und 2",
+    warmup12: "Namen klatschen: Wie oft klatscht dein Name?",
+    warmup34: "Silben-Blitz: Wer findet ein Wort mit drei Silben?",
+    tafel: [{ werkzeug: "silben", titel: "Silben hören und zählen", fuer: "12", einstellung: {} }, { werkzeug: "blitzlesen", titel: "Wörter in Silben lesen", fuer: "34", einstellung: { art: "woerter12" } }],
+    lerntext12: { titel: "Jeder Schwung ist eine Silbe", text: "Wir sprechen das Wort langsam. Bei jeder Silbe schwingen wir mit dem Arm: So-ne. Zwei Schwünge – zwei Silben." },
+    lerntext34: { titel: "Lange Wörter werden kleine Stücke", text: "Wir zerlegen lange Wörter in Silben. Zum Beispiel: Re-gen-bo-gen. Die Silben helfen uns beim Lesen und Schreiben." },
+    uebungen: [
+        { titel: "Hören und schwingen", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Sprich jedes Wort langsam und schwinge die Silben mit dem Arm. Zeige anschließend die Anzahl mit den Fingern.", folie: "Sprich langsam. Schwinge jede Silbe mit. Wie viele Schwünge hörst du?", fragen12: [["Wie viele Silben hat Sonne?", ["2", "1", "3"]], ["Wie viele Silben hat Maus?", ["1", "2", "3"]], ["Wie viele Silben hat Banane?", ["3", "2", "1"]], ["Wie viele Silben hat Auto?", ["2", "1", "3"]]], emoji: "👋", warum: "Silben helfen beim Lesen und Schreiben." },
+        { titel: "Silben zusammensetzen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Silben nacheinander. Verbinde sie im Kopf zu einem Wort und tippe das passende Ergebnis an.", folie: "Lies die Silben langsam. Welches Wort entsteht?", fragen34: [["Son – ne", ["Sonne", "Sonneblume", "Sofa"]], ["Re – gen – bo – gen", ["Regenbogen", "Regenschirm", "Regenjacke"]], ["Ta – schen – lam – pe", ["Taschenlampe", "Taschenuhr", "Tannenbaum"]], ["Feu – er – wehr", ["Feuerwehr", "Feuerzeug", "Feuerwerk"]]], emoji: "🧩", warum: "Silben machen lange Wörter leichter." }
+    ],
+    ab12: { titel: "Meine Silben", aufgaben: [
+        { typ: "zuordnen", text: "Verbinde das Bild mit der passenden Silbenzahl.", links: ["[bild:maus]", "[bild:sonne]", "[bild:banane]", "[bild:auto]"], rechts: ["3", "1", "2", "2"] },
+        { typ: "malen", text: "Male ein Tier mit einer Silbe und ein Tier mit zwei Silben.", bild: "" }
+    ]},
+    ab34: { titel: "Silben knacken", aufgaben: [
+        { typ: "luecken", text: "Setze die fehlende Silbe ein.", nummern: true, saetze: ["Son – ___", "Re – gen – ___ – gen", "Ta – schen – lam – ___", "Feu – er – ___"] },
+        { typ: "schreiben", text: "Schreibe drei Wörter auf und zeichne die Silbenbögen darunter.", zeilen: 3 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-deutsch-saetze",
+    titel: "Satz-Baumeister: Wörter werden Sätze",
+    kategorie: "Deutsch",
+    ziel12: "Wörter zu einem einfachen Satz ordnen und den Satzanfang erkennen",
+    ziel34: "Sätze sinnvoll bilden, Satzanfang großschreiben und Satzzeichen setzen",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Wort-Blitz: Aus drei gesprochenen Wörtern einen Satz machen",
+    warmup34: "Satzzeichen zeigen: Aussage, Frage oder Ausruf?",
+    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter lesen und ordnen", fuer: "12", einstellung: { art: "woerter12" } }],
+    lerntext12: { titel: "Wörter gehören zusammen", text: "Ein Satz erzählt etwas. Die Wörter stehen in einer passenden Reihenfolge. Am Anfang steht ein großes Wort. Am Ende steht ein Punkt." },
+    lerntext34: { titel: "Ein Satz braucht Ordnung", text: "Ein Satz beginnt groß. Die Wörter stehen in einer sinnvollen Reihenfolge. Am Ende steht ein Punkt, ein Fragezeichen oder ein Ausrufezeichen." },
+    uebungen: [
+        { titel: "Wer macht was?", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Lies die Wörter und bilde gemeinsam einen Satz. Sprich den Satz laut.", folie: "Ordne die Wörter. Sprich den fertigen Satz.", fragen12: [["Welche Wörter passen zusammen?", ["Der Hund bellt.", "Hund der bellt", "bellt der Hund"]], ["Was ist ein Satzanfang?", ["Das erste Wort", "Das letzte Wort", "Ein Komma"]], ["Was steht am Satzende?", ["Ein Punkt", "Ein Großbuchstabe", "Ein Leerzeichen"]]], emoji: "🧱", warum: "Wörter in der richtigen Reihenfolge ergeben Sinn." },
+        { titel: "Satzzeichen-Check", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Satz und entscheide, welches Satzzeichen passt.", folie: "Welches Satzzeichen passt ans Ende?", fragen34: [["Wie heißt du?", ["?", ".", "!"]], ["Die Sonne scheint", [".", "?", "!"]], ["Pass auf!", ["!", ".", "?"]], ["Wo ist mein Ball", ["?", "!", "."]]], emoji: "❓", warum: "Satzzeichen zeigen, wie ein Satz gemeint ist." }
+    ],
+    ab12: { titel: "Satz-Baumeister", aufgaben: [
+        { typ: "zuordnen", text: "Verbinde die Satzteile.", links: ["Der Hund", "Die Katze", "Das Kind"], rechts: ["spielt.", "bellt.", "schläft."] },
+        { typ: "malen", text: "Male einen Satz: Die Katze schläft.", bild: "" }
+    ]},
+    ab34: { titel: "Sätze richtig bauen", aufgaben: [
+        { typ: "luecken", text: "Setze das passende Satzzeichen ein.", nummern: true, saetze: ["Wie spät ist es ___", "Der Ball ist rot ___", "Hör bitte zu ___", "Wo ist mein Heft ___"] },
+        { typ: "schreiben", text: "Schreibe zwei eigene Sätze. Achte auf Großbuchstaben und Satzzeichen.", zeilen: 3 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-deutsch-lesespur",
+    titel: "Lese-Detektive: Genau lesen und verstehen",
+    kategorie: "Deutsch",
+    ziel12: "Kurze Wörter und einfache Sätze lesen oder vorgelesen verstehen",
+    ziel34: "Kurze Texte sinnerfassend lesen und Informationen finden",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Bild-Wort-Blitz: Welches Wort passt zum Bild?",
+    warmup34: "Lese-Spürnase: Eine Information im Satz finden",
+    tafel: [{ werkzeug: "blitzlesen", titel: "Wörter kurz aufblitzen lassen", fuer: "alle", einstellung: { art: "woerter12" } }],
+    lerntext12: { titel: "Mia findet einen Ball", text: "Mia geht in den Garten. Unter dem Baum liegt ein roter Ball. Mia nimmt ihn und spielt." },
+    lerntext34: { titel: "Ein Nachmittag im Garten", text: "Mia entdeckt im Garten einen roten Ball unter dem Apfelbaum. Sie holt ihren Bruder Ben. Gemeinsam spielen sie bis zum Abend." },
+    uebungen: [
+        { titel: "Genau hinhören", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Lies oder höre den kurzen Text. Zeige auf das passende Bild oder beantworte die Frage.", folie: "Höre genau zu. Was hast du erfahren?", fragen12: [["Welche Farbe hat der Ball?", ["rot", "blau", "grün"]], ["Wo liegt der Ball?", ["unter dem Baum", "im Haus", "auf dem Dach"]], ["Was macht Mia?", ["Sie spielt.", "Sie schläft.", "Sie kocht."]]], emoji: "🔎", warum: "Wer genau zuhört, versteht Geschichten." },
+        { titel: "Informationen finden", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Text und suche die Antwort direkt im Text.", folie: "Finde die Antwort im Text. Lies genau.", fragen34: [["Welche Farbe hat der Ball?", ["rot", "blau", "gelb"]], ["Wer kommt dazu?", ["Ben", "Oma", "der Hund"]], ["Wann endet das Spielen?", ["am Abend", "am Mittag", "am Morgen"]]], emoji: "📖", warum: "Gute Leserinnen und Leser suchen Textstellen." }
+    ],
+    ab12: { titel: "Was passt zur Geschichte?", aufgaben: [
+        { typ: "ankreuzen", text: "Kreuze das passende Bild an.", optionen: ["[bild:ball]", "[bild:sonne]", "[bild:haus]"] },
+        { typ: "malen", text: "Male Mia beim Spielen im Garten.", bild: "" }
+    ]},
+    ab34: { titel: "Lese-Detektive", aufgaben: [
+        { typ: "luecken", text: "Ergänze die Informationen aus dem Text.", nummern: true, saetze: ["Der Ball ist ___.", "Mia holt ihren ___.", "Sie spielen bis zum ___."] },
+        { typ: "schreiben", text: "Schreibe einen eigenen Satz zum Text.", zeilen: 2 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-mathe-zahlenhaus",
+    titel: "Zahlenhäuser: Zahlen zerlegen",
+    kategorie: "Mathematik",
+    ziel12: "Zahlen bis 10 mit Material, Fingern und Bildern zerlegen",
+    ziel34: "Zahlen bis 20 in passende Teile zerlegen und Ergänzungen finden",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Finger-Blitz: Ich zeige 4 Finger – wie viele fehlen bis 5 oder 10?",
+    warmup34: "Zahl des Tages: Welche zwei Zahlen ergeben zusammen 20?",
+    tafel: [{ werkzeug: "blitzrechnen", titel: "Zahlen zerlegen bis 10", fuer: "12", einstellung: { art: "ergaenzen", bis: 10 } }, { werkzeug: "blitzrechnen", titel: "Ergänzen bis 20", fuer: "34", einstellung: { art: "ergaenzen", bis: 20 } }],
+    lerntext12: { titel: "Zahlen können geteilt werden", text: "Die 5 kann aus 2 und 3 bestehen. Zusammen sind es wieder 5. Wir legen, zeigen und sprechen die Zahlen." },
+    lerntext34: { titel: "Zahlenfreunde finden", text: "Die 10 hat viele Zahlenfreunde: 1 und 9, 2 und 8, 3 und 7. Auch bis 20 suchen wir passende Paare." },
+    uebungen: [
+        { titel: "Zahlenfreunde bis 10", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Zeige die Zahl mit Fingern oder Punkten. Finde zwei Teile, die zusammen die Zahl ergeben.", folie: "Welche zwei Zahlen wohnen zusammen im Zahlenhaus?", fragen12: [["4 besteht aus …", ["1 und 3", "1 und 2", "2 und 3"]], ["5 besteht aus …", ["2 und 3", "1 und 3", "2 und 2"]], ["6 besteht aus …", ["4 und 2", "3 und 1", "5 und 2"]]], emoji: "🏠", warum: "Zahlen zerlegen hilft beim Rechnen." },
+        { titel: "Ergänzen bis 20", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Finde die fehlende Zahl. Denke an den nächsten Zehner und nutze deine Zahlenfreunde.", folie: "Welche Zahl fehlt bis 20?", fragen34: [["12 + ? = 20", ["8", "7", "9"]], ["7 + ? = 15", ["8", "7", "6"]], ["14 + ? = 20", ["6", "5", "7"]]], emoji: "🧠", warum: "Wer Zahlen zerlegen kann, rechnet flexibler." }
+    ],
+    ab12: { titel: "Mein Zahlenhaus", aufgaben: [
+        { typ: "tabelle", text: "Ergänze die Zahlenpaare.", spalten: ["Zahl", "Teil", "Teil"], zeilen: [["5", "2", ""], ["6", "4", ""], ["7", "3", ""], ["8", "5", ""]] },
+        { typ: "malen", text: "Male 8 Punkte in zwei Farben: Wie kannst du sie aufteilen?", bild: "" }
+    ]},
+    ab34: { titel: "Zahlenfreunde bis 20", aufgaben: [
+        { typ: "luecken", text: "Ergänze die fehlende Zahl.", nummern: true, saetze: ["9 + ___ = 20", "13 + ___ = 20", "7 + ___ = 15", "16 + ___ = 20"] },
+        { typ: "schreiben", text: "Finde drei verschiedene Zerlegungen der Zahl 12.", zeilen: 3 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-mathe-plusminus",
+    titel: "Rechenwerkstatt: Plus und Minus",
+    kategorie: "Mathematik",
+    ziel12: "Plus- und Minusaufgaben im Zahlenraum bis 10 handelnd lösen",
+    ziel34: "Plus und Minus im Zahlenraum bis 20 sicher lösen und Rechenwege erklären",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Würfel-Blitz: Würfelbild zeigen und die Anzahl nennen",
+    warmup34: "Kopfrechen-Staffel mit Plus und Minus bis 20",
+    tafel: [{ werkzeug: "blitzrechnen", titel: "Plus und Minus bis 10", fuer: "12", einstellung: { art: "plusminus", bis: 10 } }, { werkzeug: "blitzrechnen", titel: "Plus und Minus bis 20", fuer: "34", einstellung: { art: "plusminus", bis: 20 } }],
+    lerntext12: { titel: "Dazu oder weg?", text: "Plus heißt: Es kommt etwas dazu. Minus heißt: Etwas wird weggenommen. Wir können mit Fingern, Plättchen oder Bildern rechnen." },
+    lerntext34: { titel: "Rechenwege finden", text: "Bei Plus und Minus helfen Zahlenfreunde, das Ergänzen zum Zehner und das schrittweise Rechnen." },
+    uebungen: [
+        { titel: "Rechnen mit Bildern", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Schau dir die Punkte an. Zähle dazu oder nimm etwas weg. Sprich die Rechnung laut.", folie: "Was kommt dazu? Was wird weggenommen?", fragen12: [["3 + 2 = ?", ["5", "4", "6"]], ["6 − 1 = ?", ["5", "4", "7"]], ["4 + 4 = ?", ["8", "7", "9"]]], emoji: "➕", warum: "Bilder und Material machen Rechenwege sichtbar." },
+        { titel: "Rechnen bis 20", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Löse die Aufgaben im Kopf oder mit einem Rechenweg. Erkläre, wie du gerechnet hast.", folie: "Rechne geschickt. Welcher Weg hilft dir?", fragen34: [["8 + 7 = ?", ["15", "14", "16"]], ["16 − 9 = ?", ["7", "8", "6"]], ["9 + 6 = ?", ["15", "16", "14"]], ["18 − 7 = ?", ["11", "12", "10"]]], emoji: "🧮", warum: "Ein guter Rechenweg hilft auch bei schwierigen Aufgaben." }
+    ],
+    ab12: { titel: "Plus und Minus bis 10", aufgaben: [
+        { typ: "luecken", text: "Rechne die Aufgaben.", nummern: true, saetze: ["2 + 3 = ___", "5 + 2 = ___", "8 − 3 = ___", "6 − 4 = ___"] },
+        { typ: "malen", text: "Male 4 rote und 3 blaue Punkte. Wie viele sind es zusammen?", bild: "" }
+    ]},
+    ab34: { titel: "Plus und Minus bis 20", aufgaben: [
+        { typ: "luecken", text: "Rechne und ergänze.", nummern: true, saetze: ["8 + 7 = ___", "16 − 9 = ___", "9 + 6 = ___", "18 − 7 = ___", "12 + 5 = ___"] },
+        { typ: "schreiben", text: "Erkläre mit einem Beispiel, wie du über den Zehner rechnest.", zeilen: 2 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-lernen-arbeitsplan",
+    titel: "Lernen lernen: Erst schauen, dann starten",
+    kategorie: "Lernen lernen",
+    ziel12: "Einen Arbeitsauftrag anhören, das Material bereitlegen und mit Schritt 1 beginnen",
+    ziel34: "Arbeitsaufträge in Schritte zerlegen, Material organisieren und die Arbeit selbst prüfen",
+    material: "Federmäppchen und Tafel",
+    warmup12: "Was brauche ich? Bleistift, Radiergummi und Arbeitsblatt zeigen",
+    warmup34: "Drei Schritte merken und in der richtigen Reihenfolge wiedergeben",
+    tafel: [{ werkzeug: "timer", titel: "Startklar-Timer", fuer: "alle", einstellung: { minuten: 2 } }],
+    lerntext12: { titel: "Milo fängt an", text: "Milo schaut auf sein Blatt. Er hört den Auftrag: Male zuerst den Kreis aus. Dann lege den Stift weg. Milo macht einen Schritt nach dem anderen." },
+    lerntext34: { titel: "Aufgaben haben eine Reihenfolge", text: "Lina liest den Auftrag ganz. Sie markiert, was sie tun soll, legt das Material bereit und prüft am Ende, ob sie alle Schritte geschafft hat." },
+    uebungen: [
+        { titel: "Auftrag hören und tun", fuer: "12", dauer: "6 Min", kern: ["12"], text: "Höre einen kurzen Auftrag. Wiederhole ihn mit eigenen Worten und führe ihn Schritt für Schritt aus.", folie: "1. Zuhören. 2. Wiederholen. 3. Beginnen. 4. Prüfen.", fragen12: [["Was machst du zuerst?", ["Zuhören", "Losrennen", "Aufräumen"]], ["Was hilft dir beim Arbeiten?", ["Ein Schritt nach dem anderen", "Alles gleichzeitig", "Schnell raten"]]], emoji: "👂", warum: "Ein klarer Start macht Aufgaben leichter." },
+        { titel: "Auftrag in Schritte teilen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies den Auftrag und finde die einzelnen Arbeitsschritte. Sage, was du zuerst, danach und zum Schluss machst.", folie: "Lies den Auftrag. Unterstreiche die Tätigkeitswörter. Plane deine Schritte.", fragen34: [["Was hilft vor dem Start?", ["Auftrag lesen", "Sofort abgeben", "Erst einmal warten"]], ["Was gehört zum Schluss dazu?", ["Kontrollieren", "Blatt zerknüllen", "Aufgabe überspringen"]]], emoji: "🪜", warum: "Planen hilft, selbstständig zu arbeiten." }
+    ],
+    ab12: { titel: "So starte ich", aufgaben: [
+        { typ: "ankreuzen", text: "Kreuze an: Was hilft beim Lernen?", optionen: ["[bild:auge]", "[bild:stift]", "[bild:ball]"] },
+        { typ: "tabelle", text: "Bringe die Schritte in Ordnung.", spalten: ["Schritt", "Zuerst", "Danach"], zeilen: [["Zuhören", "", ""], ["Material holen", "", ""], ["Beginnen", "", ""]] }
+    ]},
+    ab34: { titel: "Mein Lernfahrplan", aufgaben: [
+        { typ: "tabelle", text: "Ordne die Arbeitsschritte.", spalten: ["Vorher", "Währenddessen", "Zum Schluss"], zeilen: [["Auftrag lesen", "Aufgabe bearbeiten", "Kontrollieren"], ["Material bereitlegen", "Schritt für Schritt", "Verbessern"]] },
+        { typ: "schreiben", text: "Schreibe einen Tipp auf, der dir beim konzentrierten Arbeiten hilft.", zeilen: 2 }
+    ]}
+}),
+
+SOZIAL_EINHEIT({
+    id: "ln12-gemischt-wochenmarkt",
+    titel: "Fächerübergreifend: Auf dem Wochenmarkt",
+    kategorie: "Fächerübergreifend",
+    ziel12: "Einfache Waren benennen, Mengen zählen und kleine Plusaufgaben lösen",
+    ziel34: "Einkaufsliste lesen, Mengen addieren und kurze Sätze zum Einkauf schreiben",
+    material: "Tafel und Arbeitsblätter",
+    warmup12: "Marktstand: Obst- und Gemüsebilder benennen und zählen",
+    warmup34: "Einkaufsliste merken und passende Mengen zusammenrechnen",
+    tafel: [{ werkzeug: "blitzrechnen", titel: "Mengen am Marktstand", fuer: "alle", einstellung: { art: "plus", bis: 20 } }],
+    lerntext12: { titel: "Am Obststand", text: "Mia kauft 3 Äpfel. Dann nimmt sie noch 2 Birnen. Wir zählen die Früchte und sagen, was Mia gekauft hat." },
+    lerntext34: { titel: "Lenas Einkaufsliste", text: "Lena kauft 4 Äpfel, 3 Birnen und 2 Bananen. Sie liest ihre Liste, zählt die Früchte zusammen und schreibt einen Satz über ihren Einkauf." },
+    uebungen: [
+        { titel: "Zählen und benennen", fuer: "12", dauer: "7 Min", kern: ["12"], text: "Benenne die Früchte, zähle die Mengen und bilde eine Plusaufgabe.", folie: "Was liegt auf dem Stand? Zähle und rechne.", fragen12: [["3 Äpfel und 2 Birnen sind zusammen …", ["5 Früchte", "4 Früchte", "6 Früchte"]], ["Welche Frucht ist gelb?", ["Banane", "Apfel", "Kirsche"]]], emoji: "🍎", warum: "Lesen, sprechen und rechnen gehören im Alltag zusammen." },
+        { titel: "Einkaufsliste lesen", fuer: "34", dauer: "7 Min", kern: ["34"], text: "Lies die Einkaufsliste und addiere die Mengen. Schreibe anschließend einen Satz.", folie: "Lies die Liste. Wie viele Früchte sind es insgesamt?", fragen34: [["4 Äpfel + 3 Birnen = ?", ["7", "6", "8"]], ["7 Früchte + 2 Bananen = ?", ["9", "8", "10"]]], emoji: "🛒", warum: "Mathematik und Deutsch helfen im Alltag." }
+    ],
+    ab12: { titel: "Mein Marktstand", aufgaben: [
+        { typ: "tabelle", text: "Zähle die Früchte.", spalten: ["Frucht", "Anzahl"], zeilen: [["Äpfel 🍎", ""], ["Birnen 🍐", ""], ["Bananen 🍌", ""]] },
+        { typ: "malen", text: "Male 3 Äpfel und 2 Birnen. Wie viele Früchte sind es?", bild: "" }
+    ]},
+    ab34: { titel: "Einkaufsliste", aufgaben: [
+        { typ: "luecken", text: "Rechne die Mengen zusammen.", nummern: true, saetze: ["4 Äpfel + 3 Birnen = ___", "7 Früchte + 2 Bananen = ___", "5 Birnen + 5 Äpfel = ___"] },
+        { typ: "schreiben", text: "Schreibe zwei Sätze über deinen Einkauf auf dem Markt.", zeilen: 3 }
+    ]}
+})
+
+);
