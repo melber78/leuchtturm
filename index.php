@@ -264,8 +264,10 @@ $BEREICHE = [
     ["gs", "fa-people-group", "Grundschule", [
         ["Stunden", [
             ["sozial-stunden.php?bereich=lernangebot-neu", "fa-book-open", "Lernangebote 1/2", "Neue Themenstunden: Deutsch, Mathematik &amp; Lernen lernen", true],
-            ["BISHERIGE_LERNANGEBOTE", "fa-box-archive", "Bisherige Lernangebote", "Alte Vorlagen und Funktionen bleiben erhalten"],
             ["vertretung-karte.php", "fa-shuffle", "Vertretung", "Ohne Vorbereitung: Kl. 1/2 Schatzkarte, Kl. 3/4 Escape-Fall"],
+        ]],
+        ["Bisherige Lernangebote", [
+            ["BISHERIGE_LERNANGEBOTE", "fa-box-archive", "Bisherige Lernangebote", "Alte Vorlagen und Funktionen bleiben erhalten"],
         ]],
         ["Werkzeuge", [
             ["ella-quiz.php", "fa-graduation-cap", "Ella-Quiz", "Üben nach Klasse, Fach und Thema – auch an der Tafel"],
