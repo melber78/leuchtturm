@@ -1,4 +1,4 @@
-<?php $LT_GAST_BEREICH = in_array($_GET["bereich"] ?? "", ["vertretung", "lernangebot"], true) ? $_GET["bereich"] : "sozial"; require __DIR__ . "/gast-zugang.php"; ?>
+<?php $LT_GAST_BEREICH = in_array($_GET["bereich"] ?? "", ["vertretung", "lernangebot", "lernangebot-neu"], true) ? $_GET["bereich"] : "sozial"; require __DIR__ . "/gast-zugang.php"; ?>
 <?php
 /* ============================================================
    Leuchtturm – Sozialtraining-Stunden
@@ -16,10 +16,12 @@ if (empty($_SESSION["sozial_csrf"])) $_SESSION["sozial_csrf"] = bin2hex(random_b
 $BEREICHE = [
     "sozial"      => ["name" => "Sozialtraining", "titel" => "Sozialtraining-Stunden", "icon" => "fa-people-group", "datei" => "sozialtraining.json", "vorlagen" => "sozial-einheiten"],
     "vertretung"  => ["name" => "Vertretung", "titel" => "Vertretungsstunden", "icon" => "fa-shuffle", "datei" => "vertretung.json", "vorlagen" => "vertretung-einheiten"],
-    "lernangebot" => ["name" => "Lernangebot", "titel" => "Lernangebot", "icon" => "fa-seedling", "datei" => "lernangebot.json", "vorlagen" => "lernangebot-einheiten"],
+    "lernangebot" => ["name" => "Bisherige Lernangebote", "titel" => "Bisherige Lernangebote", "icon" => "fa-box-archive", "datei" => "lernangebot.json", "vorlagen" => "lernangebot-einheiten"],
+    "lernangebot-neu" => ["name" => "Lernangebote 1/2", "titel" => "Lernangebote · Klasse 1/2", "icon" => "fa-book-open", "datei" => "lernangebot-neu.json", "vorlagen" => "lernangebot-neu-einheiten"],
 ];
 $BEREICH = isset($BEREICHE[$_GET["bereich"] ?? ""]) ? $_GET["bereich"] : "sozial";
 $B_INFO = $BEREICHE[$BEREICH];
+$IST_LERNANGEBOT = in_array($BEREICH, ["lernangebot", "lernangebot-neu"], true);
 // Gast-Zugang (Kollegin testet): eigene Daten in material-daten/gaeste/<id>/
 $datei = ($LT_GAST ? lt_gastOrdner($LT_GAST) : __DIR__ . "/material-daten") . "/" . $B_INFO["datei"];
 $dateiKaputt = false;
@@ -533,7 +535,7 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
             <a href="#jahresplan" data-reiter="jahresplan"><i class="fa-solid fa-calendar-week"></i> Jahresplan</a>
             <a href="#rituale" data-reiter="rituale"><i class="fa-solid fa-hands-holding-circle"></i> Rituale</a>
             <a href="#konflikte" data-reiter="konflikte"><i class="fa-solid fa-handshake-angle"></i> Konflikte</a>
-<?php elseif ($BEREICH === "lernangebot"): ?>
+<?php elseif ($IST_LERNANGEBOT): ?>
             <a href="#jahresplan" data-reiter="jahresplan"><i class="fa-solid fa-calendar-week"></i> Jahresplan</a>
             <a href="#methoden" data-reiter="methoden"><i class="fa-solid fa-shapes"></i> Methoden &amp; Planer</a>
             <a href="#tafel" data-reiter="tafel"><i class="fa-solid fa-chalkboard"></i> Tafel</a>
@@ -571,7 +573,7 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
 <?php foreach ($vorlagenDateien as $vd): ?>
 <script src="<?= htmlspecialchars(basename($vd)) ?>?v=<?= @filemtime($vd) ?: 1 ?>"></script>
 <?php endforeach; ?>
-<?php if ($BEREICH === "lernangebot" && is_file(__DIR__ . "/lernangebot-blaetter.js")): ?>
+<?php if ($IST_LERNANGEBOT && is_file(__DIR__ . "/lernangebot-blaetter.js") && $BEREICH === "lernangebot"): ?>
 <script src="lernangebot-blaetter.js?v=<?= @filemtime(__DIR__ . "/lernangebot-blaetter.js") ?: 1 ?>"></script>
 <?php endif; ?>
 <?php if ($BEREICH === "sozial"): $nfDateien = glob(__DIR__ . "/sozial-notfall*.js") ?: []; natsort($nfDateien); foreach ($nfDateien as $nf): ?>
@@ -584,7 +586,7 @@ window.LT_DARF_TEILEN = <?= json_encode(empty($LT_GAST) && empty($LT_FREIGABE)) 
 window.LT_BEREICH = <?= json_encode($BEREICH) ?>;
 window.SOZIAL_CSRF = <?= json_encode($_SESSION["sozial_csrf"], $JSON) ?>;
 window.SOZIAL_GESPERRT = <?= $dateiKaputt ? "true" : "false" ?>;
-window.BEREICH = <?= json_encode(["key" => $BEREICH, "name" => $B_INFO["name"], "titel" => $B_INFO["titel"]], $JSON) ?>;
+window.BEREICH = <?= json_encode(["key" => $IST_LERNANGEBOT ? "lernangebot" : $BEREICH, "saveKey" => $BEREICH, "name" => $B_INFO["name"], "titel" => $B_INFO["titel"]], $JSON) ?>;
 </script>
 <script>
 "use strict";
@@ -693,7 +695,7 @@ async function senden(daten){
     if (window.SOZIAL_GESPERRT) throw new Error("Speichern ist gesperrt, weil die Datei mit deinen Stunden beschädigt ist.");
     let r;
     try {
-        r = await fetch("sozial-speichern.php" + (window.BEREICH.key !== "sozial" ? "?bereich=" + window.BEREICH.key : ""), { method: "POST", credentials: "same-origin",
+        r = await fetch("sozial-speichern.php" + ((window.BEREICH.saveKey || window.BEREICH.key) !== "sozial" ? "?bereich=" + (window.BEREICH.saveKey || window.BEREICH.key) : ""), { method: "POST", credentials: "same-origin",
             headers: { "Content-Type": "application/json", "X-CSRF": window.SOZIAL_CSRF }, body: JSON.stringify(daten) });
     } catch (e) { throw new Error("Keine Verbindung zum Server. Bitte gleich noch einmal versuchen."); }
     let antwort;
@@ -2595,7 +2597,7 @@ route();
 </script>
 <?php $zusaetze = ["sozial-medien.js", "sozial-praesentation.js", "sozial-material.js", "sozial-regie.js"];
 if ($BEREICH === "sozial") $zusaetze[] = "sozial-konflikt.js";
-if ($BEREICH === "lernangebot") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
+if ($IST_LERNANGEBOT) array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
 else $zusaetze[] = "lernangebot-tafel.js";   // für Leise-Meer in der Präsentation
 foreach ($zusaetze as $zusatz): if (file_exists(__DIR__ . "/" . $zusatz)): ?>
 <script src="<?= $zusatz ?>?v=<?= @filemtime(__DIR__ . "/" . $zusatz) ?: 1 ?>"></script>
