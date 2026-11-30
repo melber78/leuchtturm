@@ -146,7 +146,7 @@ const zr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /* ---------- Übungen ----------
    Jede Übung: titel, fach, klassen, text (Auftrag), optionen, sp (Spalten), aufgabe(e, k) → html (Lösung steckt in .lsg) */
-const RAUM = { 1: [10, 20], 2: [20, 100], 3: [100, 1000], 4: [1000] };
+const RAUM = { 1: [10, 20], 2: [20, 100], 3: [100, 1000], 4: [1000], 5: [1000, 10000], 6: [10000], 7: [10000] };
 const raumOpt = { k: "bis", label: "Zahlenraum", werte: k => RAUM[k].map(v => [v, "bis " + zr(v)]) };
 function rechnung(art, bis){
     const plus = art === "plus" || (art === "plusminus" && Math.random() < .5);
