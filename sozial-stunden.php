@@ -1302,7 +1302,7 @@ function lehrerHtml(e, st){
     const kl = st === "12" ? (NEUES_LERNANGEBOT ? "Klasse 1" : "1/2") : st === "34" ? (NEUES_LERNANGEBOT ? "Klasse 2" : "3/4") : "";
     const zeig12 = !e.nur34 && st !== "34", zeig34 = st !== "12";
     return `<div class="lehrer-druck">
-        <div class="ld-kopf"><div class="ld-meta">${esc(window.BEREICH.name)} · ${esc(e.kategorie)} · ${esc(mitDauer(e).dauer || 40)} Minuten · ${kl ? (NEUES_LERNANGEBOT ? (kl === "1/2" ? "Klasse 1" : "Klasse 2") : "Klasse " + kl) : (NEUES_LERNANGEBOT ? "Klasse 1 und 2" : "Klasse 1/2 und 3/4")}</div><h1>${esc(e.titel)}</h1></div>
+        <div class="ld-kopf"><div class="ld-meta">${esc(window.BEREICH.name)} · ${esc(e.kategorie)} · ${esc(mitDauer(e).dauer || 40)} Minuten · ${kl ? (NEUES_LERNANGEBOT ? kl : "Klasse " + kl) : (NEUES_LERNANGEBOT ? "Klasse 1 und 2" : "Klasse 1/2 und 3/4")}</div><h1>${esc(e.titel)}</h1></div>
         ${kl ? `<table><tr><th>Ziel</th></tr><tr><td>${inline(st === "12" ? e.ziel12 : e.ziel34)}</td></tr></table>` : `<table><tr><th style="width:50%">Ziel ${LABEL_12}</th><th>Ziel ${LABEL_34}</th></tr><tr><td>${inline(e.ziel12)}</td><td>${inline(e.ziel34)}</td></tr></table>`}
         <h2>Material</h2>${materialListe(e.material)}
         ${zeig12 ? (gemeinsam12() ? `<p style="font-size:9pt;color:#55636a"><strong>Arbeitsblatt ${LABEL_12} (ein Blatt für alle):</strong> Jede Aufgabe und jede Zeile vorlesen – die Farbsymbole zeigen die Zeile („Beim roten Kreis steht …“). Die Kinder malen, kreuzen Bilder an oder kreisen 👍/👎 bzw. ein Gesicht ein.</p>` : `<p style="font-size:9pt;color:#55636a"><strong>Arbeitsblatt Kl. 1:</strong> Aufgaben und Antworten vorlesen – die Farbsymbole zeigen die Zeile („Beim roten Kreis steht …“). Schreibaufgaben gibt es nur auf dem Blatt für Kl. 2.</p>`) : ""}
@@ -1619,9 +1619,9 @@ function zeigeBibliothek(){
             if (e.kategorie !== letzte) { if (letzte !== null) html += "</div>"; html += `<div class="kat-titel">${esc(e.kategorie || "Ohne Thema")}</div><div class="karten">`; letzte = e.kategorie; }
             const geplant = planVerwendung(e);
             html += `<a class="einheit-karte" href="#stunde/${encodeURIComponent(e.id)}">
-                <div class="chips">${artChip(e)}${e.nur34 ? '<span class="chip gold">nur Kl. 3/4</span>' : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span>' : ""}${geplant.length ? `<span class="chip gold"><i class="fa-solid fa-calendar-check"></i> KW ${geplant.map(kw).join(", ")}</span>` : ""}${vorherIds(e).length ? `<span class="chip" title="Baut auf diesen Stunden auf">🔗 nach ${vorherIds(e).map(id => "„" + esc(finde(id).titel) + "“").join(", ")}</span>` : ""}</div>
+                <div class="chips">${artChip(e)}${e.nur34 ? `<span class="chip gold">${NEUES_LERNANGEBOT ? "nur Klasse 2" : "nur Kl. 3/4"}</span>` : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span>' : ""}${geplant.length ? `<span class="chip gold"><i class="fa-solid fa-calendar-check"></i> KW ${geplant.map(kw).join(", ")}</span>` : ""}${vorherIds(e).length ? `<span class="chip" title="Baut auf diesen Stunden auf">🔗 nach ${vorherIds(e).map(id => "„" + esc(finde(id).titel) + "“").join(", ")}</span>` : ""}</div>
                 <h3>${esc(e.titel)}</h3>
-                ${e.nur34 ? "" : `<p><strong>1/2:</strong> ${esc(e.ziel12)}</p>`}<p><strong>3/4:</strong> ${esc(e.ziel34)}</p></a>`;
+                ${e.nur34 ? "" : `<p><strong>${esc(LABEL_12)}:</strong> ${esc(e.ziel12)}</p>`}<p><strong>${esc(LABEL_34)}:</strong> ${esc(e.ziel34)}</p></a>`;
         }
         ziel.innerHTML = html + "</div>";
     };
@@ -2012,7 +2012,7 @@ function zeigeEditor(id, entwurfBehalten = false){
                 <textarea rows="5" data-meigene="1" placeholder="# Titel des Kartensatzes&#10;Text der ersten Karte&#10;Text der zweiten Karte">${esc(eigene)}</textarea>
                 <div class="ed-hilfe">Eine Zeile mit # beginnt einen neuen Kartensatz, jede weitere Zeile wird eine Karte (8 pro Seite).</div></div>`;
         })() : ""}
-        ${["12", "34"].map(s => `<div class="karte${s === "12" ? " nur12" : ""}"><h2>Arbeitsblatt Klasse ${s === "12" ? "1/2" : "3/4"}</h2>
+        ${["12", "34"].map(s => `<div class="karte${s === "12" ? " nur12" : ""}"><h2>Arbeitsblatt ${NEUES_LERNANGEBOT ? (s === "12" ? "Klasse 1" : "Klasse 2") : "Klasse " + (s === "12" ? "1/2" : "3/4")}</h2>
             <div class="ed-ab">
                 <div>${feld("Titel des Arbeitsblatts", `ab${s}.titel`, e["ab" + s].titel)}
                     ${feld("Erinnerung an die Geschichte (optional, erscheint oben auf dem Blatt)", `ab${s}.kontext`, e["ab" + s].kontext || "")}
