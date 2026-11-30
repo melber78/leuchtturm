@@ -1978,12 +1978,12 @@ function zeigeEditor(id, entwurfBehalten = false){
             <div class="ed-raster">
                 <div>${feld("Titel der Stunde", "titel", e.titel, "text", 'placeholder="z. B. Mutig sein"')}</div>
                 <div><label class="feld">Thema</label><select data-pfad="kategorie">${kats.map(k => `<option ${k === e.kategorie ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></div>
-                <div class="nur12">${feld("Ziel Klasse 1/2", "ziel12", e.ziel12)}</div>
-                <div>${feld("Ziel Klasse 3/4", "ziel34", e.ziel34)}</div>
+                <div class="nur12">${feld("Ziel " + LABEL_12, "ziel12", e.ziel12)}</div>
+                <div>${feld("Ziel " + LABEL_34, "ziel34", e.ziel34)}</div>
             </div>
             ${feld("Material (eines pro Zeile)", "material", e.material, "textarea", 'rows="3"')}
             <label class="ed-check"><input type="checkbox" data-pfad="ohneVorbereitung" data-art="check" ${e.ohneVorbereitung ? "checked" : ""}> Ohne Vorbereitung (nur Papier, Stifte, Tafel)</label>
-            <label class="ed-check"><input type="checkbox" data-pfad="nur34" data-art="check" ${e.nur34 ? "checked" : ""}> Nur für Kl. 3/4 (Teile für Kl. 1/2 werden ausgeblendet)</label>
+            <label class="ed-check"><input type="checkbox" data-pfad="nur34" data-art="check" ${e.nur34 ? "checked" : ""}> ${NEUES_LERNANGEBOT ? "Nur für Klasse 2 (Inhalte für Klasse 1 werden ausgeblendet)" : "Nur für Kl. 3/4 (Teile für Kl. 1/2 werden ausgeblendet)"}</label>
             <label class="feld">Filme & Links für den Einstieg (einer pro Zeile)</label>
             <textarea rows="3" data-pfad="medien" data-art="medien" placeholder="Titel | https://… | Quelle, Dauer">${esc((window.sozialMedien ? window.sozialMedien(e) : (e.medien || [])).map(m => [m.titel || "", m.url, [m.quelle, m.dauer].filter(Boolean).join(", ")].join(" | ").replace(/ \| $/, "")).join("\n"))}</textarea>
             <div class="ed-hilfe">Format: Titel | Link | Quelle (optional). Die Filme erscheinen in der Tafel-Präsentation und auf der Stundenseite.</div>
@@ -1993,8 +1993,8 @@ function zeigeEditor(id, entwurfBehalten = false){
             <button class="btn klein" type="button" id="verlaufPlus"><i class="fa-solid fa-plus"></i> Zeile</button></div>
 
         <div class="karte"><h2>Lerntexte</h2><div class="zwei">
-            <div class="nur12"><div class="stufe-label">Klasse 1/2</div>${feld("Titel", "lerntext12.titel", e.lerntext12.titel)}${feld("Text", "lerntext12.text", e.lerntext12.text, "textarea", 'rows="12"')}</div>
-            <div><div class="stufe-label s34">Klasse 3/4</div>${feld("Titel", "lerntext34.titel", e.lerntext34.titel)}${feld("Text", "lerntext34.text", e.lerntext34.text, "textarea", 'rows="12"')}</div>
+            <div class="nur12"><div class="stufe-label">${LABEL_12}</div>${feld("Titel", "lerntext12.titel", e.lerntext12.titel)}${feld("Text", "lerntext12.text", e.lerntext12.text, "textarea", 'rows="12"')}</div>
+            <div><div class="stufe-label s34">${LABEL_34}</div>${feld("Titel", "lerntext34.titel", e.lerntext34.titel)}${feld("Text", "lerntext34.text", e.lerntext34.text, "textarea", 'rows="12"')}</div>
         </div><div class="ed-hilfe">Leerzeile = neuer Absatz · „- “ = Aufzählung · „1. “ = Nummerierung · **fett** · *kursiv*</div></div>
 
         <div class="karte"><h2>Übungen</h2><div id="edUebungen"></div>
@@ -2036,8 +2036,8 @@ function zeigeEditor(id, entwurfBehalten = false){
         document.getElementById("edVerlauf").innerHTML = e.verlauf.map((v, i) => `<div class="ed-zeile">
             <input type="text" data-pfad="verlauf.${i}.zeit" value="${esc(v.zeit)}" placeholder="Min">
             <input type="text" data-pfad="verlauf.${i}.phase" value="${esc(v.phase)}" placeholder="Phase">
-            <textarea rows="1" data-pfad="verlauf.${i}.k12" placeholder="Klasse 1/2">${esc(v.k12)}</textarea>
-            <textarea rows="1" data-pfad="verlauf.${i}.k34" placeholder="Klasse 3/4">${esc(v.k34)}</textarea>
+            <textarea rows="1" data-pfad="verlauf.${i}.k12" placeholder="${LABEL_12}">${esc(v.k12)}</textarea>
+            <textarea rows="1" data-pfad="verlauf.${i}.k34" placeholder="${LABEL_34}">${esc(v.k34)}</textarea>
             <button class="btn klein rot" type="button" data-verlaufweg="${i}" title="entfernen"><i class="fa-solid fa-xmark"></i></button></div>`).join("");
     };
     const uebungenZeichnen = () => {
@@ -2050,9 +2050,9 @@ function zeigeEditor(id, entwurfBehalten = false){
                 <button class="btn klein" type="button" data-uschieben="${i}|1" ${i === e.uebungen.length - 1 ? "disabled" : ""}><i class="fa-solid fa-arrow-down"></i></button>
                 <button class="btn klein rot" type="button" data-uweg="${i}"><i class="fa-solid fa-xmark"></i></button></div>
             <textarea rows="4" data-pfad="uebungen.${i}.text" placeholder="So geht die Übung …">${esc(u.text)}</textarea>
-            ${(u.fuer || "alle") === "alle" ? `<details style="margin-top:6px"${u.text12 || u.text34 ? " open" : ""}><summary class="ed-hilfe" style="cursor:pointer">Eigene Fassung je Stufe (für „Stundenvorbereitung Kl. 1/2 bzw. 3/4“) – leer lassen = wird automatisch aus dem Text oben gekürzt</summary>
-                <label class="ed-hilfe">Nur Kl. 1/2</label><textarea rows="3" data-pfad="uebungen.${i}.text12" placeholder="automatisch">${esc(u.text12 || "")}</textarea>
-                <label class="ed-hilfe">Nur Kl. 3/4</label><textarea rows="3" data-pfad="uebungen.${i}.text34" placeholder="automatisch">${esc(u.text34 || "")}</textarea></details>` : ""}</div>`).join("");
+            ${(u.fuer || "alle") === "alle" ? `<details style="margin-top:6px"${u.text12 || u.text34 ? " open" : ""}><summary class="ed-hilfe" style="cursor:pointer">Eigene Fassung je Stufe (für „Stundenvorbereitung ${LABEL_12} bzw. ${LABEL_34}“) – leer lassen = wird automatisch aus dem Text oben gekürzt</summary>
+                <label class="ed-hilfe">Nur ${LABEL_12}</label><textarea rows="3" data-pfad="uebungen.${i}.text12" placeholder="automatisch">${esc(u.text12 || "")}</textarea>
+                <label class="ed-hilfe">Nur ${LABEL_34}</label><textarea rows="3" data-pfad="uebungen.${i}.text34" placeholder="automatisch">${esc(u.text34 || "")}</textarea></details>` : ""}</div>`).join("");
     };
     const aufgabenZeichnen = s => {
         const liste = e["ab" + s].aufgaben;
@@ -2383,7 +2383,7 @@ function zeigeJahresplan(){
                 <div style="flex:1 1 200px"><span class="speicherstatus" id="planStatus"></span></div>
             </div>
             <p style="margin:12px 0 0;font-weight:700">${anzahl} von ${wochen.length} Wochen verplant</p>
-            ${klassen.length ? `<div class="plan-modus"><span>Themen planen:</span><button class="btn klein ${jeKl ? "" : "gold"}" data-modus="0">nach Klassenstufe (1/2 · 3/4)</button><button class="btn klein ${jeKl ? "gold" : ""}" data-modus="1">für jede Klasse einzeln</button></div>` : ""}
+            ${klassen.length ? `<div class="plan-modus"><span>Themen planen:</span><button class="btn klein ${jeKl ? "" : "gold"}" data-modus="0">${NEUES_LERNANGEBOT ? "nach Klassenstufe (1 · 2)" : "nach Klassenstufe (1/2 · 3/4)"}</button><button class="btn klein ${jeKl ? "gold" : ""}" data-modus="1">für jede Klasse einzeln</button></div>` : ""}
             ${klassen.length ? `<details class="ed-block" style="margin:14px 0 0"><summary style="font-weight:900;cursor:pointer">Meine Klassen (${klassen.map(k => esc(k.name)).join(", ")}) bearbeiten</summary>
                 <div id="klassenListe" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${klassen.map((k, i) => `<div class="kl-zeile" data-i="${i}">
                     <input type="text" class="kl-name" value="${esc(k.name)}" maxlength="12" style="max-width:140px">
