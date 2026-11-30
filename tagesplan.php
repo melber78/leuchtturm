@@ -946,7 +946,7 @@ function zeigeStundenplan(){
                 <span style="font-weight:800;color:var(--grau);font-size:13px">${TAGNAMEN[wt]} kopieren nach:</span>
                 ${[1, 2, 3, 4, 5].filter(i => i !== wt).map(i => `<button class="btn klein" data-kopie="${i}">${TAGKURZ[i]}</button>`).join("")}
             </div>
-            <p style="font-size:13px;color:var(--grau);font-weight:700;margin:12px 0 0"><i class="fa-solid fa-lightbulb"></i> Bei Sozialtraining und Lernangebot mit GS1–GS4 steht im Tagesplan automatisch die Stunde aus dem Jahresplan.</p>
+            <p style="font-size:13px;color:var(--grau);font-weight:700;margin:12px 0 0"><i class="fa-solid fa-lightbulb"></i> Bei Sozialtraining und Lernangeboten 1/2 wird die geplante Stunde automatisch aus dem passenden Jahresplan übernommen.</p>
         </div>
         ${lrsKinderKarte()}
         ${widgetKarte()}
