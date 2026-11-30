@@ -589,7 +589,7 @@ window.LT_DARF_TEILEN = <?= json_encode(empty($LT_GAST) && empty($LT_FREIGABE)) 
 window.LT_BEREICH = <?= json_encode($BEREICH) ?>;
 window.SOZIAL_CSRF = <?= json_encode($_SESSION["sozial_csrf"], $JSON) ?>;
 window.SOZIAL_GESPERRT = <?= $dateiKaputt ? "true" : "false" ?>;
-window.BEREICH = <?= json_encode(["key" => $IST_LERNANGEBOT ? "lernangebot" : $BEREICH, "saveKey" => $BEREICH, "name" => $B_INFO["name"], "titel" => $B_INFO["titel"]], $JSON) ?>;
+window.BEREICH = <?= json_encode(["key" => $BEREICH, "saveKey" => $BEREICH, "name" => $B_INFO["name"], "titel" => $B_INFO["titel"]], $JSON) ?>;
 </script>
 <script>
 "use strict";
@@ -1094,7 +1094,7 @@ function notfallBlatt(e, stufe, i){
     const b = blattBauen({ ...e, ab12: d, ab34: d }, stufe);
     b.classList.add("notfall");
     const meta = b.querySelector(".blatt-meta");
-    if (meta) meta.innerHTML = `<i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)} · Stillarbeit<br>Klasse ${stufe === "34" ? "3/4" : "1/2"} · Blatt ${i + 1} von ${liste.length}`;
+    if (meta) meta.innerHTML = `<i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)} · Stillarbeit<br>${NEUES_LERNANGEBOT ? (stufe === "34" ? "Klasse 2" : "Klasse 1") : "Klasse " + (stufe === "34" ? "3/4" : "1/2")} · Blatt ${i + 1} von ${liste.length}`;
     const inhalt = b.querySelector(".blatt-inhalt");
     const teile = i === 0 && d.lesen !== false ? geschichteTeile(e, stufe) : [];
     const lt = (stufe === "34" ? e.lerntext34 : e.lerntext12) || {};
@@ -1126,7 +1126,7 @@ function lesetextBlatt(e, stufe){
     blatt.className = "blatt lese " + (stufe === "34" ? "stufe34" : "stufe12 kl2");
     blatt.innerHTML =
         `<div class="blatt-kopf"><div class="blatt-titel">${inline(lt.titel || e.titel)}</div>` +
-        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)} · Lesetext<br>Klasse ${stufe === "34" ? "3/4" : "1/2"}</div></div>` +
+        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)} · Lesetext<br>${NEUES_LERNANGEBOT ? (stufe === "34" ? "Klasse 2" : "Klasse 1") : "Klasse " + (stufe === "34" ? "3/4" : "1/2")}</div></div>` +
         `<div class="lese-inhalt">${teile.map((t, i) => `<div class="lese-abschnitt">${teile.length > 1 ? `<span class="lese-nr">${i + 1}</span>` : ""}<div class="md">${md(t)}</div></div>`).join("")}
         ${fragen.length ? `<div class="lese-fragen"><b>Zum Nachdenken</b><ol>${fragen.map(q => `<li>${esc(q)}</li>`).join("")}</ol></div>` : ""}</div>` + FUSS;
     return blatt;
@@ -1664,7 +1664,7 @@ function zeigeStunde(id){
     inhalt.innerHTML = `
         <div class="detail-kopf">
             <div class="titel"><a href="#bibliothek" style="color:var(--grau);font-weight:800;text-decoration:none"><i class="fa-solid fa-arrow-left"></i> Alle Stunden</a>
-                <div style="margin-top:8px">${artChip(e)} ${e.nur34 ? '<span class="chip gold">nur Kl. 3/4</span> ' : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span> ' : ""}<span class="chip">${esc(e.kategorie)}</span> <span class="chip">${esc(e.dauer || 40)} Min</span>
+                <div style="margin-top:8px">${artChip(e)} ${e.nur34 ? '<span class="chip gold">${NEUES_LERNANGEBOT ? "nur Klasse 2" : "nur Kl. 3/4"}</span> ' : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span> ' : ""}<span class="chip">${esc(e.kategorie)}</span> <span class="chip">${esc(e.dauer || 40)} Min</span>
                 ${geplant.length ? `<span class="chip gold"><i class="fa-solid fa-calendar-check"></i> geplant KW ${geplant.map(kw).join(", ")}</span>` : ""}
                 ${(() => { if (!DATEN.jahresplan) return ""; const ids = [e.id, e.ersetzt].filter(Boolean);
                     const st = klassenStand(), mit = st.filter(x => x.gehalten.some(g => ids.includes(g.id))).map(x => x.k.name), nach = st.filter(x => x.nachholen.some(g => ids.includes(g.id))).map(x => x.k.name);
@@ -1723,10 +1723,10 @@ function zeigeStunde(id){
         ${window.BEREICH.key === "sozial" ? `<div class="karte nf-karte"><h2><i class="fa-solid fa-life-ring"></i> Notfall-Stillarbeit (30 Minuten)</h2>
             <p class="ed-hilfe" style="margin:0 0 10px">Die Gruppe ist zu unruhig für die Arbeit an der Tafel? Dann lesen und bearbeiten die Kinder still drei Blätter zum Thema der Stunde – <b>Blatt 1</b> mit der Geschichte und Fragen dazu, <b>Blatt 2</b> zum Nachdenken und Entscheiden, <b>Blatt 3</b> zu sich selbst. Pro Kind wird ein Satz (Blatt 1–3) hintereinander gedruckt.</p>
             <div class="druck-raster">
-                <div class="druck-posten nur12">${anzahlFeld("not12")}<button class="btn rot" data-druck="not12"><i class="fa-solid fa-life-ring"></i> Notfall-Blätter Kl. 1/2 (${notfallAnzahl(e, "12")} Seiten)</button></div>
-                <div class="druck-posten">${anzahlFeld("not34")}<button class="btn rot" data-druck="not34"><i class="fa-solid fa-life-ring"></i> Notfall-Blätter Kl. 3/4 (${notfallAnzahl(e, "34")} Seiten)</button></div>
+                <div class="druck-posten nur12">${anzahlFeld("not12")}<button class="btn rot" data-druck="not12"><i class="fa-solid fa-life-ring"></i> Notfall-Blätter ${NEUES_LERNANGEBOT ? "Klasse 1" : "Kl. 1/2"} (${notfallAnzahl(e, "12")} Seiten)</button></div>
+                <div class="druck-posten">${anzahlFeld("not34")}<button class="btn rot" data-druck="not34"><i class="fa-solid fa-life-ring"></i> Notfall-Blätter ${NEUES_LERNANGEBOT ? "Klasse 2" : "Kl. 3/4"} (${notfallAnzahl(e, "34")} Seiten)</button></div>
             </div>
-            <div class="knopfleiste" style="margin-top:8px">${e.nur34 ? "" : `<button class="btn klein nur12" data-nfvor="12"><i class="fa-solid fa-eye"></i> Ansehen Kl. 1/2</button>`}<button class="btn klein" data-nfvor="34"><i class="fa-solid fa-eye"></i> Ansehen Kl. 3/4</button></div>
+            <div class="knopfleiste" style="margin-top:8px">${e.nur34 ? "" : `<button class="btn klein nur12" data-nfvor="12"><i class="fa-solid fa-eye"></i> Ansehen ${NEUES_LERNANGEBOT ? "Klasse 1" : "Kl. 1/2"}</button>`}<button class="btn klein" data-nfvor="34"><i class="fa-solid fa-eye"></i> Ansehen ${NEUES_LERNANGEBOT ? "Klasse 2" : "Kl. 3/4"}</button></div>
             <div class="nf-vorschau" id="nfVorschau"></div>
             <p class="ed-hilfe" style="margin-top:6px"><i class="fa-solid fa-lightbulb"></i> Tipp: Einen Stapel vorher ausdrucken und in die Mappe legen – dann bist du in der Stunde sofort startklar.</p>
         </div>` : ""}
