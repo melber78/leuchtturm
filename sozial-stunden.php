@@ -1034,7 +1034,7 @@ function blattBauen(e, stufe){
     inhaltHtml += '<div class="luft"></div>';
     blatt.innerHTML =
         `<div class="blatt-kopf"><div class="blatt-titel">${inline(ab.titel || e.titel || "Arbeitsblatt")}</div>` +
-        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)}<br>${window.BEREICH.key === "lernangebot" && stufe !== "34" ? "Klasse " + (stufe === "2" ? "2 · ⭐⭐" : "1 · ⭐") : "Klasse " + (stufe === "34" ? "3/4" : stufe === "12" ? "1/2" : stufe)}</div></div>` +
+        `<div class="blatt-meta"><i class="fa-solid fa-tower-observation"></i> ${esc(window.BEREICH.name)}<br>${NEUES_LERNANGEBOT ? (stufe === "34" ? "Klasse 2" : stufe === "12" ? "Klasse 1/2" : "Klasse " + stufe) : (window.BEREICH.key === "lernangebot" && stufe !== "34" ? "Klasse " + (stufe === "2" ? "2 · ⭐⭐" : "1 · ⭐") : "Klasse " + (stufe === "34" ? "3/4" : stufe === "12" ? "1/2" : stufe))}</div></div>` +
         `<div class="blatt-name"><span>Name:</span><span class="ln"></span>${stufe === "1" || stufe === "12" ? "" : '<span>Datum:</span><span class="ln kurz"></span>'}</div>` +
         (ab.kontext ? `<div class="blatt-kontext">📖 ${inline(ab.kontext)}</div>` : "") +
         `<div class="blatt-inhalt">${inhaltHtml}</div>` + FUSS;
@@ -1686,7 +1686,7 @@ function zeigeStunde(id){
             <h2 style="color:white"><i class="fa-solid fa-display"></i> Einstieg für die Tafel</h2>
             <p style="margin:0 0 14px;font-weight:700;opacity:.85">Interaktive Präsentation im Vollbild: Gefühls-Abstimmung, Geschichte mit Bildern und Vorlesestimme, Fragen, Daumen-Abstimmungen, Übungen mit Timer, Glücksrad „Wer ist dran?“ und Applauswelle. Steuerung mit Tippen, Pfeiltasten oder Presenter.</p>
             <div class="knopfleiste">
-                ${e.nur34 ? "" : `<button class="btn gold" data-einstieg="12"><i class="fa-solid fa-play"></i> Starten (Geschichte Kl. 1/2)</button>`}
+                ${e.nur34 ? "" : `<button class="btn gold" data-einstieg="12"><i class="fa-solid fa-play"></i> Starten (Geschichte ${LABEL_12})</button>`}
                 <button class="btn${e.nur34 ? " gold" : ""}" data-einstieg="34"><i class="fa-solid fa-play"></i> Starten (Geschichte ${LABEL_34})</button>
             </div></div>` : ""}
         ${window.lernTafel && Array.isArray(e.tafel) && e.tafel.length ? `<div class="karte"><h2><i class="fa-solid fa-chalkboard"></i> Passende Tafel-Übungen</h2>
@@ -1699,21 +1699,21 @@ function zeigeStunde(id){
             <div class="knopfleiste">
                 <button class="btn blau" data-druck="lehrer12"><i class="fa-solid fa-chalkboard-user"></i> Stundenvorbereitung ${LABEL_12}</button>
                 <button class="btn blau" data-druck="lehrer34"><i class="fa-solid fa-chalkboard-user"></i> Stundenvorbereitung ${LABEL_34}</button>
-                ${window.sozialRegie ? `<button class="btn blau" data-druck="regie12"><i class="fa-solid fa-list-ol"></i> Ablauf Schritt für Schritt Kl. 1/2</button>
-                <button class="btn blau" data-druck="regie34"><i class="fa-solid fa-list-ol"></i> Ablauf Schritt für Schritt Kl. 3/4</button>` : ""}
+                ${window.sozialRegie ? `<button class="btn blau" data-druck="regie12"><i class="fa-solid fa-list-ol"></i> Ablauf Schritt für Schritt ${LABEL_12}</button>
+                <button class="btn blau" data-druck="regie34"><i class="fa-solid fa-list-ol"></i> Ablauf Schritt für Schritt ${LABEL_34}</button>` : ""}
             </div>
             <div class="druck-raster">
-                ${gemeinsam12() ? `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt Kl. 1/2 (einzeln oder gemischt)</button></div>` : `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt Kl. 1/2 gemischt (auch nur Kl. 1)</button></div>
-                <div class="druck-posten nur12">${anzahlFeld("ab2")}<button class="btn blau" data-druck="ab2"><i class="fa-solid fa-file"></i> Arbeitsblatt nur Kl. 2 (mit Schreibaufgaben)</button></div>`}
+                ${gemeinsam12() ? `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_12}</button></div>` : `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_12}</button></div>
+                <div class="druck-posten nur12">${anzahlFeld("ab2")}<button class="btn blau" data-druck="ab2"><i class="fa-solid fa-file"></i> Arbeitsblatt Klasse 2</button></div>`}
                 <div class="druck-posten">${anzahlFeld("ab34")}<button class="btn blau" data-druck="ab34"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_34}</button></div>
-                <div class="druck-posten nur12">${anzahlFeld("lese12")}<button class="btn" data-druck="lese12"><i class="fa-solid fa-book-open"></i> Lesetext Kl. 1/2</button></div>
+                <div class="druck-posten nur12">${anzahlFeld("lese12")}<button class="btn" data-druck="lese12"><i class="fa-solid fa-book-open"></i> Lesetext ${LABEL_12}</button></div>
                 <div class="druck-posten">${anzahlFeld("lese34")}<button class="btn" data-druck="lese34"><i class="fa-solid fa-book-open"></i> Lesetext ${LABEL_34}</button></div>
-                <div class="druck-posten nur12">${anzahlFeld("zus12")}<button class="btn gruen" data-druck="zus12"><i class="fa-solid fa-lightbulb"></i> Zusammenfassung Kl. 1/2</button></div>
+                <div class="druck-posten nur12">${anzahlFeld("zus12")}<button class="btn gruen" data-druck="zus12"><i class="fa-solid fa-lightbulb"></i> Zusammenfassung ${LABEL_12}</button></div>
                 <div class="druck-posten">${anzahlFeld("zus34")}<button class="btn gruen" data-druck="zus34"><i class="fa-solid fa-lightbulb"></i> Zusammenfassung ${LABEL_34}</button></div>
             </div>
             <label class="zus-mit"><input type="checkbox" id="zusMit" ${zusMitdrucken() ? "checked" : ""}> <b>Zusammenfassung immer mit ausdrucken</b> – zu jedem Arbeitsblatt kommt die passende Zusammenfassung für den Hefter dazu (gleiche Anzahl)</label>
             <p class="ed-hilfe" style="margin-top:6px"><i class="fa-solid fa-lightbulb"></i> <b>Zusammenfassung:</b> „Das habe ich heute gelernt“ – Merksatz und die wichtigsten Punkte der Stunde für die Mappe der Kinder – ein A4-Blatt pro Kind, mit Feld zum Schreiben oder Malen.</p>
-            <div class="knopfleiste" style="margin-top:10px"><button class="btn gold" data-druck="alles12"><i class="fa-solid fa-layer-group"></i> Alles für Kl. 1/2</button><button class="btn gold" data-druck="alles34"><i class="fa-solid fa-layer-group"></i> Alles für ${LABEL_34}</button><span class="ed-hilfe" style="margin:0;align-self:center">Stundenvorbereitung nur für diese Stufe + ihre Arbeitsblätter in der eingestellten Anzahl</span></div>
+            <div class="knopfleiste" style="margin-top:10px"><button class="btn gold" data-druck="alles12"><i class="fa-solid fa-layer-group"></i> Alles für ${LABEL_12}</button><button class="btn gold" data-druck="alles34"><i class="fa-solid fa-layer-group"></i> Alles für ${LABEL_34}</button><span class="ed-hilfe" style="margin:0;align-self:center">Stundenvorbereitung nur für diese Stufe + ihre Arbeitsblätter in der eingestellten Anzahl</span></div>
             <p class="ed-hilfe" style="margin-top:10px">Die Zahl vor jedem Knopf ist die Anzahl der Exemplare – sie wird gemerkt. Der Lesetext kommt ohne deine Hinweise auf eine A4-Seite – die Abschnitt-Nummern passen zu den Folien („Wer liest vor?“). Tipp: Im Druckfenster „Als PDF sichern“ wählen, um die Stunde als PDF abzulegen.</p>
         </div>
 
@@ -1737,13 +1737,13 @@ function zeigeStunde(id){
                     const w = DATEN.jahresplan?.wochen?.[iso(d)];
                     const belegt = w?.frei ? " – frei/Ferien" : (w && wochenThemen(w).length) ? " – belegt: " + wochenThemen(w).map(x => finde(x)?.titel || "?").join(" / ") : "";
                     return `<option value="${iso(d)}">KW ${kw(d)} · ${kurzDatum(d)}${esc(belegt)}</option>`; }).join("")}</select>
-                ${mitPlan() ? `<select id="planStufe" style="width:auto">${jeKlasse() ? "" : `${e.nur34 ? "" : '<option value="beide">für Kl. 1/2 und 3/4</option><option value="12">nur für Kl. 1/2</option>'}<option value="34">nur für Kl. 3/4</option>`}${planKlassen().length ? `<optgroup label="Für eine Klasse">${planKlassen().filter(k => !(e.nur34 && k.stufe === "12")).map(k => `<option value="kl:${esc(k.id)}">nur für ${esc(k.name)}</option>`).join("")}</optgroup>` : ""}${jeKlasse() ? `<optgroup label="Für mehrere"><option value="st:12">alle Kl.-1/2-Klassen</option><option value="st:34">alle Kl.-3/4-Klassen</option><option value="alle">alle Klassen</option></optgroup>` : ""}</select>` : ""}
+                ${mitPlan() ? `<select id="planStufe" style="width:auto">${jeKlasse() ? "" : `${e.nur34 ? "" : '<option value="beide">${NEUES_LERNANGEBOT ? "für Klasse 1 und 2" : "für Kl. 1/2 und 3/4"}</option><option value="12">${NEUES_LERNANGEBOT ? "nur für Klasse 1" : "nur für Kl. 1/2"}</option>'}<option value="34">${NEUES_LERNANGEBOT ? "nur für Klasse 2" : "nur für Kl. 3/4"}</option>`}${planKlassen().length ? `<optgroup label="Für eine Klasse">${planKlassen().filter(k => !(e.nur34 && k.stufe === "12")).map(k => `<option value="kl:${esc(k.id)}">nur für ${esc(k.name)}</option>`).join("")}</optgroup>` : ""}${jeKlasse() ? `<optgroup label="Für mehrere"><option value="st:12">${NEUES_LERNANGEBOT ? "alle Klassen-1-Gruppen" : "alle Kl.-1/2-Klassen"}</option><option value="st:34">${NEUES_LERNANGEBOT ? "alle Klassen-2-Gruppen" : "alle Kl.-3/4-Klassen"}</option><option value="alle">alle Klassen</option></optgroup>` : ""}</select>` : ""}
                 <button class="btn gold" id="einplanen"><i class="fa-solid fa-check"></i> Eintragen</button>
             </div>
         </div>
 
         <div class="karte"><div class="zwei">
-            <div class="nur12"><div class="stufe-label">Ziel Klasse 1/2</div><div style="font-weight:700">${inline(e.ziel12) || "–"}</div></div>
+            <div class="nur12"><div class="stufe-label">Ziel ${LABEL_12}</div><div style="font-weight:700">${inline(e.ziel12) || "–"}</div></div>
             <div><div class="stufe-label s34">Ziel ${LABEL_34}</div><div style="font-weight:700">${inline(e.ziel34) || "–"}</div></div>
         </div>
             <h3>Material</h3>${materialListe(e.material).replace("<ul>", '<ul class="material-liste">')}
@@ -1751,11 +1751,11 @@ function zeigeStunde(id){
 
         <div class="karte"><div class="detail-kopf" style="margin:0 0 12px"><div class="titel"><h2 style="margin:0">Stundenverlauf (<span id="verlaufDauer">${esc(mitDauer(e).dauer || 40)}</span> Min)</h2>${LERN_D() ? `<div style="margin-top:6px">${window.lernDauerWahl()}</div>` : ""}
             ${window.sozialRegie ? `<p class="ed-hilfe" style="margin:4px 0 0">„Schritt für Schritt“ erklärt dir jede Phase: was du tust, was du sagst und worauf du achtest.</p>` : ""}</div>
-            ${window.sozialRegie ? `<div class="knopfleiste" id="verlaufWahl"><button class="btn nacht" data-va="tabelle">Überblick</button><button class="btn" data-va="12"><i class="fa-solid fa-list-ol"></i> Schritt für Schritt Kl. 1/2</button><button class="btn" data-va="34"><i class="fa-solid fa-list-ol"></i> Schritt für Schritt ${LABEL_34}</button></div>` : ""}</div>
+            ${window.sozialRegie ? `<div class="knopfleiste" id="verlaufWahl"><button class="btn nacht" data-va="tabelle">Überblick</button><button class="btn" data-va="12"><i class="fa-solid fa-list-ol"></i> Schritt für Schritt ${LABEL_12}</button><button class="btn" data-va="34"><i class="fa-solid fa-list-ol"></i> Schritt für Schritt ${LABEL_34}</button></div>` : ""}</div>
             <div id="verlaufInhalt" style="overflow-x:auto">${verlaufTabelle(e, "verlauf")}</div></div>
 
         <div class="karte"><h2>Lerntexte</h2><div class="zwei">
-            <div class="lerntext nur12"><div class="stufe-label">Klasse 1/2</div><h3>${esc(e.lerntext12?.titel || "–")}</h3><div class="md">${md(e.lerntext12?.text)}</div></div>
+            <div class="lerntext nur12"><div class="stufe-label">${LABEL_12}</div><h3>${esc(e.lerntext12?.titel || "–")}</h3><div class="md">${md(e.lerntext12?.text)}</div></div>
             <div class="lerntext"><div class="stufe-label s34">${LABEL_34}</div><h3>${esc(e.lerntext34?.titel || "–")}</h3><div class="md">${md(e.lerntext34?.text)}</div></div>
         </div></div>
 
@@ -1774,9 +1774,9 @@ function zeigeStunde(id){
 
     if (!e.nur34) {
         vorschauZeigen(document.getElementById("v12"), e, "12");
-        if (!gemeinsam12()) vorschauZeigen(document.getElementById("v2"), e, "2");
+        if (!gemeinsam12()) vorschauZeigen(document.getElementById("v2"), e, NEUES_LERNANGEBOT ? "34" : "2");
     }
-    vorschauZeigen(document.getElementById("v34"), e, "34");
+    if (document.getElementById("v34")) vorschauZeigen(document.getElementById("v34"), e, "34");
     if (e.nur34) {
         inhalt.querySelectorAll('[data-einstieg="12"], [data-pptx="12"], [data-druck="ab1"], [data-druck="ab2"], [data-druck="regie12"], [data-druck="lese12"], [data-druck="zus12"], [data-druck="lehrer12"], [data-druck="alles12"], [data-va="12"], .nur12').forEach(x => x.remove());
         const start34 = inhalt.querySelector('[data-einstieg="34"]'); if (start34) start34.classList.add("gold");
