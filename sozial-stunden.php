@@ -535,7 +535,11 @@ body.freigabe .reiter, body.freigabe .detail-kopf .knopfleiste, body.freigabe .d
             <a href="#jahresplan" data-reiter="jahresplan"><i class="fa-solid fa-calendar-week"></i> Jahresplan</a>
             <a href="#rituale" data-reiter="rituale"><i class="fa-solid fa-hands-holding-circle"></i> Rituale</a>
             <a href="#konflikte" data-reiter="konflikte"><i class="fa-solid fa-handshake-angle"></i> Konflikte</a>
-<?php elseif ($IST_LERNANGEBOT): ?>
+<?php elseif ($BEREICH === "lernangebot-neu"): ?>
+            <a href="#jahresplan" data-reiter="jahresplan"><i class="fa-solid fa-calendar-week"></i> Jahresplan</a>
+            <a href="#tafel" data-reiter="tafel"><i class="fa-solid fa-chalkboard"></i> Tafel</a>
+            <a href="#rituale" data-reiter="rituale"><i class="fa-solid fa-box-archive"></i> Material</a>
+<?php elseif ($BEREICH === "lernangebot"): ?>
             <a href="#jahresplan" data-reiter="jahresplan"><i class="fa-solid fa-calendar-week"></i> Jahresplan</a>
             <a href="#methoden" data-reiter="methoden"><i class="fa-solid fa-shapes"></i> Methoden &amp; Planer</a>
             <a href="#tafel" data-reiter="tafel"><i class="fa-solid fa-chalkboard"></i> Tafel</a>
@@ -1586,9 +1590,9 @@ function zeigeBibliothek(){
     const kats = [...new Set([...KATEGORIEN, ...alleEinheiten().map(e => e.kategorie).filter(Boolean)])];
     inhalt.innerHTML = `
         <div id="dieseWoche"></div>
-        ${window.BEREICH.key === "lernangebot" ? `<a href="lernangebot-stunde.php" class="hinweis" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#eef6ea;border:2px solid #2f6a3b"><span style="font-size:2.2rem">✏️</span><span style="flex:1"><b style="font-size:1.15rem">Neu: Übungsstunde Deutsch – eine volle Stunde an der Tafel</b><br>Klasse 1–4 (auch gemischt): Wiederholen, Ella erklärt, Üben in 3 Runden, Ella-Duell, Abschluss. Die Aufgaben sind jedes Mal neu.</span><i class="fa-solid fa-arrow-right"></i></a>` : ""}
+        ${window.LT_BEREICH === "lernangebot" ? `<a href="lernangebot-stunde.php" class="hinweis" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#eef6ea;border:2px solid #2f6a3b"><span style="font-size:2.2rem">✏️</span><span style="flex:1"><b style="font-size:1.15rem">Neu: Übungsstunde Deutsch – eine volle Stunde an der Tafel</b><br>Klasse 1–4 (auch gemischt): Wiederholen, Ella erklärt, Üben in 3 Runden, Ella-Duell, Abschluss. Die Aufgaben sind jedes Mal neu.</span><i class="fa-solid fa-arrow-right"></i></a>` : ""}
         ${window.BEREICH.key === "vertretung" ? `<a href="vertretung-karte.php" class="hinweis" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#f3e8cc;border:2px solid #3f3322"><span style="font-size:2.2rem">🗺️</span><span style="flex:1"><b style="font-size:1.15rem">Die Schatzkarte – Vertretung ganz ohne Vorbereitung</b><br>Klasse, Zeit und Stimmung antippen – die Karte mit Stationen entsteht von selbst. Nichts drucken, alles an der Tafel.</span><i class="fa-solid fa-arrow-right"></i></a>` : ""}
-        ${window.BEREICH.key === "lernangebot" && !(DATEN.jahresplan && Object.keys(DATEN.jahresplan.wochen || {}).length) ? `<div class="hinweis" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="flex:1 1 300px"><i class="fa-solid fa-seedling"></i> <b>So geht’s:</b> Fertige Stunde wählen und in den <a href="#jahresplan">Jahresplan</a> eintragen – oder im <a href="#methoden">Planer</a> eine eigene Stunde aus Methoden bauen. Für zwischendurch: <a href="#tafel">Tafel-Übungen</a> und der <a href="lernangebot-generator.php">Arbeitsblatt-Generator</a>.</span></div>` : ""}
+        ${window.LT_BEREICH === "lernangebot" && !(DATEN.jahresplan && Object.keys(DATEN.jahresplan.wochen || {}).length) ? `<div class="hinweis" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="flex:1 1 300px"><i class="fa-solid fa-seedling"></i> <b>So geht’s:</b> Fertige Stunde wählen und in den <a href="#jahresplan">Jahresplan</a> eintragen – oder im <a href="#methoden">Planer</a> eine eigene Stunde aus Methoden bauen. Für zwischendurch: <a href="#tafel">Tafel-Übungen</a> und der <a href="lernangebot-generator.php">Arbeitsblatt-Generator</a>.</span></div>` : ""}
         <div class="werkzeug">
             <input type="search" id="suche" placeholder="Stunde suchen …" value="${esc(filterText)}">
             <select id="filterKat"><option value="">Alle Themen</option>${kats.map(k => `<option ${k === filterKat ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
@@ -2602,7 +2606,8 @@ route();
 </script>
 <?php $zusaetze = ["sozial-medien.js", "sozial-praesentation.js", "sozial-material.js", "sozial-regie.js"];
 if ($BEREICH === "sozial") $zusaetze[] = "sozial-konflikt.js";
-if ($IST_LERNANGEBOT) array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
+if ($BEREICH === "lernangebot-neu") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js");
+elseif ($BEREICH === "lernangebot") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
 else $zusaetze[] = "lernangebot-tafel.js";   // für Leise-Meer in der Präsentation
 foreach ($zusaetze as $zusatz): if (file_exists(__DIR__ . "/" . $zusatz)): ?>
 <script src="<?= $zusatz ?>?v=<?= @filemtime(__DIR__ . "/" . $zusatz) ?: 1 ?>"></script>
