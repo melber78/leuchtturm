@@ -1704,7 +1704,7 @@ function zeigeStunde(id){
             </div>
             <div class="druck-raster">
                 ${gemeinsam12() ? `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_12}</button></div>` : `<div class="druck-posten nur12">${anzahlFeld("ab12")}<button class="btn blau" data-druck="ab12"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_12}</button></div>
-                <div class="druck-posten nur12">${anzahlFeld("ab2")}<button class="btn blau" data-druck="ab2"><i class="fa-solid fa-file"></i> Arbeitsblatt Klasse 2</button></div>`}
+                ${NEUES_LERNANGEBOT ? "" : `<div class="druck-posten nur12">${anzahlFeld("ab2")}<button class="btn blau" data-druck="ab2"><i class="fa-solid fa-file"></i> Arbeitsblatt Klasse 2</button></div>`}`}
                 <div class="druck-posten">${anzahlFeld("ab34")}<button class="btn blau" data-druck="ab34"><i class="fa-solid fa-file"></i> Arbeitsblatt ${LABEL_34}</button></div>
                 <div class="druck-posten nur12">${anzahlFeld("lese12")}<button class="btn" data-druck="lese12"><i class="fa-solid fa-book-open"></i> Lesetext ${LABEL_12}</button></div>
                 <div class="druck-posten">${anzahlFeld("lese34")}<button class="btn" data-druck="lese34"><i class="fa-solid fa-book-open"></i> Lesetext ${LABEL_34}</button></div>
@@ -1765,11 +1765,11 @@ function zeigeStunde(id){
             <div class="vorschau-paar"><div><div class="stufe-label s34">Klasse 3/4</div><div class="vorschau" id="v34"></div><div class="vorschau-status"></div></div></div></div>` : `<div class="karte"><h2>Arbeitsblätter</h2>
             ${gemeinsam12() ? `<p class="ed-hilfe" style="margin:0 0 12px">Ein Blatt für alle Kinder aus Kl. 1 und 2 – ohne Lesen und Schreiben: Lies jede Aufgabe und jede Zeile vor („Beim roten Kreis steht …“). Die Kinder malen, kreuzen Bilder an oder kreisen 👍/👎 bzw. ein Gesicht ein.</p>
             <div class="vorschau-paar">
-            <div><div class="stufe-label">Klasse 1/2</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>` : (window.BEREICH.key === "lernangebot" ? `<p class="ed-hilfe" style="margin:0 0 12px">Das Blatt übt genau das, was vorher an der Tafel geübt wurde – mit anderen Wörtern. <b>⭐ Klasse 1:</b> Bilder ankreuzen, einkreisen, verbinden – kaum Schreiben. <b>⭐⭐ Klasse 2:</b> mit Schreiben. In der gemischten Gruppe bekommt jede Klasse ihr Blatt. Die Lösungen deckst du danach in der Präsentation beim „Check“ auf.</p>` : `<p class="ed-hilfe" style="margin:0 0 12px"><b>Gemischte Gruppe Kl. 1/2 (oder nur Kl. 1):</b> Vorlese-Fassung ohne Schreibaufgaben – lies Aufgaben und Antworten vor, die Farbsymbole zeigen die Zeile. <b>Nur Kl. 2:</b> mit Schreibaufgaben.</p>`) + `
+            <div><div class="stufe-label">${LABEL_12}</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>` : (window.BEREICH.key === "lernangebot" ? `<p class="ed-hilfe" style="margin:0 0 12px">Das Blatt übt genau das, was vorher an der Tafel geübt wurde – mit anderen Wörtern. <b>⭐ Klasse 1:</b> Bilder ankreuzen, einkreisen, verbinden – kaum Schreiben. <b>⭐⭐ Klasse 2:</b> mit Schreiben. In der gemischten Gruppe bekommt jede Klasse ihr Blatt. Die Lösungen deckst du danach in der Präsentation beim „Check“ auf.</p>` : `<p class="ed-hilfe" style="margin:0 0 12px"><b>Gemischte Gruppe Kl. 1/2 (oder nur Kl. 1):</b> Vorlese-Fassung ohne Schreibaufgaben – lies Aufgaben und Antworten vor, die Farbsymbole zeigen die Zeile. <b>Nur Kl. 2:</b> mit Schreibaufgaben.</p>`) + `
             <div class="vorschau-paar drei">
             <div><div class="stufe-label">${window.BEREICH.key === "lernangebot" ? "⭐ Klasse 1" : "Kl. 1/2 gemischt"}</div><div class="vorschau" id="v12"></div><div class="vorschau-status"></div></div>
             <div><div class="stufe-label">${window.BEREICH.key === "lernangebot" ? "⭐⭐ Klasse 2" : "nur Kl. 2"}</div><div class="vorschau" id="v2"></div><div class="vorschau-status"></div></div>`}
-            <div><div class="stufe-label s34">Klasse 3/4</div><div class="vorschau" id="v34"></div><div class="vorschau-status"></div></div>
+            ${NEUES_LERNANGEBOT ? "" : `<div><div class="stufe-label s34">Klasse 3/4</div><div class="vorschau" id="v34"></div><div class="vorschau-status"></div></div>`}
         </div></div>`}`;
 
     if (!e.nur34) {
