@@ -1,8 +1,8 @@
 /* ============================================================
    Leuchtturm – Weitere Aufmerksamkeits-Blätter für Klasse 5–9
    Klasse 5–6 und Klasse 7–9 bekommen eigene Blätter, damit sich
-   die beiden Stufen wirklich unterscheiden. Alltagsnahe Aufgaben
-   (Stundenplan, Speiseplan, Nachrichten), Buchstaben und Wörter statt Rechnen – nichts Kindliches.
+   die beiden Stufen wirklich unterscheiden.
+   Buchstaben, Wortbausteine und genaues Lesen/Abschreiben – passend zum LRS-Training, nichts Kindliches.
    Jedes Blatt füllt genau eine A4-Seite (.fs-fuell).
    Wird vor dem Hauptskript geladen und dort an die Kataloge angehängt.
    ============================================================ */
@@ -16,56 +16,6 @@ const euro = c => (c / 100).toFixed(2).replace(".", ",") + " €";
 const frage = (i, text, loesung, breit = 120) => `<div class="fs-karte" style="padding:7px 12px;"><div class="fs-reihe-nr">${i + 1}</div><span style="flex:1; font-size:16px;">${text}</span>${BOX(L(ws_esc(String(loesung)), "font-size:15px;"), breit, 38)}</div>`;
 const M = x => `<span class="ay-m">${x}</span>`;   // Lösungsmarke ohne Platzbedarf (verrät nichts auf dem Kinderblatt)
 const fragenZiehen = liste => { let v = []; return () => { if (!v.length) v = mische(liste.slice()); return v.pop(); }; };
-
-/* ---------- Kalender lesen ---------- */
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-const WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], WT_LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-function ay_kalender(ctx){
-    const g = gross(ctx), jahr = 2026 + zufallsZahl(0, 1), m = zufallsZahl(0, 11);
-    const tage = new Date(jahr, m + 1, 0).getDate(), erster = (new Date(jahr, m, 1).getDay() + 6) % 7;
-    const wt = d => (erster + d - 1) % 7;
-    const termine = {}; const T = ["Mathearbeit", "Wandertag", "Zahnarzt", "Training", "Elternabend", "Geburtstag Oma", "Bibliothek", "Schwimmen", "Projekttag", "Ferienbeginn"];
-    mische(T).slice(0, g ? 7 : 5).forEach(t => { let d; do { d = zufallsZahl(1, tage); } while (termine[d]); termine[d] = t; });
-    const td = Object.entries(termine).map(([d, t]) => [Number(d), t]);
-    const zellen = [...Array(erster).fill(null), ...[...Array(tage).keys()].map(k => k + 1)];
-    while (zellen.length % 7) zellen.push(null);
-    const kal = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr>${WT.map(w => `<th style="padding:3px;">${w}</th>`).join("")}</tr></thead><tbody>${[...Array(zellen.length / 7).keys()].map(r => `<tr>${zellen.slice(r * 7, r * 7 + 7).map(d => `<td style="height:38px; vertical-align:top; padding:2px 4px; ${d && wt(d) >= 5 ? "background:#F3F6EE;" : ""}"><b>${d || ""}</b>${d && termine[d] ? `<div style="font-size:10px; line-height:1.15;">${termine[d]}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    const F = [];
-    for (let k = 0; k < 6; k++){ const d = zufallsZahl(1, tage); F.push([`Welcher Wochentag ist der ${d}. ${MONATE[m]}?`, WT_LANG[wt(d)]]); }
-    td.forEach(([d, t]) => { F.push([`An welchem Datum ist „${t}“?`, `${d}. ${MONATE[m].slice(0, 3)}.`]); F.push([`Was ist am ${WT_LANG[wt(d)]}, dem ${d}.?`, t]); });
-    if (g){
-        td.forEach(([d, t]) => F.push([`Welcher Termin liegt in derselben Woche wie „${t}“? (einen nennen)`, td.filter(([e]) => e !== d && Math.floor((e - 1 + erster) / 7) === Math.floor((d - 1 + erster) / 7)).map(([, x]) => x)[0] || "keiner"]));
-        F.push([`Welcher Termin liegt auf einem Samstag oder Sonntag? (einen nennen)`, (td.find(([d]) => wt(d) >= 5) || [0, "keiner"])[1]]);
-    }
-    const ziehen = fragenZiehen(F);
-    const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 130); };
-    return { titel: `Kalender lesen: ${MONATE[m]} ${jahr}`, zeile, html: `
-        ${ws_aufgabe(1, "Lies jede Frage genau und such die Antwort im Kalender. Fahre mit dem Finger die Spalte bzw. Zeile entlang. Schreibe die Antwort ins Kästchen.")}
-        ${kal}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
-}
-
-/* ---------- Stundenplan (Kl. 5–6) ---------- */
-const FAECHER = ["Deutsch", "Mathe", "Englisch", "Bio", "Geografie", "Geschichte", "Sport", "Musik", "Kunst", "Ethik", "Technik", "Physik"];
-const RAEUME = ["101", "102", "104", "Turnhalle", "Musikraum", "Kunstraum", "203", "205", "Werkraum"];
-function ay_stundenplan(ctx){
-    const s = st(ctx), stunden = 6, tage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"];
-    const plan = tage.map(() => [...Array(stunden)].map(() => zufallsElement(FAECHER)));
-    plan[zufallsZahl(0, 4)][5] = "–"; plan[zufallsZahl(0, 4)][5] = "–";
-    const raum = f => f === "Sport" ? "Turnhalle" : f === "Musik" ? "Musikraum" : f === "Kunst" ? "Kunstraum" : f === "Technik" ? "Werkraum" : RAEUME[(FAECHER.indexOf(f) % 5)];
-    const ZEIT = ["7:45", "8:35", "9:40", "10:30", "11:35", "12:25"];
-    const tab = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr><th style="width:62px;">Stunde</th>${tage.map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>${[...Array(stunden).keys()].map(h => `<tr><td style="padding:3px;"><b>${h + 1}.</b> <span style="font-size:11px;">${ZEIT[h]}</span></td>${tage.map((_, d) => `<td style="padding:3px;">${plan[d][h]}${plan[d][h] !== "–" && s >= 1 ? `<div style="font-size:10px; color:#6a7a86;">${raum(plan[d][h])}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    const F = [];
-    tage.forEach((t, d) => { const h = zufallsZahl(0, 5); if (plan[d][h] !== "–") F.push([`Was hast du am ${t} in der ${h + 1}. Stunde?`, plan[d][h]]); });
-    tage.forEach((t, d) => F.push([`Welches Fach hast du am ${t} in der letzten Stunde?`, [...plan[d]].reverse().find(x => x !== "–")]));
-    tage.forEach((t, d) => { const h = zufallsZahl(1, 5); if (plan[d][h] !== "–" && plan[d][h - 1] !== "–") F.push([`Was hast du am ${t} direkt vor ${plan[d][h]}?`, plan[d][h - 1]]); });
-    if (s >= 1) tage.forEach((t, d) => { const h = zufallsZahl(0, 4); if (plan[d][h] !== "–") F.push([`In welchem Raum bist du am ${t} um ${ZEIT[h]} Uhr?`, raum(plan[d][h])]); });
-    const f1 = zufallsElement(FAECHER); const tagMit = tage.filter((_, d) => plan[d].includes(f1)); F.push([`An welchen Tagen hast du ${f1}? (Anfangsbuchstaben)`, tagMit.length ? tagMit.map(t => t.slice(0, 2)).join(", ") : "keinen"]);
-    const ziehen = fragenZiehen(F);
-    const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 130); };
-    return { titel: "Stundenplan lesen", zeile, html: `
-        ${ws_aufgabe(1, "Das ist der Stundenplan einer 6. Klasse. Lies jede Frage genau und such die Antwort im Plan. Zeig mit dem Finger auf Zeile und Spalte.")}
-        ${tab}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
-}
 
 /* ---------- ie oder ei? (Buchstaben-Suche) ---------- */
 const PAARE = [["ie", "ei"], ["ei", "ie"], ["ck", "kc"], ["tz", "zt"], ["ss", "sß"], ["pf", "fp"], ["ch", "hc"], ["eu", "ue"]];
@@ -145,26 +95,6 @@ function ay_abschrift(ctx){
         <div class="fs-reihen fs-fuell"></div>` };
 }
 
-/* ---------- Speiseplan lesen (Kl. 7–9) ---------- */
-const HAUPT = ["Spaghetti Bolognese", "Hähnchen mit Reis", "Kartoffelsuppe mit Würstchen", "Fischstäbchen mit Kartoffelbrei", "Gulasch mit Nudeln", "Schnitzel mit Pommes", "Hackbraten mit Gemüse", "Chili con Carne"];
-const VEGI = ["Gemüsepfanne mit Reis", "Käsespätzle", "Milchreis mit Kirschen", "Tomatensuppe mit Brot", "Pfannkuchen mit Apfelmus", "Gemüselasagne", "Kartoffelpuffer", "Linseneintopf"];
-const NACH = ["Pudding", "Obstsalat", "Joghurt", "Apfel", "Quarkspeise", "Banane", "Grießbrei"];
-function ay_speiseplan(ctx){
-    const s = st(ctx), tage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"];
-    const h = mische(HAUPT.slice()).slice(0, 5), v = mische(VEGI.slice()).slice(0, 5), n = tage.map(() => zufallsElement(NACH));
-    const tab = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr><th style="width:92px;">Tag</th><th>Menü 1</th><th>Menü 2 (vegetarisch)</th><th style="width:110px;">Nachtisch</th></tr></thead><tbody>${tage.map((t, d) => `<tr><td style="padding:4px;"><b>${t}</b></td><td style="padding:4px; text-align:left;">${h[d]}</td><td style="padding:4px; text-align:left;">${v[d]}</td><td style="padding:4px;">${n[d]}</td></tr>`).join("")}</tbody></table>`;
-    const F = [];
-    tage.forEach((t, d) => { F.push([`Was gibt es am ${t} als Nachtisch?`, n[d]]); F.push([`Welches vegetarische Gericht gibt es am ${t}?`, v[d]]); F.push([`An welchem Tag gibt es „${h[d]}“?`, t]); F.push([`An welchem Tag gibt es „${v[d]}“?`, t]); });
-    tage.forEach((t, d) => { const nt = n.filter(x => x === n[d]).length === 1; if (nt) F.push([`Welches Menü 1 gibt es an dem Tag mit ${n[d]}?`, h[d]]); });
-    tage.slice(0, 4).forEach((t, d) => F.push([`Was gibt es am Tag nach ${t} als Menü 1?`, h[d + 1]]));
-    if (s >= 2) tage.slice(1).forEach((t, d) => F.push([`Was gab es am Tag vor ${t} als vegetarisches Menü?`, v[d]]));
-    const ziehen = fragenZiehen(F);
-    const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 190); };
-    return { titel: "Speiseplan lesen", zeile, html: `
-        ${ws_aufgabe(1, "Das ist der Speiseplan der Schulmensa. Lies jede Frage genau – auf „vor“, „nach“ und „vegetarisch“ achten! – und schreibe die Antwort ins Kästchen.")}
-        ${tab}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
-}
-
 /* ---------- Wortliste abgleichen (Kl. 7–9) ---------- */
 function ay_wortliste(ctx){
     const s = st(ctx), n = [4, 5, 5, 6][s];
@@ -172,18 +102,51 @@ function ay_wortliste(ctx){
         const gruppen = mische(AEHNLICH_GROSS.concat(AEHNLICH).slice()).slice(0, n), orig = gruppen.map(g => zufallsElement(g));
         const f = zufallsZahl(0, 2), stellen = mische([...orig.keys()]).slice(0, f), kopie = orig.map((w, k) => stellen.includes(k) ? zufallsElement(gruppen[k].filter(x => x !== w)) : w);
         const spalte = (liste, mark) => liste.map((w, k) => `<div>${mark && stellen.includes(k) ? M(ws_esc(w)) : ws_esc(w)}</div>`).join("");
-        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="display:grid; grid-template-columns:1fr 1fr; gap:0 14px; font:400 16px/1.45 var(--ws-schrift);"><div>${spalte(orig)}</div><div style="border-left:2px dashed #b3c69a; padding-left:12px;">${spalte(kopie, true)}</div></div><div class="fs-zaehl">${L(f)}</div></div>`;
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; font:400 17px/1.5 var(--ws-schrift);"><div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 10px;">${spalte(orig)}</div><div style="border-left:2px dashed #b3c69a; padding-left:12px; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 10px;">${spalte(kopie, true)}</div></div><div class="fs-zaehl">${L(f)}</div></div>`;
     };
     return { titel: "Wortlisten abgleichen", zeile, html: `
         ${ziel("Links steht die Originalliste, rechts eine Kopie. In der Kopie wurden manche Wörter durch ein <b>ähnlich aussehendes</b> Wort ersetzt.")}
         ${ws_aufgabe(1, "Vergleiche Zeile für Zeile. Markiere in der Kopie jedes Wort, das nicht genau gleich ist, und schreibe die Anzahl ins Kästchen.")}
-        <div class="fs-reihen fs-fuell" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>` };
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Wortbausteine suchen (ver/fer, ig/lich …) ---------- */
+const BAUSTEIN_VORNE = {
+    ver: ["verlieren", "verstecken", "vergessen", "verkaufen", "verbinden", "verraten", "Verkehr", "Verband", "verschieden", "verletzen", "verstehen", "Versuch"],
+    vor: ["vorlesen", "Vorhang", "Vorsicht", "vorbei", "vorher", "Vortrag", "Vorname", "vorsichtig", "Vorteil", "vorstellen"],
+    fer: ["Ferien", "Fernseher", "Ferkel", "fertig", "Ferse", "fern"],
+    for: ["Forelle", "Form", "Forscher", "fordern", "Forst"],
+    ge: ["Geschenk", "Gewitter", "gesund", "Gemüse", "Gesicht", "Geduld", "Gefahr", "Gebirge"],
+    andere: ["Fenster", "Vogel", "Vater", "Feder", "Ventil", "Vase", "voll", "Fabrik", "Garten", "Gabel", "fallen", "Faden"] };
+const BAUSTEIN_HINTEN = {
+    ig: ["lustig", "König", "fertig", "mutig", "Honig", "eilig", "richtig", "wichtig", "Essig", "ruhig", "geduldig", "zwanzig"],
+    lich: ["freundlich", "ehrlich", "glücklich", "gefährlich", "deutlich", "pünktlich", "plötzlich", "herrlich", "täglich", "ängstlich"],
+    ung: ["Zeitung", "Rechnung", "Wohnung", "Übung", "Meinung", "Lösung", "Hoffnung", "Erfahrung", "Bewegung", "Werbung"],
+    heit: ["Freiheit", "Gesundheit", "Kindheit", "Schönheit", "Krankheit", "Wahrheit", "Dummheit", "Sicherheit"],
+    keit: ["Freundlichkeit", "Fähigkeit", "Möglichkeit", "Pünktlichkeit", "Ehrlichkeit", "Schwierigkeit", "Höflichkeit", "Fröhlichkeit"],
+    andere: ["Tiger", "Leiter", "Schlitten", "Brille", "Kissen", "Pinsel", "Löffel", "Bäcker", "Kaktus", "Teppich", "Rettich"] };
+const FALLEN_VORNE = { ver: "fer", vor: "for", fer: "ver", for: "vor", ge: "andere" }, FALLEN_HINTEN = { ig: "lich", lich: "ig", ung: "andere", heit: "keit", keit: "heit" };
+function ay_bausteine(ctx){
+    const g = gross(ctx), s = st(ctx), n = [8, 9, 10, 11][s], B = g ? BAUSTEIN_HINTEN : BAUSTEIN_VORNE, F = g ? FALLEN_HINTEN : FALLEN_VORNE;
+    const ziele = Object.keys(B).filter(k => k !== "andere" && (g || ["ver", "vor", "ge"].includes(k)));
+    const passt = (w, z) => g ? w.toLowerCase().endsWith(z) : w.toLowerCase().startsWith(z);
+    const zeile = i => {
+        const z = ziele[i % ziele.length], treffer = zufallsZahl(2, Math.min(4, n - 3));
+        const ja = mische(B[z].slice()).slice(0, treffer), falle = mische(B[F[z]].slice()).slice(0, Math.min(3, n - treffer - 1));
+        const rest = mische(Object.values(B).flat().filter(w => !passt(w, z) && !falle.includes(w))).slice(0, n - treffer - falle.length);
+        const liste = mische(ja.concat(falle, rest)), anz = liste.filter(w => passt(w, z)).length;
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><span style="font:700 22px/1 var(--ws-schrift); color:#557428; min-width:62px; text-align:center;">${g ? "-" + z : z + "-"}</span><div class="fs-reihe-inhalt" style="font:400 ${g ? 17 : 19}px/1.7 var(--ws-schrift);"><span style="display:inline-flex; flex-wrap:wrap; gap:0 16px;">${liste.map(w => `<span>${passt(w, z) ? M(ws_esc(w)) : ws_esc(w)}</span>`).join("")}</span></div><div class="fs-zaehl">${L(anz)}</div></div>`;
+    };
+    return { titel: g ? "Endungen suchen" : "Vorsilben suchen", zeile, html: `
+        ${ziel(g ? "Links steht die gesuchte Endung. Achtung: <b>-ig</b> und <b>-lich</b> klingen am Wortende oft ähnlich, ebenso <b>-heit</b> und <b>-keit</b>. Nur die genau passende Endung zählt!" : "Links steht der gesuchte Wortanfang. Achtung: <b>Ferien</b> klingt wie „ver“, wird aber mit <b>F</b> geschrieben, <b>Forelle</b> klingt wie „vor“. Nur der genau passende Anfang zählt!")}
+        ${ws_aufgabe(1, `Lies jedes Wort genau. Kreise alle Wörter ein, die ${g ? "mit der grünen Endung aufhören" : "mit dem grünen Baustein anfangen"}, und schreibe die Anzahl ins Kästchen.`)}
+        <div class="fs-reihen fs-fuell"></div>` };
 }
 
 /* ---------- Anmelden: wird im Hauptskript an die Kataloge angehängt ---------- */
 window.AU_MEHR = {
-    beide: [["Buchstabenpaare", "ie oder ei? / Buchstabenpaare suchen", ay_buchstabenpaar, "konz"], ["Doppelte Wörter", "Doppelte Wörter finden", ay_doppelteWoerter, "vergleichen"], ["Kalender", "Kalender lesen", ay_kalender, "logik"]],
-    k56: [["Stundenplan", "Stundenplan lesen", ay_stundenplan, "logik"], ["Buchstaben zählen", "Buchstaben im Satz zählen", ay_buchstabenZaehlen, "suchen"]],
-    k79: [["Abschrift prüfen", "Abschrift prüfen (Nachrichten)", ay_abschrift, "vergleichen"], ["Speiseplan", "Speiseplan lesen", ay_speiseplan, "logik"], ["Wortlisten", "Wortlisten abgleichen", ay_wortliste, "vergleichen"]],
+    beide: [["Buchstabenpaare", "ie oder ei? / Buchstabenpaare suchen", ay_buchstabenpaar, "konz"], ["Doppelte Wörter", "Doppelte Wörter finden", ay_doppelteWoerter, "vergleichen"], ["Wortbausteine", "Wortbausteine suchen (ver/fer · ig/lich · heit/keit)", ay_bausteine, "suchen"]],
+    k56: [["Buchstaben zählen", "Buchstaben im Satz zählen", ay_buchstabenZaehlen, "suchen"]],
+    k79: [["Abschrift prüfen", "Abschrift prüfen (Nachrichten)", ay_abschrift, "vergleichen"], ["Wortlisten", "Wortlisten abgleichen", ay_wortliste, "vergleichen"]],
 };
 })();
