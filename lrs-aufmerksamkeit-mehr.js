@@ -2,7 +2,7 @@
    Leuchtturm – Weitere Aufmerksamkeits-Blätter für Klasse 5–9
    Klasse 5–6 und Klasse 7–9 bekommen eigene Blätter, damit sich
    die beiden Stufen wirklich unterscheiden. Alltagsnahe Aufgaben
-   (Stundenplan, Fahrplan, Lieferschein, Kantine), nichts Kindliches.
+   (Stundenplan, Speiseplan, Nachrichten), Buchstaben und Wörter statt Rechnen – nichts Kindliches.
    Jedes Blatt füllt genau eine A4-Seite (.fs-fuell).
    Wird vor dem Hauptskript geladen und dort an die Kataloge angehängt.
    ============================================================ */
@@ -14,40 +14,8 @@ const BOX = (inhalt, b = 52, h = 42) => `<span class="fs-box" style="width:${b}p
 const ziel = t => `<div class="fs-ziel ax-ziel">${t}</div>`;
 const euro = c => (c / 100).toFixed(2).replace(".", ",") + " €";
 const frage = (i, text, loesung, breit = 120) => `<div class="fs-karte" style="padding:7px 12px;"><div class="fs-reihe-nr">${i + 1}</div><span style="flex:1; font-size:16px;">${text}</span>${BOX(L(ws_esc(String(loesung)), "font-size:15px;"), breit, 38)}</div>`;
+const M = x => `<span class="ay-m">${x}</span>`;   // Lösungsmarke ohne Platzbedarf (verrät nichts auf dem Kinderblatt)
 const fragenZiehen = liste => { let v = []; return () => { if (!v.length) v = mische(liste.slice()); return v.pop(); }; };
-
-/* ---------- Zehner-Paare (Summen-Suche) ---------- */
-function ay_summen(ctx){
-    const g = gross(ctx), s = st(ctx), laenge = [22, 24, 26, 28][s], Z = g ? 15 : 10, drei = g;
-    const zeile = i => {
-        const r = [...Array(laenge)].map(() => zufallsZahl(1, 9));
-        // ein paar Treffer sicher einbauen
-        for (let k = 0; k < 2 + (s >= 2 ? 1 : 0); k++){ const p = zufallsZahl(0, laenge - 3); if (drei){ const a = zufallsZahl(2, 8), b = zufallsZahl(Math.max(1, Z - a - 9), Math.min(9, Z - a - 1)); r[p] = a; r[p + 1] = b; r[p + 2] = Z - a - b; } else { const a = zufallsZahl(1, 9); r[p] = a; r[p + 1] = Z - a; } }
-        const n = drei ? r.slice(0, -2).filter((_, k) => r[k] + r[k + 1] + r[k + 2] === Z).length : r.slice(0, -1).filter((_, k) => r[k] + r[k + 1] === Z).length;
-        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="font:700 22px/1.6 monospace; letter-spacing:5px;">${r.join("")}</div><div class="fs-zaehl">${L(n)}</div></div>`;
-    };
-    return { titel: drei ? "Summen-Suche: drei ergeben 15" : "Summen-Suche: zwei ergeben 10", zeile, html: `
-        ${ziel(drei ? "Gesucht sind <b>drei Ziffern direkt nebeneinander</b>, die zusammen <b>15</b> ergeben. Treffer dürfen sich überlappen." : "Gesucht sind <b>zwei Ziffern direkt nebeneinander</b>, die zusammen <b>10</b> ergeben. Treffer dürfen sich überlappen (z. B. 3 7 3).")}
-        ${ws_aufgabe(1, "Arbeite Zeile für Zeile von links nach rechts. Verbinde jeden Treffer mit einem Bogen und schreibe die Anzahl ins Kästchen. Nicht zurückspringen!")}
-        <div class="fs-reihen fs-fuell"></div>` };
-}
-
-/* ---------- Doppelte Zahlen ---------- */
-function ay_doppelt(ctx){
-    const g = gross(ctx), s = st(ctx), anzahl = [14, 16, 18, 20][s], doppel = [2, 2, 3, 3][s];
-    const zahl = () => g ? zufallsZahl(100, 999) : zufallsZahl(10, 99);
-    const zeile = i => {
-        const set = new Set(); while (set.size < anzahl - doppel) set.add(zahl());
-        let liste = [...set];
-        // Fallen: Zahlendreher (z. B. 47/74) zählen nicht als doppelt
-        const doppelte = mische(liste).slice(0, doppel); liste = mische(liste.concat(doppelte));
-        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="font:700 ${g ? 19 : 21}px/1.7 monospace; display:flex; flex-wrap:wrap; gap:0 ${g ? 12 : 14}px;">${liste.map(z => `<span>${doppelte.includes(z) ? LM(String(z)) : z}</span>`).join("")}</div><div class="fs-zaehl">${L(doppel)}</div></div>`;
-    };
-    return { titel: "Doppelte Zahlen finden", zeile, html: `
-        ${ziel(`In jeder Zeile kommen einige Zahlen <b>zweimal</b> vor. Vorsicht: ${g ? "438 und 483" : "47 und 74"} sind <b>nicht</b> gleich!`)}
-        ${ws_aufgabe(1, "Kreise beide Zahlen eines Paares ein. Schreibe ins Kästchen, wie viele Zahlen doppelt vorkommen.")}
-        <div class="fs-reihen fs-fuell"></div>` };
-}
 
 /* ---------- Kalender lesen ---------- */
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -65,11 +33,9 @@ function ay_kalender(ctx){
     const F = [];
     for (let k = 0; k < 6; k++){ const d = zufallsZahl(1, tage); F.push([`Welcher Wochentag ist der ${d}. ${MONATE[m]}?`, WT_LANG[wt(d)]]); }
     td.forEach(([d, t]) => { F.push([`An welchem Datum ist „${t}“?`, `${d}. ${MONATE[m].slice(0, 3)}.`]); F.push([`Was ist am ${WT_LANG[wt(d)]}, dem ${d}.?`, t]); });
-    [0, 1, 2, 3, 4].forEach(w => F.push([`Wie viele ${WT_LANG[w]}e hat der ${MONATE[m]}?`, [...Array(tage).keys()].filter(k => wt(k + 1) === w).length]));
     if (g){
-        for (let k = 0; k < 4; k++){ const [a, b] = mische(td).slice(0, 2).sort((x, y) => x[0] - y[0]); F.push([`Wie viele Tage liegen zwischen „${a[1]}“ und „${b[1]}“? (Tage dazwischen)`, b[0] - a[0] - 1]); }
-        const we = td.filter(([d]) => wt(d) >= 5).length; F.push([`Wie viele Termine liegen auf einem Wochenende?`, we]);
-        const d = zufallsZahl(1, tage - 10), plus = zufallsZahl(5, 10); F.push([`Welches Datum ist ${plus} Tage nach dem ${d}.?`, `${d + plus}.`]);
+        td.forEach(([d, t]) => F.push([`Welcher Termin liegt in derselben Woche wie „${t}“? (einen nennen)`, td.filter(([e]) => e !== d && Math.floor((e - 1 + erster) / 7) === Math.floor((d - 1 + erster) / 7)).map(([, x]) => x)[0] || "keiner"]));
+        F.push([`Welcher Termin liegt auf einem Samstag oder Sonntag? (einen nennen)`, (td.find(([d]) => wt(d) >= 5) || [0, "keiner"])[1]]);
     }
     const ziehen = fragenZiehen(F);
     const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 130); };
@@ -90,8 +56,8 @@ function ay_stundenplan(ctx){
     const tab = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr><th style="width:62px;">Stunde</th>${tage.map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>${[...Array(stunden).keys()].map(h => `<tr><td style="padding:3px;"><b>${h + 1}.</b> <span style="font-size:11px;">${ZEIT[h]}</span></td>${tage.map((_, d) => `<td style="padding:3px;">${plan[d][h]}${plan[d][h] !== "–" && s >= 1 ? `<div style="font-size:10px; color:#6a7a86;">${raum(plan[d][h])}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     const F = [];
     tage.forEach((t, d) => { const h = zufallsZahl(0, 5); if (plan[d][h] !== "–") F.push([`Was hast du am ${t} in der ${h + 1}. Stunde?`, plan[d][h]]); });
-    ["Mathe", "Deutsch", "Englisch", "Sport"].forEach(f => F.push([`Wie oft hast du in der Woche ${f}?`, plan.flat().filter(x => x === f).length]));
-    tage.forEach((t, d) => F.push([`Wie viele Stunden hast du am ${t}?`, plan[d].filter(x => x !== "–").length]));
+    tage.forEach((t, d) => F.push([`Welches Fach hast du am ${t} in der letzten Stunde?`, [...plan[d]].reverse().find(x => x !== "–")]));
+    tage.forEach((t, d) => { const h = zufallsZahl(1, 5); if (plan[d][h] !== "–" && plan[d][h - 1] !== "–") F.push([`Was hast du am ${t} direkt vor ${plan[d][h]}?`, plan[d][h - 1]]); });
     if (s >= 1) tage.forEach((t, d) => { const h = zufallsZahl(0, 4); if (plan[d][h] !== "–") F.push([`In welchem Raum bist du am ${t} um ${ZEIT[h]} Uhr?`, raum(plan[d][h])]); });
     const f1 = zufallsElement(FAECHER); const tagMit = tage.filter((_, d) => plan[d].includes(f1)); F.push([`An welchen Tagen hast du ${f1}? (Anfangsbuchstaben)`, tagMit.length ? tagMit.map(t => t.slice(0, 2)).join(", ") : "keinen"]);
     const ziehen = fragenZiehen(F);
@@ -101,86 +67,123 @@ function ay_stundenplan(ctx){
         ${tab}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
 }
 
-/* ---------- Einkaufszettel rechnen (Kl. 5–6) ---------- */
-const WAREN = [["Brot", 250], ["Milch", 110], ["Butter", 230], ["Äpfel (1 kg)", 280], ["Käse", 320], ["Joghurt", 60], ["Eier (10)", 290], ["Nudeln", 140], ["Saft", 190], ["Bananen", 170], ["Müsli", 350], ["Quark", 90], ["Tomaten", 220], ["Reis", 160]];
-function ay_einkauf(ctx){
-    const s = st(ctx), ganz = s <= 1, liste = mische(WAREN).slice(0, 10).map(([n, p]) => [n, ganz ? Math.round(p / 100) * 100 || 100 : p]);
-    const preis = `<table class="rs-tabelle" style="font-size:14px; margin-bottom:8px; width:70%;"><thead><tr><th>Ware</th><th>Preis</th></tr></thead><tbody>${liste.map(([n, p]) => `<tr><td style="padding:3px 6px;">${n}</td><td style="padding:3px 6px;">${euro(p)}</td></tr>`).join("")}</tbody></table>`;
+/* ---------- ie oder ei? (Buchstaben-Suche) ---------- */
+const PAARE = [["ie", "ei"], ["ei", "ie"], ["ck", "kc"], ["tz", "zt"], ["ss", "sß"], ["pf", "fp"], ["ch", "hc"], ["eu", "ue"]];
+function ay_buchstabenpaar(ctx){
+    const g = gross(ctx), s = st(ctx), laenge = [24, 26, 26, 28][s];
+    const ZUFALL = "abdeghiklmnorstu";
     const zeile = i => {
-        const k = zufallsZahl(2, s >= 2 ? 4 : 3), w = mische(liste).slice(0, k).map(([n, p]) => [n, p, zufallsZahl(1, s >= 1 ? 3 : 2)]);
-        const sum = w.reduce((a, [, p, m]) => a + p * m, 0);
-        return frage(i, w.map(([n, , m]) => `${m} × ${ws_esc(n)}`).join(" + "), euro(sum), 110);
+        const [ziel, falle] = g ? zufallsElement(PAARE) : (i % 2 ? PAARE[1] : PAARE[0]);
+        const r = [...Array(laenge)].map(() => ZUFALL[zufallsZahl(0, ZUFALL.length - 1)]);
+        const setze = (paar, k) => { const p = zufallsZahl(0, laenge - 2); r[p] = paar[0]; r[p + 1] = paar[1]; };
+        for (let k = 0; k < zufallsZahl(2, 4); k++) setze(ziel); for (let k = 0; k < zufallsZahl(2, 4); k++) setze(falle);
+        const t = r.join(""); let html = "", n = 0;
+        for (let k = 0; k < t.length; k++){ if (t.slice(k, k + 2) === ziel){ html += M(ziel); n++; k++; } else html += t[k]; }
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><span style="font:700 26px/1 var(--ws-schrift); color:#557428; min-width:46px; text-align:center;">${ziel}</span><div class="fs-reihe-inhalt" style="font:600 21px/1.6 var(--ws-schrift); letter-spacing:2px; min-width:0; overflow-wrap:anywhere;"><span>${html}</span></div><div class="fs-zaehl">${L(n)}</div></div>`;
     };
-    return { titel: "Einkaufszettel rechnen", zeile, html: `
-        ${ws_aufgabe(1, "Such zu jedem Einkauf die Preise in der Liste und rechne aus, was alles zusammen kostet. Hake jede Ware ab, die du schon gerechnet hast.")}
-        ${preis}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
-}
-
-/* ---------- Fahrplan lesen (Kl. 7–9) ---------- */
-const HALTE = ["Bahnhof", "Marktplatz", "Schule", "Krankenhaus", "Freibad", "Rathaus", "Sportplatz", "Gewerbegebiet", "Friedhof", "Waldweg"];
-function ay_fahrplan(ctx){
-    const s = st(ctx), halt = HALTE.slice(0, 7), fahrten = 6, start = zufallsZahl(6, 7) * 60 + zufallsZahl(0, 3) * 5;
-    const abst = [0, 3, 5, 4, 6, 3, 4].map((x, k) => k === 0 ? 0 : x + zufallsZahl(0, 2));
-    const fahrt = [...Array(fahrten)].map((_, f) => { let t = start + f * (s >= 2 ? zufallsZahl(17, 23) : 20); const ausfall = f === 3 && s >= 2 ? 2 : -1;
-        return halt.map((_, h) => { t += abst[h]; return h === ausfall ? null : t; }); });
-    const uhr = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-    const tab = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:4px;"><thead><tr><th style="width:134px;">Linie 4</th>${fahrt.map((_, f) => `<th>${f + 1}</th>`).join("")}</tr></thead><tbody>${halt.map((n, h) => `<tr><td style="padding:3px 6px; text-align:left;">${n}</td>${fahrt.map(F => `<td style="padding:3px;">${F[h] == null ? "|" : uhr(F[h])}</td>`).join("")}</tr>`).join("")}</tbody></table>
-        <div style="font-size:11px; color:#5a6a76; margin-bottom:8px;">| = hält hier nicht &nbsp;·&nbsp; Fahrtnummer oben</div>`;
-    const Fr = [];
-    for (let k = 0; k < 6; k++){ const f = zufallsZahl(0, fahrten - 1), a = zufallsZahl(0, 3), b = zufallsZahl(a + 1, 6); if (fahrt[f][a] == null || fahrt[f][b] == null) continue;
-        Fr.push([`Fahrt ${f + 1}: Wie lange dauert es von ${halt[a]} bis ${halt[b]}?`, `${fahrt[f][b] - fahrt[f][a]} min`]); }
-    for (let k = 0; k < 6; k++){ const h = zufallsZahl(1, 6), ziel = fahrt[zufallsZahl(1, fahrten - 1)][h]; if (ziel == null) continue; const spaet = ziel - zufallsZahl(1, 8);
-        const f = fahrt.map((F, i) => [F[h], i]).filter(([t]) => t != null && t >= spaet)[0]; if (f) Fr.push([`Du bist um ${uhr(spaet)} an der Haltestelle ${halt[h]}. Wann kommt der nächste Bus?`, uhr(f[0])]); }
-    for (let k = 0; k < 5; k++){ const h = zufallsZahl(3, 6), soll = fahrt[zufallsZahl(1, fahrten - 1)][h]; if (soll == null) continue; const sp = soll + zufallsZahl(2, 9);
-        const f = fahrt.map((F, i) => [F[h], F[0]]).filter(([t]) => t != null && t <= sp).pop(); if (f) Fr.push([`Du willst spätestens um ${uhr(sp)} am ${halt[h]} sein. Wann musst du spätestens am Bahnhof losfahren?`, uhr(f[1])]); }
-    if (s >= 2) Fr.push([`Welche Haltestelle lässt Fahrt 4 aus?`, halt[2]]);
-    Fr.push([`Wie viele Minuten fährt der Bus insgesamt vom ${halt[0]} bis ${halt[6]}? (Fahrt 1)`, `${fahrt[0][6] - fahrt[0][0]} min`]);
-    const ziehen = fragenZiehen(Fr);
-    const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 100); };
-    return { titel: "Fahrplan lesen", zeile, html: `
-        ${ws_aufgabe(1, "Lies den Busfahrplan genau: Jede Spalte ist eine Fahrt, jede Zeile eine Haltestelle. Beantworte die Fragen und schreibe die Uhrzeit oder Dauer ins Kästchen.")}
-        ${tab}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
-}
-
-/* ---------- Lieferschein prüfen (Kl. 7–9) ---------- */
-const ARTIKEL = ["Schrauben M6", "Dübel 8 mm", "Kabelbinder", "Klebeband", "Handschuhe", "Schleifpapier", "Holzleim", "Malerkrepp", "Akku-Pack", "Bohrer-Set", "Schutzbrille", "Messband", "Kabeltrommel", "Gehörschutz", "Winkel", "Muttern M6"];
-function ay_lieferschein(ctx){
-    const s = st(ctx), n = [8, 9, 10, 11][s];
-    const zeile = i => {
-        const pos = mische(ARTIKEL).slice(0, 3).map(a => ({ a, nr: `${zufallsZahl(10, 99)}-${zufallsZahl(1000, 9999)}`, m: zufallsZahl(2, 60) }));
-        const lief = pos.map(p => ({ ...p })); let f = 0;
-        lief.forEach((p, k) => { if (Math.random() >= (s >= 2 ? .35 : .28)) return; f++;
-            if (Math.random() < .5){ const d = String(p.m); let m = d.length === 2 && d[0] !== d[1] ? Number(d[1] + d[0]) : p.m + zufallsElement([-1, 1, 10]); if (m === pos[k].m || m <= 0) m = p.m + 1; p.m = m; }
-            else { const t = p.nr.split(""), i = zufallsZahl(3, 6); t[i] = String((Number(t[i]) + zufallsZahl(1, 8)) % 10); p.nr = t.join(""); } });
-        const z = (x, mark) => `<div${mark ? ' class="fs-lm"' : ""} style="display:grid; width:100%; border-radius:4px; grid-template-columns:66px minmax(0,1fr) 46px; gap:5px; font-size:12.5px; line-height:1.55;"><span style="font:700 12.5px monospace;">${x.nr}</span><span>${ws_esc(x.a)}</span><span style="font:700 12.5px monospace; text-align:right;">${x.m} St.</span></div>`;
-        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 14px;"><div><div style="font-size:11px; font-weight:700; color:#557428;">BESTELLT</div>${pos.map(z).join("")}</div><div style="border-left:2px dashed #b3c69a; padding-left:12px;"><div style="font-size:11px; font-weight:700; color:#557428;">GELIEFERT</div>${lief.map((x, k) => z(x, x.m !== pos[k].m || x.nr !== pos[k].nr)).join("")}</div></div><div class="fs-zaehl">${L(f)}</div></div>`;
-    };
-    return { titel: "Lieferschein prüfen", zeile, html: `
-        ${ziel("Du arbeitest im Lager. Vergleiche jede Bestellung mit dem Lieferschein: Stimmen <b>Artikelnummer</b> und <b>Stückzahl</b> genau überein?")}
-        ${ws_aufgabe(1, "Prüfe Zeile für Zeile, Zeichen für Zeichen. Markiere jede fehlerhafte Lieferzeile und schreibe die Anzahl der Fehler ins Kästchen.")}
+    return { titel: g ? "Buchstabenpaare suchen" : "ie oder ei?", zeile, html: `
+        ${ziel(g ? "Links steht das gesuchte Buchstabenpaar. In der Reihe versteckt sich auch der Verdreher (z. B. <b>kc</b> statt <b>ck</b>) – der zählt nicht!" : "Gesucht ist nur das grüne Paar: in manchen Zeilen <b>ie</b>, in anderen <b>ei</b>. Der Verdreher zählt nicht!")}
+        ${ws_aufgabe(1, "Lies jede Reihe langsam von links nach rechts. Kreise das gesuchte Buchstabenpaar ein und schreibe die Anzahl ins Kästchen.")}
         <div class="fs-reihen fs-fuell"></div>` };
 }
 
-/* ---------- Kantinen-Kasse (Kl. 7–9) ---------- */
-const KANTINE = [["Nudeln mit Tomatensoße", 380], ["Schnitzel mit Pommes", 520], ["Gemüsesuppe", 290], ["Salatteller", 340], ["Kartoffelsuppe", 310], ["Pizzastück", 240], ["Wrap", 330], ["Wasser 0,5 l", 90], ["Apfelschorle", 140], ["Kakao", 120], ["Obstbecher", 180], ["Pudding", 110], ["Brötchen belegt", 210], ["Müsliriegel", 80]];
-function ay_kantine(ctx){
-    const s = st(ctx), liste = mische(KANTINE).slice(0, 10);
-    const karte = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr><th style="text-align:left;">Speiseplan</th><th style="width:80px;">Preis</th><th style="text-align:left;">Speiseplan</th><th style="width:80px;">Preis</th></tr></thead><tbody>${[0, 1, 2, 3, 4].map(r => `<tr>${[liste[r], liste[r + 5]].map(([n, p]) => `<td style="padding:3px 6px; text-align:left;">${n}</td><td style="padding:3px;">${euro(p)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+/* ---------- Doppelte Wörter ---------- */
+const AEHNLICH = [["Haus", "Maus", "Laus", "Haut"], ["Hund", "Mund", "rund", "Hand"], ["Rose", "Hose", "Dose", "Nase"], ["Bein", "Wein", "Stein", "Schein"], ["Wald", "Wand", "Welt", "Wild"], ["Kanne", "Tanne", "Wanne", "Panne"],
+    ["Kopf", "Topf", "Zopf", "Knopf"], ["Biene", "Birne", "Bühne", "Beine"], ["Ente", "Ernte", "Rente", "Ende"], ["Wiese", "Weise", "Riese", "Reise"], ["Seife", "Seite", "Saite", "Reife"], ["Ring", "Rind", "Rang", "Ding"]];
+const AEHNLICH_GROSS = [["Schlange", "Schlinge", "Schlauch", "Stange"], ["Erfahrung", "Ernährung", "Erfindung", "Erholung"], ["Zeitung", "Zeichnung", "Leitung", "Zeitlupe"], ["Verbindung", "Vermutung", "Verbreitung", "Verbesserung"],
+    ["Abteilung", "Ableitung", "Anleitung", "Aufteilung"], ["Beobachtung", "Betrachtung", "Bewertung", "Beachtung"], ["Gewitter", "Gewicht", "Gewinner", "Gewinde"], ["Kartoffel", "Pantoffel", "Kartei", "Karton"], ["Bremse", "Brause", "Brille", "Brise"]];
+function ay_doppelteWoerter(ctx){
+    const g = gross(ctx), s = st(ctx), anzahl = [9, 10, 11, 12][s];
     const zeile = i => {
-        const k = zufallsZahl(2, 3), w = mische(liste).slice(0, k), sum = w.reduce((a, [, p]) => a + p, 0);
-        const rabatt = s >= 3 && Math.random() < .5;
-        const ges = rabatt ? Math.round(sum * 0.9) : sum;
-        return `<div class="fs-karte" style="padding:7px 12px;"><div class="fs-reihe-nr">${i + 1}</div><span style="flex:1; font-size:15px;">${w.map(([n]) => ws_esc(n)).join(" + ")}${rabatt ? " <b>(10 % Schülerrabatt)</b>" : ""} · bezahlt mit ${euro(Math.ceil(ges / 500) * 500)}</span><span style="font-size:12px;">Summe</span>${BOX(L(euro(ges), "font-size:13px;"), 82, 36)}<span style="font-size:12px;">zurück</span>${BOX(L(euro(Math.ceil(ges / 500) * 500 - ges), "font-size:13px;"), 82, 36)}</div>`;
+        const pool = mische((g ? AEHNLICH_GROSS : AEHNLICH).slice()).slice(0, 3).flat();
+        const basis = mische(pool).slice(0, anzahl - 2), doppelt = mische(basis).slice(0, s >= 2 ? 2 : 1);
+        const liste = mische(basis.concat(doppelt, s >= 2 ? [] : [zufallsElement(pool.filter(w => !basis.includes(w)))]).filter(Boolean));
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="font:400 ${g ? 18 : 20}px/1.7 var(--ws-schrift); display:flex; flex-wrap:wrap; gap:0 16px;">${liste.map(w => `<span>${doppelt.includes(w) ? M(ws_esc(w)) : ws_esc(w)}</span>`).join("")}</div><div class="fs-zaehl">${L(doppelt.length)}</div></div>`;
     };
-    return { titel: "Kantinen-Kasse", zeile, html: `
-        ${ws_aufgabe(1, "Du sitzt an der Kasse der Schulkantine. Such die Preise im Speiseplan, rechne die Summe aus und gib das Wechselgeld richtig heraus. Kein Taschenrechner!")}
-        ${karte}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
+    return { titel: "Doppelte Wörter finden", zeile, html: `
+        ${ziel("In jeder Zeile steht mindestens ein Wort <b>zweimal</b>. Die anderen sehen nur ähnlich aus – Buchstabe für Buchstabe prüfen!")}
+        ${ws_aufgabe(1, "Kreise beide gleichen Wörter ein. Schreibe ins Kästchen, wie viele Wörter doppelt vorkommen.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Buchstaben im Satz zählen (Kl. 5–6) ---------- */
+function ay_buchstabenZaehlen(ctx){
+    const s = st(ctx), quelle = FX_SAETZE[s >= 2 ? 2 : 1].concat(s >= 2 ? FX_SAETZE[1] : []), ziehen = fragenZiehen(quelle);
+    const zeile = i => {
+        const satz = ziehen(), kand = ["e", "n", "r", "s", "t", "a", "i", "h", "l"].filter(b => satz.toLowerCase().split(b).length > 2), b = zufallsElement(kand.length ? kand : ["e"]);
+        let n = 0; const html = [...satz].map(z => z.toLowerCase() === b ? (n++, M(z)) : ws_esc(z)).join("");
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><span style="font:700 24px/1 var(--ws-schrift); color:#557428; min-width:46px; text-align:center;">${b}</span><div class="fs-reihe-inhalt" style="font:400 19px/1.6 var(--ws-schrift);"><span>${html}</span></div><div class="fs-zaehl">${L(n)}</div></div>`;
+    };
+    return { titel: "Buchstaben im Satz zählen", zeile, html: `
+        ${ziel("Groß und klein zählen beide: Bei <b>e</b> zählt also auch <b>E</b>.")}
+        ${ws_aufgabe(1, "Lies den Satz und tippe dabei jeden Buchstaben mit dem Stift an. Kreise den grünen Buchstaben überall ein und schreibe ins Kästchen, wie oft er vorkommt.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Abschrift prüfen (Kl. 7–9) ---------- */
+const NACHRICHT = [
+    ["Das {a} am {tag} fällt aus. Bitte bringt stattdessen {ding} mit und kommt in die {ort}.", { a: ["Training", "Schwimmen", "Theaterprojekt", "Chortreffen"] }],
+    ["Am {tag} treffen wir uns um {zahl} Uhr vor der {ort}. Vergesst eure {ding} nicht.", {}],
+    ["Wegen der {grund} beginnt der Unterricht am {tag} erst in der {stunde} Stunde. Wir treffen uns in der {ort}.", {}],
+    ["Die {a} wird auf {tag} verschoben. Wer {ding} braucht, meldet sich bis {zahl} Uhr im Sekretariat.", { a: ["Klassenfahrt", "Projektwoche", "Exkursion", "Lesenacht"] }],
+];
+const SLOTS = { tag: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"], zahl: ["sieben", "acht", "neun", "zehn", "elf", "zwölf"], ort: ["Turnhalle", "Aula", "Bibliothek", "Mensa", "Schulküche"],
+    ding: ["Sportzeug", "Turnschuhe", "Trinkflaschen", "Schülerausweise", "Regenjacken", "Taschenrechner"], grund: ["Zeugniskonferenz", "Dienstberatung", "Feueralarmprobe", "Personalversammlung"], stunde: ["zweiten", "dritten", "vierten"] };
+function ay_abschrift(ctx){
+    const s = st(ctx);
+    const zeile = i => {
+        const [tpl, extra] = zufallsElement(NACHRICHT), S = { ...SLOTS, ...extra }, wahl = {};
+        const keys = [...tpl.matchAll(/\{(\w+)\}/g)].map(m => m[1]); keys.forEach(k => wahl[k] = zufallsElement(S[k]));
+        const fehler = zufallsZahl(0, Math.min(keys.length, s >= 3 ? 3 : 2)), aendern = mische(keys).slice(0, fehler), kopie = { ...wahl };
+        aendern.forEach(k => kopie[k] = zufallsElement(S[k].filter(x => x !== wahl[k])));
+        const text = (w, mark) => tpl.replace(/\{(\w+)\}/g, (_, k) => mark && aendern.includes(k) ? M(ws_esc(w[k])) : ws_esc(w[k]));
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 14px; font-size:14px; line-height:1.45;"><div><div style="font-size:11px; font-weight:700; color:#557428;">ORIGINAL</div>${text(wahl)}</div><div style="border-left:2px dashed #b3c69a; padding-left:12px;"><div style="font-size:11px; font-weight:700; color:#557428;">ABSCHRIFT</div>${text(kopie, true)}</div></div><div class="fs-zaehl">${L(fehler)}</div></div>`;
+    };
+    return { titel: "Abschrift prüfen", zeile, html: `
+        ${ziel("Jemand hat Nachrichten für die Schul-Website abgeschrieben. Dabei sind manchmal <b>ganze Wörter</b> vertauscht worden – 0, 1, 2 oder mehr.")}
+        ${ws_aufgabe(1, "Vergleiche Wort für Wort. Unterstreiche in der Abschrift jedes Wort, das anders ist als im Original, und schreibe die Anzahl ins Kästchen.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Speiseplan lesen (Kl. 7–9) ---------- */
+const HAUPT = ["Spaghetti Bolognese", "Hähnchen mit Reis", "Kartoffelsuppe mit Würstchen", "Fischstäbchen mit Kartoffelbrei", "Gulasch mit Nudeln", "Schnitzel mit Pommes", "Hackbraten mit Gemüse", "Chili con Carne"];
+const VEGI = ["Gemüsepfanne mit Reis", "Käsespätzle", "Milchreis mit Kirschen", "Tomatensuppe mit Brot", "Pfannkuchen mit Apfelmus", "Gemüselasagne", "Kartoffelpuffer", "Linseneintopf"];
+const NACH = ["Pudding", "Obstsalat", "Joghurt", "Apfel", "Quarkspeise", "Banane", "Grießbrei"];
+function ay_speiseplan(ctx){
+    const s = st(ctx), tage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"];
+    const h = mische(HAUPT.slice()).slice(0, 5), v = mische(VEGI.slice()).slice(0, 5), n = tage.map(() => zufallsElement(NACH));
+    const tab = `<table class="rs-tabelle" style="font-size:13px; margin-bottom:8px;"><thead><tr><th style="width:92px;">Tag</th><th>Menü 1</th><th>Menü 2 (vegetarisch)</th><th style="width:110px;">Nachtisch</th></tr></thead><tbody>${tage.map((t, d) => `<tr><td style="padding:4px;"><b>${t}</b></td><td style="padding:4px; text-align:left;">${h[d]}</td><td style="padding:4px; text-align:left;">${v[d]}</td><td style="padding:4px;">${n[d]}</td></tr>`).join("")}</tbody></table>`;
+    const F = [];
+    tage.forEach((t, d) => { F.push([`Was gibt es am ${t} als Nachtisch?`, n[d]]); F.push([`Welches vegetarische Gericht gibt es am ${t}?`, v[d]]); F.push([`An welchem Tag gibt es „${h[d]}“?`, t]); F.push([`An welchem Tag gibt es „${v[d]}“?`, t]); });
+    tage.forEach((t, d) => { const nt = n.filter(x => x === n[d]).length === 1; if (nt) F.push([`Welches Menü 1 gibt es an dem Tag mit ${n[d]}?`, h[d]]); });
+    tage.slice(0, 4).forEach((t, d) => F.push([`Was gibt es am Tag nach ${t} als Menü 1?`, h[d + 1]]));
+    if (s >= 2) tage.slice(1).forEach((t, d) => F.push([`Was gab es am Tag vor ${t} als vegetarisches Menü?`, v[d]]));
+    const ziehen = fragenZiehen(F);
+    const zeile = i => { const [f, a] = ziehen(); return frage(i, ws_esc(f), a, 190); };
+    return { titel: "Speiseplan lesen", zeile, html: `
+        ${ws_aufgabe(1, "Das ist der Speiseplan der Schulmensa. Lies jede Frage genau – auf „vor“, „nach“ und „vegetarisch“ achten! – und schreibe die Antwort ins Kästchen.")}
+        ${tab}<div class="fs-reihen fs-fuell" style="gap:5px;"></div>` };
+}
+
+/* ---------- Wortliste abgleichen (Kl. 7–9) ---------- */
+function ay_wortliste(ctx){
+    const s = st(ctx), n = [4, 5, 5, 6][s];
+    const zeile = i => {
+        const gruppen = mische(AEHNLICH_GROSS.concat(AEHNLICH).slice()).slice(0, n), orig = gruppen.map(g => zufallsElement(g));
+        const f = zufallsZahl(0, 2), stellen = mische([...orig.keys()]).slice(0, f), kopie = orig.map((w, k) => stellen.includes(k) ? zufallsElement(gruppen[k].filter(x => x !== w)) : w);
+        const spalte = (liste, mark) => liste.map((w, k) => `<div>${mark && stellen.includes(k) ? M(ws_esc(w)) : ws_esc(w)}</div>`).join("");
+        return `<div class="fs-reihe"><div class="fs-reihe-nr">${i + 1}</div><div class="fs-reihe-inhalt" style="display:grid; grid-template-columns:1fr 1fr; gap:0 14px; font:400 16px/1.45 var(--ws-schrift);"><div>${spalte(orig)}</div><div style="border-left:2px dashed #b3c69a; padding-left:12px;">${spalte(kopie, true)}</div></div><div class="fs-zaehl">${L(f)}</div></div>`;
+    };
+    return { titel: "Wortlisten abgleichen", zeile, html: `
+        ${ziel("Links steht die Originalliste, rechts eine Kopie. In der Kopie wurden manche Wörter durch ein <b>ähnlich aussehendes</b> Wort ersetzt.")}
+        ${ws_aufgabe(1, "Vergleiche Zeile für Zeile. Markiere in der Kopie jedes Wort, das nicht genau gleich ist, und schreibe die Anzahl ins Kästchen.")}
+        <div class="fs-reihen fs-fuell" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>` };
 }
 
 /* ---------- Anmelden: wird im Hauptskript an die Kataloge angehängt ---------- */
 window.AU_MEHR = {
-    beide: [["Summen-Suche", "Summen-Suche (Ziffern nebeneinander)", ay_summen, "konz"], ["Doppelte Zahlen", "Doppelte Zahlen finden", ay_doppelt, "suchen"], ["Kalender", "Kalender lesen", ay_kalender, "logik"]],
-    k56: [["Stundenplan", "Stundenplan lesen", ay_stundenplan, "logik"], ["Einkaufszettel", "Einkaufszettel rechnen", ay_einkauf, "logik"]],
-    k79: [["Fahrplan", "Fahrplan lesen", ay_fahrplan, "logik"], ["Lieferschein", "Lieferschein prüfen", ay_lieferschein, "vergleichen"], ["Kantinen-Kasse", "Kantinen-Kasse", ay_kantine, "logik"]],
+    beide: [["Buchstabenpaare", "ie oder ei? / Buchstabenpaare suchen", ay_buchstabenpaar, "konz"], ["Doppelte Wörter", "Doppelte Wörter finden", ay_doppelteWoerter, "vergleichen"], ["Kalender", "Kalender lesen", ay_kalender, "logik"]],
+    k56: [["Stundenplan", "Stundenplan lesen", ay_stundenplan, "logik"], ["Buchstaben zählen", "Buchstaben im Satz zählen", ay_buchstabenZaehlen, "suchen"]],
+    k79: [["Abschrift prüfen", "Abschrift prüfen (Nachrichten)", ay_abschrift, "vergleichen"], ["Speiseplan", "Speiseplan lesen", ay_speiseplan, "logik"], ["Wortlisten", "Wortlisten abgleichen", ay_wortliste, "vergleichen"]],
 };
 })();

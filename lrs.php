@@ -891,7 +891,8 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 .fs-lx{ font-size:26px; line-height:1; }
 .ws-loesung .fs-loes{ visibility:visible; }
 .fs-lm{ display:inline-flex; align-items:center; justify-content:center; border-radius:10px; }
-.ws-loesung .fs-lm{ box-shadow:0 0 0 2px #fff, 0 0 0 5px #C0392B; }   /* Ring ohne Layout-Verschiebung (auch im PDF) */
+.ws-loesung .fs-lm{ box-shadow:0 0 0 2px #fff, 0 0 0 5px #C0392B; }
+.ws-loesung .ay-m{ outline:2px solid #C0392B; outline-offset:1px; border-radius:3px; }   /* Ring ohne Layout-Verschiebung (auch im PDF) */
 .ws-loesung .fs-ls{ text-decoration:line-through; text-decoration-color:#C0392B; text-decoration-thickness:3px; }
 .ws-loesung .fs-weg{ background:#F6C9C3 !important; }
 .ws-loesung .fs-lfill{ background:var(--lf) !important; }
