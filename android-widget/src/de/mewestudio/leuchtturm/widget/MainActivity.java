@@ -62,7 +62,8 @@ public class MainActivity extends Activity {
     private boolean weiterleiten(Intent i) {
         if (i == null || !i.hasExtra(OEFFNEN) || !Speicher.verbunden(this)) return false;
         String d = i.getStringExtra(OEFFNEN);
-        String url = Speicher.adresse(this) + "tagesplan.php" + (d == null || d.isEmpty() ? "" : "#tag/" + d);
+        // „Heute ändern“: Handy-Seite mit dem Widget-Code (kein Login nötig)
+        String url = Speicher.adresse(this) + "widget-tag.php?k=" + Uri.encode(Speicher.code(this)) + (d == null || d.isEmpty() ? "" : "&d=" + Uri.encode(d));
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
@@ -76,6 +77,22 @@ public class MainActivity extends Activity {
     private void verbindungslink(Intent i) {
         Uri u = i == null ? null : i.getData();
         if (u == null || !"leuchtturm-widget".equals(u.getScheme())) return;
+        // nach dem Ändern im Browser: leuchtturm-widget://neu → Widget sofort neu laden
+        if ("neu".equals(u.getHost())) {
+            setIntent(new Intent(this, MainActivity.class));
+            if (!Speicher.verbunden(this)) return;
+            status.setText("Widget wird aktualisiert …");
+            new Thread(() -> {
+                final String f = Laden.jetzt(getApplicationContext());
+                runOnUiThread(() -> {
+                    WidgetProvider.zeichnen(getApplicationContext());
+                    fuellen();
+                    Toast.makeText(this, f == null ? "Widget aktualisiert ✓" : f, Toast.LENGTH_LONG).show();
+                    if (f == null) moveTaskToBack(true);   // zurück zum Startbildschirm mit dem Widget
+                });
+            }).start();
+            return;
+        }
         String a = u.getQueryParameter("url"), k = u.getQueryParameter("k");
         if (a == null || k == null || a.isEmpty() || k.isEmpty()) return;
         Speicher.verbinden(this, a, k);

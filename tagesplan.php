@@ -1038,6 +1038,7 @@ function widgetKarte(){
             <li><b>Widget auf den Startbildschirm</b>
                 <small>In der App auf „Widget jetzt hinzufügen“ tippen – oder den Startbildschirm lange gedrückt halten → Widgets → Leuchtturm.</small></li>
         </ol>
+        <p class="w-text" style="margin-top:10px"><b>Tagesplan einmalig ändern:</b> Tippe aufs Widget – es öffnet sich „Heute ändern“ (ohne Login). Dort trägst du z. B. Vertretung, „fällt aus“, einen anderen Raum oder einen Termin nur für diesen Tag ein; dein fester Stundenplan bleibt. Mit „Zum Widget ↩“ ist das Widget sofort aktuell. <small>(Dafür die Widget-App einmal neu herunterladen und drüber installieren.)</small></p>
         <details class="w-hand"><summary>Von Hand verbinden</summary>
             <div class="w-feld"><span>Adresse</span><code>${esc(widgetBasis())}</code><button class="btn klein" data-kopie-text="${esc(widgetBasis())}"><i class="fa-regular fa-copy"></i></button></div>
             <div class="w-feld"><span>Widget-Code</span><code>${esc(k)}</code><button class="btn klein" data-kopie-text="${esc(k)}"><i class="fa-regular fa-copy"></i></button></div>
