@@ -1,4 +1,4 @@
-<?php $LT_GAST_BEREICH = "lernangebot"; require __DIR__ . "/gast-zugang.php"; ?>
+<?php $LT_GAST_BEREICH = isset($_GET["std"]) ? "lernangebot-neu" : "lernangebot"; require __DIR__ . "/gast-zugang.php"; ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -128,6 +128,9 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 .std-karte b{ font-size:1.15rem; } .std-karte small{ display:block; color:var(--leise); font-weight:700; }
 .std-karte .sym{ font-size:2rem; }
 .wortbild{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+.bildzeile{ font-size:clamp(2.2rem,7vh,4.6rem); line-height:1.15; letter-spacing:.06em; text-align:center; }
+.bildtext{ font-family:var(--schrift); font-size:clamp(2rem,6vw,4.4rem); text-align:center; line-height:1.2; }
+.opt.emoji{ font-size:clamp(2.2rem,5vw,3.6rem); padding:6px 18px; }
 .wortbild .bild{ font-size:clamp(3.4rem,11vh,7rem); line-height:1; }
 .silbenwort{ display:flex; gap:clamp(4px,1vw,12px); font-family:var(--schrift); font-size:clamp(2.6rem,8vw,6rem); line-height:1.15; justify-content:center; flex-wrap:wrap; }
 .silbe{ position:relative; padding:0 .06em .38em; display:inline-flex; }
@@ -165,6 +168,15 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 .a4 .ab-raster{ flex:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 8mm; align-content:space-evenly; }
 .a4 .ab-wort{ display:flex; align-items:center; gap:4mm; font-size:calc(20pt * var(--f)); }
 .a4 .ab-wort .em{ font-size:calc(20pt * var(--f)); width:11mm; text-align:center; font-family:"Noto Color Emoji",sans-serif; }
+.a4 .ab-raster.eins{ grid-template-columns:1fr; }
+.a4 .ab-wahl{ display:flex; align-items:center; gap:4mm; font-size:calc(17pt * var(--f)); border-bottom:.3mm dotted #bbb; padding-bottom:1mm; }
+.a4 .ab-wahl .em{ font-size:calc(20pt * var(--f)); font-family:"Noto Color Emoji",sans-serif; }
+.a4 .ab-frage{ flex:0 0 46%; }
+.a4 .ab-frage.em2{ font-family:"Noto Color Emoji",sans-serif; letter-spacing:.08em; }
+.a4 .ab-opts{ flex:1; display:flex; justify-content:space-around; }
+.a4 .ab-opts span{ padding:0 3mm; }
+.a4 .ab-opts .em{ font-size:calc(26pt * var(--f)); line-height:1.1; font-family:"Noto Color Emoji",sans-serif; }
+.a4 .ab-feld{ display:inline-block; width:14mm; height:10mm; border:.5mm solid #555; border-radius:2mm; vertical-align:middle; margin:0 1mm; }
 .a4 .ab-wort .bogenplatz{ display:inline-block; padding-bottom:6mm; letter-spacing:.06em; }
 .a4 .ab-kasten{ width:10mm; height:10mm; border:2px solid #333; border-radius:2mm; margin-left:auto; flex:none; }
 .a4 .ab-luecke{ display:inline-block; width:8mm; border-bottom:2px solid #333; height:1.1em; vertical-align:-.15em; }
@@ -209,7 +221,7 @@ let wahl = Object.assign({ klasse: "1", zeit: 40, themen: {} }, lade("lt-la-wahl
 let S = null;   // laufende Stunde
 
 function kopf(unter){
-    return `<div class="kopf"><h1>Übungsstunde Deutsch<small>${esc(unter)}</small></h1>
+    return `<div class="kopf"><h1>${S && S.fertig ? esc((S.std.fach || "Deutsch") + " · Lernangebot") : "Übungsstunde Deutsch"}<small>${esc(unter)}</small></h1>
         ${S ? `<button class="mini${S.auto ? " an" : ""}" id="auto" title="Aufgaben automatisch vorlesen – an/aus"><i class="fa-solid ${S.auto ? "fa-volume-high" : "fa-volume-xmark"}"></i><span>${S.auto ? "vorlesen an" : "vorlesen aus"}</span></button>` : ""}
         <button class="mini" id="vollbild" title="Vollbild"><i class="fa-solid fa-expand"></i><span>Vollbild</span></button>
         ${S ? `<button class="mini" id="ende" title="Stunde beenden"><i class="fa-solid fa-xmark"></i><span>Beenden</span></button>`
@@ -414,16 +426,16 @@ function fZeige(){
     if (f.art === "einstieg") {
         const e = std.einstieg;
         app.innerHTML = fRahmen(`<div class="tafelaufgabe"><div class="auftrag">${esc(e.frage)}</div>
-            <div class="wortbild"><div class="bild">${e.bild}</div>${wortHtml(e.wort, { boegen: z.boegen, koenige: z.koenige })}</div>
-            <div class="tools"><button id="sp"><i class="fa-solid fa-volume-high"></i> vorlesen</button><button id="b1">${z.boegen ? "✔ " : ""}Silbenbögen zeigen</button><button id="b2">${z.koenige ? "✔ " : ""}Silbenkönige zeigen</button></div></div>` + navi());
-        fAktiv(); on("sp", () => sprich(silbenVon(e.wort).join(""))); on("b1", () => { z.boegen = !z.boegen; fZeige(); }); on("b2", () => { z.koenige = !z.koenige; fZeige(); });
+            ${e.wort ? `<div class="wortbild"><div class="bild">${e.bild}</div>${wortHtml(e.wort, { boegen: z.boegen, koenige: z.koenige })}</div>` : `<div class="wortbild">${e.bild ? `<div class="bild">${e.bild}</div>` : ""}<div class="bildtext">${md(e.text || "")}</div>${z.auf && e.loesung ? `<div class="loesung">${md(e.loesung)}</div>` : ""}</div>`}
+            <div class="tools">${e.wort ? `<button id="sp"><i class="fa-solid fa-volume-high"></i> vorlesen</button><button id="b1">${z.boegen ? "✔ " : ""}Silbenbögen zeigen</button>${e.ohneKoenig ? "" : `<button id="b2">${z.koenige ? "✔ " : ""}Silbenkönige zeigen</button>`}` : `<button id="sp"><i class="fa-solid fa-volume-high"></i> vorlesen</button>${e.loesung ? `<button id="auf">${z.auf ? "✔ " : ""}Lösung zeigen</button>` : ""}`}</div></div>` + navi());
+        fAktiv(); on("sp", () => sprich(e.wort ? silbenVon(e.wort).join("") : String(e.frage))); on("b1", () => { z.boegen = !z.boegen; fZeige(); }); on("b2", () => { z.koenige = !z.koenige; fZeige(); }); on("auf", () => { z.auf = !z.auf; fZeige(); });
         return;
     }
     if (f.art === "erklaer") {
         z.n = z.n || 0;
         const bsp = std.einstieg.wort;
         app.innerHTML = fRahmen(`<div class="erkl">${ELLA}<div class="schritte">${std.erklaer.slice(0, z.n + 1).map((t, k) => `<div class="schritt${k === z.n ? " neu" : ""}">${md(t)}</div>`).join("")}
-            ${z.n >= 1 ? `<div style="margin-top:6px">${wortHtml(bsp, { boegen: true, koenige: z.n >= 2 })}</div>` : ""}</div></div>
+            ${z.n >= 1 && bsp ? `<div style="margin-top:6px">${wortHtml(bsp, { boegen: true, koenige: z.n >= 2 && !std.einstieg.ohneKoenig })}</div>` : ""}</div></div>
             ${z.n >= std.erklaer.length - 1 ? `<div class="merke" style="margin-top:14px">💡 ${md(std.merke)}</div>` : ""}
             <div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button><button class="knopf hell" id="sp"><i class="fa-solid fa-volume-high"></i></button>
             ${z.n < std.erklaer.length - 1 ? `<button class="knopf" id="mehr">Weiter erklären <i class="fa-solid fa-arrow-down"></i></button>` : `<button class="knopf honig" id="weiter">Jetzt gemeinsam üben <i class="fa-solid fa-arrow-right"></i></button>`}</div>`);
@@ -431,11 +443,12 @@ function fZeige(){
         return;
     }
     if (f.art === "tafelintro") {
-        const sym = { silben: "👏", koenig: "👑", luecke: "🔤" }[f.t.format];
+        const sym = f.t.sym || { silben: "👏", koenig: "👑", luecke: "🔤", wahl: "👆", rechnen: "🧮" }[f.t.format];
         app.innerHTML = fRahmen(`<div class="intro"><div class="gross">${sym} ${esc(f.t.titel)}</div><p>${esc(f.t.auftrag)}</p><p class="hinweis">Genau so steht es gleich auch auf eurem Arbeitsblatt.</p></div>` + navi("Los geht's"));
         fAktiv(); return;
     }
     if (f.art === "tafel") {
+        if (f.t.format === "wahl" || f.t.format === "rechnen") return fGenerisch(f, z, on);
         const [w, bild, lueckeDef] = f.w, oben = `<span>🤝 ${esc(f.t.titel)} · ${f.nr} von ${f.von}</span><span class="punkte">${Array.from({ length: f.von }, (_, k) => `<i class="${k < f.nr - 1 ? "an" : k === f.nr - 1 ? "jetzt" : ""}"></i>`).join("")}</span>`;
         const silben = silbenVon(w), n = silben.length, roh = silben.join("");
         let body = "", fertig = false;
@@ -476,7 +489,8 @@ function fZeige(){
     }
     if (f.art === "kontrolle") {
         z.offen = z.offen || {};
-        const loes = (a, w) => { const [wort, , l] = w, sil = silbenVon(wort);
+        const loes = (a, w) => { if (a.format === "wahl") return md(String(w[0]).replace(/\n/g, " ")) + " → <b>" + esc(ohneSt(w[1].find(istSt))) + "</b>"; if (a.format === "rechnen") return esc(String(w[0]).replace("?", "▢")) + " → <b>" + esc(w[1]) + "</b>";
+            const [wort, , l] = w, sil = silbenVon(wort);
             if (a.format === "silben") return esc(sil.join(" – ")) + ` <b>${sil.length}</b>`;
             const markiert = (nur) => sil.map((x, si) => { const [p, q] = koenigPos(x); return (nur && !nur.includes(si + 1)) ? esc(x) : esc(x.slice(0, p)) + "<b style='color:#c0392b'>" + esc(x.slice(p, q)) + "</b>" + esc(x.slice(q)); }).join(a.format === "luecke" ? "" : " – ");
             return a.format === "luecke" ? markiert([].concat(l || 1)) : markiert(); };
@@ -496,8 +510,30 @@ function fZeige(){
         <div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button><button class="knopf" id="neu"><i class="fa-solid fa-house"></i> Zur Auswahl</button></div>`);
     fAktiv();
     app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { S.daumen[b.dataset.d] = (S.daumen[b.dataset.d] || 0) + 1; b.querySelector("b").textContent = S.daumen[b.dataset.d]; ton(true); });
-    on("neu", () => { S = null; zeigeStart(); });
+    on("neu", () => { if (DIREKT && history.length > 1) history.back(); else { S = null; zeigeStart(); } });
 }
+/* ---------- allgemeine Formate: wahl (Frage + Antworten, * = richtig) · rechnen (Aufgabe + Ergebnis) ---------- */
+const istSt = o => /^\*/.test(String(o)), ohneSt = o => String(o).replace(/^\*/, "");
+const nurEmoji = t => /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(String(t));
+function fGenerisch(f, z, on){
+    const oben = `<span>🤝 ${esc(f.t.titel)} · ${f.nr} von ${f.von}</span><span class="punkte">${Array.from({ length: f.von }, (_, k) => `<i class="${k < f.nr - 1 ? "an" : k === f.nr - 1 ? "jetzt" : ""}"></i>`).join("")}</span>`;
+    let frage, opts, richtig, bild;
+    if (f.t.format === "wahl") { [frage, opts, bild] = f.w; richtig = ohneSt(opts.find(istSt)); z.opts = z.opts || mischen(opts.map(ohneSt)); }
+    else { [frage, richtig, bild] = f.w; richtig = String(richtig); const n = +richtig; z.opts = z.opts || (isNaN(n) ? [richtig] : mischen([n, n + 1, Math.max(0, n - 1) === n ? n + 2 : n - 1].map(String))); }
+    const fertig = !!z.ok;
+    const frageHtml = String(frage).split("\n").map(t => `<div class="${nurEmoji(t) ? "bildzeile" : "bildtext"}">${md(fertig && f.t.format === "rechnen" ? t.replace("?", "**" + richtig + "**") : t)}</div>`).join("");
+    app.innerHTML = fRahmen(`<div class="tafelaufgabe"><div class="auftrag">${esc(f.t.auftrag)}</div>
+        <div class="wortbild">${bild ? `<div class="bild">${bild}</div>` : ""}${frageHtml}</div>
+        <div class="optionen">${z.opts.map(o => `<button class="opt${nurEmoji(o) ? " emoji" : ""}${fertig && o === richtig ? " richtig" : ""}${(z.falsch || []).includes(o) ? " falsch" : ""}" data-o="${esc(o)}"${fertig || (z.falsch || []).includes(o) ? " disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+        ${fertig ? `<div class="loesung">🎉 Richtig!</div>` : (z.falsch || []).length ? `<div class="nochmal">Schaut noch einmal genau hin!</div>` : ""}
+        <div class="tools"><button id="sp"><i class="fa-solid fa-volume-high"></i> vorlesen</button>${fertig ? "" : `<button id="zeig">Lösung zeigen</button>`}</div></div>` + navi(fertig ? "Weiter" : "Überspringen"), oben);
+    fAktiv();
+    const vorlesen = () => sprich(String(frage).replace(/\*\*/g, "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace("?", "wie viel").replace(/−/g, " minus ").replace(/\+/g, " plus ") + (z.opts.every(o => !nurEmoji(o)) && f.t.format === "wahl" ? ". " + z.opts.join(", ") : ""));
+    on("sp", vorlesen); on("zeig", () => { z.ok = true; fZeige(); });
+    if (S.auto && !z.gesprochen) { z.gesprochen = true; setTimeout(vorlesen, 200); }
+    app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const o = b.dataset.o; if (o === richtig) { z.ok = true; ton(true); } else { (z.falsch = z.falsch || []).push(o); ton(false); } fZeige(); });
+}
+function mischen(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* ---------- Arbeitsblatt (A4, Grundschrift) ---------- */
 function blattHtml(stufe){
     const std = S.std, B = std.blatt, aufg = B.stufen[stufe];
@@ -505,10 +541,12 @@ function blattHtml(stufe){
         let raster;
         if (a.format === "silben") raster = a.woerter.map(([w, b]) => `<div class="ab-wort"><span class="em">${b}</span><span class="bogenplatz">${esc(silbenVon(w).join(""))}</span><span class="ab-kasten"></span></div>`).join("");
         else if (a.format === "koenig") raster = a.woerter.map(([w, b]) => `<div class="ab-wort"><span class="em">${b}</span><span>${esc(silbenVon(w).join(" – "))}</span></div>`).join("");
+        else if (a.format === "wahl") raster = a.woerter.map(([fr, opts, b]) => `<div class="ab-wahl">${b ? `<span class="em">${b}</span>` : ""}<span class="ab-frage${nurEmoji(String(fr).replace(/\n/g, " ")) ? " em2" : ""}">${md(String(fr).replace(/\n/g, " "))}</span><span class="ab-opts">${opts.map(o => `<span class="${nurEmoji(ohneSt(o)) ? "em" : ""}">${esc(ohneSt(o))}</span>`).join("")}</span></div>`).join("");
+        else if (a.format === "rechnen") raster = a.woerter.map(([fr, , b]) => `<div class="ab-wort">${b ? `<span class="em">${b}</span>` : ""}<span>${esc(String(fr)).replace("?", '<span class="ab-feld"></span>')}</span>${/\?/.test(fr) ? "" : '<span class="ab-feld"></span>'}</div>`).join("");
         else raster = a.woerter.map(([w, b, l]) => { const lu = [].concat(l || 1); return `<div class="ab-wort"><span class="em">${b}</span><span>${silbenVon(w).map((sil, si) => { if (!lu.includes(si + 1)) return esc(sil); const [p, q] = koenigPos(sil); return esc(sil.slice(0, p)) + '<span class="ab-luecke"></span>' + esc(sil.slice(q)); }).join("")}</span></div>`; }).join("");
-        return `<div class="ab-aufg"><h2><b>${k + 1}</b>${esc(a.text)}</h2><div class="ab-raster">${raster}</div></div>`;
+        return `<div class="ab-aufg"><h2><b>${k + 1}</b>${esc(a.text)}</h2><div class="ab-raster${a.format === "wahl" ? " eins" : ""}">${raster}</div></div>`;
     };
-    return `<div class="a4"><div class="ab-kopf"><h1>${esc(B.titel)}</h1><div class="meta">Deutsch · Klasse ${std.klasse}<br><span class="stern" style="font-size:14pt">${stufe === "1" ? "⭐" : "⭐⭐"}</span></div></div>
+    return `<div class="a4"><div class="ab-kopf"><h1>${esc(B.titel)}</h1><div class="meta">${esc(std.fach || "Deutsch")} · Klasse ${std.klasse}<br><span class="stern" style="font-size:14pt">${stufe === "1" ? "⭐" : "⭐⭐"}</span></div></div>
         <div class="ab-name"><span>Name:</span><span style="flex:.6">Datum:</span></div>
         <div class="ab-inhalt">${aufg.map(teil).join("")}${stufe === "2" && B.extra ? `<div class="ab-extra">⭐ ${esc(B.extra)}<i></i></div>` : ""}</div></div>`;
 }
@@ -530,9 +568,11 @@ function blattZeigen(stufe){
     o.onclick = e => { if (e.target === o || e.target.closest("[data-zu]")) o.remove(); else if (e.target.closest("[data-dr]")) blattDrucken([stufe]); };
 }
 
+// Direktstart aus Lernangebot 2.0: lernangebot-stunde.php?std=<id>
+const DIREKT = new URLSearchParams(location.search).get("std");
 addEventListener("keydown", e => { if (!S || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight" || e.key === "PageDown") weiter(); if (e.key === "ArrowLeft" || e.key === "PageUp") zurueck(); });
 
-zeigeStart();
+if (DIREKT && (window.LA_STUNDEN || []).some(x => x.id === DIREKT)) { fertigStarten(DIREKT); const ph = new URLSearchParams(location.search).get("phase"); if (ph) { const k = S.folien.findIndex(x => x.art === ph); if (k >= 0) { S.i = k; fZeige(); } } } else zeigeStart();
 })();
 </script>
 </body>

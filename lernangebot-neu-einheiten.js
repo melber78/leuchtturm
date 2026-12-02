@@ -27,6 +27,35 @@ window.SOZIAL_VERLAUF_STANDARD = [
     {zeit:"37–40",phase:"Abschluss",k12:"Ergebnis zeigen",k34:"Ergebnis erklären"}
 ];
 window.SOZIAL_VORLAGEN.push(
+/* ---------- Fertige Stunden (Flex und Flora / Flex und Flo): Tafel + Arbeitsblatt in lernangebot-stunde.php ---------- */
+{ id:"l20-silben", titel:"Silben: klatschen, lesen, Silbenkönige", kategorie:"Deutsch", dauer:40, fertig:true,
+  stunden:{ "12":"k1-silben", "34":"k2-silbenkoenige" },
+  ziel12:"Wörter in Silben sprechen, Silben zählen und erste Silben lesen",
+  ziel34:"Wörter in Silben gliedern und in jeder Silbe den Silbenkönig finden",
+  material:"Nur die Tafel – Arbeitsblätter ⭐/⭐⭐ optional zum Ausdrucken",
+  verlauf:[
+    { zeit:"0–5", phase:"🔎 Einstieg", k12:"Rose: langsam sprechen und klatschen", k34:"Banane: schwingen, Bögen und Silbenkönige zeigen" },
+    { zeit:"5–10", phase:"🦉 Ella erklärt", k12:"Silben klatschen, Bögen malen, Silbe für Silbe lesen", k34:"Silbe, Silbenbogen, Silbenkönig (a e i o u, ä ö ü, au ei eu)" },
+    { zeit:"10–25", phase:"🤝 Gemeinsam üben", k12:"Silben klatschen · passendes Bild zur Silbenzahl · Silben lesen", k34:"Silben schwingen · Silbenkönige antippen · fehlenden König einsetzen" },
+    { zeit:"25–35", phase:"✏️ Arbeitsblatt", k12:"Blatt ⭐ oder ⭐⭐ (oder an der Tafel, Heft)", k34:"Blatt ⭐ oder ⭐⭐ (oder an der Tafel, Heft)" },
+    { zeit:"35–40", phase:"✅ Kontrolle · ⭐ Abschluss", k12:"Lösungen aufdecken, Merksatz", k34:"Lösungen aufdecken, Merksatz" }
+  ],
+  uebungen:[], ab12:{ titel:"", aufgaben:[] }, ab34:{ titel:"", aufgaben:[] }, lerntext12:{ titel:"", text:"" }, lerntext34:{ titel:"", text:"" } },
+{ id:"l20-zahlen", titel:"Zahlen zerlegen · Zehner und Einer", kategorie:"Mathematik", dauer:40, fertig:true,
+  stunden:{ "12":"k1-zerlegen", "34":"k2-zehner-einer" },
+  ziel12:"Zahlen bis 10 in zwei Teile zerlegen (Zahlenhaus)",
+  ziel34:"Zahlen bis 100 aus Zehnern und Einern lesen, legen und zerlegen",
+  material:"Nur die Tafel – Arbeitsblätter ⭐/⭐⭐ optional zum Ausdrucken",
+  verlauf:[
+    { zeit:"0–5", phase:"🔎 Einstieg", k12:"5 Plättchen: 3 rote, 2 blaue", k34:"3 Zehnerstangen und 4 Einer" },
+    { zeit:"5–10", phase:"🦉 Ella erklärt", k12:"Zerlegen, Zahlenhaus, viele Möglichkeiten", k34:"Zehner und Einer, 34 und 43 sind verschieden" },
+    { zeit:"10–25", phase:"🤝 Gemeinsam üben", k12:"Versteckte Plättchen · Zahlenhaus · passende Zerlegung", k34:"Zahl aus Stangen und Punkten · Zehner oder Einer? · Zehner plus Einer" },
+    { zeit:"25–35", phase:"✏️ Arbeitsblatt", k12:"Blatt ⭐ oder ⭐⭐", k34:"Blatt ⭐ oder ⭐⭐" },
+    { zeit:"35–40", phase:"✅ Kontrolle · ⭐ Abschluss", k12:"Lösungen aufdecken, Merksatz", k34:"Lösungen aufdecken, Merksatz" }
+  ],
+  uebungen:[], ab12:{ titel:"", aufgaben:[] }, ab34:{ titel:"", aufgaben:[] }, lerntext12:{ titel:"", text:"" }, lerntext34:{ titel:"", text:"" } }
+);
+window.SOZIAL_VORLAGEN.push(
 SOZIAL_EINHEIT({
  id:"l20-deu-buchstabenwerkstatt", titel:"Buchstabenwerkstatt: Formen und Spuren", kategorie:"Deutsch",
  ziel12:"Großbuchstaben wiedererkennen, nachspuren und mit passenden Lauten verbinden",

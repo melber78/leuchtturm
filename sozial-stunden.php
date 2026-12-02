@@ -1685,7 +1685,15 @@ function zeigeStunde(id){
             const link = id => `<a href="#stunde/${encodeURIComponent(id)}">„${esc(finde(id).titel)}“</a>`;
             return `<div class="aufbau-box">${vor.length ? `🔗 <b>Baut auf:</b> ${vor.map(id => `${link(id)} <small>(${status(id)})</small>`).join(", ")} – am besten vorher.` : ""}${vor.length && nach.length ? "<br>" : ""}${nach.length ? `➡️ <b>Danach passt:</b> ${nach.map(link).join(", ")}` : ""}</div>`;
         })()}
-        ${window.sozialPraesentation ? `<div class="karte" style="background:linear-gradient(135deg,#2f4a1f,#557428);color:white">
+        ${e.stunden ? (() => { const S = window.LA_STUNDEN || [], std = st => S.find(x => x.id === e.stunden[st]); const url = (st, ph) => "lernangebot-stunde.php?std=" + encodeURIComponent(e.stunden[st]) + (ph ? "&phase=" + ph : "");
+            return `<div class="karte" style="background:linear-gradient(135deg,#2f4a1f,#557428);color:white">
+            <h2 style="color:white"><i class="fa-solid fa-display"></i> Fertige Stunde an der Tafel</h2>
+            <p style="margin:0 0 12px;font-weight:700;opacity:.9">🔎 Einstieg · 🦉 Ella erklärt · 🤝 viel gemeinsam üben an der Tafel · ✏️ Arbeitsblatt ⭐/⭐⭐ · ✅ Kontrolle · ⭐ Abschluss</p>
+            ${["12", "34"].filter(st => e.stunden[st] && std(st)).map(st => `<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin:0 0 10px">
+                <b>${st === "12" ? LABEL_12 : LABEL_34}: ${esc(std(st).titel)}</b><br><small style="opacity:.85">${esc(std(st).heft)} · ${esc(std(st).ziel)}</small>
+                <div class="knopfleiste" style="margin-top:8px"><a class="btn gold" href="${url(st)}"><i class="fa-solid fa-play"></i> Stunde starten</a><a class="btn" href="${url(st, "blatt")}"><i class="fa-solid fa-file"></i> Arbeitsblätter ⭐ / ⭐⭐</a></div></div>`).join("")}
+            </div>`; })() : ""}
+        ${window.sozialPraesentation && !e.stunden ? `<div class="karte" style="background:linear-gradient(135deg,#2f4a1f,#557428);color:white">
             <h2 style="color:white"><i class="fa-solid fa-display"></i> Einstieg für die Tafel</h2>
             <p style="margin:0 0 14px;font-weight:700;opacity:.85">Interaktive Präsentation im Vollbild: Gefühls-Abstimmung, Geschichte mit Bildern und Vorlesestimme, Fragen, Daumen-Abstimmungen, Übungen mit Timer, Glücksrad „Wer ist dran?“ und Applauswelle. Steuerung mit Tippen, Pfeiltasten oder Presenter.</p>
             <div class="knopfleiste">
@@ -1698,7 +1706,7 @@ function zeigeStunde(id){
         ${(window.sozialMedien ? window.sozialMedien(e) : []).length ? `<div class="karte"><h2><i class="fa-solid fa-film"></i> Filme</h2>
             ${window.sozialMedien(e).map(m => `<div class="uebung"><div class="uebung-kopf"><strong><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titel || m.url)}</a></strong>${m.quelle ? `<span class="chip">${esc(m.quelle)}</span>` : ""}${m.dauer ? `<span class="chip">${esc(m.dauer)}</span>` : ""}${m.fuer ? `<span class="chip gold">${esc(m.fuer)}</span>` : ""}</div>${m.hinweis ? `<div class="md"><p>${esc(m.hinweis)}</p></div>` : ""}</div>`).join("")}
             <p class="ed-hilfe">Mediathek-Links können nach einiger Zeit ablaufen – bitte vor der Stunde kurz prüfen. Eigene Filme trägst du über „Bearbeiten“ bzw. „Anpassen“ ein.</p></div>` : ""}
-        <div class="karte"><h2><i class="fa-solid fa-print"></i> Drucken</h2>
+        ${e.stunden ? "" : `<div class="karte"><h2><i class="fa-solid fa-print"></i> Drucken</h2>
             <div class="knopfleiste">
                 <button class="btn blau" data-druck="lehrer12"><i class="fa-solid fa-chalkboard-user"></i> Stundenvorbereitung ${LABEL_12}</button>
                 <button class="btn blau" data-druck="lehrer34"><i class="fa-solid fa-chalkboard-user"></i> Stundenvorbereitung ${LABEL_34}</button>
@@ -1718,7 +1726,7 @@ function zeigeStunde(id){
             <p class="ed-hilfe" style="margin-top:6px"><i class="fa-solid fa-lightbulb"></i> <b>Zusammenfassung:</b> „Das habe ich heute gelernt“ – Merksatz und die wichtigsten Punkte der Stunde für die Mappe der Kinder – ein A4-Blatt pro Kind, mit Feld zum Schreiben oder Malen.</p>
             <div class="knopfleiste" style="margin-top:10px"><button class="btn gold" data-druck="alles12"><i class="fa-solid fa-layer-group"></i> Alles für ${LABEL_12}</button><button class="btn gold" data-druck="alles34"><i class="fa-solid fa-layer-group"></i> Alles für ${LABEL_34}</button><span class="ed-hilfe" style="margin:0;align-self:center">Stundenvorbereitung nur für diese Stufe + ihre Arbeitsblätter in der eingestellten Anzahl</span></div>
             <p class="ed-hilfe" style="margin-top:10px">Die Zahl vor jedem Knopf ist die Anzahl der Exemplare – sie wird gemerkt. Der Lesetext kommt ohne deine Hinweise auf eine A4-Seite – die Abschnitt-Nummern passen zu den Folien („Wer liest vor?“). Tipp: Im Druckfenster „Als PDF sichern“ wählen, um die Stunde als PDF abzulegen.</p>
-        </div>
+        </div>`}
 
         ${window.BEREICH.key === "sozial" ? `<div class="karte nf-karte"><h2><i class="fa-solid fa-life-ring"></i> Notfall-Stillarbeit (30 Minuten)</h2>
             <p class="ed-hilfe" style="margin:0 0 10px">Die Gruppe ist zu unruhig für die Arbeit an der Tafel? Dann lesen und bearbeiten die Kinder still drei Blätter zum Thema der Stunde – <b>Blatt 1</b> mit der Geschichte und Fragen dazu, <b>Blatt 2</b> zum Nachdenken und Entscheiden, <b>Blatt 3</b> zu sich selbst. Pro Kind wird ein Satz (Blatt 1–3) hintereinander gedruckt.</p>
@@ -2605,7 +2613,7 @@ route();
 </script>
 <?php $zusaetze = ["sozial-medien.js", "sozial-praesentation.js", "sozial-material.js", "sozial-regie.js"];
 if ($BEREICH === "sozial") $zusaetze[] = "sozial-konflikt.js";
-if ($BEREICH === "lernangebot-neu") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js");
+if ($BEREICH === "lernangebot-neu") array_push($zusaetze, "la-stunden.js", "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js");
 elseif ($BEREICH === "lernangebot") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
 else $zusaetze[] = "lernangebot-tafel.js";   // für Leise-Meer in der Präsentation
 foreach ($zusaetze as $zusatz): if (file_exists(__DIR__ . "/" . $zusatz)): ?>
