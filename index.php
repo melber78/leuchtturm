@@ -265,7 +265,7 @@ $BEREICHE = [
     ]],
     ["gs", "fa-people-group", "Grundschule", [
         ["Stunden", [
-            ["sozial-stunden.php?bereich=lernangebot-neu", "fa-book-open", "Lernangebot 2.0", "Neue Themenstunden: Deutsch, Mathematik &amp; Lernen lernen", true],
+            ["lernangebot2.php", "fa-book-open", "Lernangebot 2.0", "Hefte für Klasse 1 und 2: Deutsch, Mathe &amp; Lernen lernen – fertige Stunden mit Tafel und Arbeitsblatt", true],
             ["vertretung-karte.php", "fa-shuffle", "Vertretung", "Ohne Vorbereitung: Kl. 1/2 Schatzkarte, Kl. 3/4 Escape-Fall"],
         ]],
         ["Bisherige Lernangebote", [

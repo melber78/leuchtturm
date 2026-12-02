@@ -46,6 +46,26 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 
 /* Fläche */
 .flaeche{ max-width:1300px; margin:0 auto; padding:0 16px 30px; }
+/* Lernangebot 2.0: Heftseite statt Karte – eigener Look (Deutsch liniert/rot, Mathe kariert/blau) */
+body.heft{ --cover:#c8473b; --rand:#e06c5f; --heftlinie:#d3dde6; background:#e9e2d4; background-image:radial-gradient(rgba(120,100,70,.06) 1px, transparent 1px); background-size:6px 6px; }
+body.heft.mathe{ --cover:#2f6ea8; }
+body.heft .kopf{ background:var(--cover); color:#fff; border-radius:0 0 18px 18px; margin-bottom:10px; }
+body.heft .kopf h1, body.heft .kopf h1 small{ color:#fff; }
+body.heft .kopf .knopf, body.heft .kopf button{ background:rgba(255,255,255,.18); color:#fff; border-color:transparent; }
+body.heft .phasen{ gap:3px; padding-bottom:0; }
+body.heft .phase{ border-radius:12px 12px 0 0; border:0; padding:8px 14px 10px; background:#d8cfbd; color:#6f6a60; }
+body.heft .phase:nth-child(1){ --reiter:#f3c64f; } body.heft .phase:nth-child(2){ --reiter:#8fc1e8; } body.heft .phase:nth-child(3){ --reiter:#9fd18f; }
+body.heft .phase:nth-child(4){ --reiter:#f2a46b; } body.heft .phase:nth-child(5){ --reiter:#c6a6e2; } body.heft .phase:nth-child(6){ --reiter:#f19bb0; }
+body.heft .phase.war{ background:color-mix(in srgb, var(--reiter) 45%, #e9e2d4); color:#4b4636; }
+body.heft .phase.an{ background:var(--reiter); color:#2b2a33; transform:translateY(2px); }
+body.heft .flaeche{ padding-top:0; }
+body.heft .tafel{ position:relative; border-radius:4px 18px 18px 18px; background-color:#fffef8; padding-left:clamp(48px,7vw,88px);
+  box-shadow:0 2px 0 #cbbfa8, 0 16px 34px rgba(60,40,10,.16);
+  background-image:linear-gradient(90deg, transparent clamp(30px,5vw,62px), var(--rand) clamp(30px,5vw,62px), var(--rand) calc(clamp(30px,5vw,62px) + 2px), transparent calc(clamp(30px,5vw,62px) + 2px)), repeating-linear-gradient(#fffef8 0 39px, var(--heftlinie) 39px 40px); }
+body.heft.mathe .tafel{ background-image:linear-gradient(90deg, transparent clamp(30px,5vw,62px), var(--rand) clamp(30px,5vw,62px), var(--rand) calc(clamp(30px,5vw,62px) + 2px), transparent calc(clamp(30px,5vw,62px) + 2px)), linear-gradient(var(--heftlinie) 1px, transparent 1px), linear-gradient(90deg, var(--heftlinie) 1px, transparent 1px);
+  background-size:100% 100%, 20px 20px, 20px 20px; }
+body.heft .tafel::before{ content:""; position:absolute; left:clamp(6px,1.4vw,18px); top:20px; bottom:20px; width:16px; background:radial-gradient(circle, #e9e2d4 5px, #b9ab90 6px, transparent 7px) 0 0/16px 48px repeat-y; }
+body.heft .knopf:not(.hell){ background:var(--cover); }
 .tafel{ background:var(--karte); border-radius:28px; box-shadow:0 10px 40px rgba(35,49,42,.08); padding:clamp(18px,3vw,40px); min-height:calc(100vh - 150px); display:flex; flex-direction:column; }
 .oben{ display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--leise); font-weight:800; margin-bottom:12px; flex-wrap:wrap; }
 .punkte{ display:flex; gap:6px; } .punkte i{ width:12px; height:12px; border-radius:50%; background:var(--linie); display:block; } .punkte i.an{ background:var(--gruen2); } .punkte i.jetzt{ background:var(--honig); }
@@ -398,6 +418,7 @@ function wortHtml(w, opt){
 }
 function fertigStarten(id){
     const std = (window.LA_STUNDEN || []).find(x => x.id === id); if (!std) return;
+    document.body.classList.add("heft", (std.fach || "Deutsch") === "Mathe" ? "mathe" : "deutsch");
     const folien = [];
     folien.push({ ph: 0, art: "einstieg" });
     folien.push({ ph: 1, art: "erklaer" });
@@ -507,8 +528,10 @@ function fZeige(){
     app.innerHTML = fRahmen(`<div class="intro" style="gap:18px"><div class="gross" style="font-size:clamp(1.6rem,4vw,2.6rem)">Das merke ich mir</div><div class="merke">💡 ${md(std.merke)}</div>
         <div class="gross" style="font-size:clamp(1.3rem,3vw,2rem);margin-top:8px">Wie gut kannst du das jetzt?</div>
         <div class="daumen">${[["sicher", "👍", "kann ich sicher"], ["bisschen", "👉", "ein bisschen"], ["noch", "👎", "übe ich noch"]].map(([w, e, t]) => `<button data-d="${w}"><span>${e}</span>${t}<b>${S.daumen[w] || ""}</b></button>`).join("")}</div></div>
-        <div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button><button class="knopf" id="neu"><i class="fa-solid fa-house"></i> Zur Auswahl</button></div>`);
+        <div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button>${DIREKT ? `<button class="knopf" id="gehalten"><i class="fa-solid fa-check"></i> Stunde gehalten – zurück zum Heft</button>` : `<button class="knopf" id="neu"><i class="fa-solid fa-house"></i> Zur Auswahl</button>`}</div>`);
     fAktiv();
+    on("gehalten", async () => { try { await fetch("lernangebot2.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ std: std.id, gehalten: true }) }); } catch (e) {}
+        location.href = "lernangebot2.php#heft/" + std.klasse + "/" + ((std.fach || "Deutsch") === "Mathe" ? "mathe" : (std.fach === "Lernen lernen" ? "lernen" : "deutsch")); });
     app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { S.daumen[b.dataset.d] = (S.daumen[b.dataset.d] || 0) + 1; b.querySelector("b").textContent = S.daumen[b.dataset.d]; ton(true); });
     on("neu", () => { if (DIREKT && history.length > 1) history.back(); else { S = null; zeigeStart(); } });
 }
