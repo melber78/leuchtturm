@@ -2155,6 +2155,7 @@ function ws_schriftSetzen(w){
 <script src="buchstaben-wege.js"></script>
 <script src="lrs-buchstabenkurs.js"></script>
 <script src="lrs-funktion-mehr.js"></script>
+<script src="lrs-aufmerksamkeit-mehr.js"></script>
 <script>
 
 function zufallsZahl(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -8103,6 +8104,9 @@ const AU_KATALOG_5 = [
 ];
 const AU_KATALOG_56 = AU_KATALOG_5.map(b => ({ ...b, ab: 5, bis: 6 }));
 const AU_KATALOG_79 = AU_KATALOG_5.map(b => ({ ...b, ab: 7, bis: 9 }));
+// weitere Blätter (lrs-aufmerksamkeit-mehr.js): Klasse 5–6 und 7–9 bekommen auch eigene
+(function(){ const M = window.AU_MEHR || {}, dazu = (kat, liste, ab, bis) => (liste || []).forEach(([kurz, name, bau, gruppe]) => kat.push({ nr: String(kat.reduce((m, b) => Math.max(m, parseInt(b.nr, 10) || 0), 0) + 1), kurz, name, bau, gruppe, ab, bis }));
+    dazu(AU_KATALOG_56, M.beide, 5, 6); dazu(AU_KATALOG_56, M.k56, 5, 6); dazu(AU_KATALOG_79, M.beide, 7, 9); dazu(AU_KATALOG_79, M.k79, 7, 9); })();
 function au_passt(b){ const k = lt_klasse(); return (!b.ab || k >= b.ab) && (!b.bis || k <= b.bis); }
 function fs_katalog(key){ return FS_SERIEN[key].katalog || FS_SERIEN[key].blaetter; }
 function au_optionenHtml(key, katalog){
@@ -9535,17 +9539,17 @@ function rl_name(key){ const t = rl_thema(key); return t.w ? `Grundwortschatz Kl
 
 const FS_SERIEN = {
     aufmerksamkeit: { label: "Aufmerksamkeit", afs: "Aufmerksamkeit & Konzentration", select: "#aufm-typ", erstellen: "erstelleAufmerksamkeit",
-        optionText: "Grundschule (Kl. 1–4) – 27 Übungstypen, frei wählbar",
+        optionText: `Grundschule (Kl. 1–4) – ${AU_KATALOG_GS.length} Übungstypen, frei wählbar`,
         katalog: AU_KATALOG_GS, blaetter: AU_KATALOG_GS, optionenHtml: au_optionenHtml("aufmerksamkeit", AU_KATALOG_GS),
         dynamisch: au_dynamisch("aufmerksamkeit"), pruefen: au_pruefen("aufmerksamkeit") },
     aufmerksamkeit5: { tab: "aufmerksamkeit", mat: "aufmerksamkeit", wert: "serie5", reif: true,
-        optionText: "Klasse 5–6 – 20 Übungstypen, frei wählbar",
+        optionText: `Klasse 5–6 – ${AU_KATALOG_56.length} Übungstypen, frei wählbar`,
         label: "Aufmerksamkeit · Klasse 5–6", afs: "Aufmerksamkeit & Konzentration", select: "#aufm-typ", erstellen: "erstelleAufmerksamkeit",
         speicherName: () => "Aufmerksamkeit Klasse 5–6",
         katalog: AU_KATALOG_56, blaetter: AU_KATALOG_56, optionenHtml: au_optionenHtml("aufmerksamkeit5", AU_KATALOG_56),
         dynamisch: au_dynamisch("aufmerksamkeit5"), pruefen: au_pruefen("aufmerksamkeit5") },
     aufmerksamkeit7: { tab: "aufmerksamkeit", mat: "aufmerksamkeit", wert: "serie7", reif: true,
-        optionText: "Klasse 7–9 – 20 Übungstypen, frei wählbar",
+        optionText: `Klasse 7–9 – ${AU_KATALOG_79.length} Übungstypen, frei wählbar`,
         label: "Aufmerksamkeit · Klasse 7–9", afs: "Aufmerksamkeit & Konzentration", select: "#aufm-typ", erstellen: "erstelleAufmerksamkeit",
         speicherName: () => "Aufmerksamkeit Klasse 7–9",
         katalog: AU_KATALOG_79, blaetter: AU_KATALOG_79, optionenHtml: au_optionenHtml("aufmerksamkeit7", AU_KATALOG_79),
