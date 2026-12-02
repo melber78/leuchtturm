@@ -43,6 +43,7 @@ $INFO = [
     "boot" => ["tafelbilder.php#boot", "fa-sailboat", "Bootsfahrt zum Leuchtturm", "Lernspiel Mathe & Deutsch für Kl. 1–4"],
     "mathe" => ["tafelbilder.php", "fa-calculator", "Mathe-Tafeln", "Schriftlich rechnen, Stellenwerttafel, Uhr, Größen, Prozent"],
     "wortarten" => ["tafelbilder.php#wortarten", "fa-spell-check", "Wortarten & Satzglieder", "Wörter einfärben, Umstellprobe – Kl. 3–7"],
+    "gluecksrad"   => ["tafelbilder.php#gluecksrad", "fa-dharmachakra", "Glücksrad", "Wer ist dran? Plätze, Namen oder eigene Felder – alle Klassen"],
     "taschenlampe" => ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Tafel im Dunkeln: mit dem Finger leuchten und lesen – Kl. 1–4"],
     "brueche"     => ["tafelbilder.php#brueche", "fa-chart-pie", "Brüche", "Erklär-Tafel Kl. 5/6: Bild, Merksatz und Rechenweg zum Aufdecken"],
     "buchstabenkurs" => ["tafelbilder.php#buchstabenkurs", "fa-pen-fancy", "Buchstabenkurs", "Buchstaben in der Lineatur nachspuren und schreiben – an der digitalen Tafel"],

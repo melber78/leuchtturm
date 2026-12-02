@@ -6,7 +6,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 // Alle Bereiche, die einzeln für Gäste freigegeben werden können (Gruppe => [Schlüssel => Name])
 const LT_GAST_GRUPPEN = [
     "Grundschule" => ["sozial" => "Sozialtraining", "lernangebot-neu" => "Lernangebote 1/2", "lernangebot" => "Bisherige Lernangebote", "quiz" => "Ella-Quiz (Üben nach Klasse & Fach)", "vertretung" => "Vertretungsstunden"],
-    "Tafelbilder" => ["morgen" => "Guten Morgen! (Tagesstart)", "buchstabenkurs" => "Buchstabenkurs", "leise" => "Leise-Wald, Ruhige Arbeitszeit, Runterkommen & Bewegungspause", "einmaleins" => "Einmaleins: kleines & großes 1×1, Werkstatt", "brueche" => "Brüche (Kl. 5/6)", "taschenlampe" => "Taschenlampen-Lesen", "mathe" => "Mathe-Tafeln: Schriftlich, Stellenwert, Uhr, Größen, Prozent", "wortarten" => "Wortarten & Satzglieder", "boot" => "Bootsfahrt zum Leuchtturm (Lernspiel)"],
+    "Tafelbilder" => ["gluecksrad" => "Glücksrad (Wer ist dran?)", "morgen" => "Guten Morgen! (Tagesstart)", "buchstabenkurs" => "Buchstabenkurs", "leise" => "Leise-Wald, Ruhige Arbeitszeit, Runterkommen & Bewegungspause", "einmaleins" => "Einmaleins: kleines & großes 1×1, Werkstatt", "brueche" => "Brüche (Kl. 5/6)", "taschenlampe" => "Taschenlampen-Lesen", "mathe" => "Mathe-Tafeln: Schriftlich, Stellenwert, Uhr, Größen, Prozent", "wortarten" => "Wortarten & Satzglieder", "boot" => "Bootsfahrt zum Leuchtturm (Lernspiel)"],
     "LRS-Förderung" => ["lrs" => "Material-Generator", "akten" => "Kinder-Akten", "gutachten" => "Gutachten", "anamnese" => "Anamnesebogen", "materialien" => "Materialien", "timer" => "Stunden-Timer", "stundenplan" => "Stundenplan"],
     "Planung" => ["tagesplan" => "Mein Tag (eigener Stundenplan & Tagesplan)"],
 ];
@@ -94,7 +94,7 @@ function lt_tafelZugang($schluessel = null){
    nur die Tafelbilder, die Melanie für sie angekreuzt hat – mit ihren eigenen Daten. */
 // Welcher Gast-Bereich gehört zu welchem einzeln installierbaren Tafelbild?
 const LT_BAUSTEIN_BEREICH = ["morgen" => "morgen", "morgen-sek" => "morgen", "startklar" => "morgen", "pause" => "morgen", "leise" => "leise", "ruhig" => "leise",
-    "buchstabenkurs" => "buchstabenkurs", "einmaleins" => "einmaleins", "brueche" => "brueche", "taschenlampe" => "taschenlampe",
+    "buchstabenkurs" => "buchstabenkurs", "einmaleins" => "einmaleins", "brueche" => "brueche", "taschenlampe" => "taschenlampe", "gluecksrad" => "gluecksrad",
     "schriftlich" => "mathe", "stellen" => "mathe", "uhr" => "mathe", "groessen" => "mathe", "prozent" => "mathe", "wortarten" => "wortarten", "boot" => "boot", "runter" => "leise", "bewegung" => "leise"];
 // Gültiger Gast zu einem Code (oder null)
 function lt_gastPerCode($code){

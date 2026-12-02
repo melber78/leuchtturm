@@ -1,4 +1,4 @@
-<?php $LT_GAST_BEREICH = ["morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot"]; require __DIR__ . "/gast-zugang.php"; ?>
+<?php $LT_GAST_BEREICH = ["gluecksrad", "morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot"]; require __DIR__ . "/gast-zugang.php"; ?>
 <?php
 if (empty($_SESSION["tafel_csrf"])) $_SESSION["tafel_csrf"] = bin2hex(random_bytes(16));
 // Gespeicherte Tafelbild-Einstellungen (Morgentafel …) – Gäste haben eigene Daten
@@ -591,6 +591,13 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
 </script>
 <?php endif; ?>
     <div class="kacheln">
+<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "gluecksrad"))): ?>
+        <div class="tb-gruppe">Für alle Klassen</div>
+        <button class="kachel" type="button" onclick="tafelGluecksrad.oeffnen()">
+            <div class="k-buehne" style="background:radial-gradient(circle at 50% 45%,#2c4a6b,#14233a);display:flex;align-items:center;justify-content:center;"><div style="width:104px;height:104px;border-radius:50%;border:5px solid #fff;background:conic-gradient(#e0a23a 0 45deg,#3d7ea6 0 90deg,#c8553d 0 135deg,#2e8b57 0 180deg,#8e5aa8 0 225deg,#d9822b 0 270deg,#1f8a9e 0 315deg,#b5487a 0);box-shadow:0 8px 22px rgba(0,0,0,.4);position:relative"><span style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff"></span><span style="position:absolute;inset:36px;border-radius:50%;background:#fff"></span></div></div>
+            <div class="k-text"><h2>Glücksrad</h2><p>Wer ist dran? Großes Rad mit Platznummern, Namen (werden nicht gespeichert) oder eigenen Feldern wie Gruppen und Themen – auf Wunsch kommt jeder nur einmal dran.</p><div class="k-tags"><span>Drankommen</span><span>alle Klassen</span></div></div>
+        </button>
+<?php endif; ?>
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "brueche")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")) || (!$LT_GAST)): ?>
         <div class="tb-gruppe">Höhere Klassen</div>
 <?php endif; ?>
@@ -919,6 +926,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-pausen.js?v=<?= @filemtime(__DIR__ . "/tafel-pausen.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-ruhig.js?v=<?= @filemtime(__DIR__ . "/tafel-ruhig.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-leise-welten.js?v=<?= @filemtime(__DIR__ . "/tafel-leise-welten.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "gluecksrad"))): ?><script src="tafel-gluecksrad.js?v=<?= @filemtime(__DIR__ . "/tafel-gluecksrad.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")): ?><script src="tafel-taschenlampe.js?v=<?= @filemtime(__DIR__ . "/tafel-taschenlampe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "brueche")): ?><script src="tafel-brueche.js?v=<?= @filemtime(__DIR__ . "/tafel-brueche.js") ?: 1 ?>"></script><?php endif; ?>
 <script>

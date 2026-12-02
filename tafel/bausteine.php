@@ -2,6 +2,7 @@
 // Tafelbilder, die einzeln als App auf einer digitalen Tafel installiert werden können
 // Schlüssel => [Name, kurze Beschreibung, Start-Hash, Erkennung der Kachel (onclick), Farbe]
 const LT_BAUSTEINE = [
+    "gluecksrad"     => ["Glücksrad", "Wer ist dran? Plätze, Namen oder eigene Felder", "#gluecksrad", "tafelGluecksrad.oeffnen(", "#e0a23a"],
     "morgen"         => ["Guten Morgen! (Kl. 1–4)", "Tagesstart: Datum, Wetter, Stundenplan, Auspacken", "#morgen", "tafelMorgen.oeffnen('gs')", "#e2a72e"],
     "morgen-sek"     => ["Guten Morgen! (Kl. 5–9)", "Stundenplan, A-/B-Woche, Tests & Termine, Impuls", "#morgen-sek", "tafelMorgen.oeffnen('sek')", "#3d6e9e"],
     "startklar"      => ["Startklar!", "Checkliste vor dem Tag und vor jeder Stunde", "#startklar", "tafelMorgen.startklar()", "#2e9e5b"],
