@@ -20,6 +20,7 @@
 <script src="marke/stimme.js"></script>
 <script src="la-deutsch.js?v=<?= @filemtime(__DIR__ . "/la-deutsch.js") ?>"></script>
 <script src="la-stunden.js?v=<?= @filemtime(__DIR__ . "/la-stunden.js") ?>"></script>
+<script src="la-stunden-2.js?v=<?= @filemtime(__DIR__ . "/la-stunden-2.js") ?: 1 ?>"></script>
 <style>
 @font-face{ font-family:"Playwrite DE Grund"; font-style:normal; font-weight:400; font-display:block; src:url("schriften/playwrite-de-grund-400.woff2") format("woff2"); }
 :root{ --grund:#eef2e8; --karte:#ffffff; --tinte:#23312a; --leise:#6c7a70; --gruen:#2f6a3b; --gruen2:#4f8f4c; --honig:#e2a93b; --rot:#c65a4a; --linie:#d5dfcc; --schrift:"Playwrite DE Grund","Andika",sans-serif; }
@@ -78,24 +79,22 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 .uhr{ font:900 clamp(2rem,6vw,4rem) "Nunito",sans-serif; color:var(--gruen); min-height:1em; }
 @media (max-width:700px){ .blatt-ausschnitte{ grid-template-columns:1fr; } }
 /* Lernangebot 2.0: Heftseite statt Karte – eigener Look (Deutsch liniert/rot, Mathe kariert/blau) */
-body.heft{ --cover:#c8473b; --rand:#e06c5f; --heftlinie:#d3dde6; background:#e9e2d4; background-image:radial-gradient(rgba(120,100,70,.06) 1px, transparent 1px); background-size:6px 6px; }
-body.heft.mathe{ --cover:#2f6ea8; }
-body.heft .kopf{ background:var(--cover); color:#fff; border-radius:0 0 18px 18px; margin-bottom:10px; }
-body.heft .kopf h1, body.heft .kopf h1 small{ color:#fff; }
-body.heft .kopf .knopf, body.heft .kopf button{ background:rgba(255,255,255,.18); color:#fff; border-color:transparent; }
-body.heft .phasen{ gap:3px; padding-bottom:0; }
-body.heft .phase{ border-radius:12px 12px 0 0; border:0; padding:8px 14px 10px; background:#d8cfbd; color:#6f6a60; }
-body.heft .phase:nth-child(1){ --reiter:#f3c64f; } body.heft .phase:nth-child(2){ --reiter:#8fc1e8; } body.heft .phase:nth-child(3){ --reiter:#9fd18f; }
-body.heft .phase:nth-child(4){ --reiter:#f2a46b; } body.heft .phase:nth-child(5){ --reiter:#c6a6e2; } body.heft .phase:nth-child(6){ --reiter:#f19bb0; }
-body.heft .phase.war{ background:color-mix(in srgb, var(--reiter) 45%, #e9e2d4); color:#4b4636; }
-body.heft .phase.an{ background:var(--reiter); color:#2b2a33; transform:translateY(2px); }
-body.heft .flaeche{ padding-top:0; }
-body.heft .tafel{ position:relative; border-radius:4px 18px 18px 18px; background-color:#fffef8; padding-left:clamp(48px,7vw,88px);
-  box-shadow:0 2px 0 #cbbfa8, 0 16px 34px rgba(60,40,10,.16);
-  background-image:linear-gradient(90deg, transparent clamp(30px,5vw,62px), var(--rand) clamp(30px,5vw,62px), var(--rand) calc(clamp(30px,5vw,62px) + 2px), transparent calc(clamp(30px,5vw,62px) + 2px)), repeating-linear-gradient(#fffef8 0 39px, var(--heftlinie) 39px 40px); }
-body.heft.mathe .tafel{ background-image:linear-gradient(90deg, transparent clamp(30px,5vw,62px), var(--rand) clamp(30px,5vw,62px), var(--rand) calc(clamp(30px,5vw,62px) + 2px), transparent calc(clamp(30px,5vw,62px) + 2px)), linear-gradient(var(--heftlinie) 1px, transparent 1px), linear-gradient(90deg, var(--heftlinie) 1px, transparent 1px);
-  background-size:100% 100%, 20px 20px, 20px 20px; }
-body.heft .tafel::before{ content:""; position:absolute; left:clamp(6px,1.4vw,18px); top:20px; bottom:20px; width:16px; background:radial-gradient(circle, #e9e2d4 5px, #b9ab90 6px, transparent 7px) 0 0/16px 48px repeat-y; }
+/* Lernangebot 2.0: ruhig und klar – helle Fläche, eine Fachfarbe (Deutsch rot, Mathe blau, Lernen lernen gelb) */
+body.heft{ --cover:#c8473b; --hell:#fbeceb; background:#f5f3ef; }
+body.heft.mathe{ --cover:#2f6ea8; --hell:#e8f0f9; }
+body.heft.lernen{ --cover:#b07c10; --hell:#fbf3df; }
+body.heft .kopf{ background:#fff; border-bottom:4px solid var(--cover); margin-bottom:12px; }
+body.heft .kopf h1{ color:var(--cover); }
+body.heft .phasen{ gap:6px; }
+body.heft .phase{ border:0; background:transparent; color:#9a958c; padding:6px 10px; border-radius:99px; }
+body.heft .phase.war{ color:#5f5a52; }
+body.heft .phase.an{ background:var(--cover); color:#fff; }
+body.heft .tafel{ border-radius:22px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.05); }
+body.heft{ --gruen:var(--cover); }
+body.heft .knopf{ box-shadow:0 6px 0 color-mix(in srgb, var(--cover) 65%, #000); }
+body.heft .schritt{ background:var(--hell); border-left-color:var(--cover); }
+body.heft .merke{ background:var(--hell); border-color:transparent; }
+body.heft .runde-marke{ background:var(--hell); color:var(--cover); }
 body.heft .knopf:not(.hell){ background:var(--cover); }
 .tafel{ background:var(--karte); border-radius:28px; box-shadow:0 10px 40px rgba(35,49,42,.08); padding:clamp(18px,3vw,40px); min-height:calc(100vh - 150px); display:flex; flex-direction:column; }
 .oben{ display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--leise); font-weight:800; margin-bottom:12px; flex-wrap:wrap; }
@@ -453,7 +452,7 @@ function fertigStarten(ids){
     const teile = String(ids).split(",").map(id => (window.LA_STUNDEN || []).find(x => x.id === id.trim())).filter(Boolean);
     if (!teile.length) return;
     const misch = teile.length > 1, std = teile[0];
-    document.body.classList.add("heft", (std.fach || "Deutsch") === "Mathe" ? "mathe" : "deutsch");
+    document.body.classList.add("heft", { Mathe: "mathe", "Lernen lernen": "lernen" }[std.fach] || "deutsch");
     const runden = Math.min(...teile.map(t => Math.min(t.tafel.length, t.blatt.stufen["1"].length)));
     const phasen = [["🔎", "Einstieg"], ["🦉", "Verstehen"]];
     for (let k = 0; k < runden; k++) phasen.push([["1️⃣", "2️⃣", "3️⃣", "4️⃣"][k] || "▶", "Runde " + (k + 1)]);
@@ -672,15 +671,16 @@ function passen(wurzel){ wurzel.querySelectorAll(".a4").forEach(a => { let f = 1
 function blattDrucken(stufen){
     let d = document.getElementById("druck"); if (!d) { d = document.createElement("div"); d.id = "druck"; document.body.appendChild(d); }
     d.innerHTML = stufen.map(x => { const [ti, st] = String(x).includes(":") ? String(x).split(":") : [S.teile ? S.teile.indexOf(S.std) : 0, x]; return S.teile ? mitTeil(+ti, () => blattHtml(st)) : blattHtml(st); }).join("");
-    d.style.cssText = "display:block;position:absolute;left:-9999px;top:0"; passen(d); d.style.cssText = "";
-    window.print();
+    d.style.cssText = "display:block;position:absolute;left:-9999px;top:0"; d.offsetHeight;
+    const los = () => { passen(d); d.style.cssText = ""; window.print(); };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(los, 60));
 }
 function blattZeigen(stufe, ti){
     if (ti == null) ti = S.teile ? S.teile.indexOf(S.std) : 0;
     const o = document.createElement("div"); o.className = "ueber";
     o.innerHTML = `<div class="leiste"><button class="knopf hell" data-zu="1">Schließen</button><button class="knopf honig" data-dr="1"><i class="fa-solid fa-print"></i> Drucken</button></div>${S.teile ? mitTeil(ti, () => blattHtml(stufe)) : blattHtml(stufe)}`;
     document.body.appendChild(o);
-    passen(o);
+    passen(o); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => passen(o));
     const zf = Math.min(1.6, (innerWidth - 20) / 794); o.querySelectorAll(".a4").forEach(a => a.style.zoom = zf.toFixed(3));
     o.onclick = e => { if (e.target === o || e.target.closest("[data-zu]")) o.remove(); else if (e.target.closest("[data-dr]")) blattDrucken([ti + ":" + stufe]); };
 }

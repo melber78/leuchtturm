@@ -29,77 +29,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
 @font-face{ font-family:"Playwrite DE Grund"; font-weight:400; font-display:swap; src:url("schriften/playwrite-de-grund-400.woff2") format("woff2"); }
-:root{ --tisch:#e9e2d4; --papier:#fffef8; --tinte:#2b2a33; --leise:#6f6a60; --rand:#e06c5f; --linie:#d3dde6;
-  --deutsch:#c8473b; --mathe:#2f6ea8; --lernen:#e0a72a; --schrift:"Playwrite DE Grund","Andika",cursive; }
+:root{ --grund:#f5f3ef; --karte:#fff; --tinte:#26252b; --leise:#8a857c; --linie:#ebe7df;
+  --deutsch:#c8473b; --mathe:#2f6ea8; --lernen:#b07c10; --schrift:"Playwrite DE Grund","Andika",cursive; }
 *{ box-sizing:border-box; }
-body{ margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--tinte); background:var(--tisch);
-  background-image:radial-gradient(rgba(120,100,70,.06) 1px, transparent 1px); background-size:6px 6px; min-height:100vh; }
+body{ margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--tinte); background:var(--grund); min-height:100vh; }
 a{ color:inherit; }
-.leiste{ display:flex; align-items:center; gap:12px; padding:14px 18px; padding-top:max(14px, env(safe-area-inset-top)); }
+.leiste{ display:flex; align-items:center; gap:14px; padding:14px 20px; padding-top:max(14px, env(safe-area-inset-top)); background:#fff; border-bottom:1px solid var(--linie); }
 .leiste .zurueck{ text-decoration:none; font-weight:800; color:var(--leise); white-space:nowrap; }
-.leiste h1{ margin:0; font-family:var(--schrift); font-weight:400; font-size:clamp(1.5rem,4vw,2.3rem); flex:1; }
-.leiste .verw{ font-size:.85rem; font-weight:800; color:var(--leise); text-decoration:none; border:2px dashed #c9bfae; border-radius:10px; padding:6px 10px; white-space:nowrap; }
-main{ max-width:1100px; margin:0 auto; padding:0 16px 60px; }
-
-/* Klassen-Wahl als Register am Ordner */
-.klassen{ display:flex; gap:6px; padding-left:8px; }
-.klassen{ overflow-x:auto; scrollbar-width:none; }
-.klassen button{ flex:none; font:900 1.05rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; border:0; cursor:pointer; padding:10px 22px 12px; border-radius:14px 14px 0 0; background:#d8cfbd; color:#6f6a60; }
-.klassen button.an{ background:#f7f1e3; color:var(--tinte); box-shadow:0 -3px 0 #b9ab90 inset; }
-.regal{ background:#f7f1e3; border-radius:0 18px 18px 18px; padding:clamp(16px,3vw,28px); box-shadow:0 10px 30px rgba(80,60,20,.12); }
-
-/* Als Nächstes */
-.naechstes{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:var(--papier); border-radius:14px; padding:14px 16px; margin-bottom:20px;
-  background-image:repeating-linear-gradient(var(--papier) 0 31px, var(--linie) 31px 32px); border-left:6px solid var(--rand); }
-.naechstes .lbl{ font:900 .8rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; letter-spacing:.08em; color:var(--rand); text-transform:uppercase; }
-.naechstes .t{ font-family:var(--schrift); font-size:1.35rem; flex:1 1 240px; line-height:1.5; }
-
-/* Hefte */
-.hefte{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:clamp(14px,2.5vw,26px); }
-.heft{ position:relative; border:0; text-align:left; cursor:pointer; border-radius:6px 16px 16px 6px; min-height:250px; padding:22px 20px 18px 34px; color:#fff;
-  background:var(--farbe); box-shadow:inset 12px 0 0 rgba(0,0,0,.16), 0 3px 0 rgba(0,0,0,.18), 0 16px 28px rgba(60,40,10,.18); display:flex; flex-direction:column; gap:10px; font:inherit; transition:transform .15s; }
-.heft:hover{ transform:translateY(-4px) rotate(-.6deg); }
-.heft.deutsch{ --farbe:var(--deutsch); } .heft.mathe{ --farbe:var(--mathe); } .heft.lernen{ --farbe:var(--lernen); color:#3b2c05; }
-.heft .etikett{ background:var(--papier); color:var(--tinte); border-radius:8px; padding:12px 14px; box-shadow:0 2px 0 rgba(0,0,0,.12); }
-.heft .etikett b{ display:block; font-family:var(--schrift); font-weight:400; font-size:1.7rem; line-height:1.3; }
-.heft .etikett small{ color:var(--leise); font-weight:800; }
-.heft .stand{ margin-top:auto; font-weight:800; font-size:.95rem; }
-.balken{ height:10px; background:rgba(255,255,255,.35); border-radius:99px; overflow:hidden; margin-top:6px; }
-.balken i{ display:block; height:100%; background:#fff; border-radius:99px; }
-.heft.lernen .balken{ background:rgba(0,0,0,.15); } .heft.lernen .balken i{ background:#3b2c05; }
-.heft .emoji{ position:absolute; right:16px; bottom:14px; font-size:2.4rem; opacity:.9; }
-
-/* Aufgeschlagenes Heft */
-.offen{ display:grid; grid-template-columns:minmax(0,1fr); }
-.blatt{ position:relative; background-color:var(--papier); border-radius:6px 18px 18px 6px; padding:22px 22px 26px 78px; min-height:60vh;
-  box-shadow:0 2px 0 #cbbfa8, 0 16px 34px rgba(60,40,10,.16);
-  background-image:linear-gradient(90deg, transparent 58px, var(--rand) 58px, var(--rand) 60px, transparent 60px), repeating-linear-gradient(var(--papier) 0 37px, var(--linie) 37px 38px); }
-.blatt.mathe{ background-image:linear-gradient(90deg, transparent 58px, var(--rand) 58px, var(--rand) 60px, transparent 60px), linear-gradient(var(--linie) 1px, transparent 1px), linear-gradient(90deg, var(--linie) 1px, transparent 1px);
-  background-size:100% 100%, 19px 19px, 19px 19px; }
-.blatt::before{ content:""; position:absolute; left:16px; top:18px; bottom:18px; width:16px; background:radial-gradient(circle, #e9e2d4 5px, #b9ab90 6px, transparent 7px) 0 0/16px 46px repeat-y; }
-.blatt .kopfzeile{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
-.blatt .kopfzeile h2{ margin:0; font-family:var(--schrift); font-weight:400; font-size:clamp(1.6rem,4vw,2.4rem); color:var(--farbe); flex:1; }
-.blatt.deutsch{ --farbe:var(--deutsch); } .blatt.mathe{ --farbe:var(--mathe); } .blatt.lernen{ --farbe:#a87507; }
-.knopf{ font:800 .95rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; border:0; border-radius:12px; padding:10px 14px; cursor:pointer; background:#efe8d8; color:var(--tinte); text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
-.knopf.voll{ background:var(--farbe, var(--deutsch)); color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.2); }
-.knopf.ok{ background:#e3f1df; color:#2d6a33; }
-.kapitel{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; padding:14px 0 16px; border-bottom:2px dashed #e3dccb; }
-.kapitel:last-child{ border-bottom:0; }
-.kapitel .nr{ grid-row:span 3; width:46px; height:46px; border-radius:50%; border:3px solid var(--farbe); color:var(--farbe); font:900 1.25rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; display:flex; align-items:center; justify-content:center; background:var(--papier); }
+.leiste h1{ margin:0; font-weight:900; font-size:clamp(1.3rem,3.4vw,1.8rem); flex:1; letter-spacing:-.01em; }
+.leiste .verw{ font-size:.85rem; font-weight:800; color:var(--leise); text-decoration:none; border:1px solid var(--linie); border-radius:99px; padding:7px 12px; white-space:nowrap; }
+main{ max-width:1040px; margin:0 auto; padding:22px 18px 60px; }
+.klassen{ display:inline-flex; gap:4px; background:#fff; border:1px solid var(--linie); border-radius:99px; padding:4px; margin-bottom:22px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+.klassen button{ flex:none; font:800 .95rem "Nunito",system-ui,sans-serif; border:0; cursor:pointer; padding:9px 16px; border-radius:99px; background:transparent; color:var(--leise); }
+.klassen button.an{ background:var(--tinte); color:#fff; }
+.titel{ font:900 .78rem "Nunito",system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--leise); margin:0 0 10px; }
+.naechstes{ display:grid; gap:10px; margin-bottom:28px; }
+.naechstes .zeile{ display:flex; align-items:center; gap:14px; background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,.04); border-left:5px solid var(--farbe); }
+.naechstes .zeile .t{ flex:1; font-weight:800; font-size:1.05rem; } .naechstes .zeile small{ display:block; color:var(--leise); font-weight:700; }
+.hefte{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+.heft{ text-align:left; cursor:pointer; border:0; font:inherit; color:var(--tinte); background:#fff; border-radius:22px; padding:20px; display:flex; flex-direction:column; gap:14px; box-shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04); transition:transform .15s, box-shadow .15s; }
+.heft:hover{ transform:translateY(-3px); box-shadow:0 1px 2px rgba(0,0,0,.04), 0 14px 30px rgba(0,0,0,.08); }
+.heft.deutsch{ --farbe:var(--deutsch); } .heft.mathe{ --farbe:var(--mathe); } .heft.lernen{ --farbe:var(--lernen); }
+.heft .ico{ width:52px; height:52px; border-radius:16px; background:color-mix(in srgb, var(--farbe) 12%, #fff); display:flex; align-items:center; justify-content:center; font-size:1.7rem; }
+.heft b{ font-size:1.35rem; font-weight:900; } .heft small{ color:var(--leise); font-weight:700; margin-top:-10px; }
+.heft .stand{ margin-top:auto; font-weight:800; font-size:.9rem; color:var(--leise); }
+.balken{ height:8px; background:var(--linie); border-radius:99px; overflow:hidden; margin-top:6px; }
+.balken i{ display:block; height:100%; background:var(--farbe); border-radius:99px; }
+.blatt{ background:#fff; border-radius:24px; padding:clamp(18px,3vw,30px); box-shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04); }
+.blatt.deutsch{ --farbe:var(--deutsch); } .blatt.mathe{ --farbe:var(--mathe); } .blatt.lernen{ --farbe:var(--lernen); }
+.blatt .kopfzeile{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.blatt .kopfzeile h2{ margin:0; font-weight:900; font-size:clamp(1.4rem,3.4vw,1.9rem); flex:1; color:var(--farbe); }
+.knopf{ font:800 .92rem "Nunito",system-ui,sans-serif; border:0; border-radius:12px; padding:10px 14px; cursor:pointer; background:#f1eee8; color:var(--tinte); text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
+.knopf.voll{ background:var(--farbe, var(--tinte)); color:#fff; }
+.knopf.ok{ background:#e6f3e4; color:#2d6a33; }
+.kapitel{ display:grid; grid-template-columns:auto 1fr; gap:3px 14px; padding:16px 0; border-top:1px solid var(--linie); }
+.kapitel .nr{ grid-row:span 3; width:40px; height:40px; border-radius:12px; background:color-mix(in srgb, var(--farbe) 12%, #fff); color:var(--farbe); font:900 1.05rem "Nunito",system-ui,sans-serif; display:flex; align-items:center; justify-content:center; }
 .kapitel.erledigt .nr{ background:var(--farbe); color:#fff; }
-.kapitel .tt{ font-family:var(--schrift); font-size:clamp(1.25rem,3vw,1.7rem); line-height:1.4; }
-.kapitel .info{ color:var(--leise); font-weight:700; font-size:.95rem; }
-.kapitel .tun{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
-.marke{ display:inline-block; font:900 .75rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; letter-spacing:.04em; padding:3px 9px; border-radius:99px; margin-left:6px; vertical-align:middle; }
-.marke.next{ background:#fff0c9; color:#7a5300; } .marke.ok{ background:#e3f1df; color:#2d6a33; }
-.leer{ font-family:var(--schrift); font-size:1.4rem; color:var(--leise); padding:26px 0; line-height:1.6; }
-@media (max-width:600px){
-  .blatt{ padding-left:44px; background-image:linear-gradient(90deg, transparent 32px, var(--rand) 32px, var(--rand) 34px, transparent 34px), repeating-linear-gradient(var(--papier) 0 37px, var(--linie) 37px 38px); }
-  .blatt.mathe{ background-image:linear-gradient(90deg, transparent 32px, var(--rand) 32px, var(--rand) 34px, transparent 34px), linear-gradient(var(--linie) 1px, transparent 1px), linear-gradient(90deg, var(--linie) 1px, transparent 1px); }
-  .blatt::before{ left:6px; width:14px; }
-  .kapitel .nr{ width:38px; height:38px; font-size:1.05rem; }
-  .leiste .verw span{ display:none; }
-}
+.kapitel .tt{ font-weight:900; font-size:1.12rem; }
+.kapitel .info{ color:var(--leise); font-weight:700; font-size:.9rem; line-height:1.5; }
+.kapitel .info .kl{ display:inline-block; font-size:.72rem; font-weight:900; padding:1px 7px; border-radius:99px; background:#f1eee8; color:var(--tinte); }
+.kapitel .tun{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.marke{ display:inline-block; font:900 .72rem "Nunito",system-ui,sans-serif; padding:3px 9px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+.marke.next{ background:#fff1c7; color:#7a5300; } .marke.ok{ background:#e6f3e4; color:#2d6a33; }
+.leer{ color:var(--leise); font-weight:700; padding:20px 0; }
+@media (max-width:600px){ .klassen{ display:flex; width:100%; } .klassen button{ flex:1 1 auto; padding:9px 10px; font-size:.88rem; } .leiste .verw span{ display:none; } .naechstes .zeile{ flex-wrap:wrap; } }
 </style>
 </head>
 <body>
@@ -110,6 +83,7 @@ main{ max-width:1100px; margin:0 auto; padding:0 16px 60px; }
 </div>
 <main id="app"></main>
 <script src="la-stunden.js?v=<?= @filemtime(__DIR__ . "/la-stunden.js") ?: 1 ?>"></script>
+<script src="la-stunden-2.js?v=<?= @filemtime(__DIR__ . "/la-stunden-2.js") ?: 1 ?>"></script>
 <script>
 (function(){
 const ALLE = window.LA_STUNDEN || [];
@@ -129,7 +103,7 @@ const stunden = (kl, fach) => {
   const einzeln = k => ALLE.filter(s => s.klasse === k && (s.fach || "Deutsch") === fach);
   if (kl !== "12") return einzeln(kl).map(s => Object.assign({ ids: [s.id] }, s));
   const k1 = einzeln("1"), k2 = einzeln("2"), out = [];
-  k1.forEach(a => { const b = k2.find(x => x.thema && x.thema === a.thema); if (b) out.push({ id: a.id + "," + b.id, ids: [a.id, b.id], titel: a.titel + " · " + b.titel, heft: "Kl. 1: " + a.heft + " · Kl. 2: " + b.heft, ziel: "Kl. 1: " + a.ziel + " · Kl. 2: " + b.ziel }); });
+  k1.forEach(a => { const b = k2.find(x => x.thema && x.thema === a.thema); if (b) out.push({ id: a.id + "," + b.id, ids: [a.id, b.id], titel: a.titel + " · " + b.titel, heft: a.heft, ziel: a.ziel, ziele: [a.ziel, b.ziel] }); });
   return out;
 };
 const istGehalten = s => s.ids.every(id => GEH[id]) ? (GEH[s.ids[s.ids.length - 1]]) : "";
@@ -141,13 +115,12 @@ function zeigeRegal(){
   location.hash = "";
   const next = HEFTE.map(h => ({ h, s: naechste(klasse, h.fach) })).filter(x => x.s);
   app.innerHTML = `
-    <div class="klassen">${[["12", "Klasse 1/2 gemischt"], ["1", "nur Klasse 1"], ["2", "nur Klasse 2"]].map(([k, t]) => `<button data-k="${k}" class="${k === klasse ? "an" : ""}">${t}</button>`).join("")}</div>
-    <div class="regal">
-      ${next.length ? `<div class="naechstes"><div style="flex:1 1 100%"><span class="lbl">Als Nächstes dran</span></div>${next.map(x => `<div class="t">${x.h.emoji} ${esc(x.s.titel)}</div><a class="knopf voll" style="--farbe:var(--${x.h.key})" href="${url(x.s)}"><i class="fa-solid fa-play"></i> Starten</a>`).join("")}</div>` : ""}
-      <div class="hefte">${HEFTE.map(h => { const st = stunden(klasse, h.fach), g = st.filter(s => istGehalten(s)).length;
-        return `<button class="heft ${h.key}" data-h="${h.key}"><div class="etikett"><b>${h.titel}</b><small>${klasse === "12" ? "Klasse 1/2" : "Klasse " + klasse} · ${h.buch}</small></div>
-          <div class="stand">${st.length ? `${g} von ${st.length} Stunden gehalten<div class="balken"><i style="width:${st.length ? Math.round(g / st.length * 100) : 0}%"></i></div>` : "Stunden kommen bald"}</div><span class="emoji">${h.emoji}</span></button>`; }).join("")}</div>
-    </div>`;
+    <div class="klassen">${[["12", "Kl. 1/2 gemischt"], ["1", "nur Kl. 1"], ["2", "nur Kl. 2"]].map(([k, t]) => `<button data-k="${k}" class="${k === klasse ? "an" : ""}">${t}</button>`).join("")}</div>
+    ${next.length ? `<p class="titel">Als Nächstes dran</p><div class="naechstes">${next.map(x => `<div class="zeile" style="--farbe:var(--${x.h.key})"><div class="t">${x.h.emoji} ${esc(x.s.titel)}<small>${x.h.titel}</small></div><a class="knopf voll" href="${url(x.s)}"><i class="fa-solid fa-play"></i> Starten</a></div>`).join("")}</div>` : ""}
+    <p class="titel">Fächer</p>
+    <div class="hefte">${HEFTE.map(h => { const st = stunden(klasse, h.fach), g = st.filter(s => istGehalten(s)).length;
+      return `<button class="heft ${h.key}" data-h="${h.key}"><span class="ico">${h.emoji}</span><b>${h.titel}</b><small>${klasse === "12" ? "Klasse 1/2" : "Klasse " + klasse} · ${h.buch}</small>
+        <div class="stand">${st.length ? `${g} von ${st.length} Themen gehalten<div class="balken"><i style="width:${Math.round(g / st.length * 100)}%"></i></div>` : "Themen kommen bald"}</div></button>`; }).join("")}</div>`;
   app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { klasse = b.dataset.k; merke("lt-la2-klasse", klasse); zeigeRegal(); });
   app.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { location.hash = "heft/" + klasse + "/" + b.dataset.h; });
 }
@@ -156,16 +129,16 @@ function zeigeHeft(kl, key){
   const h = HEFTE.find(x => x.key === key) || HEFTE[0];
   const st = stunden(kl, h.fach), next = naechste(kl, h.fach);
   app.innerHTML = `
-    <div class="offen"><div class="blatt ${h.key}">
-      <div class="kopfzeile"><h2>${h.emoji} ${h.titel} · ${kl === "12" ? "Klasse 1/2" : "Klasse " + kl}</h2><button class="knopf" id="zu"><i class="fa-solid fa-arrow-left"></i> Alle Hefte</button></div>
+    <div class="blatt ${h.key}">
+      <div class="kopfzeile"><h2>${h.emoji} ${h.titel} · ${kl === "12" ? "Klasse 1/2" : "Klasse " + kl}</h2><button class="knopf" id="zu"><i class="fa-solid fa-arrow-left"></i> Alle Fächer</button></div>
       ${st.length ? st.map((s, i) => { const g = istGehalten(s);
         return `<div class="kapitel${g ? " erledigt" : ""}"><div class="nr">${g ? "✓" : i + 1}</div>
           <div class="tt">${esc(s.titel)}${g ? `<span class="marke ok">gehalten ${datum(g)}</span>` : s === next ? `<span class="marke next">als Nächstes</span>` : ""}</div>
-          <div class="info">${esc(s.heft)} · ${esc(s.ziel)}</div>
+          <div class="info">${s.ziele ? s.ziele.map((z, k) => `<span class="kl">Kl. ${k + 1}</span> ${esc(z)}`).join("<br>") : esc(s.ziel)}</div>
           <div class="tun"><a class="knopf voll" href="${url(s)}"><i class="fa-solid fa-play"></i> Stunde starten</a><a class="knopf" href="${url(s, "blatt")}"><i class="fa-solid fa-file-lines"></i> Arbeitsblätter ⭐ / ⭐⭐</a>
             <button class="knopf ${g ? "ok" : ""}" data-geh="${esc(s.ids.join(","))}">${g ? "✓ gehalten" : "☐ als gehalten markieren"}</button></div></div>`; }).join("")
-      : `<div class="leer">Für dieses Heft gibt es noch keine Stunden.<br>Sie kommen als Nächstes dazu.</div>`}
-    </div></div>`;
+      : `<div class="leer">Für dieses Fach gibt es noch keine Themen.</div>`}
+    </div>`;
   document.getElementById("zu").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-geh]").forEach(b => b.onclick = async () => {
     const ids = b.dataset.geh.split(","), an = !ids.every(id => GEH[id]);

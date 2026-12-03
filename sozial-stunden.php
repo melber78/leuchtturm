@@ -2613,7 +2613,7 @@ route();
 </script>
 <?php $zusaetze = ["sozial-medien.js", "sozial-praesentation.js", "sozial-material.js", "sozial-regie.js"];
 if ($BEREICH === "sozial") $zusaetze[] = "sozial-konflikt.js";
-if ($BEREICH === "lernangebot-neu") array_push($zusaetze, "la-stunden.js", "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js");
+if ($BEREICH === "lernangebot-neu") array_push($zusaetze, "la-stunden.js", "la-stunden-2.js", "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js");
 elseif ($BEREICH === "lernangebot") array_push($zusaetze, "lernangebot-einstiege.js", "lernangebot-woerter.js", "lernangebot-material.js", "lernangebot-tafel.js", "lernangebot-duell.js", "lernangebot-methoden.js", "lernangebot-duelle.js");
 else $zusaetze[] = "lernangebot-tafel.js";   // für Leise-Meer in der Präsentation
 foreach ($zusaetze as $zusatz): if (file_exists(__DIR__ . "/" . $zusatz)): ?>
