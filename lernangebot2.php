@@ -43,7 +43,8 @@ main{ max-width:1100px; margin:0 auto; padding:0 16px 60px; }
 
 /* Klassen-Wahl als Register am Ordner */
 .klassen{ display:flex; gap:6px; padding-left:8px; }
-.klassen button{ font:900 1.05rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; border:0; cursor:pointer; padding:10px 22px 12px; border-radius:14px 14px 0 0; background:#d8cfbd; color:#6f6a60; }
+.klassen{ overflow-x:auto; scrollbar-width:none; }
+.klassen button{ flex:none; font:900 1.05rem "Nunito",system-ui,sans-serif,system-ui,sans-serif; border:0; cursor:pointer; padding:10px 22px 12px; border-radius:14px 14px 0 0; background:#d8cfbd; color:#6f6a60; }
 .klassen button.an{ background:#f7f1e3; color:var(--tinte); box-shadow:0 -3px 0 #b9ab90 inset; }
 .regal{ background:#f7f1e3; border-radius:0 18px 18px 18px; padding:clamp(16px,3vw,28px); box-shadow:0 10px 30px rgba(80,60,20,.12); }
 
@@ -121,22 +122,30 @@ const HEFTE = [
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const lade = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const merke = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let klasse = lade("lt-la2-klasse", "1");
+let klasse = lade("lt-la2-klasse", "12");
 const app = document.getElementById("app");
-const stunden = (kl, fach) => ALLE.filter(s => s.klasse === kl && (s.fach || "Deutsch") === fach);
+// Mischklasse 1/2: Stunden mit gleichem Thema laufen zusammen (ids = "k1-…,k2-…")
+const stunden = (kl, fach) => {
+  const einzeln = k => ALLE.filter(s => s.klasse === k && (s.fach || "Deutsch") === fach);
+  if (kl !== "12") return einzeln(kl).map(s => Object.assign({ ids: [s.id] }, s));
+  const k1 = einzeln("1"), k2 = einzeln("2"), out = [];
+  k1.forEach(a => { const b = k2.find(x => x.thema && x.thema === a.thema); if (b) out.push({ id: a.id + "," + b.id, ids: [a.id, b.id], titel: a.titel + " · " + b.titel, heft: "Kl. 1: " + a.heft + " · Kl. 2: " + b.heft, ziel: "Kl. 1: " + a.ziel + " · Kl. 2: " + b.ziel }); });
+  return out;
+};
+const istGehalten = s => s.ids.every(id => GEH[id]) ? (GEH[s.ids[s.ids.length - 1]]) : "";
 const datum = d => { const [y, m, t] = String(d).split("-"); return t ? `${+t}.${+m}.` : ""; };
-const naechste = (kl, fach) => stunden(kl, fach).find(s => !GEH[s.id]);
+const naechste = (kl, fach) => stunden(kl, fach).find(s => !istGehalten(s));
 const url = (s, ph) => "lernangebot-stunde.php?std=" + encodeURIComponent(s.id) + (ph ? "&phase=" + ph : "");
 
 function zeigeRegal(){
   location.hash = "";
   const next = HEFTE.map(h => ({ h, s: naechste(klasse, h.fach) })).filter(x => x.s);
   app.innerHTML = `
-    <div class="klassen">${["1", "2"].map(k => `<button data-k="${k}" class="${k === klasse ? "an" : ""}">Klasse ${k}</button>`).join("")}</div>
+    <div class="klassen">${[["12", "Klasse 1/2 gemischt"], ["1", "nur Klasse 1"], ["2", "nur Klasse 2"]].map(([k, t]) => `<button data-k="${k}" class="${k === klasse ? "an" : ""}">${t}</button>`).join("")}</div>
     <div class="regal">
       ${next.length ? `<div class="naechstes"><div style="flex:1 1 100%"><span class="lbl">Als Nächstes dran</span></div>${next.map(x => `<div class="t">${x.h.emoji} ${esc(x.s.titel)}</div><a class="knopf voll" style="--farbe:var(--${x.h.key})" href="${url(x.s)}"><i class="fa-solid fa-play"></i> Starten</a>`).join("")}</div>` : ""}
-      <div class="hefte">${HEFTE.map(h => { const st = stunden(klasse, h.fach), g = st.filter(s => GEH[s.id]).length;
-        return `<button class="heft ${h.key}" data-h="${h.key}"><div class="etikett"><b>${h.titel}</b><small>Klasse ${klasse} · ${h.buch}</small></div>
+      <div class="hefte">${HEFTE.map(h => { const st = stunden(klasse, h.fach), g = st.filter(s => istGehalten(s)).length;
+        return `<button class="heft ${h.key}" data-h="${h.key}"><div class="etikett"><b>${h.titel}</b><small>${klasse === "12" ? "Klasse 1/2" : "Klasse " + klasse} · ${h.buch}</small></div>
           <div class="stand">${st.length ? `${g} von ${st.length} Stunden gehalten<div class="balken"><i style="width:${st.length ? Math.round(g / st.length * 100) : 0}%"></i></div>` : "Stunden kommen bald"}</div><span class="emoji">${h.emoji}</span></button>`; }).join("")}</div>
     </div>`;
   app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { klasse = b.dataset.k; merke("lt-la2-klasse", klasse); zeigeRegal(); });
@@ -148,25 +157,25 @@ function zeigeHeft(kl, key){
   const st = stunden(kl, h.fach), next = naechste(kl, h.fach);
   app.innerHTML = `
     <div class="offen"><div class="blatt ${h.key}">
-      <div class="kopfzeile"><h2>${h.emoji} ${h.titel} · Klasse ${kl}</h2><button class="knopf" id="zu"><i class="fa-solid fa-arrow-left"></i> Alle Hefte</button></div>
-      ${st.length ? st.map((s, i) => { const g = GEH[s.id];
+      <div class="kopfzeile"><h2>${h.emoji} ${h.titel} · ${kl === "12" ? "Klasse 1/2" : "Klasse " + kl}</h2><button class="knopf" id="zu"><i class="fa-solid fa-arrow-left"></i> Alle Hefte</button></div>
+      ${st.length ? st.map((s, i) => { const g = istGehalten(s);
         return `<div class="kapitel${g ? " erledigt" : ""}"><div class="nr">${g ? "✓" : i + 1}</div>
           <div class="tt">${esc(s.titel)}${g ? `<span class="marke ok">gehalten ${datum(g)}</span>` : s === next ? `<span class="marke next">als Nächstes</span>` : ""}</div>
           <div class="info">${esc(s.heft)} · ${esc(s.ziel)}</div>
           <div class="tun"><a class="knopf voll" href="${url(s)}"><i class="fa-solid fa-play"></i> Stunde starten</a><a class="knopf" href="${url(s, "blatt")}"><i class="fa-solid fa-file-lines"></i> Arbeitsblätter ⭐ / ⭐⭐</a>
-            <button class="knopf ${g ? "ok" : ""}" data-geh="${esc(s.id)}">${g ? "✓ gehalten" : "☐ als gehalten markieren"}</button></div></div>`; }).join("")
+            <button class="knopf ${g ? "ok" : ""}" data-geh="${esc(s.ids.join(","))}">${g ? "✓ gehalten" : "☐ als gehalten markieren"}</button></div></div>`; }).join("")
       : `<div class="leer">Für dieses Heft gibt es noch keine Stunden.<br>Sie kommen als Nächstes dazu.</div>`}
     </div></div>`;
   document.getElementById("zu").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-geh]").forEach(b => b.onclick = async () => {
-    const id = b.dataset.geh, an = !GEH[id];
-    if (an) GEH[id] = new Date().toISOString().slice(0, 10); else delete GEH[id];
+    const ids = b.dataset.geh.split(","), an = !ids.every(id => GEH[id]);
+    ids.forEach(id => { if (an) GEH[id] = new Date().toISOString().slice(0, 10); else delete GEH[id]; });
     zeigeHeft(kl, key);
-    try { const r = await fetch("lernangebot2.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ std: id, gehalten: an }) }); const j = await r.json(); if (j && j.gehalten) { GEH = Array.isArray(j.gehalten) ? {} : j.gehalten; zeigeHeft(kl, key); } } catch (e) {}
+    try { let j; for (const id of ids) { const r = await fetch("lernangebot2.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ std: id, gehalten: an }) }); j = await r.json(); } if (j && j.gehalten) { GEH = Array.isArray(j.gehalten) ? {} : j.gehalten; zeigeHeft(kl, key); } } catch (e) {}
   });
 }
 function route(){
-  const m = location.hash.match(/^#heft\/(\d)\/(\w+)/);
+  const m = location.hash.match(/^#heft\/(\d+)\/(\w+)/);
   if (m) { klasse = m[1]; zeigeHeft(m[1], m[2]); } else zeigeRegal();
   window.scrollTo(0, 0);
 }

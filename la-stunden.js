@@ -162,3 +162,9 @@ window.LA_STUNDEN = [
     const ORDNUNG = { "k1-silben": { "1": [0, 2, 1], "2": [0, 2, 1] }, "k1-zerlegen": { "1": [0, 2, 1], "2": [2, 0, 1] }, "k2-zehner-einer": { "1": [0, 2, 1], "2": [2, 0, 1] } };
     (window.LA_STUNDEN || []).forEach(s => { const o = ORDNUNG[s.id]; if (!o) return; Object.keys(o).forEach(st => { const a = s.blatt.stufen[st]; s.blatt.stufen[st] = o[st].map(i => a[i]); }); });
 })();
+
+/* Gemeinsames Thema für Mischklassen (Klasse 1 und 2 zusammen) */
+(function(){
+    const THEMA = { "k1-silben": "silben", "k2-silbenkoenige": "silben", "k1-zerlegen": "zahlen-zerlegen", "k2-zehner-einer": "zahlen-zerlegen" };
+    (window.LA_STUNDEN || []).forEach(s => { if (!s.thema && THEMA[s.id]) s.thema = THEMA[s.id]; });
+})();
