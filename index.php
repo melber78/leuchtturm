@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-03", "Stopp-Routine: jedes Werkzeug einzeln", "Im Deutsch-Werkzeugkasten gibt es zu jedem Werkzeug der Stopp-Routine (V, A, S, G, E, M) drei Blätter zum Selbstbearbeiten: Erklären · Anwenden · Merken – mit Kontrollstreifen. Auch in der Stundenplanung wählbar.", "lrs.php"],
     ["2026-12-02", "Handy-Widget: Tag einmalig ändern", "Tippe aufs Widget → „Heute ändern“: Vertretung, Stunde fällt aus, anderer Raum, Notiz oder zusätzlicher Termin nur für diesen Tag – ohne Login, der feste Stundenplan bleibt. Dafür die Widget-App einmal neu laden und drüber installieren.", "tagesplan.php#stundenplan"],
     ["2026-12-02", "Glücksrad als eigenes Tafelbild", "Das Glücksrad gibt es jetzt auch einzeln unter Tafelbilder → Für alle Klassen: Platznummern, Namen (werden nicht gespeichert) oder eigene Felder, „Jeder nur einmal“ – auch als eigene App auf der Tafel.", "tafelbilder.php#gluecksrad"],
     ["2026-12-02", "Aufmerksamkeit Klasse 5–9: 6 neue Blätter", "Klasse 5–6 und 7–9 unterscheiden sich jetzt – alles mit Buchstaben und Wörtern: für alle ie oder ei? / Buchstabenpaare suchen, Doppelte Wörter finden und Wortbausteine suchen (ver/fer, vor/for · -ig/-lich, -heit/-keit); für Kl. 5–6 Buchstaben im Satz zählen; für Kl. 7–9 Abschrift prüfen und Wortlisten abgleichen.", "lrs.php#stunde"],

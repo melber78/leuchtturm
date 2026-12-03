@@ -798,6 +798,36 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 .rsl-zeilen > div{ display:flex; gap:10px; align-items:flex-end; font-size:15px; }
 .rsl-wl{ flex:1.1; min-width:0; } .rsl-bl{ flex:1.6; min-width:0; }
 .rsl-wz-feld{ display:inline-flex; align-items:center; gap:4px; }
+/* Stopp-Routine: Werkzeug einzeln (Erklären · Anwenden · Merken) */
+.swz-kopf{ display:flex; align-items:stretch; background:#EEF2F7; border:2.5px solid #2C4A6E; border-radius:14px; overflow:hidden; }
+.swz-kopf .rsa-key{ width:58px; font-size:34px; }
+.swz-kopf-t{ flex:1; padding:6px 12px; display:flex; flex-direction:column; gap:1px; font-size:14.5px; line-height:1.3; }
+.swz-kopf-t b{ font-size:20px; color:#2C4A6E; }
+.swz-weg{ display:flex; flex-direction:column; justify-content:center; gap:4px; padding:6px 10px; font-size:12.5px; }
+.swz-weg span{ display:flex; align-items:center; gap:5px; background:#fff; color:#6B7A88; border-radius:20px; padding:2px 10px 2px 3px; white-space:nowrap; }
+.swz-weg b{ display:inline-flex; width:18px; height:18px; border-radius:50%; background:#C9D6E3; color:#fff; align-items:center; justify-content:center; font-size:11px; }
+.swz-weg .fertig b{ background:#7FA88E; }
+.swz-weg .an{ background:#2C4A6E; color:#fff; font-weight:800; }
+.swz-weg .an b{ background:#fff; color:#2C4A6E; }
+.swz-erkl{ display:grid; grid-template-columns:1.55fr 1fr; gap:12px; }
+.swz-bsp{ display:grid; grid-template-columns:auto auto 1fr; gap:4px 12px; align-items:center; font-size:16px; }
+.swz-bsp > div{ display:contents; }
+.swz-bsp .rs-wort{ font-size:21px; min-width:150px; } .swz-bsp .rs-satz{ font-size:16px; }
+.swz-u{ text-decoration-color:#C0392B; text-decoration-thickness:3px; text-underline-offset:3px; font-weight:800; }
+.swz-pfeil{ color:#2C4A6E; font-size:20px; }
+.swz-beweis{ font-style:italic; color:#2C3E55; }
+.swz-janein{ display:grid; grid-template-columns:1fr; gap:5px; }
+.swz-janein > div{ display:flex; gap:12px; align-items:center; border:1.5px solid #D8DFE7; border-radius:10px; padding:3px 10px; min-height:42px; }
+.swz-jn{ white-space:nowrap; font-size:15px; }
+.swz-k{ width:36px !important; height:32px !important; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex:none; }
+.swz-eigene{ display:flex; flex-direction:column; gap:8px; }
+.swz-karten{ display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+.swz-karten .rsl-klapp{ min-height:70px; }
+.swz-check{ display:grid; grid-template-columns:1fr; gap:5px; }
+.swz-check > div{ display:flex; gap:10px; align-items:flex-end; }
+.swz-check .rsl-zu-wort{ flex:1.3; }
+.swz-check-satz .rsl-zu-wort{ flex:2.6; } .swz-check-satz .swz-cw{ flex:0.5; }
+.swz-cw{ flex:0.9; min-width:0; } .swz-cb{ flex:1.1; min-width:0; }
 .rsl-muster-z i{ color:#4A5866; }
 .rsl-haken{ flex:none; font-size:15px; align-self:center; }
 .rsl-uebung .fs-karte{ align-items:flex-start; }
@@ -6486,7 +6516,7 @@ function rsl_werkzeugBlatt(nr, k1, k2, weiter){
     return ctx => {
         const niv = rsa_niveau(ctx), n = 5;
         const a = rsl_ziehen(k1, n, niv), b = rsl_ziehen(k2, n, niv);
-        const kontr = (k, items) => `<b>${k}:</b> ${items.map((it, j) => `${j + 1} ${ws_esc(it.satz ? it.r : it.wort)} (${ws_esc(it.beweis)})`).join(" · ")}`;
+        const kontr = (k, items) => `<b>${k}:</b> ${items.map((it, j) => `${j + 1} ${ws_esc(it.wort)} (${ws_esc(it.beweis)})`).join(" · ")}`;
         return { titel: `Werkzeuge ${k1} und ${k2}: ${RSL_WZ[k1].name.split(" ")[0]} & ${RSL_WZ[k2].name.split(" ")[0]}`, html: `
             ${rsl_leiste(nr)}
             ${rsl_werkzeugBlock(k1, a, 1)}
@@ -6585,6 +6615,179 @@ const RSL_BLAETTER = [
 // Alle Blätter der Stopp-Routine (Training + Lernweg) – für Stundenplanung, Tauschen und Akte
 const RSA_BLAETTER = [...RSA_KERN, ...RSL_BLAETTER];
 const rsl_istLernweg = nr => /^L\d$/.test(String(nr || ""));
+/* ---------- Stopp-Routine: jedes Werkzeug einzeln – Erklären · Anwenden · Merken ----------
+   Drei Blätter je Werkzeug (V, A, S, G, E, M). Das Kind kann sie allein bearbeiten:
+   Erklären (So geht's, Beispiele, Brauche ich das Werkzeug?) → Anwenden (Lücken mit Beweis,
+   Fehlerdetektiv, eigene Sätze) → Merken (Merksatz, Klappkarten, Mini-Check).
+   Unten jeweils ein Kontrollstreifen zum Umknicken. */
+// Mehr Übungsmaterial je Werkzeug (ergänzt die Lernweg-Listen, damit die drei Blätter genug Abwechslung haben)
+[
+    ["V", "basis", ["Bro{t/d}|die Brote", "Ra{d/t}|die Räder", "Mun{d/t}|die Münder", "Schil{d/t}|die Schilder", "Sta{b/p}|die Stäbe", "Bur{g/k}|die Burgen", "kal{t/d}|kälter", "Hu{t/d}|die Hüte", "Han{d/t}|die Hände", "We{g/k}|die Wege", "Pfer{d/t}|die Pferde", "wil{d/t}|wilder"]],
+    ["V", "profi", ["er sa{g/k}t|sagen", "Urlau{b/p}|die Urlaube", "er lo{b/p}t|loben", "Betrie{b/p}|die Betriebe", "wüten{d/t}|wütender", "ehrgeizi{g/ch}|ehrgeiziger", "frie{d/t}lich|der Frieden", "Rückwe{g/k}|die Wege", "anstrengen{d/t}|anstrengender", "sie schie{b/p}t|schieben"]],
+    ["A", "basis", ["K{ä/e}mme|der Kamm", "Z{äu/eu}ne|der Zaun", "H{äu/eu}ser|das Haus", "B{ä/e}lle|der Ball", "D{ä/e}cher|das Dach", "Br{e/ä}tter|kein a-Wort", "Gesch{e/ä}nk|kein a-Wort", "L{eu/äu}te|kein au-Wort", "N{ä/e}chte|die Nacht", "B{äu/eu}che|der Bauch"]],
+    ["A", "profi", ["Erk{ä/e}ltung|kalt", "ver{ä/e}ndern|anders", "gr{äu/eu}lich|grau", "Gew{ä/e}sser|das Wasser", "h{äu/eu}fig|der Haufen", "Verk{äu/eu}fer|kaufen", "best{ä/e}ndig|der Bestand", "z{ä/e}rtlich|zart", "Gest{e/ä}ll|kein a-Wort", "ber{eu/äu}en|kein au-Wort", "Ger{ä/e}t|raten"]],
+    ["S", "basis", ["Pu{pp/p}e|Pup-pe: u kurz", "Ro{s/ss}e|Ro-se: o lang", "Bri{ll/l}e|Bril-le: i kurz", "Glo{ck/k}e|Glo-cke: o kurz", "Hi{tz/z}e|Hit-ze: i kurz", "W{ie/i}se|Wie-se: i lang", "Bo{d/dd}en|Bo-den: o lang", "Ke{tt/t}e|Ket-te: e kurz", "So{mm/m}er|Som-mer: o kurz", "Blu{m/mm}e|Blu-me: u lang"]],
+    ["S", "profi", ["Gewi{ss/ß}en|Ge-wis-sen: i kurz", "Ri{ss/ß}|Ris-se: i kurz", "schü{tz/z}en|schüt-zen: ü kurz", "Bli{tz/z}|Blit-ze: i kurz", "Fu{ß/ss}ball|Fü-ße: ü lang", "verm{i/ie}ssen|ver-mis-sen: i kurz", "Ges{i/ie}cht|Ge-sich-ter: i kurz", "Schi{ck/k}sal|schi-cken: i kurz", "Gr{ie/i}ß|Grie-ße: ie lang", "spa{nn/n}end|span-nen: a kurz"]],
+    ["M", "basis", ["Hu{hn/n}|Merkwort mit h", "o{hn/n}e|Merkwort mit h", "M{oo/o}s|Merkwort mit oo", "Kl{ee/e}|Merkwort mit ee", "S{oh/o}n|Merkwort mit h", "{v/f}iel|Merkwort mit v", "F{eh/e}ler|Merkwort mit h", "{V/F}ulkan|Merkwort mit V", "Z{ah/a}l|Merkwort mit h", "{v/f}on|Merkwort mit v"]],
+    ["M", "profi", ["{V/W}ampir|Fremdwort: v klingt wie w", "{Rh/R}ythmus|Fremdwort mit Rh", "{Ch/K}aos|Fremdwort mit Ch", "erw{äh/ä}nen|Merkwort mit h", "{V/F}erein|Vorsilbe ver- → v", "{v/f}ielleicht|viel → v", "{Th/T}ema|Fremdwort mit Th", "{V/F}orteil|Vorsilbe vor- → v", "{Ph/F}ysik|Fremdwort mit Ph", "unf{äh/ä}ig|Merkwort mit h"]],
+    ["G", "basis", ["Im {W/w}inter schneit es.|im = in dem → groß", "Der Hund ist {m/M}üde.|kein Begleiter → klein", "Ein {A/a}pfel liegt da.|ein → groß", "Zum {G/g}lück kam der Bus.|zum = zu dem → groß", "Wir {l/L}aufen nach Hause.|kein Begleiter → klein", "Ich habe viel {S/s}paß.|der Spaß → groß", "Meine {O/o}ma backt Kuchen.|meine → groß", "Das Wasser ist {k/K}alt.|kein Begleiter → klein"]],
+    ["G", "profi", ["Beim {L/l}esen vergesse ich die Zeit.|beim = bei dem → groß", "Das {S/s}chönste war der Ausflug.|das + Adjektiv → groß", "Ich habe {h/H}eute keine Zeit.|kein Begleiter → klein", "Wir wünschen euch alles {L/l}iebe.|alles + Adjektiv → groß", "Er ist der {b/B}este Spieler im Team.|beste gehört zu Spieler → klein", "Sie fährt {g/G}ern Rad.|kein Begleiter → klein", "Ohne {Ü/ü}ben geht es nicht.|ohne (das) Üben → groß", "Etwas {S/s}eltsames ist passiert.|etwas + Adjektiv → groß"]],
+    ["E", "basis", ["Ich weiß, {dass/das} du recht hast.|welches passt nicht → dass", "{Das/Dass} Eis schmeckt gut.|dieses passt → das", "Das Bild, {das/dass} an der Wand hängt, ist schön.|welches passt → das", "Mama sagt, {dass/das} wir gleich essen.|welches passt nicht → dass", "Gib mir bitte {das/dass} Heft.|dieses passt → das", "Ich freue mich, {dass/das} du kommst.|welches passt nicht → dass"]],
+    ["E", "profi", ["Er behauptet, {dass/das} er nichts gewusst hat.|welches passt nicht → dass", "Das Fahrrad, {das/dass} ich mir gewünscht habe, ist teuer.|welches passt → das", "Ich bin sicher, {dass/das} es klappt.|welches passt nicht → dass", "Das Team, {das/dass} am besten spielt, gewinnt.|welches passt → das", "Wichtig ist, {dass/das} niemand ausgeschlossen wird.|welches passt nicht → dass", "Das Buch, {das/dass} du mir geliehen hast, war spannend.|welches passt → das"]],
+].forEach(([k, niv, neu]) => RSL_UEBUNG[k][niv].push(...neu));
+
+const SWZ_FOLGE = ["V", "A", "S", "G", "E", "M"];
+const SWZ_INFO = {
+    V: { merk: "Klingt das [Wortende] hart, [verlängere] ich das Wort. Im langen Wort [höre] ich den Buchstaben deutlich – und schreibe ihn auch im kurzen Wort.",
+         vers: "Hart am Ende? Erst verlängern – dann hörst du's!",
+         rf: [["Am Wortende kann ich d und t nicht sicher hören.", true], ["Ich verlängere mit der Mehrzahl, der Grundform oder durch Steigern.", true], ["Beim Verlängern darf das Wort nicht länger werden.", false], ["Bei Wörtern auf -ig und -lich hilft Verlängern: lustig → lustiger.", true], ["Verlängern hilft auch bei der Frage ä oder e.", false], ["Bei Verben suche ich die Grundform: er gibt → geben.", true]],
+         eigene: "Schreibe mit jedem Wort einen eigenen Satz. Prüfe danach jedes Wortende mit <b>V</b>." },
+    A: { merk: "Höre ich [e] oder [eu], suche ich ein [verwandtes] Wort. Gibt es eins mit [a] oder [au], schreibe ich ä oder äu. Sonst e oder eu.",
+         vers: "ä kommt von a, äu kommt von au – such die Familie, dann weißt du's genau.",
+         rf: [["Ich schreibe ä, wenn es ein verwandtes Wort mit a gibt.", true], ["Ich schreibe äu, wenn es ein verwandtes Wort mit au gibt.", true], ["Finde ich kein Wort mit a, schreibe ich trotzdem ä.", false], ["Ableiten heißt: Ich suche ein Wort aus derselben Wortfamilie.", true], ["ä und e klingen ganz verschieden.", false], ["Bäume schreibe ich mit äu, weil es von Baum kommt.", true]],
+         eigene: "Schreibe mit jedem Wort einen eigenen Satz. Prüfe danach jedes <b>e/ä</b> und <b>eu/äu</b> mit <b>A</b>." },
+    S: { merk: "Ich [schwinge] das Wort in Silben. Ist der Vokal [kurz], folgen zwei Konsonanten, ck, tz oder ss. Ist er [lang], folgt nur [einer], ß oder ie.",
+         vers: "Kurz – dann doppelt. Lang – dann einfach.",
+         rf: [["Nach einem kurzen Vokal folgen zwei Konsonanten.", true], ["Nach einem langen Vokal verdopple ich den Konsonanten.", false], ["Statt kk schreibe ich ck, statt zz schreibe ich tz.", true], ["ß steht nach einem langen Vokal oder nach ei, au, eu.", true], ["Kurze Wörter verlängere ich vorher: Ball → Bäl-le.", true], ["Ein langes i schreibe ich fast nie als ie.", false]],
+         eigene: "Schreibe mit jedem Wort einen eigenen Satz. Schwinge danach die schwierigen Wörter: kurz oder lang?" },
+    G: { merk: "Passt ein [Begleiter] davor, schreibe ich [groß]. Auch in beim, zum, am und im [steckt] ein Begleiter. Nach alles, etwas, nichts und viel wird ein Adjektiv [groß].",
+         vers: "Passt ein Begleiter? Dann schreib es groß!",
+         rf: [["Nomen schreibe ich groß.", true], ["Passt ein Begleiter davor, schreibe ich groß.", true], ["Verben schreibe ich immer klein – auch nach „beim“.", false], ["In „zum“ und „beim“ steckt ein versteckter Begleiter.", true], ["Nach „etwas“ oder „alles“ wird ein Adjektiv groß: etwas Neues.", true], ["Adjektive schreibe ich immer klein.", false]],
+         eigene: "Schreibe zwei eigene Sätze: einen mit <b>beim</b> oder <b>zum</b> + Tätigkeit (z. B. <i>beim Lesen</i>) und einen mit <b>etwas, alles</b> oder <b>nichts</b> + Adjektiv (z. B. <i>etwas Neues</i>)." },
+    E: { merk: "Passt [welches] oder [dieses], schreibe ich [das]. Passt es [nicht], schreibe ich [dass]. Vor dass steht meistens ein Komma.",
+         vers: "Welches passt? Dann das. Passt es nicht? Dann dass.",
+         rf: [["„das“ kann ich durch „dieses“ oder „welches“ ersetzen.", true], ["„dass“ kann ich durch „welches“ ersetzen.", false], ["„dass“ steht oft nach Verben wie hoffen, glauben oder sagen.", true], ["Vor „dass“ steht meistens ein Komma.", true], ["„das“ und „dass“ bedeuten dasselbe.", false], ["Passt keins der Ersatzwörter, schreibe ich „dass“.", true]],
+         eigene: "Schreibe zwei eigene Sätze: einen mit <b>das</b> (es passt <i>welches</i> oder <i>dieses</i>) und einen mit <b>dass</b>. Mach danach die Ersatzprobe." },
+    M: { merk: "Hilft keine [Regel], ist es ein [Merkwort]. Ich [markiere] die schwierige Stelle, decke das Wort ab, schreibe es aus dem Kopf und übe es mit der [Karteikarte].",
+         vers: "Keine Regel hilft? Anschauen, abdecken, schreiben, vergleichen!",
+         rf: [["Bei Merkwörtern hilft keine Regel.", true], ["Ich prüfe zuerst, ob ein anderes Werkzeug hilft.", true], ["Das Dehnungs-h kann ich deutlich hören.", false], ["Wörter mit den Vorsilben ver- und vor- schreibe ich mit v.", true], ["Merkwörter übe ich: ansehen, abdecken, schreiben, vergleichen.", true], ["Ein Merkwort muss ich nur einmal schreiben, dann sitzt es.", false]],
+         eigene: "Schreibe mit jedem Wort einen eigenen Satz. Markiere die Merkstelle farbig." },
+};
+const swz_kurzName = k => RSL_WZ[k].name.split(" ")[0];
+function swz_niveau(ctx){ return (ctx.rsa && ctx.rsa.niveau) || (lt_klasse() >= 7 ? "profi" : (lt_klasse() >= 5 ? "beide" : "basis")); }
+// Ziehen ohne Wiederholung über alle drei Blätter hinweg (pro Erzeugung)
+const SWZ_VORRAT = {};
+function swz_vorrat(k, niv){
+    const key = k + "-" + niv;
+    return n => { const r = []; while (r.length < n){ if (!(SWZ_VORRAT[key] || []).length) SWZ_VORRAT[key] = rsl_ziehen(k, 999, niv); r.push(SWZ_VORRAT[key].pop()); } return r; };
+}
+function swz_kopf(k, blattNr){
+    const w = RSL_WZ[k], schritte = ["Erklären", "Anwenden", "Merken"];
+    return `<div class="swz-kopf"><span class="rsa-key">${k}</span><div class="swz-kopf-t"><b>${w.name}</b><span>Signal: ${w.signal}</span><span>Alarm-Frage: <i>${w.frage}</i></span></div>
+        <div class="swz-weg">${schritte.map((s, i) => `<span class="${i + 1 === blattNr ? "an" : (i + 1 < blattNr ? "fertig" : "")}"><b>${i + 1 < blattNr ? "✓" : i + 1}</b>${s}</span>`).join("")}</div></div>`;
+}
+// Wort/Satz mit unterstrichener Stelle (für Beispiele)
+function swz_markiert(it){
+    return `<span class="${it.satz ? "rs-satz" : "rs-wort"}">${ws_esc(it.vor)}<u class="swz-u">${ws_esc(it.r)}</u>${ws_esc(it.nach)}</span>`;
+}
+function swz_ausSaetzen(k, niv){
+    const liste = niv === "beide" ? [...RSA_SAETZE.basis, ...RSA_SAETZE.profi] : (RSA_SAETZE[niv] || RSA_SAETZE.basis);
+    return mische(liste).map(rsa_satz).filter(t => t.some(x => x.w && x.k === k));
+}
+
+/* Blatt 1: Erklären */
+function swzB_erklaeren(k){
+    return ctx => {
+        const niv = swz_niveau(ctx), w = RSL_WZ[k], info = SWZ_INFO[k], m = w.muster;
+        const bsp = rsl_ziehen(k, 3, niv);
+        const rf = mische(info.rf).slice(0, 4);
+        // Brauche ich das Werkzeug? – halb eigene, halb andere Werkzeuge
+        const andere = mische(SWZ_FOLGE.filter(x => x !== k));
+        const eigen = rsl_ziehen(k, 10, niv).filter(x => !bsp.some(b => b.wort === x.wort)).slice(0, 3).map(it => ({ ...it, k }));
+        const fremd = andere.slice(0, 3).map(x => ({ ...rsl_ziehen(x, 1, niv)[0], k: x }));
+        const wahl = mische([...eigen, ...fremd]);
+        const satzBsp = /\s/.test(m[0] + m[3]);
+        return { titel: `Werkzeug ${k} – ${swz_kurzName(k)}: Erklären`, html: `
+            ${swz_kopf(k, 1)}
+            <div class="swz-erkl">
+                <div class="rsl-so"><b>So geht's</b><ol>${w.schritte.map(s => `<li>${s}</li>`).join("")}</ol></div>
+                <div class="rsl-muster"><b>Muster</b><div><span class="${satzBsp ? "rs-satz" : "rs-wort"}">${ws_esc(m[0])}<span class="rs-luecke rsl-voll">${ws_esc(m[1])}</span>${ws_esc(m[3])}</span> <span class="rs-optionen"><span>${ws_esc(m[1])}</span><span>${ws_esc(m[2])}</span></span></div><div>Beweis: <i>${ws_esc(m[4])}</i></div></div>
+            </div>
+            ${rsl_kasten("Schau genau hin – so sieht der Beweis aus", `<div class="swz-bsp">${bsp.map(it => `<div>${swz_markiert(it)}<span class="swz-pfeil">→</span><span class="swz-beweis">${ws_esc(it.beweis)}</span></div>`).join("")}</div>`)}
+            ${ws_aufgabe(1, "Stimmt das? Kreuze an: <b>r</b> = richtig, <b>f</b> = falsch.")}
+            <div class="rsl-rf">${rf.map(([t, r], j) => `<div><span class="rsl-rf-nr">${j + 1}</span><span class="rsl-rf-t">${t}</span><span>${fs_kreuzBox(r)} r</span><span>${fs_kreuzBox(!r)} f</span></div>`).join("")}</div>
+            ${ws_aufgabe(2, `Brauchst du hier Werkzeug <b>${k}</b>? Kreuze <b>ja</b> oder <b>nein</b> an. Bei <b>nein</b>: Welches Werkzeug passt? Schreibe den Buchstaben ins Kästchen (V · A · S · G · E · M). Die Lücke musst du noch nicht füllen.`)}
+            <div class="swz-janein">${wahl.map((it, j) => `<div><span class="rsl-rf-nr">${j + 1}</span><span class="rsl-zu-wort">${rsl_luecke(it, false)}</span><span class="swz-jn">${fs_kreuzBox(it.k === k)} ja</span><span class="swz-jn">${fs_kreuzBox(it.k !== k)} nein</span><span class="fs-kaestchen-klein swz-k">${it.k !== k ? L(it.k) : ""}</span></div>`).join("")}</div>
+            ${rsl_fazit(`weiter mit Blatt 2: ${swz_kurzName(k)} anwenden`)}
+            ${rsl_kontrolle([
+                `<b>1:</b> ${rf.map(([, r], j) => `${j + 1} ${r ? "r" : "f"}`).join(", ")}`,
+                `<b>2:</b> ${wahl.map((it, j) => `${j + 1} ${it.k === k ? "ja" : "nein (" + it.k + ")"}`).join(", ")}`])}` };
+    };
+}
+
+/* Blatt 2: Anwenden */
+function swzB_anwenden(k){
+    return ctx => {
+        const niv = swz_niveau(ctx), info = SWZ_INFO[k], w = RSL_WZ[k];
+        const ziehe = swz_vorrat(k, niv);
+        const satzIt = k === "G" || k === "E", items = ziehe(5);
+        // Fehlerdetektiv: Sätze mit Signalstellen dieses Werkzeugs, 0–2 Fehler
+        let det = swz_ausSaetzen(k, niv).slice(0, 3).map(teile => {
+            const eig = teile.filter(x => x.w && x.k === k);
+            const n = Math.min(eig.length, [0, 1, 1, 2][zufallsZahl(0, 3)]);
+            const falsch = new Set(mische(eig).slice(0, n));
+            return { html: teile.map(x => x.t != null ? ws_esc(x.t) : (falsch.has(x) ? `<span class="fs-ls">${ws_esc(x.f)}</span>` : ws_esc(x.w))).join(""), fehler: [...falsch].map(x => x.w) };
+        });
+        if (det.length < 3){
+            // Satz-Übungen (G, E) als Ergänzung: richtig oder falsch eingesetzt
+            const satzItems = rsl_ziehen(k, 20, niv).filter(x => x.satz && !items.some(i => i.wort === x.wort && i.vor === x.vor));
+            satzItems.slice(0, 3 - det.length).forEach(it => {
+                const f = Math.random() < 0.5;
+                det.push({ html: `${ws_esc(it.vor)}${f ? `<span class="fs-ls">${ws_esc(it.f)}</span>` : ws_esc(it.r)}${ws_esc(it.nach)}`, fehler: f ? [it.r] : [] });
+            });
+        }
+        const woerter = satzIt ? [] : ziehe(2);
+        const kreuze = det.map(d => d.fehler.length);
+        return { titel: `Werkzeug ${k} – ${swz_kurzName(k)}: Anwenden`, html: `
+            ${swz_kopf(k, 2)}
+            ${ws_aufgabe(1, satzIt ? `Fülle die Lücke und schreibe deinen <b>Beweis</b> dazu. Denk an die Alarm-Frage: <i>${w.frage}</i>` : `Fülle die Lücke, schreibe deinen <b>Beweis</b> und dann das ganze Wort richtig. Ohne Beweis kein Punkt!`)}
+            <table class="rs-tabelle rsl-tab"><thead><tr><th style="width:6%;">Nr.</th><th style="width:${satzIt ? 58 : 34}%;">Aufgabe</th><th>Mein Beweis</th>${satzIt ? "" : `<th style="width:24%;">Wort richtig</th>`}</tr></thead>
+            <tbody>${items.map((it, j) => `<tr><td class="rsa-n">${j + 1}</td><td>${rsl_luecke(it)}</td><td>${L(ws_esc(it.beweis), "font-size:15px;")}</td>${satzIt ? "" : `<td>${L(ws_esc(it.wort))}</td>`}</tr>`).join("")}</tbody></table>
+            ${ws_aufgabe(2, `Fehlerdetektiv: In jedem Satz stecken <b>0, 1 oder 2 Fehler</b> – nur bei Werkzeug <b>${k}</b>. Kreuze die Anzahl an und schreibe die Wörter richtig auf die Linie.`)}
+            <div class="rsl-uebung">${det.map((d, j) => `<div class="fs-karte rsa-det"><div class="fs-reihe-nr">${j + 1}</div><div style="flex:1;"><div class="rs-satz">${d.html}</div><div class="rsa-det-zeile"><span class="fs-kreuz"><span>${fs_kreuzBox(kreuze[j] === 0)} 0</span><span>${fs_kreuzBox(kreuze[j] === 1)} 1</span><span>${fs_kreuzBox(kreuze[j] === 2)} 2</span></span><span class="rs-linie" style="flex:1;">${L(ws_esc(d.fehler.join(", ") || "kein Fehler"), "font-size:15px;")}</span></div></div></div>`).join("")}</div>
+            ${ws_aufgabe(3, info.eigene + (woerter.length ? ` Wörter: <b>${woerter.map(x => ws_esc(x.wort)).join("</b> · <b>")}</b>` : ""))}
+            <div class="swz-eigene">${[1, 2].map(i => `<div class="rsa-textzeile"><div class="fs-reihe-nr">${i}</div><div class="rsa-linien"><div></div><div></div></div><div class="rsa-checks"><span>${fs_kreuzBox(false)} ✋</span><span>${fs_kreuzBox(false)} 🔍</span><span>${fs_kreuzBox(false)} 🧰</span></div></div>`).join("")}</div>
+            ${rsl_fazit(`weiter mit Blatt 3: ${swz_kurzName(k)} merken`)}
+            ${rsl_kontrolle([
+                `<b>1:</b> ${items.map((it, j) => `${j + 1} ${ws_esc(it.wort)} (${ws_esc(it.beweis)})`).join(" · ")}`,
+                `<b>2:</b> ${det.map((d, j) => `${j + 1}) ${d.fehler.length ? d.fehler.map(ws_esc).join(", ") : "kein Fehler"}`).join(" · ")}`])}` };
+    };
+}
+
+/* Blatt 3: Merken */
+function swzB_merken(k){
+    return ctx => {
+        const niv = swz_niveau(ctx), info = SWZ_INFO[k], w = RSL_WZ[k];
+        const ziehe = swz_vorrat(k, niv);
+        const karten = ziehe(4), check = ziehe(5), satzIt = k === "G" || k === "E";
+        const luecken = [...info.merk.matchAll(/\[([^\]]+)\]/g)].map(x => x[1]);
+        const merk = info.merk.replace(/\[([^\]]+)\]/g, (_, x) => `<span class="rsl-ll">${L(ws_esc(x))}</span>`);
+        const kann = [`erkennen, wann ich Werkzeug ${k} brauche, und die Alarm-Frage sagen.`, `einen Beweis aufschreiben.`, `Werkzeug ${k} beim eigenen Schreiben benutzen.`];
+        return { titel: `Werkzeug ${k} – ${swz_kurzName(k)}: Merken`, html: `
+            ${swz_kopf(k, 3)}
+            ${rsl_kasten("Merksatz – lies ihn dreimal laut", `<div class="rsl-vers">${ws_esc(info.vers)}</div>`, "rsl-merk")}
+            ${ws_aufgabe(1, `Deck oben alles ab! Ergänze die Regel aus dem Kopf. Diese Wörter helfen dir: <i>${mische(luecken).map(ws_esc).join(" · ")}</i>`)}
+            <div class="rsl-merksatz">${merk}</div>
+            ${ws_aufgabe(2, `<b>Klappkarten</b> für dein Mäppchen: Ausschneiden, in der Mitte falten. Vorne steht die Aufgabe, hinten der Beweis. Übe jeden Tag zwei Minuten.`)}
+            <div class="swz-karten">${karten.map(it => `<div class="rsl-klapp"><div class="rsl-klapp-v"><small>Werkzeug ${k} · Aufgabe</small><span class="rsl-klapp-bsp">${ws_esc(it.vor)}<span class="rs-luecke"></span>${ws_esc(it.nach)} <span class="rs-optionen">${mische([it.r, it.f]).map(o => `<span>${ws_esc(o)}</span>`).join("")}</span></span></div><div class="rsl-klapp-h"><span class="rsa-key">${k}</span><div><b>${ws_esc(it.wort)}</b><small>${ws_esc(it.beweis)}</small></div></div></div>`).join("")}</div>
+            ${ws_aufgabe(3, `Mini-Check – ohne Hilfe! ${satzIt ? "Schreibe das richtige Wort und den Beweis." : "Schreibe das Wort richtig und den Beweis dazu."}`)}
+            <div class="swz-check${satzIt ? " swz-check-satz" : ""}">${check.map((it, j) => `<div><span class="rsl-rf-nr">${j + 1}</span><span class="rsl-zu-wort">${rsl_luecke(it, false)}</span><span class="rs-linie swz-cw">${L(ws_esc(it.wort), "font-size:15px;")}</span><span class="rs-linie swz-cb">${L(ws_esc(it.beweis), "font-size:13.5px;")}</span></div>`).join("")}</div>
+            <table class="rs-tabelle rsl-kann"><thead><tr><th>Ich kann …</th><th style="width:11%;">😀 sicher</th><th style="width:11%;">🙂 meistens</th><th style="width:11%;">😕 noch nicht</th></tr></thead>
+            <tbody>${kann.map(t => `<tr><td>… ${t}</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+            ${rsl_kontrolle([
+                `<b>1:</b> ${luecken.map(ws_esc).join(", ")}`,
+                `<b>3:</b> ${check.map((it, j) => `${j + 1} ${ws_esc(it.wort)} (${ws_esc(it.beweis)})`).join(" · ")}`])}` };
+    };
+}
+
+// Je Werkzeug drei Blätter – für die Serie und für Stundenplanung/Tauschen (Nummern V1 … M3)
+const SWZ_BLAETTER = SWZ_FOLGE.flatMap(k => [
+    { nr: k + "1", kurz: `${k} Erklären`, name: `Werkzeug ${k} (${swz_kurzName(k)}): Erklären`, bau: swzB_erklaeren(k) },
+    { nr: k + "2", kurz: `${k} Anwenden`, name: `Werkzeug ${k} (${swz_kurzName(k)}): Anwenden`, bau: swzB_anwenden(k) },
+    { nr: k + "3", kurz: `${k} Merken`, name: `Werkzeug ${k} (${swz_kurzName(k)}): Merken`, bau: swzB_merken(k) },
+]);
+const swz_istWerkzeug = nr => /^[VASGEM][123]$/.test(String(nr || ""));
+RSA_BLAETTER.push(...SWZ_BLAETTER);
 /* ---------- Vom Lesen zum Schreiben: Wörter verschriften ----------
    Für Kinder, die lesen können, aber beim Schreiben nicht nachvollziehbar verschriften
    („wie gehört“, aber Laute fehlen, sind vertauscht oder falsch zugeordnet).
@@ -9602,6 +9805,24 @@ const FS_SERIEN = {
         ctxExtra: () => { const niv = lt_wert("rsl-niveau"); return { rsa: rsa_ctx("", null, niv && niv !== "auto" ? niv : (lt_klasse() >= 7 ? "profi" : (lt_klasse() >= 5 ? "beide" : "basis"))) }; },
         speicherName: () => "Stopp-Routine – Lernweg",
         blaetter: RSL_BLAETTER },
+    stoppwz: { tab: "werkzeug", mat: "symptom", wert: "rs-stoppwz", reif: true,
+        optionText: "Stopp-Routine – jedes Werkzeug einzeln: Erklären · Anwenden · Merken (ab Klasse 4/5)",
+        label: "Stopp-Routine · Werkzeug einzeln", afs: "Symptomtraining: eine Rechtschreibstrategie erarbeiten", select: "#wz-typ", erstellen: "erstelleWerkzeug",
+        ordner: "Rechtschreibung",
+        tipp: "Drei Blätter zu genau einem Werkzeug, die das Kind allein bearbeiten kann – mit Kontrollstreifen zum Umknicken. Jedes neue Erzeugen bringt andere Wörter und Sätze.",
+        optionenHtml: `
+            <label style="margin-top:12px;">Werkzeug</label>
+            <select id="swz-werkzeug">${SWZ_FOLGE.map(k => `<option value="${k}">${k} – ${RSL_WZ[k].name} (${RSL_WZ[k].signal.replace(/<[^>]+>/g, "")})</option>`).join("")}</select>
+            <label style="margin-top:10px;">Niveau der Übungen</label>
+            <select id="swz-niveau"><option value="auto">passend zur Klassenstufe (Kl. 4 Basis, Kl. 5–6 gemischt, ab Kl. 7 Profi)</option><option value="basis">Basis</option><option value="beide">gemischt</option><option value="profi">Profi</option></select>
+            <p class="beschreibung" style="margin:6px 0 0;"><b>Erklären:</b> So geht's, Muster, Beispiele mit Beweis, richtig/falsch, „Brauche ich dieses Werkzeug?“ · <b>Anwenden:</b> Lücken mit Beweis, Fehlerdetektiv, eigene Sätze · <b>Merken:</b> Merksatz, Regel aus dem Kopf, Klappkarten, Mini-Check, Ich kann …</p>`,
+        ctxExtra: () => { const niv = lt_wert("swz-niveau"); return { swz: lt_wert("swz-werkzeug") || "V", rsa: { niveau: niv && niv !== "auto" ? niv : "" } }; },
+        speicherName: () => { const k = lt_wert("swz-werkzeug") || "V"; return `Stopp-Routine – Werkzeug ${k} (${swz_kurzName(k)})`; },
+        blaetter: [
+        { nr: "1", kurz: "Erklären", name: "Erklären", bau: ctx => swzB_erklaeren(ctx.swz || "V")(ctx) },
+        { nr: "2", kurz: "Anwenden", name: "Anwenden", bau: ctx => swzB_anwenden(ctx.swz || "V")(ctx) },
+        { nr: "3", kurz: "Merken", name: "Merken", bau: ctx => swzB_merken(ctx.swz || "V")(ctx) },
+    ]},
     rlehrgang: { tab: "werkzeug", mat: "symptom", wert: "rl-serie", reif: () => lt_klasse() >= 5,
         optionText: "Rechtschreib-Werkstatt Kl. 3–8 – Lehrgang Schritt für Schritt & Grundwortschatz",
         label: "Rechtschreib-Werkstatt", afs: "Symptomtraining: Rechtschreibung Schritt für Schritt", select: "#wz-typ", erstellen: "erstelleWerkzeug",
@@ -10902,7 +11123,7 @@ function std_alternativen(it, r){
         pool = (passt.length ? passt : k).map(b => ({ t: "fs", s: it.s, nr: b.nr }));
     }
     else if (it.t === "rs") pool = FS_SERIEN.rechtschreibung.blaetter.map(b => ({ t: "rs", k: it.k, nr: b.nr }));
-    else if (it.t === "rsa") pool = (rsl_istLernweg(it.nr) ? RSL_BLAETTER : RSA_KERN).map(b => ({ t: "rsa", nr: b.nr }));
+    else if (it.t === "rsa") pool = (rsl_istLernweg(it.nr) ? RSL_BLAETTER : (swz_istWerkzeug(it.nr) ? SWZ_BLAETTER.filter(b => b.nr[0] === it.nr[0]) : RSA_KERN)).map(b => ({ t: "rsa", nr: b.nr }));
     else if (it.t === "vs") pool = VS_BLAETTER.map(b => ({ t: "vs", nr: b.nr }));
     else if (it.t === "bk") pool = BK_BLAETTER.map(b => ({ t: "bk", z: it.z, nr: b.nr }));
     else if (it.t === "rl") pool = RL_BLAETTER.map(b => ({ t: "rl", k: it.k, nr: b.nr }));
@@ -11062,7 +11283,7 @@ function std_ausRezept(r){
         const start = blaetter.length;
         if (it.t === "fs"){ const b = fs_katalog(it.s).find(x => x.nr === it.nr); blaetter.push(mitCache(fp_blattEintrag(it.s, b, 0), U)); geuebt.push(b.name); }
         else if (it.t === "rs"){ const b = FS_SERIEN.rechtschreibung.blaetter.find(x => x.nr === it.nr); blaetter.push(mitCache(fp_rsEintrag(it.k, b.bau, b.name, 0, code), U)); geuebt.push(`${RS_NAMEN[it.k] ? RS_NAMEN[it.k].kurz : it.k}: ${b.name}`); }
-        else if (it.t === "rsa"){ const b = RSA_BLAETTER.find(x => x.nr === it.nr); if (b){ const lw = rsl_istLernweg(b.nr); blaetter.push(mitCache({ nr: "0", kurz: (lw ? "Lernweg: " : "Anwenden: ") + b.kurz, name: (lw ? "Stopp-Routine – " : "Rechtschreibung anwenden – ") + b.name, bau: c => b.bau({ ...c, rsa: rsa_ctx(code) }), extra: { label: "Rechtschreibung anwenden", afs: "Symptomtraining: Rechtschreibstrategien anwenden", reif: true }, quelle: { t: "rsa", nr: b.nr } }, U)); geuebt.push("Anwenden: " + b.name); } }
+        else if (it.t === "rsa"){ const b = RSA_BLAETTER.find(x => x.nr === it.nr); if (b){ const lw = rsl_istLernweg(b.nr) || swz_istWerkzeug(b.nr); blaetter.push(mitCache({ nr: "0", kurz: (swz_istWerkzeug(b.nr) ? "Stopp-Routine: " : (lw ? "Lernweg: " : "Anwenden: ")) + b.kurz, name: (lw ? "Stopp-Routine – " : "Rechtschreibung anwenden – ") + b.name, bau: c => b.bau({ ...c, rsa: rsa_ctx(code) }), extra: { label: "Rechtschreibung anwenden", afs: "Symptomtraining: Rechtschreibstrategien anwenden", reif: true }, quelle: { t: "rsa", nr: b.nr } }, U)); geuebt.push("Anwenden: " + b.name); } }
         else if (it.t === "rl"){ const b = RL_BLAETTER.find(x => x.nr === it.nr); if (b){ blaetter.push(mitCache({ nr: "0", kurz: "RS: " + b.kurz, name: "Rechtschreib-Werkstatt – " + b.name, bau: c => b.bau({ ...c, rs: rl_daten(it.k, code) }), extra: { label: "Rechtschreib-Werkstatt", afs: "Symptomtraining: Rechtschreibung Schritt für Schritt", reif: lt_klasse() >= 5 }, quelle: { t: "rl", nr: b.nr } }, U)); geuebt.push(`${rl_name(it.k)}: ${b.name}`); } }
         else if (it.t === "bk"){ const e = bk_eintrag(it, code); blaetter.push(mitCache(e, U)); geuebt.push(e.kurz); }
         else if (it.t === "vs"){ const b = VS_BLAETTER.find(x => x.nr === it.nr); if (b){ blaetter.push(mitCache({ nr: "0", kurz: "Schreiben: " + b.kurz, name: "Vom Lesen zum Schreiben – " + b.name, bau: c => b.bau({ ...c, vs: vs_ctx(it.st || "") }), extra: { label: "Vom Lesen zum Schreiben", afs: "Symptomtraining: Laute hören und verschriften", reif: true }, quelle: { t: "vs", nr: b.nr } }, U)); geuebt.push("Schreiben: " + b.name); } }
@@ -11299,6 +11520,7 @@ function std_optionen(ph, r){
         [...RL_STUFEN, ...RL_GWS].forEach(t => gruppen.push(["Rechtschreib-Werkstatt · " + rl_name(t.key), RL_BLAETTER.map(b => opt({ t: "rl", k: t.key, nr: b.nr }, b.name))]));
         gruppen.push(["Rechtschreibung anwenden (gemischt)", RSA_KERN.map(b => opt({ t: "rsa", nr: b.nr }, b.name))]);
         gruppen.push(["Stopp-Routine: Lernweg zum Selbstlernen", RSL_BLAETTER.map(b => opt({ t: "rsa", nr: b.nr }, b.name))]);
+        SWZ_FOLGE.forEach(k => gruppen.push([`Stopp-Routine: Werkzeug ${k} – ${RSL_WZ[k].name}`, SWZ_BLAETTER.filter(b => b.nr[0] === k).map(b => opt({ t: "rsa", nr: b.nr }, b.name))]));
         Object.entries(RS_SCHWERPUNKTE).forEach(([k, sp]) => gruppen.push(["Rechtschreibung: " + sp.name, FS_SERIEN.rechtschreibung.blaetter.map(b => opt({ t: "rs", k, nr: b.nr }, b.name))]));
         gruppen.push(["Lesetraining" + (r.lesetext ? ` („${r.lesetext}“)` : ""), LT_AUFGABEN.map(a => opt({ t: "lesen", a: a.key }, a.name))]);
         gruppen.push(["Diktat", STD_DIKTAT.map(d => opt({ t: "diktat", d: d.key }, d.name))]);
@@ -13920,10 +14142,13 @@ function wz_material(w){
         liste.push({ icon: "fa-book", text: "Grundwortschatz – Wörter-Pakete (Paket unten im Auswahlfeld wechseln)", info: "9 Blätter · Kl. 3–8", serie: "rlehrgang", rl: paket });
     }
     w.rs.forEach(key => liste.push({ icon: "fa-list-check", text: `Strategien & Übungen: ${RS_SCHWERPUNKTE[key].name}`, info: "6 Blätter · ab Kl. 4/5", serie: "rechtschreibung", rs: key }));
+    const swzK = { kurzlang: "S", verlaengern: "V", ableiten: "A", gross: "G", bedeutung: "E", merken: "M" }[w.k];
+    if (swzK) liste.push({ icon: "fa-hand", text: `Stopp-Routine – Werkzeug ${swzK} einzeln: Erklären · Anwenden · Merken (allein bearbeitbar)`, info: "3 Blätter · ab Kl. 4/5", serie: "stoppwz", swz: swzK });
     if (w.vs) liste.push({ icon: "fa-shoe-prints", text: "Vom Lesen zum Schreiben – Schreib-Treppe: schwingen, sprechen, schreiben, kontrollieren", info: "Kl. 2–9", serie: "verschriften" });
     if (w.rs.length > 1) liste.push({ icon: "fa-shuffle", text: `Alles zu „${w.n}“ gemischt anwenden – mit Stopp-Routine`, info: "7 Blätter · ab Kl. 4/5", serie: "anwenden", mix: w.rs });
     if (w.rs.length) liste.push({ icon: "fa-id-card", text: `Strategie-Kärtchen fürs Mäppchen: ${w.n}`, info: "zum Ausschneiden", serie: "kaertchen", sk: w.rs });
     if (w.k === "alle"){
+        SWZ_FOLGE.forEach(k => liste.push({ icon: "fa-hand", text: `Stopp-Routine – Werkzeug ${k} (${RSL_WZ[k].name}): Erklären · Anwenden · Merken`, info: "3 Blätter · ab Kl. 4/5", serie: "stoppwz", swz: k }));
         liste.push({ icon: "fa-route", text: "Stopp-Routine selbst lernen – Lernweg: Einführung, Erklärung, Werkzeuge, Üben, Merken, Check (ohne Trainerin bearbeitbar)", info: "8 Blätter · ab Kl. 4/5", serie: "lernweg" });
         liste.push({ icon: "fa-toolbox", text: "Alle Werkzeuge gemischt anwenden – Werkzeugkasten-Karte, Stopp-Routine, Fehlerdetektiv, eigener Text", info: "7 Blätter · ab Kl. 4/5", serie: "anwenden", mix: RSA_STANDARD });
         liste.push({ icon: "fa-stairs", text: "Rechtschreib-Werkstatt: der ganze Lehrgang Stufe 1–25 (Stufe unten auswählen)", info: "9 Blätter · Kl. 3–8", serie: "rlehrgang", rl: "l1" });
@@ -13962,6 +14187,7 @@ function wz_los(i, j){
     if (m.rl) document.getElementById("rl-thema").value = m.rl;
     if (m.rs) document.getElementById("rs-schwerpunkt").value = m.rs;
     if (m.mix) document.querySelectorAll(".rsa-sp").forEach(c => c.checked = m.mix.includes(c.value));
+    if (m.swz) document.getElementById("swz-werkzeug").value = m.swz;
     if (m.sk) document.querySelectorAll(".sk-wahl").forEach(c => c.checked = m.sk.includes(c.value));
     Promise.resolve(silben_laden()).catch(() => {}).then(() => {
         erstelleWerkzeug();
@@ -13980,7 +14206,7 @@ function wz_init(){
     wz_kachelnBauen();
     const typ = document.getElementById("wz-typ");
     if (!typ) return;
-    ["rlehrgang", "rechtschreibung", "anwenden", "lernweg", "verschriften", "kaertchen"].forEach(k => {
+    ["rlehrgang", "rechtschreibung", "anwenden", "lernweg", "stoppwz", "verschriften", "kaertchen"].forEach(k => {
         const o = [...typ.options].find(x => x.value === FS_SERIEN[k].wert);
         if (o) typ.appendChild(o);
     });
