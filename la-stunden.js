@@ -156,3 +156,9 @@ window.LA_STUNDEN = [
     }
 }
 ];
+
+/* Blatt-Aufgaben in der Reihenfolge der Tafel-Runden (Runde 1 ↔ Aufgabe 1 …) */
+(function(){
+    const ORDNUNG = { "k1-silben": { "1": [0, 2, 1], "2": [0, 2, 1] }, "k1-zerlegen": { "1": [0, 2, 1], "2": [2, 0, 1] }, "k2-zehner-einer": { "1": [0, 2, 1], "2": [2, 0, 1] } };
+    (window.LA_STUNDEN || []).forEach(s => { const o = ORDNUNG[s.id]; if (!o) return; Object.keys(o).forEach(st => { const a = s.blatt.stufen[st]; s.blatt.stufen[st] = o[st].map(i => a[i]); }); });
+})();

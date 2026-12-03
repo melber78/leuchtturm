@@ -46,6 +46,28 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 
 /* Fläche */
 .flaeche{ max-width:1300px; margin:0 auto; padding:0 16px 30px; }
+.sternglas{ flex:none; margin-left:auto; align-self:center; font:900 1rem "Nunito",sans-serif; background:#fff6d6; color:#7a5300; border-radius:99px; padding:5px 12px; box-shadow:0 2px 0 #e7cf86; }
+.sternglas.neu{ animation:stern .6s ease; } .sternglas.blitz{ margin-left:6px; background:#e9f1ff; color:#24518a; box-shadow:0 2px 0 #b5c9ea; }
+@keyframes stern{ 0%{ transform:scale(1); } 40%{ transform:scale(1.5) rotate(-8deg); } 100%{ transform:scale(1); } }
+.ampel-hinweis{ display:inline-block; margin-top:6px; font-size:.9em; background:#fff; border:2px dashed var(--linie); border-radius:10px; padding:4px 10px; }
+.ergebnis-reihe{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+.ergebnis{ background:#fff; border:3px solid #f0d27a; border-radius:18px; padding:10px 18px; display:flex; flex-direction:column; align-items:center; font-size:1.6rem; }
+.ergebnis b{ font:900 2.2rem "Nunito",sans-serif; } .ergebnis span{ font-size:.9rem; font-weight:800; color:var(--leise); }
+.a4 .ab-aufg h2{ display:flex; align-items:flex-start; gap:3mm; }
+.a4 .ab-text{ flex:1; }
+.a4 .ab-ampel{ display:inline-flex; gap:1.2mm; flex:none; margin-top:1mm; }
+.a4 .ab-ampel i{ width:5mm; height:5mm; border-radius:50%; border:.5mm solid #888; }
+.a4 .ab-ampel i:nth-child(1){ border-color:#4c9a52; } .a4 .ab-ampel i:nth-child(2){ border-color:#d6a21c; } .a4 .ab-ampel i:nth-child(3){ border-color:#c95a4b; }
+.ablauf-runden{ display:flex; flex-direction:column; gap:8px; width:100%; max-width:760px; }
+.ablauf-runden div{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border:2px solid var(--linie); border-radius:14px; padding:8px 12px; font-weight:800; }
+.ablauf-runden b{ font-size:1.4rem; } .ablauf-runden i{ color:var(--leise); font-style:normal; }
+.runde-marke{ font-weight:900; color:var(--gruen); background:#eef6e8; border-radius:99px; padding:6px 14px; }
+.blatt-ausschnitte{ display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%; }
+.ausschnitt .stufe{ font-weight:900; margin-bottom:6px; }
+.a4.klein{ width:100%; height:auto; margin:0; padding:12px 14px; box-shadow:0 4px 14px rgba(0,0,0,.12); border-radius:10px; --f:.9; }
+.a4.klein .ab-aufg{ margin:0; }
+.uhr{ font:900 clamp(2rem,6vw,4rem) "Nunito",sans-serif; color:var(--gruen); min-height:1em; }
+@media (max-width:700px){ .blatt-ausschnitte{ grid-template-columns:1fr; } }
 /* Lernangebot 2.0: Heftseite statt Karte – eigener Look (Deutsch liniert/rot, Mathe kariert/blau) */
 body.heft{ --cover:#c8473b; --rand:#e06c5f; --heftlinie:#d3dde6; background:#e9e2d4; background-image:radial-gradient(rgba(120,100,70,.06) 1px, transparent 1px); background-size:6px 6px; }
 body.heft.mathe{ --cover:#2f6ea8; }
@@ -419,29 +441,53 @@ function wortHtml(w, opt){
 function fertigStarten(id){
     const std = (window.LA_STUNDEN || []).find(x => x.id === id); if (!std) return;
     document.body.classList.add("heft", (std.fach || "Deutsch") === "Mathe" ? "mathe" : "deutsch");
+    // Zusammenspiel Tafel ↔ Arbeitsblatt: Runde für Runde erst gemeinsam an der Tafel, dann dieselbe Aufgabe auf dem Blatt, dann vergleichen
+    const runden = Math.min(std.tafel.length, std.blatt.stufen["1"].length);
+    const phasen = [["🔎", "Einstieg"], ["🦉", "Verstehen"]];
+    for (let k = 0; k < runden; k++) phasen.push([["1️⃣", "2️⃣", "3️⃣", "4️⃣"][k] || "▶", "Runde " + (k + 1)]);
+    phasen.push(["⭐", "Abschluss"]);
     const folien = [];
     folien.push({ ph: 0, art: "einstieg" });
     folien.push({ ph: 1, art: "erklaer" });
-    std.tafel.forEach((t, ti) => { folien.push({ ph: 2, art: "tafelintro", t }); t.woerter.forEach((w, wi) => folien.push({ ph: 2, art: "tafel", t, w, nr: wi + 1, von: t.woerter.length })); });
-    folien.push({ ph: 3, art: "blatt" });
-    std.blatt.stufen["1"].forEach((a, ai) => folien.push({ ph: 4, art: "kontrolle", ai }));
-    folien.push({ ph: 5, art: "ende" });
-    S = { fertig: true, std, folien, i: 0, zst: {}, auto: lade("lt-la-auto", false), daumen: {}, ks: [std.klasse], themen: [{ titel: std.titel }] };
+    folien.push({ ph: 1, art: "blatt" });
+    for (let k = 0; k < runden; k++) {
+        const t = std.tafel[k], ws = t.woerter.slice(0, std.tafelProRunde || 4);
+        folien.push({ ph: 2 + k, art: "tafelintro", t, runde: k });
+        ws.forEach((w, wi) => folien.push({ ph: 2 + k, art: "tafel", t, w, nr: wi + 1, von: ws.length }));
+        folien.push({ ph: 2 + k, art: "blattaufg", ai: k });
+        folien.push({ ph: 2 + k, art: "kontrolle", ai: k });
+    }
+    // ⚡ Ella-Blitz: kurze Runde mit den Tafel-Aufgaben, die noch nicht dran waren (Klasse gegen Ella)
+    const rest = []; std.tafel.slice(0, runden).forEach(t => t.woerter.slice(std.tafelProRunde || 4).forEach(w => rest.push({ t, w })));
+    const blitz = rest.sort(() => Math.random() - .5).slice(0, 5);
+    if (blitz.length >= 3) { phasen.splice(phasen.length - 1, 0, ["⚡", "Ella-Blitz"]); folien.push({ ph: 2 + runden, art: "blitzintro" }); blitz.forEach((b, k) => folien.push({ ph: 2 + runden, art: "tafel", t: b.t, w: b.w, nr: k + 1, von: blitz.length, blitz: true })); }
+    folien.push({ ph: phasen.length - 1, art: "ende" });
+    S = { fertig: true, std, folien, phasen, sterne: 0, blitz: { klasse: 0, ella: 0 }, i: 0, zst: {}, auto: lade("lt-la-auto", false), daumen: {}, ks: [std.klasse], themen: [{ titel: std.titel }] };
     fZeige();
 }
 const F_PHASEN = [["🔎", "Einstieg"], ["🦉", "Verstehen"], ["🤝", "Gemeinsam üben"], ["✏️", "Arbeitsblatt"], ["✅", "Kontrolle"], ["⭐", "Abschluss"]];
 function fRahmen(inner, oben){
     const f = S.folien[S.i];
     return kopf(`Klasse ${S.std.klasse} · ${S.std.titel} · ${S.std.heft}`) +
-        `<div class="phasen">${F_PHASEN.map((p, k) => `<span class="phase${k === f.ph ? " an" : k < f.ph ? " war" : ""}"><i>${p[0]}</i>${p[1]}</span>`).join("")}</div>
+        `<div class="phasen">${(S.phasen || F_PHASEN).map((p, k) => `<span class="phase${k === f.ph ? " an" : k < f.ph ? " war" : ""}"><i>${p[0]}</i>${p[1]}</span>`).join("")}${S.sterne != null ? `<span class="sternglas${S.neuStern ? " neu" : ""}" title="Sterne der Klasse">⭐ ${S.sterne}</span>` : ""}${f.blitz ? `<span class="sternglas blitz">Klasse ${S.blitz.klasse} : ${S.blitz.ella} 🦉</span>` : ""}</div>
         <div class="flaeche"><div class="tafel">${oben ? `<div class="oben">${oben}</div>` : ""}${inner}</div></div>`;
 }
-function fWeiter(){ if (S.i < S.folien.length - 1) { S.i++; fZeige(); } }
+// Sternenglas: jede Tafel-Aufgabe, die die Klasse ohne Fehler und ohne „Lösung zeigen“ schafft, bringt einen Stern.
+// Im Ella-Blitz bekommt sonst Ella den Punkt.
+function sternPruefen(z, fertig){
+    if (!fertig || z.gezaehlt) return; z.gezaehlt = true;
+    const f = S.folien[S.i], gut = !z.zeig && !(z.falsch || []).length;
+    if (f.blitz) { if (gut) S.blitz.klasse++; else S.blitz.ella++; fZeige(); return; }
+    if (gut) { S.sterne++; S.neuStern = true; fZeige(); }
+}
+function fWeiter(){ const f = S.folien[S.i], z = S.zst[S.i] || {}; if (f.blitz && !z.gezaehlt) { z.gezaehlt = true; S.zst[S.i] = z; S.blitz.ella++; }   // übersprungen: Punkt für Ella
+    if (S.i < S.folien.length - 1) { S.i++; fZeige(); } }
 function fZurueck(){ if (S.i > 0) { S.i--; fZeige(); } }
 const navi = (weiterText) => `<div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button><button class="knopf" id="weiter">${weiterText || "Weiter"} <i class="fa-solid fa-arrow-right"></i></button></div>`;
 function fAktiv(){ kopfAktiv(); const w = document.getElementById("weiter"); if (w) w.onclick = fWeiter; const z = document.getElementById("zurueck"); if (z) z.onclick = fZurueck; }
 function fZeige(){
     try { speechSynthesis.cancel(); } catch (e) {}
+    setTimeout(() => { if (S) S.neuStern = false; }, 50);
     const f = S.folien[S.i], std = S.std, z = S.zst[S.i] = S.zst[S.i] || {};
     const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
     if (f.art === "einstieg") {
@@ -464,8 +510,9 @@ function fZeige(){
         return;
     }
     if (f.art === "tafelintro") {
+        const rundeTxt = f.runde != null ? `Runde ${f.runde + 1} · erst zusammen an der Tafel, dann auf dem Blatt` : "";
         const sym = f.t.sym || { silben: "👏", koenig: "👑", luecke: "🔤", wahl: "👆", rechnen: "🧮" }[f.t.format];
-        app.innerHTML = fRahmen(`<div class="intro"><div class="gross">${sym} ${esc(f.t.titel)}</div><p>${esc(f.t.auftrag)}</p><p class="hinweis">Genau so steht es gleich auch auf eurem Arbeitsblatt.</p></div>` + navi("Los geht's"));
+        app.innerHTML = fRahmen(`<div class="intro"><div class="gross">${sym} ${esc(f.t.titel)}</div><p>${esc(f.t.auftrag)}</p>${rundeTxt ? `<p class="runde-marke">${rundeTxt}</p>` : ""}<p class="hinweis">Genau so steht es gleich auch auf eurem Arbeitsblatt.</p></div>` + navi("Los geht's"));
         fAktiv(); return;
     }
     if (f.art === "tafel") {
@@ -493,6 +540,7 @@ function fZeige(){
             <div class="tools"><button id="sp"><i class="fa-solid fa-volume-high"></i> Wort vorlesen</button>${fertig ? "" : `<button id="zeig">Lösung zeigen</button>`}</div></div>` + navi(fertig ? "Weiter" : "Überspringen"), oben);
         fAktiv();
         on("sp", () => sprich(roh)); on("zeig", () => { z.zeig = true; z.ok = true; fZeige(); });
+        sternPruefen(z, fertig);
         if (S.auto && !z.gesprochen) { z.gesprochen = true; setTimeout(() => sprich(roh), 200); }
         app.querySelectorAll("[data-zahl]").forEach(b => b.onclick = () => { const k = +b.dataset.zahl; if (k === n) { z.ok = true; ton(true); } else { (z.falsch = z.falsch || []).push(k); ton(false); } fZeige(); });
         app.querySelectorAll(".buchst.tipp").forEach(b => b.onclick = () => { if (b.dataset.k === "1") { if (!z.gef.includes(b.dataset.b)) { z.gef.push(b.dataset.b); ton(true); } fZeige(); } else { b.classList.remove("falsch"); void b.offsetWidth; b.classList.add("falsch"); ton(false); } });
@@ -501,11 +549,30 @@ function fZeige(){
         return;
     }
     if (f.art === "blatt") {
-        app.innerHTML = fRahmen(`<div class="intro"><div class="gross">✏️ Jetzt allein: das Arbeitsblatt</div>
-            <p>Jedes Kind nimmt sein Blatt: <span class="stern">⭐</span> Grundlage oder <span class="stern">⭐⭐</span> für Profis. Dieselben Aufgaben wie eben an der Tafel.</p>
-            <div class="reihe" style="margin-top:6px"><button class="knopf honig" id="druck1"><i class="fa-solid fa-print"></i> Blätter drucken</button><button class="knopf hell" id="tafel1">📓 Ohne Drucker: Blatt ⭐ an der Tafel</button><button class="knopf hell" id="tafel2">📓 Blatt ⭐⭐ an der Tafel</button></div>
-            <p class="hinweis">Ohne Drucker schreiben die Kinder ins Heft: Überschrift, Aufgabennummer, Wörter abschreiben und bearbeiten.</p></div>` + navi("Zur Kontrolle"));
+        app.innerHTML = fRahmen(`<div class="intro"><div class="gross">📄 Arbeitsblatt austeilen</div>
+            <p>Jedes Kind bekommt sein Blatt: <span class="stern">⭐</span> Grundlage oder <span class="stern">⭐⭐</span> für Profis.</p>
+            <div class="ablauf-runden">${S.phasen.filter(p => /^Runde/.test(p[1])).map((p, k) => `<div><b>${p[0]}</b><span>🤝 an der Tafel üben</span><i>→</i><span>✏️ Aufgabe ${k + 1} auf dem Blatt</span><i>→</i><span>✅ vergleichen</span></div>`).join("")}${S.folien.some(x => x.blitz) ? `<div><b>⚡</b><span>Zum Schluss: Ella-Blitz – Klasse gegen Ella</span></div>` : ""}</div>
+            <div class="reihe" style="margin-top:6px"><button class="knopf honig" id="druck1"><i class="fa-solid fa-print"></i> Blätter drucken</button><button class="knopf hell" id="tafel1">📓 Blatt ⭐ zeigen</button><button class="knopf hell" id="tafel2">📓 Blatt ⭐⭐ zeigen</button></div>
+            <p class="hinweis">Kein Drucker? Dann schreiben die Kinder ins Heft. Jede Blatt-Aufgabe erscheint später groß an der Tafel.</p></div>` + navi("Los geht's: Runde 1"));
         fAktiv(); on("druck1", () => blattDrucken(["1", "2"])); on("tafel1", () => blattZeigen("1")); on("tafel2", () => blattZeigen("2"));
+        return;
+    }
+    if (f.art === "blitzintro") {
+        app.innerHTML = fRahmen(`<div class="intro"><div class="gross">⚡ Ella-Blitz</div><div style="font-size:clamp(3rem,10vh,6rem)">🦉</div>
+            <p>Ella fordert euch heraus: ${S.folien.filter(x => x.blitz).length} schnelle Aufgaben.<br>Richtig beim ersten Versuch? <b>Punkt für die Klasse.</b> Sonst bekommt Ella den Punkt.</p></div>` + navi("Wir sind bereit!"));
+        fAktiv(); return;
+    }
+    if (f.art === "blattaufg") {
+        const teil = st => { const d = document.createElement("div"); d.innerHTML = blattHtml(st); const a = d.querySelectorAll(".ab-aufg")[f.ai]; return a ? a.outerHTML : ""; };
+        const letzte = f.ai === S.std.blatt.stufen["1"].length - 1;
+        app.innerHTML = fRahmen(`<div class="tafelaufgabe" style="justify-content:flex-start;gap:14px">
+            <div class="gross" style="font-size:clamp(1.5rem,3.6vw,2.6rem)">✏️ Jetzt ihr: Aufgabe ${f.ai + 1} auf dem Blatt</div>
+            <div class="auftrag">Genau wie eben an der Tafel – jetzt allein. Wer fertig ist, liest seine Lösungen leise noch einmal.${letzte && S.std.blatt.extra ? " Profis machen danach die Extra-Aufgabe unten auf dem Blatt." : ""}</div>
+            <div class="blatt-ausschnitte">${["1", "2"].map(st => `<div class="ausschnitt"><div class="stufe">${st === "1" ? "⭐ Grundlage" : "⭐⭐ Profis"}</div><div class="a4 klein">${teil(st)}</div></div>`).join("")}</div>
+            <div class="tools"><button id="uhr">⏱️ ${z.ende ? "läuft …" : "5 Minuten stoppen"}</button></div><div class="uhr" id="uhrAnz"></div></div>` + navi("Vergleichen"), `<span>✏️ Runde ${f.ai + 1} · Arbeitsblatt</span>`);
+        fAktiv();
+        const anz = () => { const el = document.getElementById("uhrAnz"); if (!el || !z.ende) return; const r = Math.max(0, Math.round((z.ende - Date.now()) / 1000)); el.textContent = r ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` : "⏰ Zeit ist um!"; if (r) setTimeout(anz, 500); else ton(true); };
+        on("uhr", () => { z.ende = Date.now() + 5 * 60000; fZeige(); }); anz();
         return;
     }
     if (f.art === "kontrolle") {
@@ -516,7 +583,7 @@ function fZeige(){
             const markiert = (nur) => sil.map((x, si) => { const [p, q] = koenigPos(x); return (nur && !nur.includes(si + 1)) ? esc(x) : esc(x.slice(0, p)) + "<b style='color:#c0392b'>" + esc(x.slice(p, q)) + "</b>" + esc(x.slice(q)); }).join(a.format === "luecke" ? "" : " – ");
             return a.format === "luecke" ? markiert([].concat(l || 1)) : markiert(); };
         const a1 = std.blatt.stufen["1"][f.ai], a2 = std.blatt.stufen["2"][f.ai];
-        app.innerHTML = fRahmen(`<div class="tafelaufgabe" style="justify-content:flex-start"><div class="auftrag">Vergleicht mit eurem Blatt. Tippt auf ein Feld, um die Lösung aufzudecken.</div>
+        app.innerHTML = fRahmen(`<div class="tafelaufgabe" style="justify-content:flex-start"><div class="auftrag">✅ Vergleicht Aufgabe ${f.ai + 1} mit eurem Blatt. Tippt auf ein Feld, um die Lösung aufzudecken.<br><span class="ampel-hinweis">Danach malt jedes Kind seinen Kreis neben Aufgabe ${f.ai + 1} an: 🟢 alles richtig · 🟡 fast · 🔴 übe ich noch</span></div>
             <div class="kontrolle">${[["1", a1], ["2", a2]].map(([st, a]) => `<div><h3><span class="stern">${st === "1" ? "⭐" : "⭐⭐"}</span> Aufgabe ${f.ai + 1}: ${esc(a.text)}</h3>
                 <div class="zeilen">${a.woerter.map((w, k) => `<span class="${z.offen[st + k] || z.alle ? "" : "verdeckt"}" data-auf="${st + k}">${loes(a, w)}</span>`).join("")}</div></div>`).join("")}</div>
             <div class="tools"><button id="alle">Alle Lösungen zeigen</button></div></div>` + navi(), `<span>✅ Kontrolle · Aufgabe ${f.ai + 1} von ${std.blatt.stufen["1"].length}</span>`);
@@ -525,7 +592,8 @@ function fZeige(){
         return;
     }
     // Abschluss
-    app.innerHTML = fRahmen(`<div class="intro" style="gap:18px"><div class="gross" style="font-size:clamp(1.6rem,4vw,2.6rem)">Das merke ich mir</div><div class="merke">💡 ${md(std.merke)}</div>
+    app.innerHTML = fRahmen(`<div class="intro" style="gap:18px"><div class="ergebnis-reihe"><div class="ergebnis">⭐ <b>${S.sterne}</b><span>Sterne für die Klasse</span></div>${S.folien.some(x => x.blitz) ? `<div class="ergebnis">⚡ <b>${S.blitz.klasse} : ${S.blitz.ella}</b><span>${S.blitz.klasse > S.blitz.ella ? "Ihr habt Ella geschlagen!" : S.blitz.klasse === S.blitz.ella ? "Unentschieden mit Ella!" : "Ella gewinnt – nächstes Mal ihr!"}</span></div>` : ""}</div>
+        <div class="gross" style="font-size:clamp(1.6rem,4vw,2.6rem)">Das merke ich mir</div><div class="merke">💡 ${md(std.merke)}</div>
         <div class="gross" style="font-size:clamp(1.3rem,3vw,2rem);margin-top:8px">Wie gut kannst du das jetzt?</div>
         <div class="daumen">${[["sicher", "👍", "kann ich sicher"], ["bisschen", "👉", "ein bisschen"], ["noch", "👎", "übe ich noch"]].map(([w, e, t]) => `<button data-d="${w}"><span>${e}</span>${t}<b>${S.daumen[w] || ""}</b></button>`).join("")}</div></div>
         <div class="reihe"><button class="knopf hell" id="zurueck"><i class="fa-solid fa-arrow-left"></i></button>${DIREKT ? `<button class="knopf" id="gehalten"><i class="fa-solid fa-check"></i> Stunde gehalten – zurück zum Heft</button>` : `<button class="knopf" id="neu"><i class="fa-solid fa-house"></i> Zur Auswahl</button>`}</div>`);
@@ -552,7 +620,8 @@ function fGenerisch(f, z, on){
         <div class="tools"><button id="sp"><i class="fa-solid fa-volume-high"></i> vorlesen</button>${fertig ? "" : `<button id="zeig">Lösung zeigen</button>`}</div></div>` + navi(fertig ? "Weiter" : "Überspringen"), oben);
     fAktiv();
     const vorlesen = () => sprich(String(frage).replace(/\*\*/g, "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace("?", "wie viel").replace(/−/g, " minus ").replace(/\+/g, " plus ") + (z.opts.every(o => !nurEmoji(o)) && f.t.format === "wahl" ? ". " + z.opts.join(", ") : ""));
-    on("sp", vorlesen); on("zeig", () => { z.ok = true; fZeige(); });
+    on("sp", vorlesen); on("zeig", () => { z.zeig = true; z.ok = true; fZeige(); });
+    sternPruefen(z, fertig);
     if (S.auto && !z.gesprochen) { z.gesprochen = true; setTimeout(vorlesen, 200); }
     app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const o = b.dataset.o; if (o === richtig) { z.ok = true; ton(true); } else { (z.falsch = z.falsch || []).push(o); ton(false); } fZeige(); });
 }
@@ -567,7 +636,7 @@ function blattHtml(stufe){
         else if (a.format === "wahl") raster = a.woerter.map(([fr, opts, b]) => `<div class="ab-wahl">${b ? `<span class="em">${b}</span>` : ""}<span class="ab-frage${nurEmoji(String(fr).replace(/\n/g, " ")) ? " em2" : ""}">${md(String(fr).replace(/\n/g, " "))}</span><span class="ab-opts">${opts.map(o => `<span class="${nurEmoji(ohneSt(o)) ? "em" : ""}">${esc(ohneSt(o))}</span>`).join("")}</span></div>`).join("");
         else if (a.format === "rechnen") raster = a.woerter.map(([fr, , b]) => `<div class="ab-wort">${b ? `<span class="em">${b}</span>` : ""}<span>${esc(String(fr)).replace("?", '<span class="ab-feld"></span>')}</span>${/\?/.test(fr) ? "" : '<span class="ab-feld"></span>'}</div>`).join("");
         else raster = a.woerter.map(([w, b, l]) => { const lu = [].concat(l || 1); return `<div class="ab-wort"><span class="em">${b}</span><span>${silbenVon(w).map((sil, si) => { if (!lu.includes(si + 1)) return esc(sil); const [p, q] = koenigPos(sil); return esc(sil.slice(0, p)) + '<span class="ab-luecke"></span>' + esc(sil.slice(q)); }).join("")}</span></div>`; }).join("");
-        return `<div class="ab-aufg"><h2><b>${k + 1}</b>${esc(a.text)}</h2><div class="ab-raster${a.format === "wahl" ? " eins" : ""}">${raster}</div></div>`;
+        return `<div class="ab-aufg"><h2><b>${k + 1}</b><span class="ab-text">${esc(a.text)}</span><span class="ab-ampel" title="Nach dem Vergleichen anmalen"><i></i><i></i><i></i></span></h2><div class="ab-raster${a.format === "wahl" ? " eins" : ""}">${raster}</div></div>`;
     };
     return `<div class="a4"><div class="ab-kopf"><h1>${esc(B.titel)}</h1><div class="meta">${esc(std.fach || "Deutsch")} · Klasse ${std.klasse}<br><span class="stern" style="font-size:14pt">${stufe === "1" ? "⭐" : "⭐⭐"}</span></div></div>
         <div class="ab-name"><span>Name:</span><span style="flex:.6">Datum:</span></div>
@@ -591,6 +660,7 @@ function blattZeigen(stufe){
     o.onclick = e => { if (e.target === o || e.target.closest("[data-zu]")) o.remove(); else if (e.target.closest("[data-dr]")) blattDrucken([stufe]); };
 }
 
+window.__laZustand = () => S;   // nur zum Testen
 // Direktstart aus Lernangebot 2.0: lernangebot-stunde.php?std=<id>
 const DIREKT = new URLSearchParams(location.search).get("std");
 addEventListener("keydown", e => { if (!S || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight" || e.key === "PageDown") weiter(); if (e.key === "ArrowLeft" || e.key === "PageUp") zurueck(); });
