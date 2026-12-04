@@ -2203,7 +2203,9 @@ function klassenStatusSetzen(wocheIso, klId, neu){
 function folgeWochen(wocheIso){ const p = plan(); return planWochen().map(iso).filter(d => d > wocheIso && !(p.wochen[d] && p.wochen[d].frei)); }
 function kannVerschieben(wocheIso, kl){
     const p = plan(), w = p.wochen[wocheIso] || {}, x = klasseInWoche(w, kl), id = einheitFuer(w, kl);
-    if (w.frei || x.status !== "ausgefallen" || !id) return false;
+    // ausgefallen – oder noch „offen“ (geplant, aber nicht gehalten) in einer Woche, die schon begonnen hat bzw. vorbei ist
+    const offenVorbei = !x.status && wocheIso <= iso(montag(heuteUtc()));
+    if (w.frei || !(x.status === "ausgefallen" || offenVorbei) || !id) return false;
     const n = folgeWochen(wocheIso)[0];
     return !!n && einheitFuer(p.wochen[n] || {}, kl) !== id;   // steht nicht schon in der nächsten Woche
 }
@@ -2214,8 +2216,8 @@ function schiebenFragen(kl, andere, titel, nachKw){
         const alle = [kl, ...andere];
         d.innerHTML = `<div class="vs-box" role="dialog" aria-modal="true">
             <h3>⏭ Stunde verschieben</h3>
-            <p><b>„${esc(titel)}“</b> ist ausgefallen. Sie kommt${nachKw ? ` in <b>KW ${nachKw}</b>` : " in die nächste Woche"} – alle folgenden Stunden rücken eine Woche nach hinten. Schon gehaltene Stunden bleiben, wo sie sind.</p>
-            ${andere.length ? `<p class="vs-klein">Auch bei ${andere.map(o => esc(o.name)).join(", ")} ist diese Woche ausgefallen.</p>` : ""}
+            <p><b>„${esc(titel)}“</b> wurde nicht gehalten. Sie kommt${nachKw ? ` in <b>KW ${nachKw}</b>` : " in die nächste Woche"} – alle folgenden Stunden rücken eine Woche nach hinten. Schon gehaltene Stunden bleiben, wo sie sind.</p>
+            ${andere.length ? `<p class="vs-klein">Auch bei ${andere.map(o => esc(o.name)).join(", ")} ist diese Stunde diese Woche nicht als gehalten markiert.</p>` : ""}
             <div class="vs-knoepfe">
                 ${andere.length ? `<button class="btn gruen" data-w="alle">${alle.map(o => esc(o.name)).join(" + ")} verschieben</button>` : ""}
                 <button class="btn ${andere.length ? "" : "gruen"}" data-w="eine">${andere.length ? "Nur " + esc(kl.name) : esc(kl.name) + " verschieben"}</button>

@@ -566,6 +566,8 @@ function verpassteStunden(b, klasse, bis){
         const x = planEintrag(b, mo, klasse);
         if (!x || !x.id) return;
         if (mo < montag(bis) && (x.status === "ausgefallen" || x.status === "angefangen")) kand.push({ id: x.id, d: mo, status: x.status, woche: true });
+        // geplant, aber nicht als gehalten markiert (nur die letzten zwei Wochen, sonst wird die Liste zu lang)
+        else if (mo < montag(bis) && !x.status && mo >= montag(plusTage(bis, -14))) kand.push({ id: x.id, d: mo, status: "offen", woche: true });
         else if (x.status === "gehalten" || x.status === "angefangen") spaeter.push({ id: x.id, d: mo });
     });
     Object.entries(DATEN.tage || {}).forEach(([tag, t]) => {
@@ -984,7 +986,7 @@ function auswahl(d, zid){
         if (!s && (b === "sozial" || b === "lernangebot" || b === "lernangebot-neu") && info.klasse && info.art === b) {
             const p = planEintrag(b, d, info.klasse), e = p && p.id ? einheitFinden(b, p.id) : null;
             const verpasst = verpassteStunden(b, info.klasse, d);
-            if (verpasst.length) vorschlag += `<h4>Geplant, aber nicht gehalten – einfach hierher holen</h4>` + verpasst.map(c => `<button class="wahl verpasst" data-id="${esc(c.id)}" data-dr="${c.dr ? 1 : ""}"><i class="fa-solid fa-arrow-right-to-bracket" style="color:var(--rot)"></i><span>${esc(c.e.titel)}<em>${c.woche ? "Woche ab " : ""}${esc(lrsDatumKurz(c.d))} · ${c.status === "angefangen" ? "◐ angefangen" : "✗ ausgefallen"}</em></span><small class="${c.dr ? "dr-an" : ""}"><i class="fa-solid fa-print"></i> ${c.dr ? "gedruckt" : "nicht gedruckt"}</small></button>`).join("");
+            if (verpasst.length) vorschlag += `<h4>Geplant, aber nicht gehalten – einfach hierher holen</h4>` + verpasst.map(c => `<button class="wahl verpasst" data-id="${esc(c.id)}" data-dr="${c.dr ? 1 : ""}"><i class="fa-solid fa-arrow-right-to-bracket" style="color:var(--rot)"></i><span>${esc(c.e.titel)}<em>${c.woche ? "Woche ab " : ""}${esc(lrsDatumKurz(c.d))} · ${c.status === "angefangen" ? "◐ angefangen" : c.status === "offen" ? "○ nicht als gehalten markiert" : "✗ ausgefallen"}</em></span><small class="${c.dr ? "dr-an" : ""}"><i class="fa-solid fa-print"></i> ${c.dr ? "gedruckt" : "nicht gedruckt"}</small></button>`).join("");
             if (e) vorschlag += `<h4>Laut Jahresplan diese Woche</h4><button class="wahl vorschlag" data-id="${esc(e.id)}"><i class="fa-solid fa-calendar-week" style="color:var(--gold)"></i> ${esc(e.titel)}<small>${esc(e.kategorie)}</small></button>`;
         }
         const zufall = b === "vertretung" && alle.length ? `<button class="btn klein gold" data-zufall style="margin:10px 0 4px"><i class="fa-solid fa-dice"></i> Zufällige Vertretungsstunde</button>` : "";
