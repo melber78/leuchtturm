@@ -44,6 +44,7 @@ foreach (["sozial" => ["sozialtraining.json", "sozial-einheiten"], "lernangebot"
 }
 // Geplante LRS-Stunden aus den Kinder-Akten (nur Kürzel, Datum, Stand) – je Datum
 $LRS = [];
+$LRS_OFFEN = [];   // je Kind: geplante, noch nicht gehaltene Stunden (zum Verschieben)
 [$kinderRoh] = tp_lesen("kinder.json");
 $kinderCodes = array_map(fn($k) => (string)($k["code"] ?? ""), is_array($kinderRoh) ? $kinderRoh : []);
 [$aktenRoh] = tp_lesen("akten.json");
@@ -52,9 +53,15 @@ foreach ((array)$aktenRoh as $code => $a) {
     foreach ((array)($a["stunden"] ?? []) as $st) {
         $d = (string)($st["datum"] ?? "");
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d < date("Y-m-d", strtotime("-120 days"))) continue;
-        $LRS[$d][] = ["k" => (string)$code, "id" => (string)($st["id"] ?? ""), "s" => (string)($st["status"] ?? "offen"), "geplant" => !empty($st["rezept"]), "i" => trim((string)($st["inhalt"] ?? ""))];
+        $LRS[$d][] = ["k" => (string)$code, "id" => (string)($st["id"] ?? ""), "s" => (string)($st["status"] ?? "offen"), "geplant" => !empty($st["rezept"]), "dr" => (string)($st["gedruckt"] ?? ""), "i" => trim((string)($st["inhalt"] ?? ""))];
+        if (($st["status"] ?? "offen") !== "erledigt") {
+            $kurz = trim(preg_replace('/\s+/u', ' ', (string)($st["inhalt"] ?? "")));
+            $LRS_OFFEN[(string)$code][] = ["id" => (string)($st["id"] ?? ""), "d" => $d, "s" => (string)($st["status"] ?? "offen"), "dr" => (string)($st["gedruckt"] ?? ""), "t" => mb_strlen($kurz) > 90 ? mb_substr($kurz, 0, 88) . " …" : $kurz];
+        }
     }
 }
+foreach ($LRS_OFFEN as &$l) usort($l, fn($a, $b) => strcmp($a["d"], $b["d"]));
+unset($l);
 // Stunden mit 2 Kindern (gleicher Tag, gleicher Inhalt) gehören zusammen in dieselbe Schulstunde
 foreach ($LRS as $d => &$liste) {
     $zaehl = [];
@@ -330,6 +337,15 @@ table.dr-woche .zelle b{ color:var(--f); display:block; font-size:8pt; }
 .sp-kinder-zeile .lrs-kind{ font-size:14px; padding:5px 13px; min-height:38px; }
 .lrs-kind.aus-wahl{ background:white; color:#5b4a8a; border-style:dashed; }
 .lrs-kind.aus{ background:white; color:var(--grau); border-color:var(--linie); text-decoration:line-through; }
+.lrs-offen{ margin-top:10px; border:2px dashed #c9b8ea; border-radius:14px; padding:10px; background:#faf8ff; display:flex; flex-direction:column; gap:8px; width:100%; }
+.lrs-offen-t{ font-size:13px; font-weight:800; color:#5b4a8a; }
+.lrs-offen-z{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:white; border-radius:10px; padding:8px 10px; border:1px solid var(--linie); }
+.lrs-offen-z > div{ flex:1; min-width:180px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.lrs-offen-z b{ font-weight:900; }
+.lrs-offen-z b.alt{ color:var(--rot); }
+.lrs-offen-z small{ display:block; width:100%; color:var(--grau); font-weight:700; font-size:12.5px; }
+.lrs-offen .btn.flach{ align-self:flex-start; }
+button.chip.lrs-druck{ border:0; cursor:pointer; font-family:inherit; min-height:32px; }
 .lrs-wahl{ font:800 14px "Nunito",sans-serif; border:2px solid #7b5cc4; color:#2f4a1f; border-radius:10px; padding:6px 8px; background:white; max-width:100%; }
 </style>
 <style id="druckSeite">@page{ size:A4 portrait; margin:12mm; }</style>
@@ -362,6 +378,7 @@ table.dr-woche .zelle b{ color:var(--f); display:block; font-size:8pt; }
 window.TP_DATEN = <?= json_encode((object)$tagesplan, $JSON) ?>;
 window.TP_PLAENE = <?= json_encode($PLAENE, $JSON) ?>;
 window.TP_LRS = <?= json_encode((object)$LRS, $JSON) ?>;
+window.TP_LRS_OFFEN = <?= json_encode((object)$LRS_OFFEN, $JSON) ?>;
 window.TP_KINDER = <?= json_encode(array_values(array_filter($kinderCodes)), $JSON) ?>;
 window.TP_VORLAGEN = <?= json_encode($VORLAGEN, $JSON) ?>;
 window.TP_CSRF = <?= json_encode($_SESSION["tagesplan_csrf"], $JSON) ?>;
@@ -574,6 +591,30 @@ function lrsZuordnen(datum, gk, zid){
     tagSpeichern(datum);
 }
 const LRS_STAND = { offen: "○", angefangen: "◐", erledigt: "✓" };
+// Geplante, aber noch nicht gehaltene Stunden eines Kindes (nicht die von diesem Tag)
+function lrsOffeneFuer(k){ return ((window.TP_LRS_OFFEN || {})[k] || []).filter(x => x.id && x.d !== ansicht.datum); }
+function lrsDatumKurz(d){ const [j, m, t] = d.split("-"); return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][new Date(+j, m - 1, +t).getDay()] + " " + t + "." + m + "."; }
+function lrsOffenHtml(k, zid){
+    const h = heute();
+    return `<div class="lrs-offen" data-lrsoffen="${esc(k)}" data-z="${esc(zid)}" hidden>
+        <div class="lrs-offen-t">${esc(k)}: geplante, noch nicht gehaltene Stunden – einfach hierher holen</div>
+        ${lrsOffeneFuer(k).map(x => `<div class="lrs-offen-z">
+            <div><b class="${x.d < h ? "alt" : ""}">${esc(lrsDatumKurz(x.d))}${x.d < h ? " · ausgefallen" : ""}</b> ${x.s === "angefangen" ? '<span class="chip gold">◐ angefangen</span>' : ""} ${x.dr ? '<span class="chip gruen"><i class="fa-solid fa-print"></i> gedruckt</span>' : '<span class="chip grau"><i class="fa-solid fa-print"></i> nicht gedruckt</span>'}
+            ${x.t ? `<small>${esc(x.t)}</small>` : ""}</div>
+            <button class="btn klein gold" data-lrsholen="${esc(x.id)}" data-kind="${esc(k)}"><i class="fa-solid fa-arrow-right-to-bracket"></i> Hierher</button></div>`).join("")}
+        <a class="btn klein flach" href="lrs.php?stunde=${encodeURIComponent(k)}"><i class="fa-solid fa-plus"></i> Lieber neue Stunde planen</a>
+    </div>`;
+}
+function lrsDruckKnopf(liste){
+    const an = liste.every(x => x.dr);
+    return `<button class="chip ${an ? "gruen" : "grau"} lrs-druck" data-lrsdruck="${esc(liste.map(x => x.k + ":" + x.id).join(","))}" data-an="${an ? 1 : 0}" title="${an ? "Gedruckt – antippen, um den Haken zu entfernen" : "Antippen, wenn du die Blätter gedruckt hast"}"><i class="fa-solid ${an ? "fa-check" : "fa-print"}"></i> ${an ? "gedruckt" : "nicht gedruckt"}</button>`;
+}
+async function akteSenden(daten){
+    const a = await fetch("akte.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) });
+    const j = await a.json().catch(() => ({ ok: false, fehler: "Keine Antwort von akte.php." }));
+    if (!j.ok) throw new Error(j.fehler || "Fehler beim Speichern.");
+    return j;
+}
 // Kinder, die NICHT in der Tages-/Wochenplanung erscheinen sollen (Kürzel), gespeichert im Stundenplan
 function lrsAus(){ const a = sp().lrsAus; return Array.isArray(a) ? a : []; }
 function lrsKindUmschalten(k){
@@ -675,6 +716,7 @@ function route(){
 }
 function neuZeichnen(){ const y = window.scrollY; route(); window.scrollTo(0, y); }
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+try { const m = sessionStorage.getItem("tp-toast"); if (m) { sessionStorage.removeItem("tp-toast"); setTimeout(() => toast(m), 300); } } catch (e) {}
 
 function hoehe(ta){ ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
 function textfelderAnpassen(){ inhalt.querySelectorAll("textarea").forEach(hoehe); }
@@ -689,13 +731,17 @@ function stundeHtml(info, zid){
         // feste Kinder ohne geplante Stunde an diesem Tag
         const ohne = (info.kinder || []).filter(k => !info.lrs.some(x => x.k === k) && !lrsAus().includes(k));
         const ohneHtml = ohne.length ? `<div class="slot-stunde leer-stunde"><div class="titel" style="font-weight:800">${ohne.map(esc).join(" + ")}<small>Für ${ohne.length > 1 ? "diese Kinder" : "dieses Kind"} ist heute noch keine Stunde geplant</small></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">${ohne.map(k => `<a class="btn klein gold" href="lrs.php?stunde=${encodeURIComponent(k)}"><i class="fa-solid fa-plus"></i> ${ohne.length > 1 ? esc(k) + " planen" : "Stunde planen"}</a>`).join("")}</div></div>` : "";
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${ohne.map(k => lrsOffeneFuer(k).length
+                ? `<button class="btn klein gold" data-lrsplanen="${esc(k)}"><i class="fa-solid fa-plus"></i> ${ohne.length > 1 ? esc(k) + " planen" : "Stunde planen"}</button>`
+                : `<a class="btn klein gold" href="lrs.php?stunde=${encodeURIComponent(k)}"><i class="fa-solid fa-plus"></i> ${ohne.length > 1 ? esc(k) + " planen" : "Stunde planen"}</a>`).join("")}</div>
+            ${ohne.filter(k => lrsOffeneFuer(k).length).map(k => lrsOffenHtml(k, zid)).join("")}</div>` : "";
         if (!info.lrs.length) return ohneHtml || `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">Noch keine LRS-Stunde geplant</div><a class="btn klein gold" href="${esc(lrsPlanLink(info))}"><i class="fa-solid fa-plus"></i> Stunde planen</a></div>`;
         const lrsZeilen = sp().zeiten.filter(z => z.typ !== "pause" && slotInfo(ansicht.datum, z.id, true).art === "lrs");
         const gruppen = []; info.lrs.forEach(x => { let g = gruppen.find(y => y.gk === x.gk); if (!g) gruppen.push(g = { gk: x.gk, liste: [] }); g.liste.push(x); });
         return gruppen.map(g => `<div class="slot-stunde"><div class="titel">${g.liste.map(x => esc(x.k)).join(" + ")}<small>${g.liste.map(x => x.s === "erledigt" ? "✓ gehalten" : x.s === "angefangen" ? "◐ angefangen" : "○ geplant")[0]} · LRS-Stunde aus der Kinder-Akte${g.liste.length > 1 ? " · zusammen" : ""}</small></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${lrsZeilen.length > 1 ? `<select class="lrs-wahl" data-lrsgk="${esc(g.gk)}" title="In welcher Stunde?">${lrsZeilen.map(z => `<option value="${esc(z.id)}" ${z.id === zid ? "selected" : ""}>${esc(z.name)}. Stunde${z.von ? " · " + esc(z.von) : ""}</option>`).join("")}</select>` : ""}
-            ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}</div></div>`).join("") + ohneHtml;
+            ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}
+            ${lrsDruckKnopf(g.liste)}</div></div>`).join("") + ohneHtml;
     }
     const e = info.einheit;
     const b = ARTEN[info.art] && ARTEN[info.art].bereich;
@@ -794,6 +840,29 @@ function tagEreignisse(d){
     document.getElementById("datumWahl").onchange = e => { if (gueltig(e.target.value)) location.hash = "tag/" + e.target.value; };
     inhalt.querySelector("[data-drucken]").onclick = () => druckeTag(d);
     inhalt.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => hoehe(ta)));
+    inhalt.querySelectorAll("[data-lrsplanen]").forEach(b => b.onclick = () => {
+        const p = b.closest(".slot-stunde").querySelector(`[data-lrsoffen="${CSS.escape(b.dataset.lrsplanen)}"]`);
+        if (p) p.hidden = !p.hidden;
+    });
+    inhalt.querySelectorAll("[data-lrsholen]").forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        try {
+            const j = await akteSenden({ aktion: "stunde_verschieben", kind: b.dataset.kind, id: b.dataset.lrsholen, datum: d, mit: true });
+            try { sessionStorage.setItem("tp-toast", j.meldung || "Stunde verschoben."); } catch (e) {}
+            location.reload();
+        } catch (err) { b.disabled = false; toast(err.message, true); }
+    });
+    inhalt.querySelectorAll("[data-lrsdruck]").forEach(b => b.onclick = async () => {
+        const neu = b.dataset.an !== "1";
+        b.disabled = true;
+        try {
+            for (const p of b.dataset.lrsdruck.split(",")) { const [k, id] = p.split(":"); await akteSenden({ aktion: "stunde_aendern", kind: k, id, stunde: { gedruckt: neu } }); }
+            Object.values(window.TP_LRS || {}).forEach(l => l.forEach(x => { if (b.dataset.lrsdruck.split(",").includes(x.k + ":" + x.id)) x.dr = neu ? heute() : ""; }));
+            Object.keys(lrsCache).forEach(x => delete lrsCache[x]);
+            toast(neu ? "Als gedruckt markiert" : "Haken „gedruckt“ entfernt");
+            neuZeichnen();
+        } catch (err) { b.disabled = false; toast(err.message, true); }
+    });
     inhalt.querySelectorAll("[data-lrsgk]").forEach(w => w.onchange = () => { lrsZuordnen(d, w.dataset.lrsgk, w.value); toast("Gespeichert – die LRS-Stunde steht jetzt in der " + w.selectedOptions[0].textContent.split(" ·")[0]); neuZeichnen(); });
 
     inhalt.querySelectorAll(".slot[data-z]").forEach(el => {

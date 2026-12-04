@@ -4633,6 +4633,7 @@ function fs_loesungUmschalten(bereich){
 }
 // Druckt die Blätter und dahinter die zugehörigen Lösungsblätter
 function fs_mitLoesungDrucken(bereich){
+    if (bereich === "stunde") std_gedrucktMerken();
     const seiten = fs_sichtbareSeiten(bereich);
     seiten.forEach(seite => ws_einpassen(seite));
     const loesungen = seiten.filter(seite => seite.querySelector(FS_LOESUNG_SEL)).map(seite => {
@@ -4739,7 +4740,7 @@ function fs_ausgabeAnlegen(s){
                 <button class="btn sekundaer klein fs-loes-knopf" style="display:none;" onclick="fs_loesungUmschalten('${s.key}')"><i class="fa-solid fa-key"></i> <span>Lösungen zeigen</span></button>
                 ${s.key === "foerderpaket" ? `<button class="btn sekundaer klein" onclick="fp_alsStundeDialog()"><i class="fa-solid fa-layer-group"></i> Als Stunde übernehmen</button>` : ""}
                 <button class="btn sekundaer klein" onclick="fs_speichernOeffnen('${s.key}')"><i class="fa-solid fa-folder-plus"></i> In Materialien speichern</button>
-                <button class="btn klein" onclick="ws_drucken(fs_sichtbareSeiten('${s.key}'))"><i class="fa-solid fa-print"></i> Drucken / PDF</button>
+                <button class="btn klein" onclick="ws_drucken(fs_sichtbareSeiten('${s.key}')); if ('${s.key}' === 'stunde') std_gedrucktMerken();"><i class="fa-solid fa-print"></i> Drucken / PDF</button>
                 <button class="btn klein fs-loes-knopf" style="display:none;" onclick="fs_mitLoesungDrucken('${s.key}')"><i class="fa-solid fa-print"></i> Mit Lösungsblättern drucken</button>
             </div>
             <div class="ws-tipp"><i class="fa-solid fa-pen"></i> ${s.tippVoll || `Jedes Blatt wird automatisch mit Aufgaben gefüllt. ${s.tipp || "Klassenstufe, Schwierigkeit und Thema oben gelten für alle Blätter."} Texte auf den Blättern kannst du anklicken und ändern.`}</div>
@@ -11680,6 +11681,14 @@ function std_rezeptAusText(stunde, code){
         heftNamen.forEach(t => { const h = ((LRS_HEFTE[code]) || []).find(x => x.titel === t); if (h) neu({ p: ph, t: "heft", id: h.id }); });
     });
     return r;
+}
+// Stunde aus der Akte gedruckt → in „Mein Tag“ als „gedruckt“ markieren (auch beim zweiten Kind derselben Stunde)
+async function std_gedrucktMerken(){
+    if (!std_akteId || !std_rezept || !std_rezept.kind) return;
+    const A = std_rezept.kind, orig = (LRS_STUNDEN[A] || []).find(x => x.id === std_akteId);
+    const ziele = [[A, std_akteId]];
+    if (orig && std_rezept.kind2){ const p = (LRS_STUNDEN[std_rezept.kind2] || []).find(x => x.datum === orig.datum && x.inhalt === orig.inhalt); if (p) ziele.push([std_rezept.kind2, p.id]); }
+    for (const [kind, id] of ziele){ try { await fetch("akte.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ aktion: "stunde_aendern", kind, id, stunde: { gedruckt: true } }) }); } catch (e){} }
 }
 // Aus der Akte öffnen (lrs.php?stunde=KÜRZEL&sid=…)
 async function std_ausAkteOeffnen(code, sid){

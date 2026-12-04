@@ -183,6 +183,8 @@ switch ($aktion) {
             if (isset($s["weiter"])) $st["weiter"] = $text($s["weiter"], 600);
             if (isset($s["rezept"])) $st["rezept"] = $rezeptPruefen($s["rezept"]);
             if (isset($s["heft"])) $st["heft"] = array_values(array_filter(array_map("strval", (array)$s["heft"]), fn($i) => preg_match('/^[A-Za-z0-9_.-]{1,60}$/', $i)));
+            // Merker „schon gedruckt“ (Datum) – false/leer entfernt ihn wieder
+            if (array_key_exists("gedruckt", $s)) { if ($s["gedruckt"]) $st["gedruckt"] = date("Y-m-d"); else unset($st["gedruckt"]); }
             if (isset($s["status"])) {
                 $st["status"] = $stundenStatus($s["status"]);
                 // Blätter aus dem Trainingsheft, die zu dieser Stunde gehören, abhaken
