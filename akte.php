@@ -201,10 +201,11 @@ switch ($aktion) {
         $id = (string)($eingabe["id"] ?? "");
         $neu = $datum($eingabe["datum"] ?? "", true);
         if ($neu === "") { flock($fp, LOCK_UN); fclose($fp); $antwort(false, ["fehler" => "Bitte ein gültiges Datum wählen."]); }
-        $alt = null; $altInhalt = null;
+        $alt = null; $altInhalt = null; $altErledigt = false;
         foreach ($akte["stunden"] as &$st) {
             if ($st["id"] !== $id) continue;
-            $alt = $st["datum"]; $altInhalt = (string)($st["inhalt"] ?? "");
+            $alt = $st["datum"]; $altInhalt = (string)($st["inhalt"] ?? ""); $altErledigt = ($st["status"] ?? "") === "erledigt";
+            if ($alt !== $neu) $st["vorher"] = $alt;
             $st["datum"] = $neu; $geaendert = true;
         }
         unset($st);
@@ -216,7 +217,10 @@ switch ($aktion) {
                 if ($code === $kind || !is_array($andere) || empty($andere["stunden"])) continue;
                 $treffer = false;
                 foreach ($andere["stunden"] as &$st2) {
-                    if (($st2["datum"] ?? "") === $alt && (string)($st2["inhalt"] ?? "") === $altInhalt) { $st2["datum"] = $neu; $treffer = true; }
+                    if (($st2["datum"] ?? "") !== $alt || (string)($st2["inhalt"] ?? "") !== $altInhalt) continue;
+                    // Eine schon gehaltene Stunde des anderen Kindes bleibt, wo sie ist, wenn nur die ausgefallene verschoben wird
+                    if (!$altErledigt && ($st2["status"] ?? "") === "erledigt") continue;
+                    $st2["vorher"] = $alt; $st2["datum"] = $neu; $treffer = true;
                 }
                 unset($st2);
                 if ($treffer) { usort($andere["stunden"], fn($a, $b) => strcmp($b["datum"], $a["datum"])); $mit[] = $code; }
