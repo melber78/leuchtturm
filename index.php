@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-04", "LRS-Kinder fest im Stundenplan", "Unter Mein Tag → Mein Stundenplan tippst du bei jeder LRS-/Förderstunde die Kürzel an, die dort fest sind. Der neue LRS-Kinder-Wochenplan zeigt jede Woche, ob die Stunde in der Akte schon geplant oder gehalten ist – auf allen Geräten gleich.", "stundenplan.php"],
     ["2026-12-03", "Stopp-Routine: jedes Werkzeug einzeln", "Im Deutsch-Werkzeugkasten gibt es zu jedem Werkzeug der Stopp-Routine (V, A, S, G, E, M) drei Blätter zum Selbstbearbeiten: Erklären · Anwenden · Merken – mit Kontrollstreifen. Auch in der Stundenplanung wählbar.", "lrs.php"],
     ["2026-12-02", "Handy-Widget: Tag einmalig ändern", "Tippe aufs Widget → „Heute ändern“: Vertretung, Stunde fällt aus, anderer Raum, Notiz oder zusätzlicher Termin nur für diesen Tag – ohne Login, der feste Stundenplan bleibt. Dafür die Widget-App einmal neu laden und drüber installieren.", "tagesplan.php#stundenplan"],
     ["2026-12-02", "Glücksrad als eigenes Tafelbild", "Das Glücksrad gibt es jetzt auch einzeln unter Tafelbilder → Für alle Klassen: Platznummern, Namen (werden nicht gespeichert) oder eigene Felder, „Jeder nur einmal“ – auch als eigene App auf der Tafel.", "tafelbilder.php#gluecksrad"],
@@ -242,7 +243,7 @@ $BEREICHE = [
             ["lrs-timer.php", "fa-stopwatch", "Stunden-Timer", "Phasen der LRS-Stunde mit Zeit im Blick"],
             ["lrs-spiele.php", "fa-seedling", "Lernspiele", "Weltenreise, Action-Spiele & ruhiges Üben"],
             ["lrs-schreiben.php", "fa-envelope-open-text", "Schreiben & Vorlagen", "Nachteilsausgleich, Elternbriefe, Übungstipps"],
-            ["stundenplan.php", "fa-table-cells", "Stundenplan mit Namen", "Wochenplan der LRS-Kinder (nur lokal)"],
+            ["stundenplan.php", "fa-table-cells", "LRS-Kinder · Wochenplan", "Feste Stunden der Kinder – geplant oder nicht?"],
         ]],
         ["Arbeitsblätter", [
             ["lrs.php", "fa-wand-magic-sparkles", "Material-Generator", "Aufmerksamkeit, Funktion, Lesen, Symptomtraining", true],

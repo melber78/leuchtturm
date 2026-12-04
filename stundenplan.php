@@ -1,4 +1,42 @@
 <?php $LT_GAST_BEREICH = "stundenplan"; require __DIR__ . "/gast-zugang.php"; ?>
+<?php
+/* ============================================================
+   Leuchtturm – LRS-Kinder-Wochenplan
+   Zeigt, welche Kinder FEST in welcher LRS-/Förderstunde sind
+   (aus „Mein Tag → Mein Stundenplan“, Feld kinder/kinderB) und
+   für die gewählte Woche, ob die Stunde in der Kinder-Akte
+   schon geplant oder gehalten ist. Nur Kürzel, keine Namen.
+   Bearbeiten speichert über tagesplan-speichern.php (lrs_kinder).
+   ============================================================ */
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (empty($_SESSION["tagesplan_csrf"])) $_SESSION["tagesplan_csrf"] = bin2hex(random_bytes(16));
+date_default_timezone_set("Europe/Berlin");
+function wp_lesen($datei){
+    $f = lt_daten($datei);
+    if (!file_exists($f)) return null;
+    $d = json_decode((string)file_get_contents($f), true);
+    return is_array($d) ? $d : null;
+}
+$tp = wp_lesen("tagesplan.json") ?: [];
+$sp = is_array($tp["stundenplan"] ?? null) ? $tp["stundenplan"] : [];
+// Nur, was der Wochenplan braucht: Ausfälle je Tag und Stunde
+$ausfall = [];
+foreach ((array)($tp["tage"] ?? []) as $d => $t) {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$d) || $d < date("Y-m-d", strtotime("-120 days"))) continue;
+    foreach ((array)($t["slots"] ?? []) as $zid => $s) if (is_array($s) && (!empty($s["entfaellt"]) || (array_key_exists("art", $s)))) $ausfall[$d][$zid] = !empty($s["entfaellt"]) ? "aus" : "geaendert";
+}
+$kinderCodes = array_values(array_filter(array_map(fn($k) => (string)($k["code"] ?? ""), (array)(wp_lesen("kinder.json") ?: []))));
+$lrs = [];
+foreach ((array)(wp_lesen("akten.json") ?: []) as $code => $a) {
+    if (!in_array((string)$code, $kinderCodes, true) || !is_array($a)) continue;
+    foreach ((array)($a["stunden"] ?? []) as $st) {
+        $d = (string)($st["datum"] ?? "");
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d < date("Y-m-d", strtotime("-120 days"))) continue;
+        $lrs[$d][] = ["k" => (string)$code, "id" => (string)($st["id"] ?? ""), "s" => (string)($st["status"] ?? "offen")];
+    }
+}
+$JSON = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
+?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -12,173 +50,261 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leuchtturm">
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<title>Stundenplan · Leuchtturm</title>
+<title>LRS-Kinder · Wochenplan · Leuchtturm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
-:root{--nacht:#2f4a1f;--meer:#557428;--gold:#d9a23f;--schaum:#f7f4ec;--text:#1f2d36;--grau:#7c8a85;--linie:#e3e8ea;--schatten:0 6px 24px rgba(47,74,31,.1)}
-*{box-sizing:border-box}body{margin:0;background:var(--schaum);color:var(--text);font-family:"Nunito",sans-serif}
-.sp-wrap{width:min(1200px,96%);margin:24px auto 60px}
-.sp-header{background:linear-gradient(135deg,var(--nacht),var(--meer));border-radius:24px;color:white;padding:22px 28px;box-shadow:var(--schatten);margin-bottom:16px}
-.sp-header h1{font-size:28px;font-weight:900;margin:0}.sp-header p{font-size:14px;opacity:.9;font-weight:700;margin:4px 0 0}
-.sp-hinweis{background:#f3f7ec;border:2px solid #dbe6cc;border-radius:16px;padding:11px 16px;font-size:13px;font-weight:700;color:var(--nacht);margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
-.sp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.sp-titel-feld{flex:1;min-width:220px;border:2px solid var(--linie);border-radius:14px;padding:11px 16px;font:900 19px "Nunito",sans-serif;color:var(--text);background:white}
-.sp-btn{border:0;border-radius:999px;padding:10px 17px;font:800 13px "Nunito",sans-serif;cursor:pointer;transition:.15s;color:white;display:inline-flex;gap:7px;align-items:center}
-.sp-btn:hover{transform:translateY(-1px)}.sp-btn.nacht{background:var(--nacht)}.sp-btn.meer{background:var(--meer)}.sp-btn.gold{background:var(--gold);color:var(--nacht)}.sp-btn.hell{background:white;color:var(--nacht);box-shadow:0 3px 10px rgba(47,74,31,.08)}
-.sp-panel,.sp-card{background:white;border-radius:20px;box-shadow:var(--schatten);padding:17px 19px;margin-bottom:16px}
-.sp-panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--grau);margin:0 0 10px;font-weight:900}
-.sp-namen-eingabe{display:flex;gap:8px;margin-bottom:11px}.sp-namen-eingabe input{flex:1;min-width:0;border:2px solid var(--linie);border-radius:12px;padding:9px 13px;font:700 14px "Nunito",sans-serif}
-.sp-chips{display:flex;gap:8px;flex-wrap:wrap}.sp-chip{display:inline-flex;align-items:center;gap:8px;background:#f3f7ec;color:var(--meer);border:2px solid #dbe6cc;border-radius:999px;padding:6px 11px;font-weight:900;font-size:13px;cursor:pointer}
-.sp-chip.aktiv{background:var(--nacht);border-color:var(--nacht);color:white}.sp-chip button{border:0;background:transparent;color:inherit;padding:0 1px;cursor:pointer;font-size:14px}
-.sp-hilfe{font-size:12px;color:var(--grau);font-weight:700;margin:9px 0 0}
-.sp-card{overflow-x:auto}.sp-card h2{font-weight:900;font-size:23px;margin:0 0 14px;text-align:center;color:var(--nacht)}
-table.sp-tabelle{width:100%;border-collapse:collapse;table-layout:fixed;min-width:760px}
-.sp-tabelle th{background:#eef3f6;font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--nacht);padding:10px 5px;text-align:center;font-weight:900;border:1px solid var(--linie)}
-.sp-tabelle th:first-child{width:10%}.sp-tabelle td{border:1px solid var(--linie);padding:7px;vertical-align:top}
-.sp-std{text-align:center;font-weight:900;color:var(--nacht);background:#fafbfa;padding:8px 4px!important}.sp-std .nr{font-size:16px}
-.sp-std input{display:block;width:100%;margin-top:5px;border:1px solid transparent;border-radius:6px;background:transparent;text-align:center;font:700 11px "Nunito",sans-serif;color:var(--grau);padding:4px 1px}
-.sp-std input:focus{outline:2px solid var(--meer)}
-.sp-std .weg{cursor:pointer;opacity:.35;margin-left:5px;font-size:12px}.sp-std .weg:hover{opacity:1;color:#c0392b}
-.sp-slot{min-height:75px;cursor:pointer}.sp-slot.ausgewaehlt{background:#f5f8ef;outline:2px dashed var(--meer);outline-offset:-3px}
-.sp-slot-hilfe{font-size:11px;color:#a0a8a5;font-weight:700;text-align:center;padding:8px 2px}
-.sp-kind{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;margin:3px 0;border-radius:9px;background:#f3f7ec;font-size:12px;font-weight:900}
-.sp-kind .kuerzel{color:var(--nacht);overflow-wrap:anywhere}
-.sp-status{border:0;border-radius:999px;padding:4px 7px;font:900 10px "Nunito",sans-serif;cursor:pointer;white-space:nowrap}
-.sp-status.geplant{background:#dff1df;color:#246b35}.sp-status.offen{background:#fce8e6;color:#a33b32}
-.sp-entfernen{border:0;background:transparent;color:#9aa39f;cursor:pointer;padding:2px 3px;font-size:11px}
-.sp-fusszeile{margin-top:12px;font-size:12px;color:#a0a8a5;font-weight:700;text-align:center}
-.sp-back{text-align:center;margin-top:22px}.sp-back a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--nacht);font-weight:800;font-size:14px}
-@media(max-width:700px){.sp-header{padding:18px}.sp-header h1{font-size:23px}.sp-panel,.sp-card{padding:13px}.sp-toolbar .sp-btn{flex:1;justify-content:center}}
-@media print{@page{size:A4 landscape;margin:10mm}.sp-header,.sp-hinweis,.sp-toolbar,.sp-panel,.sp-back,.sp-fusszeile,.weg,.sp-entfernen{display:none!important}body{background:white}.sp-wrap{width:100%;margin:0}.sp-card{box-shadow:none;padding:0;overflow:visible}.sp-tabelle{min-width:0!important}.sp-tabelle th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.sp-status{border:0!important}}
+:root{--nacht:#2f4a1f;--meer:#557428;--gold:#d9a23f;--schaum:#f7f4ec;--text:#1f2d36;--grau:#7c8a85;--linie:#e3e8ea;--lila:#7b5cc4;--pink:#c05a96;--schatten:0 6px 24px rgba(47,74,31,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--schaum);color:var(--text);font-family:"Nunito",system-ui,sans-serif}
+.wrap{width:min(1200px,96%);margin:22px auto 60px}
+.kopf{background:linear-gradient(135deg,var(--nacht),var(--meer));border-radius:24px;color:white;padding:20px 26px;box-shadow:var(--schatten);margin-bottom:14px}
+.kopf h1{font-size:27px;font-weight:900;margin:0}.kopf p{font-size:14px;opacity:.92;font-weight:700;margin:4px 0 0}
+.hinweis{background:#f3f7ec;border:2px solid #dbe6cc;border-radius:16px;padding:10px 15px;font-size:13px;font-weight:700;color:var(--nacht);margin-bottom:14px;display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.hinweis a{color:var(--nacht)}
+.hinweis.gold{background:#fdf6e6;border-color:#f0dcae}
+.leiste{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:800 13.5px "Nunito",sans-serif;cursor:pointer;color:white;background:var(--nacht);display:inline-flex;gap:7px;align-items:center;text-decoration:none;min-height:42px}
+.btn.hell{background:white;color:var(--nacht);box-shadow:0 3px 10px rgba(47,74,31,.08)}.btn.gold{background:var(--gold);color:var(--nacht)}.btn.an{background:var(--lila)}
+.btn.rund{width:42px;justify-content:center;padding:0}
+.woche{font-weight:900;font-size:17px;color:var(--nacht);padding:0 6px;text-align:center;min-width:150px}
+.woche small{display:block;font-size:12px;color:var(--grau);font-weight:800}
+.status{margin-left:auto;font-size:13px;font-weight:800;color:var(--grau)}.status.fehler{color:#c0392b}
+.karte{background:white;border-radius:20px;box-shadow:var(--schatten);padding:16px 18px;margin-bottom:14px}
+.karte h2{font-size:18px;font-weight:900;margin:0 0 10px;color:var(--nacht);display:flex;gap:8px;align-items:center}
+table.plan{width:100%;border-collapse:collapse;table-layout:fixed}
+.plan th{background:#eef3f6;font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--nacht);padding:8px 4px;text-align:center;font-weight:900;border:1px solid var(--linie)}
+.plan th small{display:block;text-transform:none;letter-spacing:0;color:var(--grau);font-weight:800}
+.plan th.heute{background:var(--nacht);color:white}.plan th.heute small{color:#dfe8d4}
+.plan th:first-child{width:9%}.plan td{border:1px solid var(--linie);padding:6px;vertical-align:top;height:64px}
+.std{text-align:center;font-weight:900;color:var(--nacht);background:#fafbfa}.std small{display:block;font-size:11px;color:var(--grau);font-weight:700}
+.zelle-art{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.3px;color:var(--f,var(--grau));display:flex;gap:5px;align-items:center;margin-bottom:4px}
+.zelle-art span{text-transform:none;letter-spacing:0;color:var(--grau);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.fremd{background:#fbfbfa}td.fremd .zelle-art{color:#b5c0c5}
+td.aus{background:repeating-linear-gradient(135deg,#fff,#fff 6px,#fbf1f0 6px,#fbf1f0 12px)}
+.kind{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 7px;margin:3px 0;border-radius:10px;background:#f1edfa;font-size:13px;font-weight:900;color:#3d2c6e;text-decoration:none;border:2px solid transparent}
+.kind:hover{border-color:var(--lila)}
+.kind .st{border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.st.gehalten{background:#dff1df;color:#246b35}.st.geplant{background:#e6effa;color:#2c4a6e}.st.angefangen{background:#fdf1d8;color:#8a5a12}.st.nicht{background:#fce8e6;color:#a33b32}.st.ausfall{background:#eee;color:#888}
+.leer{font-size:11px;color:#b5c0c5;font-weight:800;text-align:center;padding:10px 0}
+.wahl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.wahl button{border:2px dashed #c9bde8;background:white;color:#5b4a8a;border-radius:999px;padding:3px 9px;font:900 12px "Nunito",sans-serif;cursor:pointer;min-height:30px}
+.wahl button.an{border-style:solid;border-color:var(--lila);background:var(--lila);color:white}
+.wahl .ab{font-size:10.5px;font-weight:900;color:var(--grau);width:100%}
+.legende{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;color:var(--grau);margin-top:10px;align-items:center}
+.extra{display:flex;flex-wrap:wrap;gap:8px}
+.extra a{background:#fdf6e6;border:2px solid #f0dcae;border-radius:12px;padding:6px 10px;text-decoration:none;color:var(--nacht);font-weight:800;font-size:13px}
+.kinderliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.kinderliste > div{border:2px solid var(--linie);border-radius:14px;padding:8px 11px;font-size:13px;font-weight:700;color:var(--grau)}
+.kinderliste b{color:#3d2c6e;font-size:15px;font-weight:900;margin-right:4px}
+.kinderliste .ohne{border-color:#f3c9c4;background:#fdf5f4}
+/* Handy: Tage untereinander statt Tabelle */
+.tage-handy{display:none}
+@media(max-width:760px){
+  .tabelle-gross{display:none}.tage-handy{display:block}
+  .kopf{padding:16px}.kopf h1{font-size:22px}.karte{padding:12px}
+  .status{margin-left:0;width:100%}
+  .tag-h{border:2px solid var(--linie);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+  .tag-h.heute{border-color:var(--nacht)}
+  .tag-h h3{margin:0 0 6px;font-size:16px;font-weight:900;color:var(--nacht);display:flex;justify-content:space-between}
+  .tag-h h3 small{color:var(--grau);font-weight:800;font-size:13px}
+  .zeile-h{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--linie)}
+  .zeile-h:first-of-type{border-top:0}
+  .zeile-h .nr{font-weight:900;color:var(--nacht);font-size:14px}.zeile-h .nr small{display:block;font-size:11px;color:var(--grau)}
+  .kind{font-size:14px;padding:7px 9px}
+  .wahl button{font-size:13.5px;min-height:36px;padding:4px 11px}
+}
+.zurueck{text-align:center;margin-top:20px}.zurueck a{color:var(--nacht);font-weight:800;text-decoration:none}
+@media print{@page{size:A4 landscape;margin:9mm}.kopf,.hinweis,.leiste,.zurueck,.keindruck{display:none!important}body{background:white}.wrap{width:100%;margin:0}.karte{box-shadow:none;padding:0}.tabelle-gross{display:block!important}.tage-handy{display:none!important}.kind{background:#f4f1fb}}
 </style>
-<style id="lt-druckschutz">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}</style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
 </head>
 <body>
-<div class="sp-wrap">
-  <div class="sp-header"><h1><i class="fa-solid fa-table-cells"></i> Stundenplan</h1><p>Feste Kinderkürzel · wöchentliche Planung · Status direkt ändern</p></div>
-  <div class="sp-hinweis"><i class="fa-solid fa-lock"></i><span>Deine Kürzel und Planungsstände werden nur lokal in diesem Browser gespeichert – nicht auf dem Leuchtturm-Server. Verwende deshalb Kürzel statt vollständiger Namen. Auf einem anderen Gerät sind die Einträge nicht automatisch verfügbar.</span></div>
-  <div class="sp-toolbar">
-    <input type="text" id="titelFeld" class="sp-titel-feld" value="LRS-Kinder" placeholder="Bezeichnung des Stundenplans">
-    <button class="sp-btn nacht" onclick="window.print()"><i class="fa-solid fa-print"></i> Drucken / PDF</button>
-    <button class="sp-btn meer" onclick="zeileHinzufuegen()"><i class="fa-solid fa-plus"></i> Stunde hinzufügen</button>
-    <button class="sp-btn hell" onclick="allesLeeren()"><i class="fa-solid fa-rotate-left"></i> Zurücksetzen</button>
+<div class="wrap">
+  <div class="kopf"><h1><i class="fa-solid fa-children"></i> LRS-Kinder · Wochenplan</h1><p>Feste Stunden der Kinder · ob die Stunde schon geplant ist, kommt aus der Kinder-Akte</p></div>
+  <div id="altHinweis"></div>
+  <div class="leiste">
+    <button class="btn hell rund" id="zurueckW" title="Woche zurück"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="woche" id="wocheText"></div>
+    <button class="btn hell rund" id="vorW" title="Woche vor"><i class="fa-solid fa-chevron-right"></i></button>
+    <button class="btn hell" id="heuteW"><i class="fa-solid fa-calendar-day"></i> Diese Woche</button>
+    <button class="btn" id="bearbeiten"><i class="fa-solid fa-pen"></i> Kinder zuordnen</button>
+    <button class="btn hell" onclick="window.print()"><i class="fa-solid fa-print"></i> Drucken</button>
+    <span class="status" id="status"></span>
   </div>
-  <section class="sp-panel">
-    <h3><i class="fa-solid fa-user-group"></i> Feste Kinderkürzel</h3>
-    <div class="sp-namen-eingabe"><input type="text" id="neuerName" maxlength="24" placeholder="Kürzel eingeben (z. B. AB)"><button class="sp-btn meer" onclick="nameHinzufuegen()"><i class="fa-solid fa-plus"></i> Kürzel anlegen</button></div>
-    <div class="sp-chips" id="chipListe"></div>
-    <p class="sp-hilfe">Kürzel auswählen und anschließend auf das gewünschte Stundenfeld klicken. Ein Kürzel wird dort fest zugeordnet. Mit dem Statusknopf wechselst du zwischen „Geplant“ und „Nicht geplant“.</p>
-  </section>
-  <div class="sp-card">
-    <h2 id="titelAnzeige">LRS-Kinder</h2>
-    <table class="sp-tabelle"><thead><tr><th>Std.</th><th>Montag</th><th>Dienstag</th><th>Mittwoch</th><th>Donnerstag</th><th>Freitag</th></tr></thead><tbody id="planKoerper"></tbody></table>
-    <div class="sp-fusszeile">Leuchtturm · Stundenplan</div>
-  </div>
-  <div class="sp-back"><a href="index.php"><i class="fa-solid fa-arrow-left"></i> Zurück zum Leuchtturm</a></div>
+  <div id="inhalt"></div>
+  <div class="zurueck"><a href="tagesplan.php#stundenplan"><i class="fa-solid fa-calendar-days"></i> Zu „Mein Stundenplan“</a> &nbsp;·&nbsp; <a href="index.php"><i class="fa-solid fa-arrow-left"></i> Zurück zum Leuchtturm</a></div>
 </div>
 <script>
-const STORAGE_KEY = "leuchtturm_stundenplan_v2";
-const planKoerper = document.getElementById("planKoerper");
-const titelFeld = document.getElementById("titelFeld");
-const titelAnzeige = document.getElementById("titelAnzeige");
-const chipListe = document.getElementById("chipListe");
-const neuerName = document.getElementById("neuerName");
-let ausgewaehltesKind = null;
-let daten = ladeDaten();
+const SP = <?= json_encode((object)$sp, $JSON) ?>;
+const LRS = <?= json_encode((object)$lrs, $JSON) ?>;
+const KINDER = <?= json_encode($kinderCodes, $JSON) ?>;
+const AUSFALL = <?= json_encode((object)$ausfall, $JSON) ?>;
+const CSRF = <?= json_encode($_SESSION["tagesplan_csrf"], $JSON) ?>;
+const TAGE = ["", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"], TAGK = ["", "Mo", "Di", "Mi", "Do", "Fr"];
+const ARTEN = { lrs: ["LRS", "#7b5cc4", "fa-pen-nib"], foerder: ["Förder", "#c05a96", "fa-hands-holding-child"] };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const vonIso = s => { const [y, m, t] = s.split("-").map(Number); return new Date(y, m - 1, t, 12); };
+const plus = (s, n) => { const d = vonIso(s); d.setDate(d.getDate() + n); return iso(d); };
+const montag = s => { const d = vonIso(s), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return iso(d); };
+const heute = iso(new Date());
+const kw = s => { const d = vonIso(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7); };
+const kurz = s => { const d = vonIso(s); return d.getDate() + "." + (d.getMonth() + 1) + "."; };
+let mo = montag(heute), bearbeiten = false;
 
-function neueDaten(){return {title:"LRS-Kinder",children:[],rows:Array.from({length:6},()=>({time:"",days:[[],[],[],[],[]]}))};}
-function ladeDaten(){
-  try{
-    const gespeichert=JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if(gespeichert && Array.isArray(gespeichert.children) && Array.isArray(gespeichert.rows)){
-      gespeichert.rows.forEach(r=>{if(!Array.isArray(r.days))r.days=[[],[],[],[],[]];while(r.days.length<5)r.days.push([]);});
-      return gespeichert;
+const zeiten = () => (Array.isArray(SP.zeiten) ? SP.zeiten : []).filter(z => z && z.typ !== "pause");
+const eintrag = (wt, zid) => ((SP.tage || {})[wt] || {})[zid] || {};
+function abWoche(datum){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(SP.abStart || "")) return "";
+    const w = Math.round((vonIso(montag(datum)) - vonIso(montag(SP.abStart))) / (7 * 864e5));
+    return ((w % 2) + 2) % 2 === 0 ? "A" : "B";
+}
+// Stunde an einem Datum: Art + feste Kinder (A/B-Woche beachtet)
+function stunde(datum, wt, z){
+    let e = eintrag(wt, z.id);
+    const ab = abWoche(datum);
+    if (e.nurWoche && ab && ab !== e.nurWoche) e = {};
+    const istLrs = e.art === "lrs" || e.art === "foerder";
+    const feld = e.ab && ab === "B" ? "kinderB" : "kinder";
+    const kinder = istLrs && Array.isArray(e[feld]) ? e[feld].filter(k => KINDER.includes(k)) : [];
+    return { e, istLrs, feld, kinder, ab: e.ab ? (ab || "?") : "", aus: ((AUSFALL[datum] || {})[z.id]) || "" };
+}
+function kindStatus(datum, k){
+    const l = (LRS[datum] || []).filter(x => x.k === k);
+    if (!l.length) return null;
+    return l.find(x => x.s === "erledigt") || l.find(x => x.s === "angefangen") || l[0];
+}
+const STAT = { erledigt: ["gehalten", "✓ gehalten"], angefangen: ["angefangen", "◐ angefangen"], offen: ["geplant", "○ geplant"] };
+function kindHtml(datum, k, aus){
+    const s = kindStatus(datum, k);
+    const [kl, txt] = aus === "aus" ? ["ausfall", "fällt aus"] : s ? (STAT[s.s] || STAT.offen) : ["nicht", "nicht geplant"];
+    const href = "lrs.php?stunde=" + encodeURIComponent(k) + (s && s.id ? "&sid=" + encodeURIComponent(s.id) : "");
+    return `<a class="kind" href="${href}" title="${s ? "Stunde öffnen" : "Stunde für " + esc(k) + " planen"}">${esc(k)} <span class="st ${kl}">${txt}</span></a>`;
+}
+function wahlHtml(wt, z, st){
+    if (!KINDER.length) return `<div class="leer"><a href="trainingshefte.php">Kinder in den Akten anlegen</a></div>`;
+    const e = st.e;
+    const zeile = (feld, label) => `${label ? `<span class="ab">${label}</span>` : ""}${KINDER.map(k => { const an = Array.isArray(e[feld]) && e[feld].includes(k); return `<button class="${an ? "an" : ""}" data-wt="${wt}" data-zid="${esc(z.id)}" data-feld="${feld}" data-k="${esc(k)}">${an ? "✓ " : ""}${esc(k)}</button>`; }).join("")}`;
+    return `<div class="wahl">${e.ab ? zeile("kinder", "A-Woche") + zeile("kinderB", "B-Woche") : zeile("kinder", "")}</div>`;
+}
+function zelleHtml(i, z){
+    const wt = i + 1, datum = plus(mo, i), st = stunde(datum, wt, z);
+    if (!st.istLrs && st.e.art && !bearbeiten) return { td: `<td class="fremd"><div class="zelle-art">${esc(artName(st.e.art))}</div></td>`, leer: true };
+    if (!st.istLrs && st.e.art) return { td: `<td class="fremd"><div class="zelle-art">${esc(artName(st.e.art))}</div><div class="leer">belegt</div></td>`, leer: true };
+    const a = ARTEN[st.e.art] || ARTEN.lrs;
+    const kopf = st.istLrs ? `<div class="zelle-art" style="--f:${a[1]}"><i class="fa-solid ${a[2]}"></i> ${a[0]}${st.ab ? " · " + st.ab + "-Woche" : ""}<span>${esc([st.e.titel, st.e.raum].filter(Boolean).join(" · "))}</span></div>` : "";
+    let rumpf;
+    if (bearbeiten) rumpf = wahlHtml(wt, z, st);
+    else if (st.kinder.length) rumpf = st.kinder.map(k => kindHtml(datum, k, st.aus)).join("");
+    else rumpf = st.istLrs ? `<div class="leer">noch kein Kind fest</div>` : "";
+    return { td: `<td class="${st.aus === "aus" ? "aus" : ""}">${kopf}${rumpf}</td>`, leer: !st.istLrs && !bearbeiten };
+}
+function artName(a){ return ({ sozial: "Sozialtraining", lernangebot: "Lernangebot", "lernangebot-neu": "Lernangebot 1/2", vertretung: "Vertretung", unterricht: "Unterricht", aufsicht: "Aufsicht", termin: "Termin", sonstiges: "Sonstiges" })[a] || a; }
+const zeitText = z => z.von ? z.von + (z.bis ? "–" + z.bis : "") : "";
+
+function zeichnen(){
+    document.getElementById("wocheText").innerHTML = `KW ${kw(mo)}${SP.abStart ? " · " + abWoche(mo) + "-Woche" : ""}<small>${kurz(mo)} – ${kurz(plus(mo, 4))}</small>`;
+    const b = document.getElementById("bearbeiten");
+    b.className = "btn" + (bearbeiten ? " an" : ""); b.innerHTML = bearbeiten ? '<i class="fa-solid fa-check"></i> Fertig' : '<i class="fa-solid fa-pen"></i> Kinder zuordnen';
+    const zz = zeiten();
+    if (!zz.length) { document.getElementById("inhalt").innerHTML = `<div class="karte">Noch kein Zeitraster – lege es unter <a href="tagesplan.php#stundenplan">Mein Stundenplan</a> an.</div>`; return; }
+    const tabelle = `<table class="plan"><thead><tr><th>Std.</th>${[0, 1, 2, 3, 4].map(i => { const d = plus(mo, i); return `<th class="${d === heute ? "heute" : ""}">${TAGE[i + 1]}<small>${kurz(d)}</small></th>`; }).join("")}</tr></thead><tbody>
+        ${zz.map(z => `<tr><td class="std">${esc(z.name)}.<small>${esc(zeitText(z))}</small></td>${[0, 1, 2, 3, 4].map(i => zelleHtml(i, z).td).join("")}</tr>`).join("")}</tbody></table>`;
+    const handy = [0, 1, 2, 3, 4].map(i => {
+        const d = plus(mo, i);
+        const zeilen = zz.map(z => { const c = zelleHtml(i, z); if (c.leer) return ""; return `<div class="zeile-h"><div class="nr">${esc(z.name)}. Std.<small>${esc(zeitText(z))}</small></div><div>${c.td.replace(/^<td[^>]*>|<\/td>$/g, "")}</div></div>`; }).join("");
+        return `<div class="tag-h ${d === heute ? "heute" : ""}"><h3>${TAGE[i + 1]} <small>${kurz(d)}</small></h3>${zeilen || `<div class="leer" style="text-align:left">${bearbeiten ? "" : "keine LRS-Stunde"}</div>`}</div>`;
+    }).join("");
+    // Geplante Stunden dieser Woche, die in keiner festen Stunde stehen
+    const extra = [];
+    [0, 1, 2, 3, 4].forEach(i => {
+        const d = plus(mo, i), fest = zz.flatMap(z => stunde(d, i + 1, z).kinder);
+        (LRS[d] || []).forEach(x => { if (!fest.includes(x.k)) extra.push(`<a href="lrs.php?stunde=${encodeURIComponent(x.k)}&sid=${encodeURIComponent(x.id)}">${TAGK[i + 1]} ${kurz(d)} · <b>${esc(x.k)}</b> · ${(STAT[x.s] || STAT.offen)[1]}</a>`); });
+    });
+    // Kinder-Übersicht: wann ist welches Kind fest?
+    const feste = {};
+    KINDER.forEach(k => feste[k] = []);
+    [1, 2, 3, 4, 5].forEach(wt => zz.forEach(z => { const e = eintrag(wt, z.id); if (e.art !== "lrs" && e.art !== "foerder") return;
+        ["kinder", "kinderB"].forEach(f => (Array.isArray(e[f]) ? e[f] : []).forEach(k => { if (feste[k]) feste[k].push(TAGK[wt] + " " + z.name + "." + (e.ab ? (f === "kinderB" ? " (B)" : " (A)") : "")); })); }));
+    document.getElementById("inhalt").innerHTML = `
+        ${bearbeiten ? `<div class="hinweis gold"><i class="fa-solid fa-hand-pointer"></i><span>Tippe in einer Stunde die Kürzel an, die dort <b>jede Woche</b> fest sind. Eine freie Stunde wird dabei automatisch zur LRS-Stunde. Das gilt auch in „Mein Tag“ und im Handy-Widget.</span></div>` : ""}
+        <div class="karte"><div class="tabelle-gross">${tabelle}</div><div class="tage-handy">${handy}</div>
+            <div class="legende keindruck"><span class="st gehalten">✓ gehalten</span><span class="st angefangen">◐ angefangen</span><span class="st geplant">○ geplant</span><span class="st nicht">nicht geplant</span><span>· Kürzel antippen = Stunde in der Kinder-Akte öffnen oder planen</span></div></div>
+        ${extra.length ? `<div class="karte"><h2><i class="fa-solid fa-circle-exclamation" style="color:var(--gold)"></i> Diese Woche geplant, aber in keiner festen Stunde</h2><div class="extra">${extra.join("")}</div></div>` : ""}
+        ${KINDER.length ? `<div class="karte keindruck"><h2><i class="fa-solid fa-children"></i> Kinder und ihre festen Stunden</h2><div class="kinderliste">${KINDER.map(k => `<div class="${feste[k].length ? "" : "ohne"}"><b>${esc(k)}</b>${feste[k].length ? esc(feste[k].join(", ")) : "noch keine feste Stunde"}</div>`).join("")}</div></div>`
+            : `<div class="karte">Es gibt noch keine Kinder. Lege sie in den <a href="trainingshefte.php">Kinder-Akten</a> mit Kürzel an – dann kannst du sie hier fest einplanen.</div>`}`;
+    document.querySelectorAll("[data-feld]").forEach(b => b.onclick = () => umschalten(+b.dataset.wt, b.dataset.zid, b.dataset.feld, b.dataset.k));
+}
+function status(t, f){ const s = document.getElementById("status"); s.className = "status" + (f ? " fehler" : ""); s.innerHTML = t; }
+async function senden(daten){
+    const r = await fetch("tagesplan-speichern.php", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF": CSRF }, body: JSON.stringify(daten), credentials: "same-origin" });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!j || !j.ok) throw new Error((j && j.fehler) || "Speichern hat nicht geklappt (Verbindung?).");
+    return j;
+}
+async function kinderSpeichern(wt, zid, feld, liste){
+    if (!SP.tage || Array.isArray(SP.tage)) SP.tage = {};
+    if (!SP.tage[wt] || Array.isArray(SP.tage[wt])) SP.tage[wt] = {};
+    const e = SP.tage[wt][zid] = SP.tage[wt][zid] || {};
+    if (!e.art) e.art = "lrs";
+    if (liste.length) e[feld] = liste; else delete e[feld];
+    const j = await senden({ aktion: "lrs_kinder", wt, zid, woche: feld === "kinderB" ? "B" : "", kinder: liste });
+    status('<i class="fa-solid fa-check"></i> Gespeichert ' + (j.zeit || ""));
+}
+async function umschalten(wt, zid, feld, k){
+    const e = eintrag(wt, zid), alt = Array.isArray(e[feld]) ? e[feld] : [];
+    const neu = alt.includes(k) ? alt.filter(x => x !== k) : [...alt, k];
+    try { await kinderSpeichern(wt, zid, feld, neu); } catch (err) { status(esc(err.message), true); }
+    zeichnen();
+}
+
+/* Einmalig: Zuordnungen aus dem alten Wochenplan (nur in diesem Browser gespeichert) übernehmen */
+function altLesen(){ try { const d = JSON.parse(localStorage.getItem("leuchtturm_stundenplan_v2")); return d && Array.isArray(d.rows) && Array.isArray(d.children) ? d : null; } catch (e) { return null; } }
+function altHinweis(){
+    const alt = altLesen(), box = document.getElementById("altHinweis");
+    if (!alt) { box.innerHTML = ""; return; }
+    const zz = zeiten(), treffer = [], fehlt = new Set();
+    alt.rows.forEach((r, ri) => (r.days || []).forEach((slot, di) => (slot || []).forEach(x => {
+        const c = (alt.children.find(k => k.id === x.id) || {}).code; if (!c) return;
+        const k = KINDER.find(y => y.toLowerCase() === c.toLowerCase());
+        if (!k) { fehlt.add(c); return; }
+        if (zz[ri] && di < 5) treffer.push({ wt: di + 1, zid: zz[ri].id, k });
+    })));
+    if (!treffer.length && !fehlt.size) { box.innerHTML = ""; return; }
+    if (localStorage.getItem("leuchtturm_stundenplan_v2_uebernommen")) {
+        box.innerHTML = `<div class="hinweis"><i class="fa-solid fa-check"></i><span>Dein alter Wochenplan ist übernommen. Wenn alles stimmt, kannst du ihn aus diesem Browser löschen.
+            <button class="btn hell" id="altWeg" style="margin-top:6px"><i class="fa-solid fa-trash"></i> Alten Plan löschen</button></span></div>`;
+        document.getElementById("altWeg").onclick = () => { localStorage.removeItem("leuchtturm_stundenplan_v2"); localStorage.removeItem("leuchtturm_stundenplan_v2_uebernommen"); altHinweis(); };
+        return;
     }
-  }catch(e){console.warn("Stundenplan konnte nicht geladen werden",e);}
-  return neueDaten();
+    box.innerHTML = `<div class="hinweis gold"><i class="fa-solid fa-box-archive"></i><span>In diesem Browser liegt noch dein alter Wochenplan (${treffer.length} Zuordnung${treffer.length === 1 ? "" : "en"}).
+        ${treffer.length ? `<button class="btn gold" id="altUebernehmen" style="margin:6px 6px 0 0"><i class="fa-solid fa-file-import"></i> In den neuen Plan übernehmen</button>` : ""}
+        <button class="btn hell" id="altWeg" style="margin-top:6px"><i class="fa-solid fa-trash"></i> Alten Plan löschen</button>
+        ${fehlt.size ? `<br>Diese Kürzel gibt es noch nicht in den Kinder-Akten: <b>${[...fehlt].map(esc).join(", ")}</b> – <a href="trainingshefte.php">dort anlegen</a>, dann hier übernehmen.` : ""}</span></div>`;
+    const u = document.getElementById("altUebernehmen");
+    if (u) u.onclick = async () => {
+        u.disabled = true;
+        try {
+            const gruppen = {};
+            treffer.forEach(t => { const key = t.wt + "|" + t.zid; (gruppen[key] = gruppen[key] || { wt: t.wt, zid: t.zid, k: [] }).k.push(t.k); });
+            for (const g of Object.values(gruppen)) { const e = eintrag(g.wt, g.zid), alt = Array.isArray(e.kinder) ? e.kinder : []; await kinderSpeichern(g.wt, g.zid, "kinder", [...new Set([...alt, ...g.k])]); }
+            try { localStorage.setItem("leuchtturm_stundenplan_v2_uebernommen", "1"); } catch (e) {}
+            status('<i class="fa-solid fa-check"></i> Übernommen – bitte kurz prüfen, ob die Stunden stimmen');
+        } catch (err) { status(esc(err.message), true); }
+        zeichnen(); altHinweis();
+    };
+    document.getElementById("altWeg").onclick = () => { if (confirm("Den alten Wochenplan aus diesem Browser löschen?")) { localStorage.removeItem("leuchtturm_stundenplan_v2"); altHinweis(); } };
 }
-function speichern(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(daten));}
-  catch(e){alert("Der Browser konnte nicht speichern. Möglicherweise ist der lokale Speicher voll oder deaktiviert.");}
-}
-function idNeu(){return "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function nameHinzufuegen(){
-  const code=neuerName.value.trim().replace(/\s+/g," ").toUpperCase();
-  if(!code)return;
-  if(daten.children.some(k=>k.code.toLowerCase()===code.toLowerCase())){alert("Dieses Kürzel gibt es bereits.");return;}
-  daten.children.push({id:idNeu(),code});neuerName.value="";ausgewaehltesKind=daten.children[daten.children.length-1].id;speichern();render();
-  neuerName.focus();
-}
-neuerName.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nameHinzufuegen();}});
-titelFeld.addEventListener("input",()=>{daten.title=titelFeld.value;titelAnzeige.textContent=daten.title||"Stundenplan";speichern();});
-function kindEntfernen(id){
-  const kind=daten.children.find(k=>k.id===id);if(!kind)return;
-  if(!confirm("Kürzel "+kind.code+" aus der Liste und allen Stunden entfernen?"))return;
-  daten.children=daten.children.filter(k=>k.id!==id);
-  daten.rows.forEach(r=>r.days.forEach((slot,i)=>r.days[i]=slot.filter(e=>e.id!==id)));
-  if(ausgewaehltesKind===id)ausgewaehltesKind=null;speichern();render();
-}
-function statusWechseln(ri,di,id){
-  const eintrag=daten.rows[ri].days[di].find(e=>e.id===id);if(!eintrag)return;
-  eintrag.status=eintrag.status==="geplant"?"offen":"geplant";speichern();render();
-}
-function ausStundeEntfernen(ri,di,id){
-  daten.rows[ri].days[di]=daten.rows[ri].days[di].filter(e=>e.id!==id);speichern();render();
-}
-function zuordnen(ri,di){
-  if(!ausgewaehltesKind){alert("Bitte zuerst oben ein Kinderkürzel auswählen.");return;}
-  const slot=daten.rows[ri].days[di];
-  if(slot.some(e=>e.id===ausgewaehltesKind)){ausgewaehltesKind=null;render();return;}
-  slot.push({id:ausgewaehltesKind,status:"offen"});speichern();render();
-}
-function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
-function renderChips(){
-  chipListe.replaceChildren();
-  daten.children.forEach(kind=>{
-    const chip=element("div","sp-chip"+(ausgewaehltesKind===kind.id?" aktiv":""));
-    const label=element("span","",kind.code);label.addEventListener("click",()=>{ausgewaehltesKind=ausgewaehltesKind===kind.id?null:kind.id;render();});
-    const del=element("button","","×");del.type="button";del.title="Kürzel und Zuordnungen löschen";del.addEventListener("click",e=>{e.stopPropagation();kindEntfernen(kind.id);});
-    chip.append(label,del);chip.addEventListener("click",()=>{ausgewaehltesKind=ausgewaehltesKind===kind.id?null:kind.id;render();});chipListe.append(chip);
-  });
-}
-function render(){
-  titelFeld.value=daten.title||"";titelAnzeige.textContent=daten.title||"Stundenplan";renderChips();planKoerper.replaceChildren();
-  daten.rows.forEach((row,ri)=>{
-    const tr=document.createElement("tr"),std=element("td","sp-std");
-    const nr=element("span","nr",String(ri+1));const weg=element("i","fa-solid fa-xmark weg");weg.title="Stunde löschen";weg.addEventListener("click",()=>{if(confirm("Diese Stundenzeile löschen?")){daten.rows.splice(ri,1);speichern();render();}});
-    const time=element("input");time.type="text";time.placeholder="Uhrzeit";time.value=row.time||"";time.setAttribute("aria-label","Uhrzeit Stunde "+(ri+1));time.addEventListener("input",()=>{row.time=time.value;speichern();});
-    std.append(nr,weg,time);tr.append(std);
-    for(let di=0;di<5;di++){
-      const td=element("td","sp-slot");if(ausgewaehltesKind)td.classList.add("ausgewaehlt");
-      td.title=ausgewaehltesKind?"Ausgewähltes Kürzel dieser Stunde zuordnen":"Kürzel auswählen und hier klicken";
-      td.addEventListener("click",()=>zuordnen(ri,di));
-      const slot=row.days[di]||[];
-      if(!slot.length)td.append(element("div","sp-slot-hilfe",ausgewaehltesKind?"＋ Kürzel hier ablegen":"—"));
-      slot.forEach(entry=>{
-        const kind=daten.children.find(k=>k.id===entry.id);if(!kind)return;
-        const line=element("div","sp-kind");
-        const code=element("span","kuerzel",kind.code);
-        const status=element("button","sp-status "+(entry.status==="geplant"?"geplant":"offen"),entry.status==="geplant"?"Geplant":"Nicht geplant");
-        status.type="button";status.addEventListener("click",e=>{e.stopPropagation();statusWechseln(ri,di,entry.id);});
-        const del=element("button","sp-entfernen","×");del.type="button";del.title="Aus dieser Stunde entfernen";del.addEventListener("click",e=>{e.stopPropagation();ausStundeEntfernen(ri,di,entry.id);});
-        line.append(code,status,del);td.append(line);
-      });
-      tr.append(td);
-    }
-    planKoerper.append(tr);
-  });
-}
-function zeileHinzufuegen(){daten.rows.push({time:"",days:[[],[],[],[],[]]});speichern();render();}
-function allesLeeren(){
-  if(!confirm("Den Stundenplan wirklich vollständig zurücksetzen? Kinderkürzel, Zuordnungen und Uhrzeiten werden gelöscht."))return;
-  daten=neueDaten();ausgewaehltesKind=null;speichern();render();
-}
-render();
+document.getElementById("zurueckW").onclick = () => { mo = plus(mo, -7); zeichnen(); };
+document.getElementById("vorW").onclick = () => { mo = plus(mo, 7); zeichnen(); };
+document.getElementById("heuteW").onclick = () => { mo = montag(heute); zeichnen(); };
+document.getElementById("bearbeiten").onclick = () => { bearbeiten = !bearbeiten; zeichnen(); };
+// Wochenende: gleich die nächste Woche zeigen
+if ([0, 6].includes(new Date().getDay())) mo = plus(mo, 7);
+zeichnen(); altHinweis();
 </script>
 </body>
 </html>

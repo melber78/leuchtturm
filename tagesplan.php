@@ -324,6 +324,11 @@ table.dr-woche .zelle b{ color:var(--f); display:block; font-size:8pt; }
 .lrs-kind.an{ background:#7b5cc4; color:white; }
 .lrs-kinder.klein-zeile{ align-items:center; margin:0 0 12px; font-weight:800; color:var(--grau); font-size:14px; }
 .lrs-kinder.klein-zeile .lrs-kind{ font-size:13px; padding:5px 12px; min-height:34px; }
+.sp-kinder{ display:flex; flex-direction:column; align-items:flex-start !important; gap:6px; }
+.sp-kinder-t{ font-size:13px; font-weight:800; color:var(--grau); }
+.sp-kinder-zeile{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.sp-kinder-zeile .lrs-kind{ font-size:14px; padding:5px 13px; min-height:38px; }
+.lrs-kind.aus-wahl{ background:white; color:#5b4a8a; border-style:dashed; }
 .lrs-kind.aus{ background:white; color:var(--grau); border-color:var(--linie); text-decoration:line-through; }
 .lrs-wahl{ font:800 14px "Nunito",sans-serif; border:2px solid #7b5cc4; color:#2f4a1f; border-radius:10px; padding:6px 8px; background:white; max-width:100%; }
 </style>
@@ -549,7 +554,8 @@ function lrsVerteilen(datum){
     // 1. selbst zugeordnet (im Tag gespeichert)
     const fest = tagDaten(datum, false).lrsSlot || {};
     gruppen.forEach(g => { if (fest[g.key] && erg.slots[fest[g.key]]) setzen(g, fest[g.key]); });
-    // 2. Kürzel steht im Feld „Gruppe/Kürzel“ der Stundenplan-Zeile
+    // 2. Kind ist im Stundenplan fest in dieser Stunde (oder sein Kürzel steht im Feld „Gruppe“)
+    zeilen.forEach(x => { offen.slice().forEach(g => { if (g.liste.some(e => (x.i.kinder || []).includes(e.k))) setzen(g, x.z.id); }); });
     zeilen.forEach(x => { const t = String(x.i.titel || "").toLowerCase().split(/[\s,;+\/&]+/); offen.slice().forEach(g => { if (g.liste.some(e => t.includes(e.k.toLowerCase()))) setzen(g, x.z.id); }); });
     // 3. der Reihe nach in freie LRS-Stunden, Rest in die letzte
     zeilen.forEach(x => { if (!erg.slots[x.z.id].length && offen.length) setzen(offen[0], x.z.id); });
@@ -577,18 +583,27 @@ function lrsKindUmschalten(k){
     Object.keys(lrsCache).forEach(x => delete lrsCache[x]);
     stundenplanSpeichern();
 }
+// Im Stundenplan: Kinder fest in eine LRS-/Förder-Stunde setzen (Kürzel antippen)
+function kinderWahlHtml(e){
+    const kinder = window.TP_KINDER || [];
+    if (!kinder.length) return `<div class="sp-ab sp-kinder"><span class="sp-kinder-t">Kinder:</span> <a href="trainingshefte.php" style="font-weight:800">erst in den Kinder-Akten anlegen</a></div>`;
+    const zeile = (woche, liste) => `<div class="sp-kinder-zeile">${woche ? `<span class="chip">${woche}-Woche</span>` : ""}${kinder.map(k => `<button class="lrs-kind ${liste.includes(k) ? "an" : "aus-wahl"}" data-spkind="${esc(k)}" data-woche="${woche}">${liste.includes(k) ? '<i class="fa-solid fa-check"></i> ' : ""}${esc(k)}</button>`).join("")}</div>`;
+    return `<div class="sp-ab sp-kinder"><span class="sp-kinder-t"><i class="fa-solid fa-children"></i> Kinder in dieser Stunde – antippen:</span>
+        ${e.ab ? zeile("A", Array.isArray(e.kinder) ? e.kinder : []) + zeile("B", Array.isArray(e.kinderB) ? e.kinderB : []) : zeile("", Array.isArray(e.kinder) ? e.kinder : [])}</div>`;
+}
 function lrsKinderKarte(){
     const kinder = window.TP_KINDER || [];
     if (!kinder.length) return "";
     const aus = lrsAus();
     return `<div class="karte"><h2><i class="fa-solid fa-children"></i> Kinder in meiner Planung</h2>
+        <p style="font-size:14px;color:var(--grau);font-weight:700;margin:0 0 10px"><a href="stundenplan.php" style="color:#7b5cc4"><i class="fa-solid fa-table-cells"></i> LRS-Kinder · Wochenplan öffnen</a> – dort siehst du für jede Woche, wer fest wann dran ist und ob die Stunde schon geplant ist.</p>
         <p style="font-size:14px;color:var(--grau);font-weight:700;margin:0 0 10px">Geplante LRS-Stunden aus den Kinder-Akten erscheinen automatisch in Tag und Woche. Tippe ein Kürzel an, um das Kind ein- oder auszublenden. Die Kinder-Akte selbst bleibt unverändert.</p>
         <div class="lrs-kinder">${kinder.map(k => `<button class="lrs-kind ${aus.includes(k) ? "aus" : "an"}" data-lrskind="${esc(k)}" title="${aus.includes(k) ? "ausgeblendet – antippen zum Einblenden" : "in der Planung – antippen zum Ausblenden"}"><i class="fa-solid ${aus.includes(k) ? "fa-eye-slash" : "fa-check"}"></i> ${esc(k)}</button>`).join("")}</div>
         ${aus.length ? `<p style="font-size:13px;color:var(--grau);font-weight:700;margin:10px 0 0">Ausgeblendet: ${aus.map(esc).join(", ")}</p>` : ""}
     </div>`;
 }
 function lrsLink(x){ return "lrs.php?stunde=" + encodeURIComponent(x.k) + (x.id ? "&sid=" + encodeURIComponent(x.id) : ""); }
-function lrsPlanLink(info){ const t = String(info.titel || "").split(/[\s,;+\/&]+/).find(w => (window.TP_KINDER || []).includes(w)); return t ? "lrs.php?stunde=" + encodeURIComponent(t) : "trainingshefte.php"; }
+function lrsPlanLink(info){ if ((info.kinder || []).length) return "lrs.php?stunde=" + encodeURIComponent(info.kinder[0]); const t = String(info.titel || "").split(/[\s,;+\/&]+/).find(w => (window.TP_KINDER || []).includes(w)); return t ? "lrs.php?stunde=" + encodeURIComponent(t) : "trainingshefte.php"; }
 function slotInfo(datum, zid, ohneLrs){
     const wt = wochentag(datum);
     const defRoh = spEintrag(wt, zid, false);
@@ -603,6 +618,8 @@ function slotInfo(datum, zid, ohneLrs){
     const titel = geaendert ? (ov.titel || "") : (def.titel || "");
     const raum = geaendert && ov.raum !== undefined ? ov.raum : (def.raum || "");
     const zweit = geaendert && ov.zweit !== undefined ? !!ov.zweit : !!def.zweit;
+    // Feste LRS-Kinder dieser Stunde (im Stundenplan angetippt) – gelten, solange die Stunde LRS/Förder bleibt
+    const kinder = (art === "lrs" || art === "foerder") && (!geaendert || ov.art === def.art) ? festeKinder(def, abW) : [];
     let einheit = null, quelle = "", plan = null;
     if (ov.einheit && ov.einheit.id) {
         einheit = einheitFinden(ov.einheit.b, ov.einheit.id) || { b: ov.einheit.b, id: ov.einheit.id, titel: ov.einheit.titel || "Stunde", fehlt: true };
@@ -615,12 +632,17 @@ function slotInfo(datum, zid, ohneLrs){
             quelle = "plan";
         }
     }
-    const erg = { def, ov, geaendert, art, klasse, titel, raum, zweit, abW, einheit, quelle, plan, aus: !!ov.entfaellt };
+    const erg = { def, ov, geaendert, art, klasse, titel, raum, zweit, abW, kinder, einheit, quelle, plan, aus: !!ov.entfaellt };
     if (!ohneLrs && art === "lrs") erg.lrs = lrsVerteilen(datum).slots[zid] || [];
     return erg;
 }
 function werText(info){
-    return [info.klasse ? klasseName(info.art, info.klasse) : "", info.titel || ""].filter(Boolean).join(" · ");
+    return [info.klasse ? klasseName(info.art, info.klasse) : "", info.titel || "", (info.kinder || []).join(" + ")].filter(Boolean).join(" · ");
+}
+// Feste Kinder eines Stundenplan-Eintrags (nur Kürzel, die es in den Kinder-Akten noch gibt); bei A/B-Woche eigene Liste für B
+function festeKinder(e, abW){
+    const l = abW === "B" && e.ab ? e.kinderB : e.kinder;
+    return Array.isArray(l) ? l.filter(k => (window.TP_KINDER || []).includes(k)) : [];
 }
 const ZWEIT_CHIP = `<span class="chip grau"><i class="fa-solid fa-user-group"></i> Zweitbesetzung</span>`;
 // A/B-Woche: abStart ist ein Montag einer A-Woche (unter „Mein Stundenplan“ festgelegt)
@@ -659,12 +681,16 @@ function todoHtml(liste, wo){
 }
 function stundeHtml(info, zid){
     if (info.art === "lrs" && info.lrs && !info.einheit) {
-        if (!info.lrs.length) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">Noch keine LRS-Stunde geplant</div><a class="btn klein gold" href="${esc(lrsPlanLink(info))}"><i class="fa-solid fa-plus"></i> Stunde planen</a></div>`;
+        // feste Kinder ohne geplante Stunde an diesem Tag
+        const ohne = (info.kinder || []).filter(k => !info.lrs.some(x => x.k === k) && !lrsAus().includes(k));
+        const ohneHtml = ohne.length ? `<div class="slot-stunde leer-stunde"><div class="titel" style="font-weight:800">${ohne.map(esc).join(" + ")}<small>Für ${ohne.length > 1 ? "diese Kinder" : "dieses Kind"} ist heute noch keine Stunde geplant</small></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${ohne.map(k => `<a class="btn klein gold" href="lrs.php?stunde=${encodeURIComponent(k)}"><i class="fa-solid fa-plus"></i> ${ohne.length > 1 ? esc(k) + " planen" : "Stunde planen"}</a>`).join("")}</div></div>` : "";
+        if (!info.lrs.length) return ohneHtml || `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">Noch keine LRS-Stunde geplant</div><a class="btn klein gold" href="${esc(lrsPlanLink(info))}"><i class="fa-solid fa-plus"></i> Stunde planen</a></div>`;
         const lrsZeilen = sp().zeiten.filter(z => z.typ !== "pause" && slotInfo(ansicht.datum, z.id, true).art === "lrs");
         const gruppen = []; info.lrs.forEach(x => { let g = gruppen.find(y => y.gk === x.gk); if (!g) gruppen.push(g = { gk: x.gk, liste: [] }); g.liste.push(x); });
         return gruppen.map(g => `<div class="slot-stunde"><div class="titel">${g.liste.map(x => esc(x.k)).join(" + ")}<small>${g.liste.map(x => x.s === "erledigt" ? "✓ gehalten" : x.s === "angefangen" ? "◐ angefangen" : "○ geplant")[0]} · LRS-Stunde aus der Kinder-Akte${g.liste.length > 1 ? " · zusammen" : ""}</small></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${lrsZeilen.length > 1 ? `<select class="lrs-wahl" data-lrsgk="${esc(g.gk)}" title="In welcher Stunde?">${lrsZeilen.map(z => `<option value="${esc(z.id)}" ${z.id === zid ? "selected" : ""}>${esc(z.name)}. Stunde${z.von ? " · " + esc(z.von) : ""}</option>`).join("")}</select>` : ""}
-            ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}</div></div>`).join("");
+            ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}</div></div>`).join("") + ohneHtml;
     }
     const e = info.einheit;
     const b = ARTEN[info.art] && ARTEN[info.art].bereich;
@@ -928,12 +954,13 @@ function zeigeStundenplan(){
                     <div class="z">${z.typ === "pause" ? esc(z.name || "Pause") : esc(z.name) + ". Stunde"}<small>${esc(zeitText(z)) || "&nbsp;"}</small></div>
                     <select data-f="art" style="border-left:6px solid ${(ARTEN[art] || ARTEN.sonstiges).farbe}" aria-label="Art">${artOptionen(art)}</select>
                     <select data-f="klasse" aria-label="Klasse" ${aus}>${klasseOptionen(e.klasse || "")}</select>
-                    <input type="text" data-f="titel" value="${esc(e.titel || "")}" placeholder="${art === "lrs" || art === "foerder" ? "Gruppe / Kürzel" : art === "unterricht" ? "Fach" : art === "aufsicht" ? "Wo? (Hof, Flur …)" : "Was? (optional)"}" maxlength="80" aria-label="Was" ${aus}>
+                    <input type="text" data-f="titel" value="${esc(e.titel || "")}" placeholder="${art === "lrs" || art === "foerder" ? "Gruppe (optional)" : art === "unterricht" ? "Fach" : art === "aufsicht" ? "Wo? (Hof, Flur …)" : "Was? (optional)"}" maxlength="80" aria-label="Was" ${aus}>
                     <input type="text" data-f="raum" value="${esc(e.raum || "")}" placeholder="Raum" maxlength="40" aria-label="Raum" ${aus}>
                     <div class="checks">
                         <label class="zweit-check" title="Ich bin in dieser Stunde als Zweitbesetzung eingeteilt"><input type="checkbox" data-f="zweit" ${e.zweit ? "checked" : ""} ${aus}> Zweit&shy;besetzung</label>
                         <label class="zweit-check" title="In A- und B-Woche ist eine andere Klasse dran"><input type="checkbox" data-f="ab" ${e.ab ? "checked" : ""} ${aus}> A/B-Woche</label>
                     </div>
+                    ${(art === "lrs" || art === "foerder") ? kinderWahlHtml(e) : ""}
                     ${e.ab && art ? `<div class="sp-ab"><span class="chip">A-Woche</span> ${esc(e.klasse ? klasseName(art, e.klasse) : "Klasse oben wählen")}
                         <span class="chip" style="margin-left:10px">B-Woche</span><select data-f="klasseB" aria-label="Klasse in der B-Woche">${klasseOptionen(e.klasseB || "")}</select></div>` : ""}
                 </div>`;
@@ -979,6 +1006,13 @@ function zeigeStundenplan(){
             if (f.tagName === "SELECT" || f.type === "checkbox") f.onchange = () => { aendern(); neuZeichnen(); };
             else { f.oninput = aendern; f.onchange = rasterAnzeigen; }
         });
+    });
+    inhalt.querySelectorAll("[data-spkind]").forEach(b => b.onclick = () => {
+        const zid = b.closest(".sp-zeile").dataset.z, e = spEintrag(wt, zid, true), feld = b.dataset.woche === "B" ? "kinderB" : "kinder";
+        const l = Array.isArray(e[feld]) ? e[feld] : [], k = b.dataset.spkind;
+        e[feld] = l.includes(k) ? l.filter(x => x !== k) : [...l, k];
+        if (!e[feld].length) delete e[feld];
+        stundenplanSpeichern(); neuZeichnen();
     });
     inhalt.querySelector("[data-spdruck]").onclick = druckeStundenplan;
     widgetEreignisse();
@@ -1074,7 +1108,8 @@ function uebersichtHtml(){
         ${s.zeiten.map(z => `<tr class="${z.typ === "pause" ? "pause" : ""}"><td class="z">${esc(z.typ === "pause" ? (z.name || "Pause") : z.name)}<small>${esc(zeitText(z))}</small></td>
             ${[1, 2, 3, 4, 5].map(wt => { const e = spEintrag(wt, z.id, false); if (!e.art) return "<td></td>"; const a = ARTEN[e.art] || ARTEN.sonstiges;
                 const kl = e.ab ? "A: " + (e.klasse ? klasseName(e.art, e.klasse) : "–") + " / B: " + (e.klasseB ? klasseName(e.art, e.klasseB) : "–") : (e.klasse ? klasseName(e.art, e.klasse) : "");
-                const wer = [kl, e.titel || ""].filter(Boolean).join(" · ");
+                const kids = e.ab && (e.kinder || e.kinderB) ? ["A: " + (festeKinder(e, "A").join(" + ") || "–"), "B: " + (festeKinder(e, "B").join(" + ") || "–")].join(" / ") : festeKinder(e, "").join(" + ");
+                const wer = [kl, e.titel || "", kids].filter(Boolean).join(" · ");
                 return `<td><div class="zelle" style="--f:${a.farbe}"><b>${esc(a.name)}</b>${esc(wer)}${e.zweit ? '<br><span style="color:var(--grau)"><i class="fa-solid fa-user-group"></i> Zweitbesetzung</span>' : ""}${e.raum ? `<br><span style="color:var(--grau)">${esc(e.raum)}</span>` : ""}</div></td>`; }).join("")}</tr>`).join("")}
     </tbody></table>`;
 }

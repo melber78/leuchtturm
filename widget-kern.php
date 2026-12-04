@@ -114,6 +114,12 @@ function slotInfo($d, $zid){
     $titel = (string)($geaendert ? ($ov["titel"] ?? "") : ($def["titel"] ?? ""));
     $raum = (string)($geaendert && array_key_exists("raum", $ov) ? $ov["raum"] : ($def["raum"] ?? ""));
     $zweit = $geaendert && array_key_exists("zweit", $ov) ? !empty($ov["zweit"]) : !empty($def["zweit"]);
+    // Feste LRS-Kinder (Stundenplan) hängen am Titel – so stehen sie im Widget und die Stunden aus der Akte landen in der richtigen Zeile
+    if (($art === "lrs" || $art === "foerder") && (!$geaendert || ($ov["art"] ?? "") === ($def["art"] ?? ""))) {
+        $feld = !empty($def["ab"]) && $abW === "B" ? "kinderB" : "kinder";
+        $fk = array_values(array_filter(array_map("strval", (array)($def[$feld] ?? [])), "strlen"));
+        if ($fk) $titel = trim($titel . ($titel !== "" ? " · " : "") . implode(" + ", $fk));
+    }
     $stunde = "";
     if (!empty($ov["einheit"]["id"])) $stunde = einheitTitel((string)($ov["einheit"]["b"] ?? ""), (string)$ov["einheit"]["id"]) ?: (string)($ov["einheit"]["titel"] ?? "");
     if ($stunde === "" && ($art === "sozial" || $art === "lernangebot" || $art === "lernangebot-neu") && $klasse !== "" && empty($ov["ohnePlan"])) {

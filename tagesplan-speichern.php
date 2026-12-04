@@ -64,6 +64,29 @@ if ($aktion === "stundenplan_speichern") {
     antwort(true, ["zeit" => date("H:i")]);
 }
 
+// LRS-Kinder-Wochenplan (stundenplan.php): nur die festen Kinder EINER Stunde setzen – der restliche Stundenplan bleibt unberührt
+if ($aktion === "lrs_kinder") {
+    $wt = (int)($anfrage->wt ?? 0);
+    $zid = (string)($anfrage->zid ?? "");
+    $feld = ($anfrage->woche ?? "") === "B" ? "kinderB" : "kinder";
+    if ($wt < 1 || $wt > 5 || !preg_match('/^[A-Za-z0-9_-]{1,40}$/', $zid)) antwort(false, ["fehler" => "Ungültige Stunde."]);
+    $kinder = [];
+    foreach ((array)($anfrage->kinder ?? []) as $k) { $k = mb_substr(trim((string)$k), 0, 24); if ($k !== "" && !in_array($k, $kinder, true)) $kinder[] = $k; }
+    $kinder = array_slice($kinder, 0, 12);
+    $erg = aktualisieren($datei, function ($d) use ($wt, $zid, $feld, $kinder) {
+        if (!isset($d->stundenplan) || !is_object($d->stundenplan)) $d->stundenplan = new stdClass();
+        $sp = $d->stundenplan;
+        if (!isset($sp->tage) || !is_object($sp->tage)) $sp->tage = new stdClass();
+        if (!isset($sp->tage->$wt) || !is_object($sp->tage->$wt)) $sp->tage->$wt = new stdClass();
+        if (!isset($sp->tage->$wt->$zid) || !is_object($sp->tage->$wt->$zid)) $sp->tage->$wt->$zid = new stdClass();
+        $e = $sp->tage->$wt->$zid;
+        if (empty($e->art)) $e->art = "lrs";   // leere Stunde wird zur LRS-Stunde
+        if ($kinder) $e->$feld = $kinder; else unset($e->$feld);
+    });
+    if ($erg !== true) antwort(false, ["fehler" => $erg]);
+    antwort(true, ["zeit" => date("H:i")]);
+}
+
 if ($aktion === "tag_speichern") {
     $datum = (string)($anfrage->datum ?? "");
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $datum)) antwort(false, ["fehler" => "Ungültiges Datum."]);
