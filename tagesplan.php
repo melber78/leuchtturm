@@ -260,6 +260,10 @@ table.ue tr.pause td{ background:#fafbfa; color:var(--grau); font-style:italic; 
 .wahl:hover{ background:#e7f1fb; }
 .wahl small{ margin-left:auto; color:var(--grau); font-weight:700; font-size:12px; white-space:nowrap; }
 .wahl.vorschlag{ background:#fff4df; }
+.wahl.verpasst{ background:#fdf3f2; }
+.wahl.verpasst span{ display:flex; flex-direction:column; }
+.wahl.verpasst em{ font-style:normal; font-weight:700; font-size:12.5px; color:var(--rot); }
+.wahl small.dr-an{ color:var(--gruen); }
 
 #toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--nacht); color:white; padding:10px 18px; border-radius:12px; font-weight:800; opacity:0; transition:.25s; pointer-events:none; z-index:60; max-width:92%; }
 #toast.zeigen{ opacity:1; }
@@ -551,6 +555,37 @@ function alleEinheiten(b){
     const ersetzt = new Set(eig.map(e => e.ersetzt).filter(Boolean));
     return [...(VORL[b] || []).filter(v => !ersetzt.has(v.id)), ...eig].map(e => ({ ...e, b }));
 }
+// Geplant, aber nicht gehalten (Sozialtraining/Lernangebot): im Jahresplan „ausgefallen“/„angefangen“
+// oder in „Mein Tag“ auf „fällt aus“ gesetzt – und seitdem nicht wieder eingefügt oder gehalten
+function verpassteStunden(b, klasse, bis){
+    if (!b || !klasse) return [];
+    const ab = plusTage(bis, -150), kand = [], spaeter = [], gedruckt = new Set();
+    const p = PLAENE[b] && PLAENE[b].jahresplan;
+    if (p && p.wochen && !Array.isArray(p.wochen)) Object.keys(p.wochen).forEach(mo => {
+        if (mo < montag(ab) || mo > bis) return;
+        const x = planEintrag(b, mo, klasse);
+        if (!x || !x.id) return;
+        if (mo < montag(bis) && (x.status === "ausgefallen" || x.status === "angefangen")) kand.push({ id: x.id, d: mo, status: x.status, woche: true });
+        else if (x.status === "gehalten" || x.status === "angefangen") spaeter.push({ id: x.id, d: mo });
+    });
+    Object.entries(DATEN.tage || {}).forEach(([tag, t]) => {
+        if (tag < ab || tag > bis || !t || !t.slots || Array.isArray(t.slots)) return;
+        Object.entries(t.slots).forEach(([zid, o]) => {
+            if (!o || typeof o !== "object") return;
+            const i = slotInfo(tag, zid, true);
+            if (i.art !== b || i.klasse !== klasse || !i.einheit || !i.einheit.id) return;
+            if (o.gedruckt) gedruckt.add(i.einheit.id);
+            if (o.entfaellt) { if (tag < bis) kand.push({ id: i.einheit.id, d: tag, status: "ausgefallen" }); }
+            else if (o.einheit && o.einheit.id) spaeter.push({ id: o.einheit.id, d: tag });
+        });
+    });
+    const erg = new Map();
+    kand.sort((x, y) => x.d < y.d ? -1 : 1).forEach(c => {
+        if (spaeter.some(s => s.id === c.id && s.d > c.d)) return;   // inzwischen nachgeholt
+        erg.set(c.id, { ...c, dr: gedruckt.has(c.id) });
+    });
+    return [...erg.values()].map(c => ({ ...c, e: einheitFinden(b, c.id) })).filter(c => c.e);
+}
 function stundeLink(e){ return BEREICHE[e.b].url + "#stunde/" + encodeURIComponent(e.id); }
 
 // Alles, was an einem Tag in einer Zeile des Stundenplans steht (Stundenplan + Änderungen des Tages + Jahresplan)
@@ -751,14 +786,16 @@ function stundeHtml(info, zid){
         const stufe = (e.b === "sozial" || e.b === "lernangebot" || e.b === "lernangebot-neu") && info.klasse ? klasseStufe(info.art, info.klasse) : "";
         const ziel = stufe === "34" ? e.ziel34 : stufe === "12" ? e.ziel12 : (e.ziel12 || e.ziel34);
         const mehr = (ziel || e.material) ? `<details><summary><i class="fa-solid fa-box-open"></i> Ziel &amp; Material</summary><div class="mat">${ziel ? "<b>Ziel:</b> " + esc(ziel) + "\n" : ""}${e.material ? "<b>Material:</b>\n" + esc(e.material) : ""}</div></details>` : "";
-        return `<div class="slot-stunde"><div class="titel">${esc(e.titel)}${quelle}</div>${st}
+        const dr = !!info.ov.gedruckt;
+        const druck = e.b === "sozial" || e.b === "lernangebot" || e.b === "lernangebot-neu" ? `<button class="chip ${dr ? "gruen" : "grau"} lrs-druck" data-sdruck title="${dr ? "Gedruckt – antippen, um den Haken zu entfernen" : "Antippen, wenn du das Material gedruckt hast"}"><i class="fa-solid ${dr ? "fa-check" : "fa-print"}"></i> ${dr ? "gedruckt" : "nicht gedruckt"}</button>` : "";
+        return `<div class="slot-stunde"><div class="titel">${esc(e.titel)}${quelle}</div>${st}${druck}
             ${e.fehlt ? "" : `<a class="btn klein blau" href="${esc(stundeLink(e))}"><i class="fa-solid fa-book-open"></i> Öffnen</a>`}
             <button class="btn klein" data-waehlen title="Andere Stunde einfügen"><i class="fa-solid fa-repeat"></i></button>
             <button class="btn klein flach" data-stundeweg title="${info.quelle === "plan" ? "Heute nicht die Stunde aus dem Jahresplan" : "Stunde entfernen"}"><i class="fa-solid fa-xmark"></i></button></div>${mehr}`;
     }
     if (info.plan && info.plan.frei) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:#8a5a12">Laut Jahresplan: Ferien / fällt aus${info.plan.notiz ? " · " + esc(info.plan.notiz) : ""}</div><button class="btn klein" data-waehlen><i class="fa-solid fa-plus"></i> Stunde einfügen</button></div>`;
     if (b || info.ov.ohnePlan) return `<div class="slot-stunde leer-stunde"><div class="titel" style="color:var(--grau);font-weight:800">${(info.art === "sozial" || info.art === "lernangebot" || info.art === "lernangebot-neu") && info.klasse && !info.ov.ohnePlan && klassenVon(info.art).some(k => k.id === info.klasse) ? "Im Jahresplan steht für diese Woche noch nichts" : "Noch keine Stunde geplant"}</div>
-        <button class="btn klein gold" data-waehlen><i class="fa-solid fa-plus"></i> Stunde einfügen</button>${info.ov.ohnePlan ? `<button class="btn klein flach" data-planzurueck title="Wieder die Stunde aus dem Jahresplan zeigen"><i class="fa-solid fa-rotate-left"></i> Jahresplan</button>` : ""}</div>`;
+        <button class="btn klein gold" data-waehlen><i class="fa-solid fa-plus"></i> Stunde einfügen${(n => n ? ` <span class="chip rot" style="padding:1px 8px">${n} nachzuholen</span>` : "")(["sozial", "lernangebot", "lernangebot-neu"].includes(info.art) ? verpassteStunden(info.art, info.klasse, ansicht.datum).length : 0)}</button>${info.ov.ohnePlan ? `<button class="btn klein flach" data-planzurueck title="Wieder die Stunde aus dem Jahresplan zeigen"><i class="fa-solid fa-rotate-left"></i> Jahresplan</button>` : ""}</div>`;
     return "";
 }
 function aendernHtml(info){
@@ -873,6 +910,7 @@ function tagEreignisse(d){
         if (q("[data-aus]")) q("[data-aus]").onclick = () => { const o = slotDaten(d, zid); if (o.entfaellt) delete o.entfaellt; else o.entfaellt = true; tagSpeichern(d); neuZeichnen(); };
         if (q("[data-aendern]")) q("[data-aendern]").onclick = () => { offenAendern = offenAendern === zid ? null : zid; neuZeichnen(); };
         if (q("[data-waehlen]")) q("[data-waehlen]").onclick = () => auswahl(d, zid);
+        if (q("[data-sdruck]")) q("[data-sdruck]").onclick = () => { const o = slotDaten(d, zid); if (o.gedruckt) delete o.gedruckt; else o.gedruckt = true; tagSpeichern(d); toast(o.gedruckt ? "Als gedruckt markiert" : "Haken „gedruckt“ entfernt"); neuZeichnen(); };
         if (q("[data-stundeweg]")) q("[data-stundeweg]").onclick = () => { const o = slotDaten(d, zid), info = slotInfo(d, zid); if (info.quelle === "plan") o.ohnePlan = true; delete o.einheit; tagSpeichern(d); neuZeichnen(); };
         if (q("[data-planzurueck]")) q("[data-planzurueck]").onclick = () => { delete slotDaten(d, zid).ohnePlan; tagSpeichern(d); neuZeichnen(); };
         if (q("[data-todoauf]")) q("[data-todoauf]").onclick = () => { slotDaten(d, zid).todoOffen = true; neuZeichnen(); const i = inhalt.querySelector(`.slot[data-z="${zid}"] [data-todoneu]`); if (i) i.focus(); };
@@ -928,8 +966,9 @@ function auswahl(d, zid){
     document.addEventListener("keydown", taste);
     hg.onclick = e => { if (e.target === hg) zu(); };
     hg.querySelector("[data-zu]").onclick = zu;
-    const nehmen = e => {
+    const nehmen = (e, dr) => {
         const o = slotDaten(d, zid);
+        if (!o.einheit || o.einheit.id !== e.id) { if (dr) o.gedruckt = true; else delete o.gedruckt; }
         o.einheit = { b: e.b, id: e.id, titel: e.titel };
         delete o.ohnePlan;
         tagSpeichern(d); zu(); neuZeichnen();
@@ -944,12 +983,14 @@ function auswahl(d, zid){
         // Vorschläge: was im Jahresplan steht / zuletzt nicht gehalten wurde
         if (!s && (b === "sozial" || b === "lernangebot" || b === "lernangebot-neu") && info.klasse && info.art === b) {
             const p = planEintrag(b, d, info.klasse), e = p && p.id ? einheitFinden(b, p.id) : null;
-            if (e) vorschlag = `<h4>Laut Jahresplan diese Woche</h4><button class="wahl vorschlag" data-id="${esc(e.id)}"><i class="fa-solid fa-calendar-week" style="color:var(--gold)"></i> ${esc(e.titel)}<small>${esc(e.kategorie)}</small></button>`;
+            const verpasst = verpassteStunden(b, info.klasse, d);
+            if (verpasst.length) vorschlag += `<h4>Geplant, aber nicht gehalten – einfach hierher holen</h4>` + verpasst.map(c => `<button class="wahl verpasst" data-id="${esc(c.id)}" data-dr="${c.dr ? 1 : ""}"><i class="fa-solid fa-arrow-right-to-bracket" style="color:var(--rot)"></i><span>${esc(c.e.titel)}<em>${c.woche ? "Woche ab " : ""}${esc(lrsDatumKurz(c.d))} · ${c.status === "angefangen" ? "◐ angefangen" : "✗ ausgefallen"}</em></span><small class="${c.dr ? "dr-an" : ""}"><i class="fa-solid fa-print"></i> ${c.dr ? "gedruckt" : "nicht gedruckt"}</small></button>`).join("");
+            if (e) vorschlag += `<h4>Laut Jahresplan diese Woche</h4><button class="wahl vorschlag" data-id="${esc(e.id)}"><i class="fa-solid fa-calendar-week" style="color:var(--gold)"></i> ${esc(e.titel)}<small>${esc(e.kategorie)}</small></button>`;
         }
         const zufall = b === "vertretung" && alle.length ? `<button class="btn klein gold" data-zufall style="margin:10px 0 4px"><i class="fa-solid fa-dice"></i> Zufällige Vertretungsstunde</button>` : "";
         const kats = [...new Set(alle.map(e => e.kategorie || "Sonstiges"))];
         listeEl.innerHTML = vorschlag + zufall + (kats.map(k => `<h4>${esc(k)}</h4>` + alle.filter(e => (e.kategorie || "Sonstiges") === k).map(e => `<button class="wahl" data-id="${esc(e.id)}">${esc(e.titel)}${e.ersetzt ? '<small>angepasst</small>' : (PLAENE[b].einheiten.some(x => x.id === e.id) ? '<small>eigene</small>' : "")}</button>`).join("")).join("") || `<div class="leer">Nichts gefunden.</div>`);
-        listeEl.querySelectorAll("[data-id]").forEach(x => x.onclick = () => { const e = einheitFinden(b, x.dataset.id); if (e) nehmen(e); });
+        listeEl.querySelectorAll("[data-id]").forEach(x => x.onclick = () => { const e = einheitFinden(b, x.dataset.id); if (e) nehmen(e, x.dataset.dr === "1"); });
         const z = listeEl.querySelector("[data-zufall]");
         if (z) z.onclick = () => nehmen(alle[Math.floor(Math.random() * alle.length)]);
     };
