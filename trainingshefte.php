@@ -417,7 +417,7 @@ textarea{ resize:vertical; min-height:62px; font-weight:600; }
     body{ background:white; }
     body > .wrap{ display:none !important; }
     #druck-plan{ display:block; font-family:"Nunito",sans-serif; color:#1E2A36; font-size:12.5px; }
-    @page{ size:A4; margin:14mm 14mm 16mm; }
+    @page{ size:A4; margin:0; } @media print{ body{ padding:14mm 14mm 16mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }
 }
 .dp-kopf{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #2f4a1f; padding-bottom:8px; margin-bottom:12px; }
 .dp-kopf h1{ font-size:22px; margin:0; }

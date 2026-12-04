@@ -295,7 +295,7 @@ table.liste td select{ padding:5px 8px; font-size:13px; }
     body{ background:#fff; }
     .wrap{ display:none !important; }
     #druck{ display:block !important; }
-    @page{ size:A4; margin:12mm; }
+    @page{ size:A4; margin:0; } @media print{ body{ padding:12mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }
 }
 .db-seite{ font-family:"Nunito",sans-serif; color:#1f2d36; break-after:page; }
 .db-seite:last-child{ break-after:auto; }

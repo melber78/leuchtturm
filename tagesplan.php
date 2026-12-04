@@ -352,7 +352,7 @@ table.dr-woche .zelle b{ color:var(--f); display:block; font-size:8pt; }
 button.chip.lrs-druck{ border:0; cursor:pointer; font-family:inherit; min-height:32px; }
 .lrs-wahl{ font:800 14px "Nunito",sans-serif; border:2px solid #7b5cc4; color:#2f4a1f; border-radius:10px; padding:6px 8px; background:white; max-width:100%; }
 </style>
-<style id="druckSeite">@page{ size:A4 portrait; margin:12mm; }</style>
+<style id="druckSeite">@page{ size:A4 portrait; margin:0; } @media print{ body{ padding:12mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }</style>
 <style id="lt-druckschutz">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}</style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
@@ -1233,7 +1233,7 @@ function uebersichtHtml(){
    Druck
    ============================================================ */
 function drucken(html, quer, titel){
-    document.getElementById("druckSeite").textContent = `@page{ size:A4 ${quer ? "landscape" : "portrait"}; margin:12mm; }`;
+    document.getElementById("druckSeite").textContent = `@page{ size:A4 ${quer ? "landscape" : "portrait"}; margin:0; } @media print{ body{ padding:12mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }`;
     const ziel = document.getElementById("druck");
     ziel.innerHTML = html;
     const alt = document.title;

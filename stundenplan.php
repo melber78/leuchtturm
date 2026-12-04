@@ -128,7 +128,7 @@ td.aus{background:repeating-linear-gradient(135deg,#fff,#fff 6px,#fbf1f0 6px,#fb
 .ah-fuss{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .ah-fuss .weg{margin-left:auto;background:none;border:0;color:var(--grau);font:800 12.5px "Nunito",sans-serif;cursor:pointer;text-decoration:underline}
 .zurueck{text-align:center;margin-top:20px}.zurueck a{color:var(--nacht);font-weight:800;text-decoration:none}
-@media print{@page{size:A4 landscape;margin:9mm}.kopf,.hinweis,.leiste,.zurueck,.keindruck{display:none!important}body{background:white}.wrap{width:100%;margin:0}.karte{box-shadow:none;padding:0}.tabelle-gross{display:block!important}.tage-handy{display:none!important}.kind{background:#f4f1fb}}
+@media print{@page{size:A4 landscape;margin:0 } @media print{ body{ padding:9mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }.kopf,.hinweis,.leiste,.zurueck,.keindruck{display:none!important}body{background:white}.wrap{width:100%;margin:0}.karte{box-shadow:none;padding:0}.tabelle-gross{display:block!important}.tage-handy{display:none!important}.kind{background:#f4f1fb}}
 </style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
@@ -355,7 +355,7 @@ function aushangDrucken(){
     const t = new Date(), stand = t.getDate() + "." + (t.getMonth() + 1) + "." + t.getFullYear();
     const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>${esc(d.titel || "LRS-Förderung")}</title>
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-        <style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}html,body{margin:0;font-family:"Nunito",sans-serif;color:#1f2d36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        <style>@page{size:A4 landscape;margin:0 } @media print{ body{ padding:12mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } }*{box-sizing:border-box}html,body{margin:0;font-family:"Nunito",sans-serif;color:#1f2d36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         h1{font-size:22pt;font-weight:900;margin:0;color:#2f4a1f}.unter{font-size:10pt;font-weight:800;color:#7c8a85;margin:1mm 0 5mm;display:flex;justify-content:space-between}
         table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#2f4a1f;color:white;font-size:11pt;font-weight:900;padding:2.5mm;border:0.3mm solid #2f4a1f}
         th:first-child{width:22mm}td{border:0.3mm solid #c9d3d8;padding:2mm 2.5mm;vertical-align:top;font-size:11pt}

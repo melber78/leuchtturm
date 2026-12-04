@@ -392,7 +392,7 @@ function drucken(){
     const w = window.open("", "_blank");
     if (!w) { alert("Bitte Pop-ups für den Leuchtturm erlauben, dann klappt das Drucken."); return; }
     w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Werkstatt-Führerschein</title><style>
-        @page{ size:A4; margin:10mm; } *{ box-sizing:border-box; } body{ margin:0; font-family:"Nunito",Arial,sans-serif; color:#1f2328; }
+        @page{ size:A4; margin:0; } @media print{ body{ padding:10mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } } *{ box-sizing:border-box; } body{ margin:0; font-family:"Nunito",Arial,sans-serif; color:#1f2328; }
         .blatt{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:6mm; height:277mm; }
         .fs{ border:2.5px dashed #555; border-radius:5mm; padding:5mm 6mm; display:flex; flex-direction:column; gap:2.6mm; font-size:11.5pt; }
         .kopf{ display:flex; gap:3mm; align-items:center; background:repeating-linear-gradient(-45deg,#f2b705 0 6px,#1f2328 6px 12px); padding:2mm; border-radius:3mm; }
@@ -425,7 +425,7 @@ function ablaufplan(){
     const heute = new Date().toLocaleDateString("de-DE");
     const box = `<input type="checkbox">`;
     w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stundenablauf Technik – Holz & Metall</title><style>
-        @page{ size:A4; margin:12mm 13mm; } *{ box-sizing:border-box; }
+        @page{ size:A4; margin:0; } @media print{ body{ padding:12mm 13mm !important; margin:0 !important; box-decoration-break:clone; -webkit-box-decoration-break:clone; } } *{ box-sizing:border-box; }
         body{ margin:0; font-family:"Nunito",Arial,sans-serif; color:#1f2328; font-size:10.5pt; background:#eef0f2; }
         .blatt{ background:#fff; width:210mm; min-height:297mm; margin:12px auto; padding:12mm 13mm; display:flex; flex-direction:column; gap:2.6mm; }
         h1{ margin:0; font-size:17pt; } h1 small{ display:block; font-size:10pt; color:#555; font-weight:700; margin-top:1mm; }
