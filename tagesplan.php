@@ -636,8 +636,13 @@ function slotInfo(datum, zid, ohneLrs){
     if (!ohneLrs && art === "lrs") erg.lrs = lrsVerteilen(datum).slots[zid] || [];
     return erg;
 }
-function werText(info){
-    return [info.klasse ? klasseName(info.art, info.klasse) : "", info.titel || "", (info.kinder || []).join(" + ")].filter(Boolean).join(" · ");
+// ohneKinder: in „Mein Tag“ stehen die Kinder schon im LRS-Kasten darunter – dann nicht noch einmal im Kopf
+function werText(info, ohneKinder){
+    const kinder = info.kinder || [];
+    // Titel weglassen, wenn er nur aus den Kürzeln der festen Kinder besteht (z. B. „MM5, JB3“)
+    const woerter = String(info.titel || "").split(/[\s,;+\/&·]+/).filter(Boolean);
+    const titel = kinder.length && woerter.length && woerter.every(w => kinder.includes(w)) ? "" : (info.titel || "");
+    return [info.klasse ? klasseName(info.art, info.klasse) : "", titel, ohneKinder ? "" : kinder.join(" + ")].filter(Boolean).join(" · ");
 }
 // Feste Kinder eines Stundenplan-Eintrags (nur Kürzel, die es in den Kinder-Akten noch gibt); bei A/B-Woche eigene Liste für B
 function festeKinder(e, abW){
@@ -741,7 +746,7 @@ function zeigeTag(){
             <div class="slot-inhalt">
                 <div class="slot-kopf">
                     <span class="slot-art"><i class="fa-solid ${a.icon}"></i> ${info.art === "aufsicht" && pause ? "Hofpausenaufsicht" : info.art ? a.name : (pause ? esc(z.name || "Pause") : "frei")}</span>
-                    ${werText(info) ? `<span class="slot-wer">${esc(werText(info))}</span>` : ""}
+                    ${werText(info, info.art === "lrs" && !!info.lrs && !info.aus) ? `<span class="slot-wer">${esc(werText(info, info.art === "lrs" && !!info.lrs && !info.aus))}</span>` : ""}
                     ${info.raum ? `<span class="slot-raum"><i class="fa-solid fa-door-open"></i> ${esc(info.raum)}</span>` : ""}
                     ${info.zweit ? ZWEIT_CHIP : ""}
                     ${info.abW === "?" ? `<a class="chip rot" href="#stundenplan" title="Im Stundenplan festlegen, welche Woche A ist">A/B-Woche festlegen</a>` : info.abW ? `<span class="chip">${info.abW}-Woche</span>` : ""}
