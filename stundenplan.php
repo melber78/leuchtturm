@@ -115,6 +115,18 @@ td.aus{background:repeating-linear-gradient(135deg,#fff,#fff 6px,#fbf1f0 6px,#fb
   .kind{font-size:14px;padding:7px 9px}
   .wahl button{font-size:13.5px;min-height:36px;padding:4px 11px}
 }
+/* Aushang: Namen nur in diesem Browser */
+.ah-hg{position:fixed;inset:0;background:rgba(31,45,54,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:50;overflow:auto}
+.ah{background:white;border-radius:22px;width:min(560px,100%);padding:18px 20px;box-shadow:var(--schatten)}
+.ah h2{margin:0 0 6px;font-size:20px;font-weight:900;color:var(--nacht);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ah p{font-size:13px;font-weight:700;color:var(--grau);margin:0 0 12px;line-height:1.45}
+.ah label{display:block;font-size:12px;font-weight:900;color:var(--nacht);margin:10px 0 4px}
+.ah input[type=text]{width:100%;font:700 15px "Nunito",sans-serif;border:2px solid var(--linie);border-radius:12px;padding:9px 11px;color:var(--text)}
+.ah input[type=text]:focus{outline:0;border-color:var(--meer)}
+.ah-namen{display:grid;grid-template-columns:64px 1fr;gap:6px 10px;align-items:center;margin-top:4px}
+.ah-namen b{font-weight:900;color:#3d2c6e;font-size:15px}
+.ah-fuss{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.ah-fuss .weg{margin-left:auto;background:none;border:0;color:var(--grau);font:800 12.5px "Nunito",sans-serif;cursor:pointer;text-decoration:underline}
 .zurueck{text-align:center;margin-top:20px}.zurueck a{color:var(--nacht);font-weight:800;text-decoration:none}
 @media print{@page{size:A4 landscape;margin:9mm}.kopf,.hinweis,.leiste,.zurueck,.keindruck{display:none!important}body{background:white}.wrap{width:100%;margin:0}.karte{box-shadow:none;padding:0}.tabelle-gross{display:block!important}.tage-handy{display:none!important}.kind{background:#f4f1fb}}
 </style>
@@ -132,6 +144,7 @@ td.aus{background:repeating-linear-gradient(135deg,#fff,#fff 6px,#fbf1f0 6px,#fb
     <button class="btn hell" id="heuteW"><i class="fa-solid fa-calendar-day"></i> Diese Woche</button>
     <button class="btn" id="bearbeiten"><i class="fa-solid fa-pen"></i> Kinder zuordnen</button>
     <button class="btn hell" onclick="window.print()"><i class="fa-solid fa-print"></i> Drucken</button>
+    <button class="btn gold" id="aushangKnopf"><i class="fa-solid fa-thumbtack"></i> Aushang Lehrerzimmer</button>
     <span class="status" id="status"></span>
   </div>
   <div id="inhalt"></div>
@@ -298,6 +311,73 @@ function altHinweis(){
     };
     document.getElementById("altWeg").onclick = () => { if (confirm("Den alten Wochenplan aus diesem Browser löschen?")) { localStorage.removeItem("leuchtturm_stundenplan_v2"); altHinweis(); } };
 }
+/* ---------- Aushang fürs Lehrerzimmer: Klarnamen, ohne Planungsstand ----------
+   Die Namen bleiben NUR in diesem Browser (localStorage) – sie gehen nie an den Server. */
+const AH_KEY = "leuchtturm_aushang_namen";
+function ahLesen(){ try { const d = JSON.parse(localStorage.getItem(AH_KEY)); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } }
+function ahSchreiben(d){ try { localStorage.setItem(AH_KEY, JSON.stringify(d)); } catch (e) {} }
+function aushangDialog(){
+    const d = ahLesen(), namen = d.namen || {};
+    const genutzt = KINDER.filter(k => [1, 2, 3, 4, 5].some(wt => zeiten().some(z => { const e = eintrag(wt, z.id); return (e.art === "lrs" || e.art === "foerder") && [...(e.kinder || []), ...(e.kinderB || [])].includes(k); })));
+    const hg = document.createElement("div");
+    hg.className = "ah-hg";
+    hg.innerHTML = `<div class="ah" role="dialog" aria-label="Aushang Lehrerzimmer">
+        <h2><span><i class="fa-solid fa-thumbtack"></i> Aushang Lehrerzimmer</span><button class="btn hell rund" data-zu title="Schließen"><i class="fa-solid fa-xmark"></i></button></h2>
+        <p>Die festen LRS-Stunden mit Namen statt Kürzeln – ohne „geplant“, „gehalten“ usw.<br><i class="fa-solid fa-lock"></i> Die Namen werden <b>nur in diesem Browser</b> gespeichert, nicht im Leuchtturm auf dem Server.</p>
+        <label for="ahTitel">Überschrift</label>
+        <input type="text" id="ahTitel" maxlength="80" value="${esc(d.titel || "LRS-Förderung · feste Stunden")}">
+        <label>Namen (z. B. „Max Müller, 5a“) – leer = Kürzel</label>
+        ${genutzt.length ? `<div class="ah-namen">${genutzt.map(k => `<b>${esc(k)}</b><input type="text" data-k="${esc(k)}" maxlength="60" value="${esc(namen[k] || "")}" placeholder="Name">`).join("")}</div>` : `<p>Noch kein Kind fest eingeplant – erst über „Kinder zuordnen“ eintragen.</p>`}
+        <div class="ah-fuss"><button class="btn" data-drucken><i class="fa-solid fa-print"></i> Drucken</button><button class="weg" data-loeschen>Namen aus diesem Browser löschen</button></div>
+    </div>`;
+    document.body.appendChild(hg);
+    const merken = () => { const n = {}; hg.querySelectorAll("[data-k]").forEach(i => { if (i.value.trim()) n[i.dataset.k] = i.value.trim(); }); ahSchreiben({ titel: hg.querySelector("#ahTitel").value.trim(), namen: n }); };
+    const zu = () => { merken(); hg.remove(); };
+    hg.onclick = e => { if (e.target === hg) zu(); };
+    hg.querySelector("[data-zu]").onclick = zu;
+    hg.querySelectorAll("input").forEach(i => i.oninput = merken);
+    hg.querySelector("[data-drucken]").onclick = () => { merken(); aushangDrucken(); };
+    hg.querySelector("[data-loeschen]").onclick = () => { if (!confirm("Alle eingetragenen Namen aus diesem Browser löschen?")) return; try { localStorage.removeItem(AH_KEY); } catch (e) {} hg.remove(); aushangDialog(); };
+}
+function aushangDrucken(){
+    const d = ahLesen(), namen = d.namen || {}, name = k => namen[k] || k;
+    const zz = zeiten();
+    const zelle = (wt, z) => {
+        const e = eintrag(wt, z.id);
+        if (e.art !== "lrs" && e.art !== "foerder") return "";
+        const liste = f => (Array.isArray(e[f]) ? e[f] : []).filter(k => KINDER.includes(k)).map(k => `<div class="n">${esc(name(k))}</div>`).join("");
+        const kopf = `<div class="a">${e.art === "foerder" ? "Fördergruppe" : "LRS"}${e.nurWoche ? " · nur " + e.nurWoche + "-Woche" : ""}${e.raum ? " · " + esc(e.raum) : ""}</div>`;
+        const inhalt = e.ab ? `<div class="w">A-Woche</div>${liste("kinder") || '<div class="n leer">–</div>'}<div class="w">B-Woche</div>${liste("kinderB") || '<div class="n leer">–</div>'}` : liste("kinder");
+        return inhalt ? kopf + inhalt : "";
+    };
+    const zeilen = zz.map(z => ({ z, c: [1, 2, 3, 4, 5].map(wt => zelle(wt, z)) })).filter(r => r.c.some(Boolean));
+    if (!zeilen.length) { alert("Es ist noch kein Kind fest eingeplant."); return; }
+    const t = new Date(), stand = t.getDate() + "." + (t.getMonth() + 1) + "." + t.getFullYear();
+    const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>${esc(d.titel || "LRS-Förderung")}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+        <style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}html,body{margin:0;font-family:"Nunito",sans-serif;color:#1f2d36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        h1{font-size:22pt;font-weight:900;margin:0;color:#2f4a1f}.unter{font-size:10pt;font-weight:800;color:#7c8a85;margin:1mm 0 5mm;display:flex;justify-content:space-between}
+        table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#2f4a1f;color:white;font-size:11pt;font-weight:900;padding:2.5mm;border:0.3mm solid #2f4a1f}
+        th:first-child{width:22mm}td{border:0.3mm solid #c9d3d8;padding:2mm 2.5mm;vertical-align:top;font-size:11pt}
+        td.z{text-align:center;font-weight:900;color:#2f4a1f;background:#f3f7ec}td.z small{display:block;font-size:8.5pt;color:#7c8a85;font-weight:800}
+        .a{font-size:8pt;font-weight:900;text-transform:uppercase;letter-spacing:.3px;color:#7b5cc4;margin-bottom:1mm}
+        .w{font-size:8pt;font-weight:900;color:#7c8a85;margin-top:1.5mm}.n{font-weight:900;font-size:11.5pt;line-height:1.3}.n.leer{color:#b5c0c5}
+        tr{break-inside:avoid}</style></head><body>
+        <h1>${esc(d.titel || "LRS-Förderung · feste Stunden")}</h1><div class="unter"><span>Diese Kinder sind in den genannten Stunden bei der LRS-Förderung.</span><span>Stand: ${stand}</span></div>
+        <table><thead><tr><th>Stunde</th>${[1, 2, 3, 4, 5].map(wt => `<th>${TAGE[wt]}</th>`).join("")}</tr></thead><tbody>
+        ${zeilen.map(r => `<tr><td class="z">${esc(r.z.name)}.<small>${esc(zeitText(r.z))}</small></td>${r.c.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+        </tbody></table></body></html>`;
+    const f = document.createElement("iframe");
+    f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    let los = false;
+    const drucken = () => { if (los) return; los = true; f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 2000); };
+    const fonts = f.contentDocument.fonts;
+    if (fonts && fonts.load) Promise.all([fonts.load("900 20px Nunito"), fonts.load("800 20px Nunito")]).then(() => setTimeout(drucken, 150), () => setTimeout(drucken, 150));
+    setTimeout(drucken, 2500);
+}
+document.getElementById("aushangKnopf").onclick = aushangDialog;
 document.getElementById("zurueckW").onclick = () => { mo = plus(mo, -7); zeichnen(); };
 document.getElementById("vorW").onclick = () => { mo = plus(mo, 7); zeichnen(); };
 document.getElementById("heuteW").onclick = () => { mo = montag(heute); zeichnen(); };
