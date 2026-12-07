@@ -65,3 +65,24 @@ function cg_ordnerLoeschen($dir) {
     foreach (glob($dir . "/*.html") ?: [] as $f) @unlink($f);
     @rmdir($dir);
 }
+
+/* ---------- Werkstatt-Code: Schüler öffnen die Werkstatt nur mit diesem Code ---------- */
+function cw_datei() { return cg_dir() . "/werkstatt-code.json"; }
+function cw_code() {
+    $d = is_file(cw_datei()) ? json_decode((string)file_get_contents(cw_datei()), true) : null;
+    if (is_array($d) && !empty($d["code"])) return $d["code"];
+    return cw_neuerCode();
+}
+function cw_neuerCode() {
+    $c = "";
+    for ($i = 0; $i < 6; $i++) $c .= CG_ZEICHEN[random_int(0, strlen(CG_ZEICHEN) - 1)];
+    file_put_contents(cw_datei(), json_encode(["code" => $c, "geaendert" => date("c")]), LOCK_EX);
+    return $c;
+}
+// Angemeldet im Leuchtturm (Melanie oder Gast mit Freigabe)?
+function cw_lehrkraft() {
+    require_once dirname(__DIR__) . "/gast-zugang-pruefen.php";
+    if (!empty($_SESSION["leuchtturm_eingeloggt"])) return true;
+    $g = lt_gast();
+    return $g && lt_gastDarfEinen($g, ["code-werkstatt", "informatik"]);
+}

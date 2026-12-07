@@ -7,7 +7,7 @@
    Neue Module: einfach im Array $MODULE unten ergänzen.
    ============================================================ */
 $basis = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off" ? "https" : "http") . "://" . ($_SERVER["HTTP_HOST"] ?? "") . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/");
-$werkstattLink = $basis . "/informatik/code-werkstatt.html";
+$werkstattLink = $basis . "/informatik/werkstatt.php";
 $galerieBasis = $basis . "/informatik/galerie.php?c=";
 
 // Klassen-Galerien verwalten (nur angemeldet)
@@ -15,6 +15,7 @@ require __DIR__ . "/informatik/galerie-lib.php";
 if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     header("Content-Type: application/json; charset=utf-8");
     $in = json_decode((string)file_get_contents("php://input"), true) ?: [];
+    if (($in["a"] ?? "") === "werkstattCode") { echo json_encode(["ok" => true, "code" => cw_neuerCode()]); exit; }
     try {
         $ok = cg_aendern(function (&$liste) use ($in) {
             $a = (string)($in["a"] ?? "");
@@ -41,6 +42,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     } catch (Throwable $e) { echo json_encode(["ok" => false]); }
     exit;
 }
+$WCODE = cw_code();
 $GALERIEN = array_map(fn($g) => ["id" => $g["id"], "name" => $g["name"], "code" => $g["code"], "offen" => !empty($g["offen"]), "erstellt" => $g["erstellt"] ?? "", "seiten" => cg_seitenOeffentlich($g)], cg_lesen());
 
 // Weitere Informatik-Angebote [Link, Symbol, Titel, Text, Klasse]
@@ -110,6 +112,11 @@ a{color:var(--gruen)}
 .held .knopf{border-color:#fff}
 .held .knopf.voll{background:var(--honig);border-color:var(--honig);color:#2a1d00}
 .held .knopf.hell{background:transparent;color:#fff}
+.wcode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px}
+.wcode span{font-weight:800;color:#d9e6cc;font-size:15px}
+.wcode b{font-family:"JetBrains Mono",monospace;font-size:26px;letter-spacing:.14em;color:#fff}
+.wcode button{margin-left:auto;border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;min-height:42px;padding:4px 12px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.held .wtipp{font-size:14px;margin:8px 0 0}
 .bild{background:var(--code);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .bild svg{display:block;width:100%;height:auto}
 @media (max-width:820px){.held{grid-template-columns:minmax(0,1fr)}}
@@ -121,10 +128,15 @@ a{color:var(--gruen)}
       <h2>Code-Werkstatt</h2>
       <p>Die Schüler bauen ihre eigene Webseite: links der Auftrag, in der Mitte der Code, rechts sofort das Ergebnis. Checklisten haken sich von selbst ab, gelbe Bausteine helfen beim Einstieg. Läuft im Browser, auch ohne Internet.</p>
       <div class="knoepfe">
-        <a class="knopf voll" href="informatik/code-werkstatt.html" target="_blank" rel="noopener"><i class="fa-solid fa-play"></i> Werkstatt öffnen</a>
+        <a class="knopf voll" href="informatik/werkstatt.php" target="_blank" rel="noopener"><i class="fa-solid fa-play"></i> Werkstatt öffnen</a>
         <a class="knopf hell" href="informatik/download.php"><i class="fa-solid fa-download"></i> Datei für Schülerlaptops</a>
         <button class="knopf hell" id="linkAuf" type="button"><i class="fa-solid fa-qrcode"></i> Link &amp; QR für Schüler</button>
       </div>
+      <div class="wcode">
+        <span>Werkstatt-Code</span><b id="wcode"><?= htmlspecialchars($WCODE) ?></b>
+        <button type="button" id="wNeu"><i class="fa-solid fa-rotate"></i> Neuer Code</button>
+      </div>
+      <p class="wtipp">Die Schüler brauchen diesen Code, um die Werkstatt zu öffnen. Schreib ihn an die Tafel und erstelle nach der Stunde einen neuen – dann kommt niemand mehr hinein.</p>
     </div>
     <div class="bild" aria-hidden="true">
       <svg viewBox="0 0 480 300">
@@ -203,7 +215,7 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
   <h2 class="abschnitt">So kommt die Werkstatt zu den Schülern</h2>
   <div class="wege">
     <div class="karte weg"><i class="fa-solid fa-laptop"></i><h4>Datei auf die Laptops</h4><p>Nur nötig, wenn kein Internet da ist: Datei laden, per USB-Stick auf jeden Laptop kopieren, per Doppelklick öffnen.</p></div>
-    <div class="karte weg"><i class="fa-solid fa-link"></i><h4>Link oder QR-Code</h4><p>Der einfachste Weg: Die Schüler öffnen die Werkstatt direkt im Browser – ohne Leuchtturm-Login. Am iPad einfach den QR-Code scannen.</p></div>
+    <div class="karte weg"><i class="fa-solid fa-link"></i><h4>Link oder QR-Code</h4><p>Die Schüler öffnen die Werkstatt im Browser und geben den Werkstatt-Code ein. Am iPad einfach den QR-Code scannen. Nach der Stunde: neuen Code erstellen.</p></div>
     <div class="karte weg"><i class="fa-solid fa-images"></i><h4>Klassen-Galerie</h4><p>Galerie anlegen, Code an die Tafel. Die Schüler tippen auf „Veröffentlichen“ – alle Seiten erscheinen gemeinsam an der Tafel.</p></div>
     <div class="karte weg"><i class="fa-solid fa-rotate-left"></i><h4>Geteilte Geräte</h4><p>Der Fortschritt bleibt im Browser des Geräts. Am Stundenende „Neu starten → Alles löschen“, dann startet die nächste Klasse leer.</p></div>
   </div>
@@ -264,6 +276,8 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 .modal .karte{max-width:440px;width:100%;text-align:center}
 #qr{display:flex;justify-content:center;margin:14px auto;background:#fff;padding:12px;border-radius:12px;width:fit-content}
 #qr img,#qr canvas{width:min(240px,60vw)!important;height:auto!important}
+.mcode{font-weight:800;color:var(--dunkel)}
+.mcode b{font-family:"JetBrains Mono",monospace;font-size:24px;letter-spacing:.14em}
 .url{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--hell);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:0 0 12px}
 .modal .knoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
@@ -271,6 +285,7 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
   <div class="karte">
     <h3 id="lbT">Link für Schüler</h3>
     <p>Scannen oder abtippen – kein Login nötig.</p>
+    <p class="mcode" id="mcode"></p>
     <div id="qr"></div>
     <p class="url" id="url"><?= htmlspecialchars($werkstattLink) ?></p>
     <div class="knoepfe"><button class="knopf" id="kopier" type="button"><i class="fa-regular fa-copy"></i> Link kopieren</button><button class="knopf voll" id="zu" type="button">Schließen</button></div>
@@ -284,13 +299,15 @@ const box=document.getElementById("linkBox"), werkstatt=<?= json_encode($werksta
 const galBasis=<?= json_encode($galerieBasis, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 let GAL=<?= json_encode($GALERIEN, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 let link=werkstatt;
-function qrZeigen(titel,text,u){
+function qrZeigen(titel,text,u,code){
   link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u;
+  const mc=document.getElementById("mcode");mc.innerHTML=code?'Werkstatt-Code: <b></b>':'';if(code)mc.querySelector("b").textContent=code;
   const q=document.getElementById("qr");q.replaceChildren();
   if(window.QRCode)new QRCode(q,{text:u,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
   box.classList.add("an");document.getElementById("zu").focus();
 }
-document.getElementById("linkAuf").onclick=()=>qrZeigen("Link für Schüler","Scannen oder abtippen – kein Login nötig.",werkstatt);
+document.getElementById("linkAuf").onclick=()=>qrZeigen("Link für Schüler","Scannen oder abtippen, dann den Werkstatt-Code eingeben.",werkstatt,document.getElementById("wcode").textContent);
+document.getElementById("wNeu").onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await fetch("informatik.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"werkstattCode"})});const j=await r.json();if(j.ok)document.getElementById("wcode").textContent=j.code}catch(err){}b.disabled=false};
 
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function meldung(t){const p=document.createElement("p");p.className="hinweis";p.style.color="#a2412b";p.textContent=t;document.getElementById("galerien").prepend(p)}

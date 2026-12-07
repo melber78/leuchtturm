@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-07", "Code-Werkstatt nur mit Werkstatt-Code", "Schüler öffnen die Werkstatt nur noch mit dem Code, der unter Informatik steht. Code an die Tafel schreiben, nach der Stunde „Neuer Code“ – dann kommt niemand mehr hinein. Du selbst brauchst angemeldet keinen Code.", "informatik.php"],
     ["2026-12-07", "Code-Werkstatt: Handouts für zu Hause", "4 Handouts zum Drucken (je eine A4-Seite): Zu Hause weiterbauen mit dem Texteditor, HTML-Spickzettel, CSS-Spickzettel mit Farbcodes und eine fertige Beispielseite. Neu in der Werkstatt: „Öffnen“ lädt die gespeicherte Seite wieder.", "informatik-handouts.php"],
     ["2026-12-07", "Code-Werkstatt: Klassen-Galerie, Vollbild & Farbcodes", "Unter Informatik eine Galerie pro Klasse anlegen, Code an die Tafel – die Schüler tippen auf „Veröffentlichen“ und alle Seiten erscheinen gemeinsam an der Tafel (nur Vornamen/Kürzel). Dazu: eigene Seite im Vollbild ansehen und 20 typische Farbcodes zum Antippen in allen CSS-Aufträgen.", "informatik.php#galerie"],
     ["2026-12-07", "Neue Rubrik Informatik: Code-Werkstatt (HTML & CSS)", "Schüler der Klassen 6–9 bauen ihre eigene Webseite – Auftrag, Code und Live-Vorschau nebeneinander, Checklisten haken sich selbst ab. Crashkurs für eine Doppelstunde (Vertretung) und vollständiger Kurs mit 13 Lektionen. Als Datei für die Schülerlaptops (läuft offline) oder per Link/QR ohne Login.", "informatik.php"],
@@ -316,7 +317,7 @@ $BEREICHE = [
     ["informatik", "fa-laptop-code", "Informatik", [
         ["Webseiten bauen (HTML &amp; CSS)", [
             ["informatik.php#code-werkstatt", "fa-code", "Code-Werkstatt", "Kl. 6–9: Crashkurs (Doppelstunde) und vollständiger Kurs – Link, QR und Datei für die Schülerlaptops", true],
-            ["informatik/code-werkstatt.html", "fa-play", "Werkstatt direkt öffnen", "Live-Editor mit Aufträgen und Checklisten"],
+            ["informatik/werkstatt.php", "fa-play", "Werkstatt direkt öffnen", "Live-Editor mit Aufträgen und Checklisten"],
             ["informatik-handouts.php", "fa-print", "Handouts für zu Hause", "Spickzettel HTML &amp; CSS, Farbcodes, Beispielseite"],
         ]],
         ["Ohne Geräte", [
