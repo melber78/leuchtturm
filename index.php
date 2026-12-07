@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-07", "Code-Werkstatt: Klassen-Galerie, Vollbild & Farbcodes", "Unter Informatik eine Galerie pro Klasse anlegen, Code an die Tafel – die Schüler tippen auf „Veröffentlichen“ und alle Seiten erscheinen gemeinsam an der Tafel (nur Vornamen/Kürzel). Dazu: eigene Seite im Vollbild ansehen und 20 typische Farbcodes zum Antippen in allen CSS-Aufträgen.", "informatik.php#galerie"],
     ["2026-12-07", "Neue Rubrik Informatik: Code-Werkstatt (HTML & CSS)", "Schüler der Klassen 6–9 bauen ihre eigene Webseite – Auftrag, Code und Live-Vorschau nebeneinander, Checklisten haken sich selbst ab. Crashkurs für eine Doppelstunde (Vertretung) und vollständiger Kurs mit 13 Lektionen. Als Datei für die Schülerlaptops (läuft offline) oder per Link/QR ohne Login.", "informatik.php"],
     ["2026-12-07", "Informatik Kl. 7: fertige Doppelstunde", "Sicher & schlau am Computer (2 × 40 Min, ohne Geräte): Wahr oder falsch, Passwort-Check, Echt oder Fake?, Binärcode, Geheimbotschaft, Roboter programmieren, Abschlussquiz – Team A gegen Team B.", "tafel-informatik.php"],
     ["2026-12-04", "LRS-Kinder fest im Stundenplan", "Unter Mein Tag → Mein Stundenplan tippst du bei jeder LRS-/Förderstunde die Kürzel an, die dort fest sind. Der neue LRS-Kinder-Wochenplan zeigt jede Woche, ob die Stunde in der Akte schon geplant oder gehalten ist – auf allen Geräten gleich.", "stundenplan.php"],

@@ -97,6 +97,10 @@ button{font:inherit;cursor:pointer}
 .done.on{display:block}
 .done b{font-size:19px;display:block}
 .done button{margin-top:8px;border:0;background:#fff;color:var(--deep);border-radius:8px;padding:9px 14px;font-weight:700;min-height:42px}
+.farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.farben button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;text-align:left;font-size:14px;line-height:1.2}
+.farben i{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.18)}
+.farben code{display:block;font-size:13px;background:none;padding:0;color:var(--muted)}
 .bonus{margin-top:14px;border-left:4px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted);font-size:15px}
 </style>
 <section class="pane on" id="pA" aria-label="Auftrag">
@@ -109,11 +113,12 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <style>
-.etabs{display:flex;align-items:center;gap:4px;background:var(--ed);padding:6px 8px 0}
+.etabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;background:var(--ed);padding:6px 8px 0}
 .etabs button{border:0;background:none;color:#8fb5a1;padding:9px 16px;border-radius:8px 8px 0 0;font-weight:700;min-height:42px}
 .etabs button[aria-selected=true]{background:#1a3328;color:#fff}
 .etabs .sp{flex:1}
-.etabs .mini{color:#cfe8da;font-weight:400;font-size:14px;padding:6px 10px;border:1px solid #2c4b3d;border-radius:8px;min-height:36px;margin-bottom:6px}
+.etabs .pub{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700}
+.etabs .mini{white-space:nowrap;color:#cfe8da;font-weight:400;font-size:14px;padding:6px 10px;border:1px solid #2c4b3d;border-radius:8px;min-height:36px;margin-bottom:6px}
 .edw{position:relative;flex:1;background:#1a3328;min-height:0}
 .edw textarea{position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;background:#1a3328;color:var(--edink);font-size:15px;line-height:1.6;padding:14px 16px;tab-size:2;outline:none;white-space:pre;overflow:auto}
 .edw textarea[hidden]{display:none}
@@ -124,6 +129,7 @@ button{font:inherit;cursor:pointer}
     <button role="tab" id="tH" aria-selected="true">HTML</button>
     <button role="tab" id="tS" aria-selected="false">CSS</button>
     <span class="sp"></span>
+    <button class="mini pub" id="bPub" hidden>Veröffentlichen</button>
     <button class="mini" id="bSave">Seite speichern</button>
     <button class="mini" id="bReset">Neu starten</button>
   </div>
@@ -138,10 +144,15 @@ button{font:inherit;cursor:pointer}
 .vhead{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
 .dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .addr{flex:1;background:var(--bg);border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 12px;min-height:36px;font-weight:700}
+.voll{position:fixed;inset:0;z-index:20;background:#fff;display:none}
+.voll.on{display:block}
+.voll iframe{width:100%;height:100%;border:0}
+.voll button{position:fixed;top:12px;right:12px;z-index:21;border:0;background:var(--deep);color:#fff;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #pv{flex:1;border:0;background:#fff;width:100%;min-height:300px}
 </style>
 <section class="pane" id="pV" aria-label="Vorschau">
-  <div class="vhead"><span class="dots"><i></i><i></i><i></i></span><span class="addr">meine-website.html</span></div>
+  <div class="vhead"><span class="dots"><i></i><i></i><i></i></span><span class="addr">meine-website.html</span><button class="vbtn" id="bVoll" type="button">Vollbild</button></div>
   <iframe id="pv" title="Vorschau deiner Webseite" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
 </section>
 
@@ -163,6 +174,12 @@ button{font:inherit;cursor:pointer}
 .row button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 16px;min-height:44px}
 .row .pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .row .warn{background:#b8452f;border-color:#b8452f;color:#fff;font-weight:700}
+.fl{display:block;font-weight:700;margin:12px 0 0}
+.fl input{display:block;width:100%;margin-top:4px;font:inherit;font-size:18px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#pCode{text-transform:uppercase;letter-spacing:.12em}
+.klein{font-size:14px;color:var(--muted);margin:6px 0 0}
+.fehler{color:#b8452f;font-weight:700;min-height:1.2em;margin:8px 0 0}
+.link{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
 .codeout{width:100%;height:180px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 @media(max-width:600px){.box td:first-child{white-space:normal}}
 </style>
@@ -178,7 +195,8 @@ button{font:inherit;cursor:pointer}
       <li>Doppelklick öffnet sie im Browser. Kein Konto, keine Anmeldung, keine Daten verlassen den Laptop.</li>
       <li>Der Fortschritt wird automatisch im Browser des jeweiligen Laptops gespeichert.</li>
       <li>Teilen sich mehrere Klassen die Laptops: am Stundenende <b>Neu starten → Alles löschen</b>, dann beginnt die nächste Person leer.</li>
-      <li>Ergebnisse sichern die Schüler über <b>Seite speichern</b>. Die fertige Webseite landet im Download-Ordner und lässt sich mit jedem Browser öffnen.</li>
+      <li><b>Klassen-Galerie:</b> Im Leuchtturm unter Informatik eine Galerie anlegen, den Code an die Tafel schreiben. Die Schüler tippen auf <b>Veröffentlichen</b>, und alle Seiten erscheinen in der Galerie – auch zum Zeigen an der Tafel. Dafür braucht der Laptop Internet.</li>
+      <li>Ergebnisse sichern die Schüler außerdem über <b>Seite speichern</b>. Die fertige Webseite landet im Download-Ordner und lässt sich mit jedem Browser öffnen.</li>
     </ul>
 
     <h3>Crashkurs – Doppelstunde (90 Min.)</h3>
@@ -187,7 +205,7 @@ button{font:inherit;cursor:pointer}
       <tr><td>10–40</td><td>Missionen 1–4 (HTML): Text, Gliederung, Liste, Link. Jeder arbeitet an einer Seite zu einem selbst gewählten Thema.</td></tr>
       <tr><td>40–45</td><td>Kurze Pause oder Zwischenstopp: „Was ist ein Tag? Was ist ein Attribut?“</td></tr>
       <tr><td>45–75</td><td>Missionen 5–8 (CSS): Farben, Schrift, Kästen, Feinschliff.</td></tr>
-      <tr><td>75–90</td><td>Galerie-Rundgang: Laptops bleiben offen, alle gehen herum und sehen sich die Seiten an. Abschlussfrage: „Was ist der Unterschied zwischen HTML und CSS?“</td></tr>
+      <tr><td>75–90</td><td>Galerie: Alle veröffentlichen ihre Seite, die Klassen-Galerie läuft an der Tafel (ohne Internet: Rundgang an den Laptops). Abschlussfrage: „Was ist der Unterschied zwischen HTML und CSS?“</td></tr>
     </table>
     <p style="margin-top:8px">Schnelle Schüler finden in Mission 8 Bonus-Ideen. Langsamere nutzen die gelben Bausteine: Sie fügen fertigen Code ein, den sie danach nur noch anpassen.</p>
 
@@ -218,6 +236,27 @@ button{font:inherit;cursor:pointer}
       <button data-close>Abbrechen</button>
       <button class="warn" id="rCourse">Nur diesen Kurs</button>
       <button class="warn" id="rAll">Alles löschen (nächste Person)</button>
+    </div>
+  </div>
+</div>
+
+<div class="voll" id="voll" role="dialog" aria-modal="true" aria-label="Deine Seite im Vollbild"><iframe id="vFrame" title="Deine Seite im Vollbild" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe><button type="button" id="vZu">✕ Schließen</button></div>
+
+<div class="modal" id="mPub" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="box">
+    <h2 id="pTitle">In der Klassen-Galerie veröffentlichen</h2>
+    <div id="pForm">
+      <p>Deine Lehrkraft nennt dir den Galerie-Code. Danach sehen alle deine Seite in der Galerie – auch an der Tafel.</p>
+      <label class="fl">Galerie-Code<input id="pCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label class="fl">Dein Vorname oder Kürzel<input id="pName" maxlength="20" autocomplete="off"></label>
+      <p class="klein">Bitte keinen Nachnamen eingeben.</p>
+      <p class="fehler" id="pFehler" role="alert"></p>
+      <div class="row"><button data-close>Abbrechen</button><button class="pri" id="pSend">Veröffentlichen</button></div>
+    </div>
+    <div id="pOk" hidden>
+      <p id="pOkT"></p>
+      <p class="link" id="pLink"></p>
+      <div class="row"><button id="pNeu">Andere Galerie</button><button id="pAuf">Meine Seite öffnen</button><button class="pri" id="pUpd">Jetzt aktualisieren</button></div>
     </div>
   </div>
 </div>
@@ -367,6 +406,8 @@ full:{name:'Vollständiger Kurs', unit:'Lektion',
  ]}
 };
 
+const FARBEN=[['Weiß','#ffffff'],['Hellgrau','#f2f2f2'],['Grau','#808080'],['Dunkelgrau','#333333'],['Schwarz','#000000'],['Rot','#e63946'],['Dunkelrot','#9d0208'],['Rosa','#ffafcc'],['Orange','#f4a261'],['Gelb','#ffd166'],['Beige','#f5ebe0'],['Braun','#8d5524'],['Hellgrün','#a7c957'],['Grün','#2e7d32'],['Türkis','#2a9d8f'],['Hellblau','#8ecae6'],['Blau','#1d4ed8'],['Dunkelblau','#023047'],['Lila','#7b2cbf'],['Flieder','#cdb4db']];
+const CSSAB={crash:4,full:5};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt=s=>s.split('`').map((p,i)=>i%2?'<code>'+esc(p)+'</code>':p).join('');
@@ -409,9 +450,11 @@ function renderTask(){
    `<p>${fmt(l.e)}</p>`+(l.x?`<pre>${esc(l.x)}</pre>`:'')+
    `<h3>Deine Aufgabe</h3><ol>${l.a.map(a=>`<li>${fmt(a)}</li>`).join('')}</ol>`+
    (l.b?`<h3>Bausteine</h3><div class="bst">${l.b.map((b,j)=>`<button data-b="${j}">+ ${esc(b[0])}<span>${b[1]==='h'?'HTML':'CSS'}</span></button>`).join('')}</div>`:'')+
+   (i>=CSSAB[S.course]?`<h3>Farbcodes</h3><p style="font-size:15px">Ein Farbcode beginnt mit <code>#</code>, danach folgen drei Paare für <b>Rot</b>, <b>Grün</b> und <b>Blau</b> – von <code>00</code> (gar nicht) bis <code>ff</code> (voll). <code>#ff0000</code> ist also reines Rot. Tippe eine Farbe an, um ihren Code in dein CSS einzufügen.</p><div class="farben">${FARBEN.map(f=>`<button data-f="${f[1]}"><i style="background:${f[1]}"></i><span>${f[0]}<code>${f[1]}</code></span></button>`).join('')}</div>`:'')+
    `<h3>Checkliste</h3><ul class="chk" id="chk">${l.k.map(k=>`<li>${esc(k[0])}</li>`).join('')}</ul>`+
    (l.bo?`<p class="bonus">${fmt(l.bo)}</p>`:'')+
    `<div class="done" id="done"><b>Geschafft!</b><span id="doneT"></span><br><button id="goNext">Weiter</button></div>`;
+  $('#task').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{setTab('c');const t=eS;t.setRangeText(b.dataset.f,t.selectionStart,t.selectionEnd,'end');t.focus();changed();if(innerWidth<=1100)showPane('pC')});
   $('#task').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>insert(l.b[+b.dataset.b]));
   const gn=$('#goNext');gn.onclick=()=>go(1);
   const last=i===co.L.length-1;gn.hidden=last;$('#doneT').textContent=last?' Du hast den ganzen '+co.name+' abgeschlossen. Speichere deine Seite!':' Alle Punkte erfüllt.';
@@ -470,7 +513,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('#bTeach').onclick=()=>open('#mTeach');
 $('#bReset').onclick=()=>open('#mReset');
 $('#rCourse').onclick=()=>{S.code[S.course]={...C[S.course].start};S.done[S.course]=[];S.idx[S.course]=0;save();closeAll();renderTop();loadCode();renderTask()};
-$('#rAll').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();closeAll();setTab('h');renderTop();loadCode();renderTask()};
+$('#rAll').onclick=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('codewerkstatt-galerie')}catch(e){}S=fresh();closeAll();setTab('h');renderTop();loadCode();renderTask()};
 
 $('#bSave').onclick=()=>{
   const full=docOf(eH.value,eS.value);$('#sOut').value=full;
@@ -478,6 +521,44 @@ $('#bSave').onclick=()=>{
   open('#mSave');
 };
 $('#sCopy').onclick=async()=>{const t=$('#sOut');try{await navigator.clipboard.writeText(t.value);$('#sCopy').textContent='Kopiert ✓'}catch(e){t.select();try{document.execCommand('copy');$('#sCopy').textContent='Kopiert ✓'}catch(e2){$('#sCopy').textContent='Bitte markieren und kopieren'}}setTimeout(()=>$('#sCopy').textContent='Code kopieren',2000)};
+
+/* Vollbild */
+const voll=$('#voll');
+$('#bVoll').onclick=()=>{$('#vFrame').srcdoc=docOf(eH.value,eS.value);voll.classList.add('on');$('#vZu').focus();try{voll.requestFullscreen&&voll.requestFullscreen().catch(()=>{})}catch(e){}};
+const vollZu=()=>{voll.classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('#vZu').onclick=vollZu;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&voll.classList.contains('on'))vollZu()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)voll.classList.remove('on')});
+
+/* Klassen-Galerie */
+const API=document.body.dataset.api||(/^https?:$/.test(location.protocol)&&/\/informatik\//.test(location.pathname)?new URL('galerie-api.php',location.href).href:'');
+const PKEY='codewerkstatt-galerie';
+const pubGet=()=>{try{return (JSON.parse(localStorage.getItem(PKEY))||{})[S.course]||null}catch(e){return null}};
+const pubSet=v=>{try{const a=JSON.parse(localStorage.getItem(PKEY))||{};if(v)a[S.course]=v;else delete a[S.course];localStorage.setItem(PKEY,JSON.stringify(a))}catch(e){}};
+if(API)$('#bPub').hidden=false;
+function pubZeigen(){
+  const p=pubGet();$('#pFehler').textContent='';
+  $('#pForm').hidden=!!p;$('#pOk').hidden=!p;
+  if(p){$('#pOkT').textContent='Deine Seite ist in der Galerie „'+p.galerie+'“ als '+p.name+' veröffentlicht. Hast du etwas geändert? Dann tippe auf „Jetzt aktualisieren“.';$('#pLink').textContent=p.link}
+  else{try{const any=Object.values(JSON.parse(localStorage.getItem(PKEY)||'{}'))[0];if(any){$('#pCode').value=any.code;$('#pName').value=any.name}}catch(e){}}
+  open('#mPub');
+}
+async function senden(code,name,alt){
+  $('#pFehler').textContent='';const b=alt?$('#pUpd'):$('#pSend');const t=b.textContent;b.textContent='Wird gesendet …';b.disabled=true;
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({a:'senden',code,name,html:docOf(eH.value,eS.value),id:alt?alt.id:'',schluessel:alt?alt.schluessel:''})});
+    const d=await r.json();
+    if(!d.ok){if(alt){pubSet(null);pubZeigen()}$('#pFehler').textContent=d.fehler||'Das hat nicht geklappt.';return}
+    pubSet({code,name,id:d.id,schluessel:d.schluessel,galerie:d.galerie,link:d.link});pubZeigen();
+    $('#pOkT').textContent=(alt?'Aktualisiert! ':'Geschafft! ')+'Deine Seite ist jetzt in der Galerie „'+d.galerie+'“.';
+  }catch(e){$('#pFehler').textContent='Keine Verbindung. Ist der Laptop mit dem Internet verbunden?';if(alt){$('#pForm').hidden=false;$('#pOk').hidden=true}}
+  finally{b.textContent=t;b.disabled=false}
+}
+$('#bPub').onclick=pubZeigen;
+$('#pSend').onclick=()=>{const c=$('#pCode').value.replace(/[^a-z0-9]/gi,'').toUpperCase(),n=$('#pName').value.trim();if(c.length<4){$('#pFehler').textContent='Bitte den Galerie-Code eingeben.';return}if(n.length<2){$('#pFehler').textContent='Bitte deinen Vornamen oder dein Kürzel eingeben.';return}senden(c,n,null)};
+$('#pUpd').onclick=()=>{const p=pubGet();if(p)senden(p.code,p.name,p)};
+$('#pNeu').onclick=()=>{pubSet(null);pubZeigen()};
+$('#pAuf').onclick=()=>{const p=pubGet();if(p){const a=document.createElement('a');a.href=p.link;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}};
 
 renderTop();loadCode();renderTask();
 }

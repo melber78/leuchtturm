@@ -8,6 +8,40 @@
    ============================================================ */
 $basis = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off" ? "https" : "http") . "://" . ($_SERVER["HTTP_HOST"] ?? "") . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/");
 $werkstattLink = $basis . "/informatik/code-werkstatt.html";
+$galerieBasis = $basis . "/informatik/galerie.php?c=";
+
+// Klassen-Galerien verwalten (nur angemeldet)
+require __DIR__ . "/informatik/galerie-lib.php";
+if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
+    header("Content-Type: application/json; charset=utf-8");
+    $in = json_decode((string)file_get_contents("php://input"), true) ?: [];
+    try {
+        $ok = cg_aendern(function (&$liste) use ($in) {
+            $a = (string)($in["a"] ?? "");
+            if ($a === "neu") {
+                $name = mb_substr(trim(strip_tags((string)($in["name"] ?? ""))), 0, 60);
+                if ($name === "") return false;
+                array_unshift($liste, ["id" => bin2hex(random_bytes(4)), "name" => $name, "code" => cg_neuerCode($liste), "offen" => true, "erstellt" => date("c"), "seiten" => []]);
+                return true;
+            }
+            $i = cg_findeId($liste, (string)($in["id"] ?? ""));
+            if ($i < 0) return false;
+            if ($a === "schalten") { $liste[$i]["offen"] = empty($liste[$i]["offen"]); return true; }
+            if ($a === "loeschen") { cg_ordnerLoeschen(cg_dir() . "/" . $liste[$i]["id"]); array_splice($liste, $i, 1); return true; }
+            if ($a === "seiteLoeschen") {
+                $sid = (string)($in["seite"] ?? "");
+                foreach ($liste[$i]["seiten"] as $j => $sei) if ($sei["id"] === $sid) {
+                    @unlink(cg_dir() . "/" . $liste[$i]["id"] . "/" . preg_replace('/[^a-f0-9]/', '', $sid) . ".html");
+                    array_splice($liste[$i]["seiten"], $j, 1); return true;
+                }
+            }
+            return false;
+        });
+        echo json_encode(["ok" => (bool)$ok]);
+    } catch (Throwable $e) { echo json_encode(["ok" => false]); }
+    exit;
+}
+$GALERIEN = array_map(fn($g) => ["id" => $g["id"], "name" => $g["name"], "code" => $g["code"], "offen" => !empty($g["offen"]), "erstellt" => $g["erstellt"] ?? "", "seiten" => cg_seitenOeffentlich($g)], cg_lesen());
 
 // Weitere Informatik-Angebote [Link, Symbol, Titel, Text, Klasse]
 $MODULE = [
@@ -88,7 +122,7 @@ a{color:var(--gruen)}
       <p>Die Schüler bauen ihre eigene Webseite: links der Auftrag, in der Mitte der Code, rechts sofort das Ergebnis. Checklisten haken sich von selbst ab, gelbe Bausteine helfen beim Einstieg. Läuft im Browser, auch ohne Internet.</p>
       <div class="knoepfe">
         <a class="knopf voll" href="informatik/code-werkstatt.html" target="_blank" rel="noopener"><i class="fa-solid fa-play"></i> Werkstatt öffnen</a>
-        <a class="knopf hell" href="informatik/code-werkstatt.html" download="code-werkstatt.html"><i class="fa-solid fa-download"></i> Datei für Schülerlaptops</a>
+        <a class="knopf hell" href="informatik/download.php"><i class="fa-solid fa-download"></i> Datei für Schülerlaptops</a>
         <button class="knopf hell" id="linkAuf" type="button"><i class="fa-solid fa-qrcode"></i> Link &amp; QR für Schüler</button>
       </div>
     </div>
@@ -142,7 +176,7 @@ td code{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--leise)
       <tr><td class="z">10–40</td><td>Missionen 1–4 (HTML): Text, Gliederung, Liste, Link</td></tr>
       <tr><td class="z">40–45</td><td>Zwischenstopp: „Was ist ein Tag? Was ist ein Attribut?“</td></tr>
       <tr><td class="z">45–75</td><td>Missionen 5–8 (CSS): Farben, Schrift, Kästen, Feinschliff</td></tr>
-      <tr><td class="z">75–90</td><td>Galerie-Rundgang an den Laptops, Abschlussfrage: „Was ist der Unterschied zwischen HTML und CSS?“</td></tr>
+      <tr><td class="z">75–90</td><td>Alle veröffentlichen, die Klassen-Galerie läuft an der Tafel. Abschlussfrage: „Was ist der Unterschied zwischen HTML und CSS?“</td></tr>
     </table>
   </div>
   <div class="karte">
@@ -158,7 +192,7 @@ td code{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--leise)
 </section>
 
 <style>
-.wege{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.wege{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .weg i.fa-solid{font-size:26px;color:var(--gruen);margin-bottom:8px}
 .weg h4{margin:0 0 4px;font-size:19px}
 .weg p{margin:0;color:var(--leise);font-size:16px}
@@ -168,8 +202,9 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 <section class="wrap">
   <h2 class="abschnitt">So kommt die Werkstatt zu den Schülern</h2>
   <div class="wege">
-    <div class="karte weg"><i class="fa-solid fa-laptop"></i><h4>Datei auf die Laptops</h4><p>„Datei für Schülerlaptops“ laden, per USB-Stick oder Netzlaufwerk auf jeden Laptop kopieren, per Doppelklick öffnen. Läuft ohne Internet.</p></div>
-    <div class="karte weg"><i class="fa-solid fa-link"></i><h4>Link oder QR-Code</h4><p>Mit Internet öffnen die Schüler die Werkstatt direkt – ohne Leuchtturm-Login. Am iPad einfach den QR-Code scannen.</p></div>
+    <div class="karte weg"><i class="fa-solid fa-laptop"></i><h4>Datei auf die Laptops</h4><p>Nur nötig, wenn kein Internet da ist: Datei laden, per USB-Stick auf jeden Laptop kopieren, per Doppelklick öffnen.</p></div>
+    <div class="karte weg"><i class="fa-solid fa-link"></i><h4>Link oder QR-Code</h4><p>Der einfachste Weg: Die Schüler öffnen die Werkstatt direkt im Browser – ohne Leuchtturm-Login. Am iPad einfach den QR-Code scannen.</p></div>
+    <div class="karte weg"><i class="fa-solid fa-images"></i><h4>Klassen-Galerie</h4><p>Galerie anlegen, Code an die Tafel. Die Schüler tippen auf „Veröffentlichen“ – alle Seiten erscheinen gemeinsam an der Tafel.</p></div>
     <div class="karte weg"><i class="fa-solid fa-rotate-left"></i><h4>Geteilte Geräte</h4><p>Der Fortschritt bleibt im Browser des Geräts. Am Stundenende „Neu starten → Alles löschen“, dann startet die nächste Klasse leer.</p></div>
   </div>
 </section>
@@ -183,6 +218,33 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 .modul .kl{background:var(--hell);color:var(--dunkel);border-radius:99px;padding:1px 10px;font-size:14px;font-weight:900;margin-left:6px}
 .fuss{height:60px}
 </style>
+<style>
+.neuG{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.neuG input{flex:1 1 260px;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--linie);background:#fff;min-height:46px}
+.gal{margin-top:14px}
+.gal .oben{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.gal h4{margin:0;font-size:21px;margin-right:auto}
+.gal .gcode{font-family:"JetBrains Mono",monospace;font-size:24px;letter-spacing:.12em;background:var(--hell);color:var(--dunkel);border-radius:10px;padding:2px 12px}
+.gal .status{font-size:14px;font-weight:900;border-radius:99px;padding:2px 10px}
+.gal .status.auf{background:#dcebc8;color:var(--dunkel)}.gal .status.zu{background:#f1e2c4;color:#6b4a10}
+.gal .knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gal .knopf{min-height:42px;padding:6px 14px;font-size:15px}
+.gal details{margin-top:10px}
+.gal summary{cursor:pointer;font-weight:800;color:var(--leise);min-height:40px;display:flex;align-items:center}
+.gal ul{list-style:none;margin:0;padding:0}
+.gal li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--linie)}
+.gal li a{font-weight:800;margin-right:auto}
+.gal li small{color:var(--leise)}
+.gal li button{border:0;background:none;color:#a2412b;cursor:pointer;min-height:40px;min-width:40px;font-size:16px}
+.hinweis{color:var(--leise);margin:6px 0 0}
+</style>
+<section class="wrap" id="galerie">
+  <h2 class="abschnitt">Klassen-Galerien</h2>
+  <p class="hinweis">Pro Klasse oder Kurs eine Galerie anlegen. Den Code schreibst du an die Tafel – die Schüler geben ihn beim Veröffentlichen ein. Gespeichert werden nur Vornamen oder Kürzel.</p>
+  <form class="neuG" id="neuG"><input id="gName" maxlength="60" placeholder="z. B. Klasse 7b – Crashkurs" aria-label="Name der Galerie" required><button class="knopf voll" type="submit"><i class="fa-solid fa-plus"></i> Galerie anlegen</button></form>
+  <div id="galerien"></div>
+</section>
+
 <section class="wrap">
   <h2 class="abschnitt">Weitere Informatik-Stunden</h2>
   <?php foreach ($MODULE as [$href, $ic, $t, $txt, $kl]): ?>
@@ -213,13 +275,45 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const box=document.getElementById("linkBox"), link=<?= json_encode($werkstattLink, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
-let qrFertig=false;
-document.getElementById("linkAuf").onclick=()=>{
-  box.classList.add("an");
-  if(!qrFertig&&window.QRCode){new QRCode(document.getElementById("qr"),{text:link,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});qrFertig=true}
-  document.getElementById("zu").focus();
-};
+const box=document.getElementById("linkBox"), werkstatt=<?= json_encode($werkstattLink, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+const galBasis=<?= json_encode($galerieBasis, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+let GAL=<?= json_encode($GALERIEN, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+let link=werkstatt;
+function qrZeigen(titel,text,u){
+  link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u;
+  const q=document.getElementById("qr");q.replaceChildren();
+  if(window.QRCode)new QRCode(q,{text:u,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
+  box.classList.add("an");document.getElementById("zu").focus();
+}
+document.getElementById("linkAuf").onclick=()=>qrZeigen("Link für Schüler","Scannen oder abtippen – kein Login nötig.",werkstatt);
+
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function meldung(t){const p=document.createElement("p");p.className="hinweis";p.style.color="#a2412b";p.textContent=t;document.getElementById("galerien").prepend(p)}
+async function aktion(d){try{const r=await fetch("informatik.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json();if(j.ok)location.reload();else meldung("Das hat nicht geklappt.")}catch(e){meldung("Keine Verbindung.")}}
+function galZeichnen(){
+  const z=document.getElementById("galerien");
+  if(!GAL.length){z.innerHTML='<p class="hinweis" style="margin-top:14px">Noch keine Galerie angelegt.</p>';return}
+  z.innerHTML=GAL.map(g=>`<div class="karte gal" data-id="${esc(g.id)}">
+    <div class="oben"><h4>${esc(g.name)}</h4><span class="status ${g.offen?"auf":"zu"}">${g.offen?"nimmt Seiten an":"geschlossen"}</span><span class="gcode" title="Galerie-Code">${esc(g.code)}</span></div>
+    <div class="knoepfe">
+      <a class="knopf voll" href="informatik/galerie.php?c=${encodeURIComponent(g.code)}" target="_blank" rel="noopener"><i class="fa-solid fa-chalkboard"></i> An der Tafel zeigen</a>
+      <button class="knopf" type="button" data-a="qr"><i class="fa-solid fa-qrcode"></i> QR zur Galerie</button>
+      <button class="knopf" type="button" data-a="schalten"><i class="fa-solid ${g.offen?"fa-lock":"fa-lock-open"}"></i> ${g.offen?"Schließen":"Wieder öffnen"}</button>
+      <button class="knopf" type="button" data-a="loeschen"><i class="fa-solid fa-trash"></i> Löschen</button>
+    </div>
+    <details><summary>${g.seiten.length===1?"1 Seite":g.seiten.length+" Seiten"}</summary><ul>${g.seiten.map(s=>`<li><a href="informatik/seite.php?s=${esc(g.id)}-${esc(s.id)}" target="_blank" rel="noopener">${esc(s.name)}</a><small>${esc(new Date(s.zeit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</small><button type="button" data-a="seite" data-s="${esc(s.id)}" aria-label="Seite von ${esc(s.name)} löschen"><i class="fa-solid fa-xmark"></i></button></li>`).join("")}</ul></details>
+  </div>`).join("");
+}
+document.getElementById("galerien").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;const k=b.closest(".gal"),g=GAL.find(x=>x.id===k.dataset.id);if(!g)return;
+  const a=b.dataset.a;
+  if(a==="qr")return qrZeigen(g.name,"Die Schüler sehen alle Seiten der Galerie.",galBasis+encodeURIComponent(g.code));
+  if(a==="schalten")return aktion({a:"schalten",id:g.id});
+  if(a==="loeschen"){if(b.dataset.sicher){aktion({a:"loeschen",id:g.id})}else{b.dataset.sicher=1;b.innerHTML='<i class="fa-solid fa-trash"></i> Wirklich löschen?'}return}
+  if(a==="seite"){if(b.dataset.sicher){aktion({a:"seiteLoeschen",id:g.id,seite:b.dataset.s})}else{b.dataset.sicher=1;b.textContent="Löschen?"}return}
+});
+document.getElementById("neuG").onsubmit=e=>{e.preventDefault();const n=document.getElementById("gName").value.trim();if(n)aktion({a:"neu",name:n})};
+galZeichnen();
 const zu=()=>box.classList.remove("an");
 document.getElementById("zu").onclick=zu;
 box.addEventListener("click",e=>{if(e.target===box)zu()});
