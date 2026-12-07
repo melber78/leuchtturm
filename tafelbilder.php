@@ -1,4 +1,4 @@
-<?php $LT_GAST_BEREICH = ["gluecksrad", "morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot"]; require __DIR__ . "/gast-zugang.php"; ?>
+<?php $LT_GAST_BEREICH = ["gluecksrad", "morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot", "informatik"]; require __DIR__ . "/gast-zugang.php"; ?>
 <?php
 if (empty($_SESSION["tafel_csrf"])) $_SESSION["tafel_csrf"] = bin2hex(random_bytes(16));
 // Gespeicherte Tafelbild-Einstellungen (Morgentafel …) – Gäste haben eigene Daten
@@ -598,7 +598,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Glücksrad</h2><p>Wer ist dran? Großes Rad mit Platznummern, Namen (werden nicht gespeichert) oder eigenen Feldern wie Gruppen und Themen – auf Wunsch kommt jeder nur einmal dran.</p><div class="k-tags"><span>Drankommen</span><span>alle Klassen</span></div></div>
         </button>
 <?php endif; ?>
-<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "brueche")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")) || (!$LT_GAST)): ?>
+<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "brueche")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "informatik")) || (!$LT_GAST)): ?>
         <div class="tb-gruppe">Höhere Klassen</div>
 <?php endif; ?>
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise"))): ?>
@@ -653,6 +653,13 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         <button class="kachel" type="button" onclick="tafelMathe.schriftlich.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dbe9f4,#b9d3ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">4738<br>+2595</div></div>
             <div class="k-text"><h2>Schriftlich rechnen</h2><p>Plus, Minus (Ergänzen oder Abziehen), Mal und Geteilt – Stelle für Stelle mit Übertrag zum Aufdecken, eigene Aufgaben eintippen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–6</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "informatik")): ?>
+        <div class="tb-gruppe klein">Informatik</div>
+        <button class="kachel" type="button" onclick="location.href='tafel-informatik.php'">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#174a38,#123d2e);display:flex;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;gap:8px"><span style="width:30px;height:30px;border-radius:50%;background:#ffd76a;box-shadow:0 0 14px #ffd76a"></span><span style="width:30px;height:30px;border-radius:50%;border:3px solid #ffd76a"></span><span style="width:30px;height:30px;border-radius:50%;background:#ffd76a;box-shadow:0 0 14px #ffd76a"></span><span style="width:30px;height:30px;border-radius:50%;background:#ffd76a;box-shadow:0 0 14px #ffd76a"></span><span style="width:30px;height:30px;border-radius:50%;border:3px solid #ffd76a"></span></div></div>
+            <div class="k-text"><h2>Sicher &amp; schlau am Computer</h2><p>Fertige Doppelstunde (2 × 40 Min) ohne Geräte: Wahr oder falsch, Passwort-Check, Echt oder Fake?, Binärcode mit Lampen, Geheimbotschaft, Roboter programmieren, Abschlussquiz – Team A gegen Team B.</p><div class="k-tags"><span>Informatik</span><span>Kl. 7</span><span>Vertretung</span></div></div>
         </button>
 <?php endif; ?>
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten"))): ?>

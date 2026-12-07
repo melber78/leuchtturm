@@ -28,3 +28,5 @@ Handy-Widget (Android): `widget.php` liefert die Stunden der nächsten zwei Woch
 
 Schrift der LRS-Arbeitsblätter: Grundschrift „Playwrite DE Grund“ (SIL Open Font License, liegt in `schriften/`), umschaltbar auf Druckschrift (Andika) oben im Material-Generator – gemerkt pro Gerät.
 Buchstabenkurs für LRS-Kinder: `lrs-buchstabenkurs.js` (in der Stundenplanung unter Symptomtraining), Schreibwege der Buchstaben in `buchstaben-wege.js` (gleiche Daten wie das Tafelbild Buchstabenkurs). Gelernte Buchstaben = „Bekannte Buchstaben“ im Förderplan der Kinder-Akte.
+
+Informatik Kl. 7 (Vertretung, Doppelstunde 2 × 40 Min, ohne Geräte): `tafel-informatik.php` – eigene Tafel-Präsentation (Passwörter, Echt oder Fake?, Binärcode, Geheimbotschaft, Roboter, Quiz), Kachel unter Tafelbilder → Höhere Klassen → Informatik, Gast-Freigabe „informatik“.
