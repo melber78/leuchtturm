@@ -550,7 +550,7 @@ function zeigeStart(){
     if (wahl.stufe !== "34" && wahl.fach === "englisch") wahl.fach = "gemischt";
     app.innerHTML = kopf("Vertretung ohne Vorbereitung · Kl. 1–4") + `<div class="start"><div class="blatt">
         <h2>Kurzer Start-Check</h2>
-        <p class="hinweis-lk">Für dich als Lehrkraft: vier Mal antippen – nichts drucken, kein Material. <b>Kl. 1/2</b> gehen auf Schatzsuche, <b>Kl. 3/4</b> lösen einen Escape-Fall.</p>
+        <p class="hinweis-lk">Für dich als Lehrkraft: vier Mal antippen – nichts drucken, kein Material. <b>Kl. 1/2</b> gehen auf Schatzsuche, <b>Kl. 3/4</b> lösen einen Escape-Fall. · Klasse 7 Informatik? <a href="tafel-informatik.php"><b>Zur fertigen Doppelstunde →</b></a></p>
         <div class="frage">Welche Klasse?</div>${chips("stufe", [["1", "Klasse 1", "Schatzkarte"], ["2", "Klasse 2", "Schatzkarte"], ["12", "Klasse 1/2 gemischt", "je Klasse eine Aufgabe"], ["34", "Klasse 3/4", "Escape-Fall"]])}
         <div class="frage">Wie viel Zeit ist noch?</div>${chips("zeit", [[15, "15 Min", fall ? "3 Hinweise" : "3 Stationen"], [25, "25 Min", fall ? "4 Hinweise" : "4 Stationen"], [40, "40 Min", fall ? "6 Hinweise" : "6 Stationen"]])}
         <div class="frage">Wie ist die Klasse gerade drauf?</div>${chips("stimmung", [["unruhig", "🌪️ unruhig", "mehr Bewegung & Ruhe"], ["normal", "🙂 normal", "bunt gemischt"], ["muede", "😴 müde", "erst wach machen"]])}

@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-07", "Informatik Kl. 7: fertige Doppelstunde", "Sicher & schlau am Computer (2 × 40 Min, ohne Geräte): Wahr oder falsch, Passwort-Check, Echt oder Fake?, Binärcode, Geheimbotschaft, Roboter programmieren, Abschlussquiz – Team A gegen Team B.", "tafel-informatik.php"],
     ["2026-12-04", "LRS-Kinder fest im Stundenplan", "Unter Mein Tag → Mein Stundenplan tippst du bei jeder LRS-/Förderstunde die Kürzel an, die dort fest sind. Der neue LRS-Kinder-Wochenplan zeigt jede Woche, ob die Stunde in der Akte schon geplant oder gehalten ist – auf allen Geräten gleich.", "stundenplan.php"],
     ["2026-12-03", "Stopp-Routine: jedes Werkzeug einzeln", "Im Deutsch-Werkzeugkasten gibt es zu jedem Werkzeug der Stopp-Routine (V, A, S, G, E, M) drei Blätter zum Selbstbearbeiten: Erklären · Anwenden · Merken – mit Kontrollstreifen. Auch in der Stundenplanung wählbar.", "lrs.php"],
     ["2026-12-02", "Handy-Widget: Tag einmalig ändern", "Tippe aufs Widget → „Heute ändern“: Vertretung, Stunde fällt aus, anderer Raum, Notiz oder zusätzlicher Termin nur für diesen Tag – ohne Login, der feste Stundenplan bleibt. Dafür die Widget-App einmal neu laden und drüber installieren.", "tagesplan.php#stundenplan"],
@@ -305,6 +306,7 @@ $BEREICHE = [
             ["tafelbilder.php#brueche", "fa-chart-pie", "Brüche (Kl. 5/6)", "Bild, Merksatz und Rechenweg zum Aufdecken"],
             ["tafelbilder.php#prozent", "fa-percent", "Prozent & Dezimalzahlen", "Hunderterfeld, Prozentstreifen"],
             ["tafelbilder.php#groessen", "fa-ruler", "Größen umrechnen", "Einheitentreppe"],
+            ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter"],
             ["tafelbilder.php#werkstatt", "fa-screwdriver-wrench", "Holz & Metall (Technik)", "Werkstoff-Duell: Fe/NE, Holzarten, Baumstamm, Werkzeug"],
         ]],
     ]],
