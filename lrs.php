@@ -3868,7 +3868,8 @@ function ws_einpassen(nurSeite){
 
         const maxF = parseFloat(seite.dataset.max) || WS_MAX;
         // größten Faktor suchen, bei dem alles auf die Seite passt (die Breite ändert die Zeilenumbrüche – deshalb wird jeder Faktor geprüft)
-        const passt = f => { inhalt.style.width = (B / f) + "px"; ws_kartenEinpassen(seite); return inhalt.scrollHeight * f <= H + 1; };
+        // Höhe UND Breite prüfen: Bilder/Gitter mit fester Breite dürfen beim Vergrößern nicht rechts abgeschnitten werden
+        const passt = f => { inhalt.style.width = (B / f) + "px"; ws_kartenEinpassen(seite); return inhalt.scrollHeight * f <= H + 1 && inhalt.scrollWidth <= inhalt.clientWidth + 2; };
         let f;
         if (passt(maxF)) f = maxF;
         else {
