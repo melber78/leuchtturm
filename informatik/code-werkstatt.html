@@ -130,7 +130,8 @@ button{font:inherit;cursor:pointer}
     <button role="tab" id="tS" aria-selected="false">CSS</button>
     <span class="sp"></span>
     <button class="mini pub" id="bPub" hidden>Veröffentlichen</button>
-    <button class="mini" id="bSave">Seite speichern</button>
+    <button class="mini" id="bSave">Speichern</button>
+    <button class="mini" id="bOpen">Öffnen</button><input type="file" id="fOpen" accept=".html,.htm,text/html" hidden>
     <button class="mini" id="bReset">Neu starten</button>
   </div>
   <div class="edw">
@@ -264,7 +265,7 @@ button{font:inherit;cursor:pointer}
 <div class="modal" id="mSave" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="box">
     <h2 id="sTitle">Seite gespeichert</h2>
-    <p id="sMsg">Deine Webseite liegt jetzt im Download-Ordner als <b>meine-website.html</b>. Falls nichts heruntergeladen wurde, kopiere den Code hier und speichere ihn in einer Textdatei mit der Endung .html.</p>
+    <p id="sMsg">Deine Webseite liegt jetzt im Download-Ordner als <b>meine-website.html</b>. Zu Hause öffnest du sie in der Werkstatt wieder mit <b>Öffnen</b>. Falls nichts heruntergeladen wurde, kopiere den Code hier und speichere ihn in einer Textdatei mit der Endung .html.</p>
     <textarea class="codeout" id="sOut" readonly aria-label="Kompletter Code deiner Seite"></textarea>
     <div class="row"><button id="sCopy">Code kopieren</button><button class="pri" data-close>Fertig</button></div>
   </div>
@@ -515,6 +516,18 @@ $('#bReset').onclick=()=>open('#mReset');
 $('#rCourse').onclick=()=>{S.code[S.course]={...C[S.course].start};S.done[S.course]=[];S.idx[S.course]=0;save();closeAll();renderTop();loadCode();renderTask()};
 $('#rAll').onclick=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('codewerkstatt-galerie')}catch(e){}S=fresh();closeAll();setTab('h');renderTop();loadCode();renderTask()};
 
+$('#bOpen').onclick=()=>$('#fOpen').click();
+$('#fOpen').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let t='';try{t=await f.text()}catch(err){return}
+  const d=new DOMParser().parseFromString(t,'text/html');
+  const css=[...d.querySelectorAll('style')].map(x=>x.textContent.replace(/^\n|\n$/g,'')).join('\n');
+  let h;
+  if(/<title>Meine Website<\/title>\s*<style>/i.test(t)&&!/<head[\s>]/i.test(t)){d.querySelectorAll('style').forEach(x=>x.remove());h=d.body.innerHTML.replace(/^\n+|\n+$/g,'')+'\n'}
+  else{h=t.replace(/<style[^>]*>[\s\S]*?<\/style>\s*/gi,'')}
+  eH.value=h;eS.value=css?css+'\n':'';changed();render();check();setTab('h');
+  if(innerWidth<=1100)showPane('pV');
+};
 $('#bSave').onclick=()=>{
   const full=docOf(eH.value,eS.value);$('#sOut').value=full;
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='meine-website.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){}

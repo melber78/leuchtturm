@@ -238,6 +238,11 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 .gal li button{border:0;background:none;color:#a2412b;cursor:pointer;min-height:40px;min-width:40px;font-size:16px}
 .hinweis{color:var(--leise);margin:6px 0 0}
 </style>
+<section class="wrap" id="handouts">
+  <h2 class="abschnitt">Handouts für zu Hause</h2>
+  <a class="karte modul" href="informatik-handouts.php"><i class="fa-solid fa-print"></i><span><b>4 Handouts zum Drucken</b><span class="kl">je 1 A4-Seite</span><small>Zu Hause weiterbauen (mit QR-Code) · HTML-Spickzettel · CSS-Spickzettel mit Farbcodes · fertige Beispielseite zum Nachbauen</small></span></a>
+</section>
+
 <section class="wrap" id="galerie">
   <h2 class="abschnitt">Klassen-Galerien</h2>
   <p class="hinweis">Pro Klasse oder Kurs eine Galerie anlegen. Den Code schreibst du an die Tafel – die Schüler geben ihn beim Veröffentlichen ein. Gespeichert werden nur Vornamen oder Kürzel.</p>
