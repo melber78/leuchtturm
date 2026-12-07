@@ -301,8 +301,8 @@ const galBasis=<?= json_encode($galerieBasis, JSON_UNESCAPED_SLASHES | JSON_UNES
 let GAL=<?= json_encode($GALERIEN, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 let link=werkstatt;
 function qrZeigen(titel,text,u,code){
-  link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u.replace(/^https?:\/\//,"").replace(/\?[A-Z0-9]{6}$/,m=>u.includes("/g?")?m:"");
-  const mc=document.getElementById("mcode");mc.innerHTML=code?'Werkstatt-Code: <b></b>':'';if(code)mc.querySelector("b").textContent=code;
+  link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u.replace(/^https?:\/\//,"").replace(/\?[A-Z0-9]{6}$/,"");
+  const mc=document.getElementById("mcode");mc.innerHTML=code?(u.includes("/g?")?"Galerie-Code: <b></b>":"Werkstatt-Code: <b></b>"):"";if(code)mc.querySelector("b").textContent=code;
   const q=document.getElementById("qr");q.replaceChildren();
   if(window.QRCode)new QRCode(q,{text:u,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
   box.classList.add("an");document.getElementById("zu").focus();
@@ -317,7 +317,7 @@ function galZeichnen(){
   const z=document.getElementById("galerien");
   if(!GAL.length){z.innerHTML='<p class="hinweis" style="margin-top:14px">Noch keine Galerie angelegt.</p>';return}
   z.innerHTML=GAL.map(g=>`<div class="karte gal" data-id="${esc(g.id)}">
-    <div class="oben"><h4>${esc(g.name)}<small class="kurz">${esc(galBasis.replace(/^https?:\/\//,"")+g.code)}</small></h4><span class="status ${g.offen?"auf":"zu"}">${g.offen?"nimmt Seiten an":"geschlossen"}</span><span class="gcode" title="Galerie-Code">${esc(g.code)}</span></div>
+    <div class="oben"><h4>${esc(g.name)}<small class="kurz">${esc(galBasis.replace(/^https?:\/\//,"").replace(/\?$/,""))} · dann Code eingeben</small></h4><span class="status ${g.offen?"auf":"zu"}">${g.offen?"nimmt Seiten an":"geschlossen"}</span><span class="gcode" title="Galerie-Code">${esc(g.code)}</span></div>
     <div class="knoepfe">
       <a class="knopf voll" href="g?${encodeURIComponent(g.code)}" target="_blank" rel="noopener"><i class="fa-solid fa-chalkboard"></i> An der Tafel zeigen</a>
       <button class="knopf" type="button" data-a="qr"><i class="fa-solid fa-qrcode"></i> QR zur Galerie</button>
@@ -330,7 +330,7 @@ function galZeichnen(){
 document.getElementById("galerien").addEventListener("click",e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const k=b.closest(".gal"),g=GAL.find(x=>x.id===k.dataset.id);if(!g)return;
   const a=b.dataset.a;
-  if(a==="qr")return qrZeigen(g.name,"Die Schüler sehen alle Seiten der Galerie.",galBasis+encodeURIComponent(g.code));
+  if(a==="qr")return qrZeigen(g.name,"Mit dem QR-Code sind die Schüler sofort in der Galerie. Wer abtippt, gibt danach den Code ein.",galBasis+encodeURIComponent(g.code),g.code);
   if(a==="schalten")return aktion({a:"schalten",id:g.id});
   if(a==="loeschen"){if(b.dataset.sicher){aktion({a:"loeschen",id:g.id})}else{b.dataset.sicher=1;b.innerHTML='<i class="fa-solid fa-trash"></i> Wirklich löschen?'}return}
   if(a==="seite"){if(b.dataset.sicher){aktion({a:"seiteLoeschen",id:g.id,seite:b.dataset.s})}else{b.dataset.sicher=1;b.textContent="Löschen?"}return}

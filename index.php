@@ -148,7 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
-    ["2026-12-07", "Kurzlinks für Werkstatt & Galerie", "Statt langer Adressen: …/w für die Werkstatt (im QR-Code steckt der Werkstatt-Code gleich drin), …/g?CODE für die Klassen-Galerie und …/s?… für einzelne Schülerseiten.", "informatik.php"],
+    ["2026-12-07", "Kurzlinks für Werkstatt & Galerie", "Statt langer Adressen: …/w für die Werkstatt und …/g für die Klassen-Galerie – danach geben die Schüler einfach den Code ein. Im QR-Code steckt der Code schon drin.", "informatik.php"],
     ["2026-12-07", "Code-Werkstatt nur mit Werkstatt-Code", "Schüler öffnen die Werkstatt nur noch mit dem Code, der unter Informatik steht. Code an die Tafel schreiben, nach der Stunde „Neuer Code“ – dann kommt niemand mehr hinein. Du selbst brauchst angemeldet keinen Code.", "informatik.php"],
     ["2026-12-07", "Code-Werkstatt: Handouts für zu Hause", "4 Handouts zum Drucken (je eine A4-Seite): Zu Hause weiterbauen mit dem Texteditor, HTML-Spickzettel, CSS-Spickzettel mit Farbcodes und eine fertige Beispielseite. Neu in der Werkstatt: „Öffnen“ lädt die gespeicherte Seite wieder.", "informatik-handouts.php"],
     ["2026-12-07", "Code-Werkstatt: Klassen-Galerie, Vollbild & Farbcodes", "Unter Informatik eine Galerie pro Klasse anlegen, Code an die Tafel – die Schüler tippen auf „Veröffentlichen“ und alle Seiten erscheinen gemeinsam an der Tafel (nur Vornamen/Kürzel). Dazu: eigene Seite im Vollbild ansehen und 20 typische Farbcodes zum Antippen in allen CSS-Aufträgen.", "informatik.php#galerie"],

@@ -48,14 +48,14 @@ main{padding:18px max(3vw,14px) 60px}
 <?php if (!$g): ?>
 <div class="eingabe">
   <h1>Klassen-Galerie</h1>
-  <?php if ($code !== ""): ?><p>Diesen Galerie-Code gibt es nicht.</p><?php else: ?><p>Gib den Galerie-Code ein, den deine Lehrkraft dir sagt.</p><?php endif; ?>
+  <?php if ($code !== ""): ?><p>Diesen Galerie-Code gibt es nicht.</p><?php else: ?><p>Gib den Galerie-Code ein, der an der Tafel steht.</p><?php endif; ?>
   <form method="get"><input name="c" maxlength="8" autocomplete="off" aria-label="Galerie-Code" required><button type="submit" style="width:100%;background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700">Galerie öffnen</button></form>
 </div>
 <?php else: ?>
 <header class="kopf">
   <h1><?= htmlspecialchars($g["name"]) ?></h1>
   <span class="zahl" id="zahl"></span>
-  <span class="adr"><?= htmlspecialchars(cg_ohneSchema(cg_kurzBasis()) . "/g?" . $g["code"]) ?></span>
+  <span class="adr"><?= htmlspecialchars(cg_ohneSchema(cg_kurzBasis()) . "/g") ?></span>
   <span class="code" title="Galerie-Code">Code: <?= htmlspecialchars($g["code"]) ?></span>
   <button type="button" id="neu">Neu laden</button>
 </header>
