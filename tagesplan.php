@@ -53,6 +53,11 @@ foreach ((array)$aktenRoh as $code => $a) {
     foreach ((array)($a["stunden"] ?? []) as $st) {
         $d = (string)($st["datum"] ?? "");
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d < date("Y-m-d", strtotime("-120 days"))) continue;
+        // schon gehalten, aber mit Datum in der Zukunft (vor dem Halten verschoben): steht am Tag, an dem sie gehalten wurde – nicht am geplanten Tag
+        if (($st["status"] ?? "") === "erledigt" && $d > date("Y-m-d")) {
+            $v = (string)($st["vorher"] ?? "");
+            $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && $v <= date("Y-m-d") ? $v : date("Y-m-d");
+        }
         $LRS[$d][] = ["k" => (string)$code, "id" => (string)($st["id"] ?? ""), "s" => (string)($st["status"] ?? "offen"), "geplant" => !empty($st["rezept"]), "dr" => (string)($st["gedruckt"] ?? ""), "i" => trim((string)($st["inhalt"] ?? ""))];
         if (($st["status"] ?? "offen") !== "erledigt") {
             $kurz = trim(preg_replace('/\s+/u', ' ', (string)($st["inhalt"] ?? "")));
@@ -62,11 +67,14 @@ foreach ((array)$aktenRoh as $code => $a) {
 }
 foreach ($LRS_OFFEN as &$l) usort($l, fn($a, $b) => strcmp($a["d"], $b["d"]));
 unset($l);
-// Stunden mit 2 Kindern (gleicher Tag, gleicher Inhalt) gehören zusammen in dieselbe Schulstunde
+// Stunden mit 2 Kindern (gleicher Tag, gleicher Inhalt) gehören zusammen in dieselbe Schulstunde.
+// Gehaltene und noch offene Stunden werden nicht zusammengefasst: Wurde ein Kind schon allein gefördert,
+// steht das andere mit seiner (verschobenen) Stunde getrennt da.
 foreach ($LRS as $d => &$liste) {
     $zaehl = [];
-    foreach ($liste as $x) if ($x["i"] !== "") $zaehl[$x["i"]] = ($zaehl[$x["i"]] ?? 0) + 1;
-    foreach ($liste as &$x) { $x["g"] = ($x["i"] !== "" && $zaehl[$x["i"]] > 1) ? substr(md5($x["i"]), 0, 10) : $x["id"]; unset($x["i"]); }
+    $schluessel = fn($x) => $x["s"] === "erledigt" ? $x["i"] . "|gehalten" : $x["i"];   // offene behalten ihren bisherigen Schlüssel (gespeicherte Stunden-Zuordnung bleibt)
+    foreach ($liste as $x) if ($x["i"] !== "") $zaehl[$schluessel($x)] = ($zaehl[$schluessel($x)] ?? 0) + 1;
+    foreach ($liste as &$x) { $x["g"] = ($x["i"] !== "" && $zaehl[$schluessel($x)] > 1) ? substr(md5($schluessel($x)), 0, 10) : $x["id"]; unset($x["i"]); }
     unset($x);
 }
 unset($liste);

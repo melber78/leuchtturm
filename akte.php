@@ -187,6 +187,9 @@ switch ($aktion) {
             if (array_key_exists("gedruckt", $s)) { if ($s["gedruckt"]) $st["gedruckt"] = date("Y-m-d"); else unset($st["gedruckt"]); }
             if (isset($s["status"])) {
                 $st["status"] = $stundenStatus($s["status"]);
+                // Eine Stunde, die für später geplant war, aber schon heute gehalten wurde, gehört auf heute
+                // (sonst taucht sie im Tagesplan am alten Datum als „gehalten“ neben den neu geplanten Stunden auf)
+                if ($st["status"] === "erledigt" && !isset($s["datum"]) && ($st["datum"] ?? "") > date("Y-m-d")) { $st["vorher"] = $st["datum"]; $st["datum"] = date("Y-m-d"); }
                 // Blätter aus dem Trainingsheft, die zu dieser Stunde gehören, abhaken
                 if ($st["status"] === "erledigt") foreach ((array)($st["heft"] ?? []) as $hid) $akte["erledigt"][$hid] = date("Y-m-d");
             }
