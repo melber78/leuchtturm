@@ -3,8 +3,6 @@
    Leuchtturm – Code-Werkstatt: Handouts für zu Hause (je genau 1 A4-Seite)
    1 Zu Hause weiterbauen · 2 HTML-Spickzettel · 3 CSS-Spickzettel · 4 Beispielseite
    ============================================================ */
-$schema = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https" : "http";
-$werkstattLink = $schema . "://" . ($_SERVER["HTTP_HOST"] ?? "") . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/") . "/informatik/code-werkstatt.html";
 $h = fn($s) => htmlspecialchars($s, ENT_QUOTES);
 $FARBEN = [["Weiß","#ffffff"],["Hellgrau","#f2f2f2"],["Grau","#808080"],["Dunkelgrau","#333333"],["Schwarz","#000000"],["Rot","#e63946"],["Dunkelrot","#9d0208"],["Rosa","#ffafcc"],["Orange","#f4a261"],["Gelb","#ffd166"],["Beige","#f5ebe0"],["Braun","#8d5524"],["Hellgrün","#a7c957"],["Grün","#2e7d32"],["Türkis","#2a9d8f"],["Hellblau","#8ecae6"],["Blau","#1d4ed8"],["Dunkelblau","#023047"],["Lila","#7b2cbf"],["Flieder","#cdb4db"]];
 ?><!DOCTYPE html>
@@ -60,10 +58,6 @@ body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.5 Nunito,syst
 .tab td code{white-space:nowrap}
 .schritt{display:grid;grid-template-columns:7mm 1fr;gap:1mm 2mm;align-items:start}
 .schritt b.n{width:6mm;height:6mm;border-radius:50%;background:var(--gruen);color:#fff;display:grid;place-items:center;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.qrz{display:grid;grid-template-columns:30mm 1fr;gap:5mm;align-items:center}
-.qr{width:30mm;height:30mm}
-.qr img,.qr canvas{width:30mm!important;height:30mm!important;display:block}
-.url{font-family:"JetBrains Mono",monospace;font-size:8.6pt;overflow-wrap:anywhere;color:var(--dunkel);font-weight:600}
 .farbraster{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm}
 .farbraster div{display:flex;align-items:center;gap:1.6mm;font-size:8.3pt;line-height:1.15}
 .farbraster i{flex:none;width:6mm;height:6mm;border-radius:1.2mm;border:.5pt solid rgba(0,0,0,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -113,22 +107,15 @@ body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.5 Nunito,syst
 <div class="rahmen" data-h="1"><section class="seite">
   <header><div><div class="kick">Code-Werkstatt · HTML &amp; CSS</div><h1>Deine Webseite zu Hause weiterbauen</h1></div><span class="nr">1</span></header>
   <div class="inhalt">
-    <p class="lead">Deine Seite aus der Schule kannst du zu Hause weiterbauen – auf zwei Wegen.</p>
+    <p class="lead">Deine Seite aus der Schule kannst du zu Hause am Computer weiterbauen – auf zwei Wegen.</p>
 
     <div class="kasten gruen">
-      <h2>Weg 1: Mit der Code-Werkstatt (Internet nötig)</h2>
-      <div class="qrz">
-        <div class="qr" id="qr"></div>
-        <div>
-          <p>QR-Code scannen oder diese Adresse in den Browser eingeben:</p>
-          <p class="url"><?= $h($werkstattLink) ?></p>
-          <p class="klein" style="margin-top:1mm">Auf jedem Gerät mit Browser, ohne Anmeldung.</p>
-        </div>
-      </div>
-      <div class="schritt" style="margin-top:2.5mm">
-        <b class="n">1</b><p><b>In der Schule:</b> Tippe in der Werkstatt auf <b>Speichern</b>. Deine Seite liegt dann als Datei im Download-Ordner.</p>
-        <b class="n">2</b><p><b>Datei mitnehmen:</b> auf einen USB-Stick ziehen oder per E-Mail an dich selbst schicken.</p>
-        <b class="n">3</b><p><b>Zu Hause:</b> Werkstatt öffnen, auf <b>Öffnen</b> tippen und deine Datei auswählen. Jetzt kannst du weiterbauen.</p>
+      <h2>Weg 1: Mit der Code-Werkstatt (ohne Internet)</h2>
+      <p style="margin-bottom:2mm">Die Code-Werkstatt ist eine einzige Datei. Du nimmst sie einfach mit nach Hause – zusammen mit deiner Seite.</p>
+      <div class="schritt">
+        <b class="n">1</b><p><b>In der Schule:</b> Tippe in der Werkstatt auf <b>Speichern</b>. Im Fenster, das sich öffnet, tippst du außerdem auf <b>Werkstatt mitnehmen</b>. Jetzt liegen zwei Dateien im Download-Ordner: <code>meine-website.html</code> und <code>code-werkstatt.html</code>.</p>
+        <b class="n">2</b><p><b>Dateien mitnehmen:</b> beide auf einen USB-Stick ziehen oder per E-Mail an dich selbst schicken.</p>
+        <b class="n">3</b><p><b>Zu Hause:</b> Doppelklick auf <code>code-werkstatt.html</code>. Dann auf <b>Öffnen</b> tippen und <code>meine-website.html</code> auswählen. Jetzt kannst du weiterbauen.</p>
         <b class="n">4</b><p>Zum Schluss wieder <b>Speichern</b> – sonst ist deine Arbeit beim nächsten Mal weg.</p>
       </div>
     </div>
@@ -396,11 +383,8 @@ Handball<span class="t">&lt;/a&gt;&lt;/p&gt;</span></pre>
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const link=<?= json_encode($werkstattLink, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
-try{if(window.QRCode)new QRCode(document.getElementById("qr"),{text:link,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
 const rahmen=[...document.querySelectorAll(".rahmen")];
 const passen=()=>{const z=Math.min(1,(document.documentElement.clientWidth-20)/794);rahmen.forEach(r=>r.style.setProperty("--z",z))};
 addEventListener("resize",passen);passen();
