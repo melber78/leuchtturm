@@ -1038,6 +1038,7 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 .kt-tabelle td.kt-wort{ font-size:24px; white-space:nowrap; }
 .kt-eigen{ color:#B23A2E; font-size:16px; }
 .bs-vorlage{ display:flex; justify-content:center; gap:70px; font-size:150px; line-height:1; font-weight:700; color:#C9D6E3; }
+.bs-vorlage.bs-unterlaenge{ padding-bottom:.46em; } /* f, g, j, p, q, y, ß reichen weit unter die Grundlinie – Platz lassen, sonst ragen sie in Aufgabe 1 */
 .bs-beispiele{ display:flex; flex-wrap:wrap; gap:10px 14px; justify-content:center; font-size:26px; }
 .bs-beispiele > span{ border:2px solid #C9D6E3; border-radius:12px; padding:2px 14px; background:#F4F7FA; }
 .bs-mark{ color:#B23A2E; }
@@ -12250,7 +12251,7 @@ function bsB_kennenlernen(ctx){
     const zeile = i => i % 2 === 0 ? bs_lineatur((spur + "   ").repeat(6).trim()) : bs_lineatur("");
     const groesse = [150, 120, 86, 70][zeigen.length - 1];
     return { titel: bs.modus === "einzeln" ? `Mein Buchstabe ${bs.titel}` : `Meine Buchstaben: ${bs.titel}`, zeile, max: 14, html: `
-        <div class="bs-vorlage" style="font-size:${groesse}px; gap:${zeigen.length > 2 ? 34 : 60}px;">${zeigen.map(z => `<span>${ws_esc(bs_gross(z))}${ws_esc(z)}</span>`).join("")}</div>
+        <div class="bs-vorlage${/[fgjpqyß]/.test(zeigen.join("")) ? " bs-unterlaenge" : ""}" style="font-size:${groesse}px; gap:${zeigen.length > 2 ? 34 : 60}px;">${zeigen.map(z => `<span>${ws_esc(bs_gross(z))}${ws_esc(z)}</span>`).join("")}</div>
         ${ws_aufgabe(1, `Fahre die Buchstaben mit dem Finger nach und sprich dabei den Laut.${bs.ziele.length > 1 ? " Achte auf den Unterschied!" : ""}`)}
         <div class="bs-beispiele">${beispiele.map(x => `<span>${bs_wortMarkiert(x.w, bs.ziele, "fett").html}</span>`).join("")}</div>
         ${ws_aufgabe(2, "Spure nach und sprich mit. Schreibe in der leeren Zeile darunter selbst.")}
