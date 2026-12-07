@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .kopf h1{font-size:clamp(24px,3.4vw,38px);line-height:1.1;margin:0 auto 0 0}
 .kopf .code{background:var(--gold);color:#2a1d00;border-radius:10px;padding:4px 12px;font-weight:700;letter-spacing:.08em}
 .kopf .zahl{color:var(--soft)}
+.kopf .adr{font-family:ui-monospace,Consolas,monospace;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 main{padding:18px max(3vw,14px) 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .karte{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
@@ -54,6 +55,7 @@ main{padding:18px max(3vw,14px) 60px}
 <header class="kopf">
   <h1><?= htmlspecialchars($g["name"]) ?></h1>
   <span class="zahl" id="zahl"></span>
+  <span class="adr"><?= htmlspecialchars(cg_ohneSchema(cg_kurzBasis()) . "/g?" . $g["code"]) ?></span>
   <span class="code" title="Galerie-Code">Code: <?= htmlspecialchars($g["code"]) ?></span>
   <button type="button" id="neu">Neu laden</button>
 </header>

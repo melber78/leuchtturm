@@ -7,6 +7,12 @@ header("Cache-Control: no-store");
 header("X-Robots-Tag: noindex");
 $aktuell = cw_code();
 $fehler = false;
+// Kurzlink mit Code (…/w?ABC123): direkt hinein
+if (isset($_GET["c"])) {
+    if (hash_equals($aktuell, cg_code($_GET["c"]))) { $_SESSION["cw_code"] = $aktuell; header("Location: werkstatt.php"); exit; }
+    usleep(700000);
+    $fehler = true;
+}
 if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     if (hash_equals($aktuell, cg_code($_POST["code"] ?? ""))) {
         $_SESSION["cw_code"] = $aktuell;

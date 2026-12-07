@@ -60,7 +60,7 @@ try {
             if (file_put_contents($ordner . "/" . $sid . ".html", $html, LOCK_EX) === false) throw new Exception("Speichern fehlgeschlagen.");
             return ["ok" => true, "id" => $sid, "schluessel" => $schl, "galerie" => $g["name"], "seite" => $g["id"] . "-" . $sid];
         });
-        if (!empty($erg["ok"])) $erg["link"] = cg_basisUrl() . "/seite.php?s=" . $erg["seite"];
+        if (!empty($erg["ok"])) $erg["link"] = cg_kurzBasis() . "/s?" . $erg["seite"];
         antwort($erg);
     }
     antwort(["ok" => false, "fehler" => "Unbekannte Anfrage."]);

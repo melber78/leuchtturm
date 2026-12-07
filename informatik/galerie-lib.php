@@ -52,6 +52,9 @@ function cg_neuerCode($liste) {
     } while (cg_findeCode($liste, $c) >= 0);
     return $c;
 }
+// Adresse des Leuchtturms (eine Ebene über informatik/) für Kurzlinks …/w, …/g, …/s
+function cg_kurzBasis() { return preg_replace('#/informatik$#', '', cg_basisUrl()); }
+function cg_ohneSchema($u) { return preg_replace('#^https?://#', '', $u); }
 function cg_basisUrl() {
     $schema = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https" : "http";
     return $schema . "://" . ($_SERVER["HTTP_HOST"] ?? "") . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/");

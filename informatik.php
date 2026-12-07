@@ -7,8 +7,8 @@
    Neue Module: einfach im Array $MODULE unten ergänzen.
    ============================================================ */
 $basis = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off" ? "https" : "http") . "://" . ($_SERVER["HTTP_HOST"] ?? "") . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/");
-$werkstattLink = $basis . "/informatik/werkstatt.php";
-$galerieBasis = $basis . "/informatik/galerie.php?c=";
+$werkstattLink = $basis . "/w";
+$galerieBasis = $basis . "/g?";
 
 // Klassen-Galerien verwalten (nur angemeldet)
 require __DIR__ . "/informatik/galerie-lib.php";
@@ -136,7 +136,7 @@ a{color:var(--gruen)}
         <span>Werkstatt-Code</span><b id="wcode"><?= htmlspecialchars($WCODE) ?></b>
         <button type="button" id="wNeu"><i class="fa-solid fa-rotate"></i> Neuer Code</button>
       </div>
-      <p class="wtipp">Die Schüler brauchen diesen Code, um die Werkstatt zu öffnen. Schreib ihn an die Tafel und erstelle nach der Stunde einen neuen – dann kommt niemand mehr hinein.</p>
+      <p class="wtipp">Kurzlink für die Tafel: <b style="font-family:'JetBrains Mono',monospace;color:#fff"><?= htmlspecialchars(preg_replace('#^https?://#', '', $werkstattLink)) ?></b> – die Schüler brauchen dazu den Code. Nach der Stunde einen neuen erstellen – dann kommt niemand mehr hinein.</p>
     </div>
     <div class="bild" aria-hidden="true">
       <svg viewBox="0 0 480 300">
@@ -236,6 +236,7 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 .gal{margin-top:14px}
 .gal .oben{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .gal h4{margin:0;font-size:21px;margin-right:auto}
+.gal h4 .kurz{display:block;font:600 14px "JetBrains Mono",monospace;color:var(--leise);margin-top:2px;overflow-wrap:anywhere}
 .gal .gcode{font-family:"JetBrains Mono",monospace;font-size:24px;letter-spacing:.12em;background:var(--hell);color:var(--dunkel);border-radius:10px;padding:2px 12px}
 .gal .status{font-size:14px;font-weight:900;border-radius:99px;padding:2px 10px}
 .gal .status.auf{background:#dcebc8;color:var(--dunkel)}.gal .status.zu{background:#f1e2c4;color:#6b4a10}
@@ -287,7 +288,7 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
     <p>Scannen oder abtippen – kein Login nötig.</p>
     <p class="mcode" id="mcode"></p>
     <div id="qr"></div>
-    <p class="url" id="url"><?= htmlspecialchars($werkstattLink) ?></p>
+    <p class="url" id="url"></p>
     <div class="knoepfe"><button class="knopf" id="kopier" type="button"><i class="fa-regular fa-copy"></i> Link kopieren</button><button class="knopf voll" id="zu" type="button">Schließen</button></div>
   </div>
 </div>
@@ -300,13 +301,13 @@ const galBasis=<?= json_encode($galerieBasis, JSON_UNESCAPED_SLASHES | JSON_UNES
 let GAL=<?= json_encode($GALERIEN, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 let link=werkstatt;
 function qrZeigen(titel,text,u,code){
-  link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u;
+  link=u;document.getElementById("lbT").textContent=titel;box.querySelector("p").textContent=text;document.getElementById("url").textContent=u.replace(/^https?:\/\//,"").replace(/\?[A-Z0-9]{6}$/,m=>u.includes("/g?")?m:"");
   const mc=document.getElementById("mcode");mc.innerHTML=code?'Werkstatt-Code: <b></b>':'';if(code)mc.querySelector("b").textContent=code;
   const q=document.getElementById("qr");q.replaceChildren();
   if(window.QRCode)new QRCode(q,{text:u,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
   box.classList.add("an");document.getElementById("zu").focus();
 }
-document.getElementById("linkAuf").onclick=()=>qrZeigen("Link für Schüler","Scannen oder abtippen, dann den Werkstatt-Code eingeben.",werkstatt,document.getElementById("wcode").textContent);
+document.getElementById("linkAuf").onclick=()=>{const c=document.getElementById("wcode").textContent;qrZeigen("Link für Schüler","Mit dem QR-Code sind die Schüler sofort drin. Wer abtippt, gibt danach den Code ein.",werkstatt+"?"+c,c)};
 document.getElementById("wNeu").onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await fetch("informatik.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"werkstattCode"})});const j=await r.json();if(j.ok)document.getElementById("wcode").textContent=j.code}catch(err){}b.disabled=false};
 
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -316,14 +317,14 @@ function galZeichnen(){
   const z=document.getElementById("galerien");
   if(!GAL.length){z.innerHTML='<p class="hinweis" style="margin-top:14px">Noch keine Galerie angelegt.</p>';return}
   z.innerHTML=GAL.map(g=>`<div class="karte gal" data-id="${esc(g.id)}">
-    <div class="oben"><h4>${esc(g.name)}</h4><span class="status ${g.offen?"auf":"zu"}">${g.offen?"nimmt Seiten an":"geschlossen"}</span><span class="gcode" title="Galerie-Code">${esc(g.code)}</span></div>
+    <div class="oben"><h4>${esc(g.name)}<small class="kurz">${esc(galBasis.replace(/^https?:\/\//,"")+g.code)}</small></h4><span class="status ${g.offen?"auf":"zu"}">${g.offen?"nimmt Seiten an":"geschlossen"}</span><span class="gcode" title="Galerie-Code">${esc(g.code)}</span></div>
     <div class="knoepfe">
-      <a class="knopf voll" href="informatik/galerie.php?c=${encodeURIComponent(g.code)}" target="_blank" rel="noopener"><i class="fa-solid fa-chalkboard"></i> An der Tafel zeigen</a>
+      <a class="knopf voll" href="g?${encodeURIComponent(g.code)}" target="_blank" rel="noopener"><i class="fa-solid fa-chalkboard"></i> An der Tafel zeigen</a>
       <button class="knopf" type="button" data-a="qr"><i class="fa-solid fa-qrcode"></i> QR zur Galerie</button>
       <button class="knopf" type="button" data-a="schalten"><i class="fa-solid ${g.offen?"fa-lock":"fa-lock-open"}"></i> ${g.offen?"Schließen":"Wieder öffnen"}</button>
       <button class="knopf" type="button" data-a="loeschen"><i class="fa-solid fa-trash"></i> Löschen</button>
     </div>
-    <details><summary>${g.seiten.length===1?"1 Seite":g.seiten.length+" Seiten"}</summary><ul>${g.seiten.map(s=>`<li><a href="informatik/seite.php?s=${esc(g.id)}-${esc(s.id)}" target="_blank" rel="noopener">${esc(s.name)}</a><small>${esc(new Date(s.zeit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</small><button type="button" data-a="seite" data-s="${esc(s.id)}" aria-label="Seite von ${esc(s.name)} löschen"><i class="fa-solid fa-xmark"></i></button></li>`).join("")}</ul></details>
+    <details><summary>${g.seiten.length===1?"1 Seite":g.seiten.length+" Seiten"}</summary><ul>${g.seiten.map(s=>`<li><a href="s?${esc(g.id)}-${esc(s.id)}" target="_blank" rel="noopener">${esc(s.name)}</a><small>${esc(new Date(s.zeit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</small><button type="button" data-a="seite" data-s="${esc(s.id)}" aria-label="Seite von ${esc(s.name)} löschen"><i class="fa-solid fa-xmark"></i></button></li>`).join("")}</ul></details>
   </div>`).join("");
 }
 document.getElementById("galerien").addEventListener("click",e=>{
