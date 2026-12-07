@@ -42,6 +42,7 @@ $INFO = [
     "einmaleins"  => ["tafelbilder.php#einmaleins", "fa-table-cells", "Das große 1×1", "Die 1×1-Tabelle zum Antippen – Reihen, Rechentricks, Blitzrechnen Klasse gegen Ella"],
     "boot" => ["tafelbilder.php#boot", "fa-sailboat", "Bootsfahrt zum Leuchtturm", "Lernspiel Mathe & Deutsch für Kl. 1–4"],
     "mathe" => ["tafelbilder.php", "fa-calculator", "Mathe-Tafeln", "Schriftlich rechnen, Stellenwerttafel, Uhr, Größen, Prozent"],
+    "code-werkstatt" => ["informatik.php", "fa-code", "Code-Werkstatt (HTML & CSS)", "Kl. 6–9: Crashkurs für eine Doppelstunde und vollständiger Kurs – Link, QR und Datei für die Schülerlaptops"],
     "informatik" => ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter programmieren"],
     "wortarten" => ["tafelbilder.php#wortarten", "fa-spell-check", "Wortarten & Satzglieder", "Wörter einfärben, Umstellprobe – Kl. 3–7"],
     "gluecksrad"   => ["tafelbilder.php#gluecksrad", "fa-dharmachakra", "Glücksrad", "Wer ist dran? Plätze, Namen oder eigene Felder – alle Klassen"],

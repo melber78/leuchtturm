@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-07", "Neue Rubrik Informatik: Code-Werkstatt (HTML & CSS)", "Schüler der Klassen 6–9 bauen ihre eigene Webseite – Auftrag, Code und Live-Vorschau nebeneinander, Checklisten haken sich selbst ab. Crashkurs für eine Doppelstunde (Vertretung) und vollständiger Kurs mit 13 Lektionen. Als Datei für die Schülerlaptops (läuft offline) oder per Link/QR ohne Login.", "informatik.php"],
     ["2026-12-07", "Informatik Kl. 7: fertige Doppelstunde", "Sicher & schlau am Computer (2 × 40 Min, ohne Geräte): Wahr oder falsch, Passwort-Check, Echt oder Fake?, Binärcode, Geheimbotschaft, Roboter programmieren, Abschlussquiz – Team A gegen Team B.", "tafel-informatik.php"],
     ["2026-12-04", "LRS-Kinder fest im Stundenplan", "Unter Mein Tag → Mein Stundenplan tippst du bei jeder LRS-/Förderstunde die Kürzel an, die dort fest sind. Der neue LRS-Kinder-Wochenplan zeigt jede Woche, ob die Stunde in der Akte schon geplant oder gehalten ist – auf allen Geräten gleich.", "stundenplan.php"],
     ["2026-12-03", "Stopp-Routine: jedes Werkzeug einzeln", "Im Deutsch-Werkzeugkasten gibt es zu jedem Werkzeug der Stopp-Routine (V, A, S, G, E, M) drei Blätter zum Selbstbearbeiten: Erklären · Anwenden · Merken – mit Kontrollstreifen. Auch in der Stundenplanung wählbar.", "lrs.php"],
@@ -308,6 +309,15 @@ $BEREICHE = [
             ["tafelbilder.php#groessen", "fa-ruler", "Größen umrechnen", "Einheitentreppe"],
             ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter"],
             ["tafelbilder.php#werkstatt", "fa-screwdriver-wrench", "Holz & Metall (Technik)", "Werkstoff-Duell: Fe/NE, Holzarten, Baumstamm, Werkzeug"],
+        ]],
+    ]],
+    ["informatik", "fa-laptop-code", "Informatik", [
+        ["Webseiten bauen (HTML &amp; CSS)", [
+            ["informatik.php#code-werkstatt", "fa-code", "Code-Werkstatt", "Kl. 6–9: Crashkurs (Doppelstunde) und vollständiger Kurs – Link, QR und Datei für die Schülerlaptops", true],
+            ["informatik/code-werkstatt.html", "fa-play", "Werkstatt direkt öffnen", "Live-Editor mit Aufträgen und Checklisten"],
+        ]],
+        ["Ohne Geräte", [
+            ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter"],
         ]],
     ]],
     ["familie", "fa-house", "Familie", [

@@ -30,3 +30,5 @@ Schrift der LRS-Arbeitsblätter: Grundschrift „Playwrite DE Grund“ (SIL Open
 Buchstabenkurs für LRS-Kinder: `lrs-buchstabenkurs.js` (in der Stundenplanung unter Symptomtraining), Schreibwege der Buchstaben in `buchstaben-wege.js` (gleiche Daten wie das Tafelbild Buchstabenkurs). Gelernte Buchstaben = „Bekannte Buchstaben“ im Förderplan der Kinder-Akte.
 
 Informatik Kl. 7 (Vertretung, Doppelstunde 2 × 40 Min, ohne Geräte): `tafel-informatik.php` – eigene Tafel-Präsentation (Passwörter, Echt oder Fake?, Binärcode, Geheimbotschaft, Roboter, Quiz), Kachel unter Tafelbilder → Höhere Klassen → Informatik, Gast-Freigabe „informatik“.
+
+Informatik (eigene Rubrik auf der Startseite, wird erweitert): `informatik.php` – Übersicht mit Unterrichtsplänen, Link/QR und Download; weitere Module im Array `$MODULE`. Code-Werkstatt (HTML & CSS, Kl. 6–9): `informatik/code-werkstatt.html` – eine einzelne Datei, läuft offline auf den Schülerlaptops und ist ohne Login erreichbar. Crashkurs (8 Missionen, Doppelstunde) und vollständiger Kurs (13 Lektionen), Checklisten prüfen den Code automatisch, Fortschritt nur im Browser (localStorage). Gast-Freigabe „code-werkstatt“.
