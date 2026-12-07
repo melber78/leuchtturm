@@ -1040,7 +1040,7 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 .bs-vorlage{ display:flex; justify-content:center; gap:70px; font-size:150px; line-height:1; font-weight:700; color:#C9D6E3; }
 .bs-vorlage.bs-unterlaenge{ padding-bottom:.46em; } /* f, g, j, p, q, y, ß reichen weit unter die Grundlinie – Platz lassen, sonst ragen sie in Aufgabe 1 */
 .bs-beispiele{ display:flex; flex-wrap:wrap; gap:10px 14px; justify-content:center; font-size:26px; }
-.bs-beispiele > span{ border:2px solid #C9D6E3; border-radius:12px; padding:2px 14px; background:#F4F7FA; }
+.bs-beispiele > span{ border:2px solid #C9D6E3; border-radius:12px; padding:.2em 14px .5em; line-height:1; background:#F4F7FA; } /* unten Platz für g, ß, f … der Grundschrift */
 .bs-mark{ color:#B23A2E; }
 .bs-zeile{ overflow:hidden; }
 .bs-zeichen{ width:auto; min-width:28px; }
