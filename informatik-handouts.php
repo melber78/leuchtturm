@@ -107,21 +107,21 @@ body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.5 Nunito,syst
 <div class="rahmen" data-h="1"><section class="seite">
   <header><div><div class="kick">Code-Werkstatt · HTML &amp; CSS</div><h1>Deine Webseite zu Hause weiterbauen</h1></div><span class="nr">1</span></header>
   <div class="inhalt">
-    <p class="lead">Deine Seite aus der Schule kannst du zu Hause am Computer weiterbauen – auf zwei Wegen.</p>
+    <p class="lead">Für deine Webseite brauchst du zu Hause nur einen Computer mit Texteditor und Browser – kein Internet, kein Programm zum Installieren.</p>
 
     <div class="kasten gruen">
-      <h2>Weg 1: Mit der Code-Werkstatt (ohne Internet)</h2>
-      <p style="margin-bottom:2mm">Die Code-Werkstatt ist eine einzige Datei. Du nimmst sie einfach mit nach Hause – zusammen mit deiner Seite.</p>
+      <h2>Weg 1: Deine Seite aus der Schule mitnehmen</h2>
       <div class="schritt">
-        <b class="n">1</b><p><b>In der Schule:</b> Tippe in der Werkstatt auf <b>Speichern</b>. Im Fenster, das sich öffnet, tippst du außerdem auf <b>Werkstatt mitnehmen</b>. Jetzt liegen zwei Dateien im Download-Ordner: <code>meine-website.html</code> und <code>code-werkstatt.html</code>.</p>
-        <b class="n">2</b><p><b>Dateien mitnehmen:</b> beide auf einen USB-Stick ziehen oder per E-Mail an dich selbst schicken.</p>
-        <b class="n">3</b><p><b>Zu Hause:</b> Doppelklick auf <code>code-werkstatt.html</code>. Dann auf <b>Öffnen</b> tippen und <code>meine-website.html</code> auswählen. Jetzt kannst du weiterbauen.</p>
-        <b class="n">4</b><p>Zum Schluss wieder <b>Speichern</b> – sonst ist deine Arbeit beim nächsten Mal weg.</p>
+        <b class="n">1</b><p><b>In der Schule:</b> Tippe in der Werkstatt auf <b>Speichern</b>. Deine Seite liegt dann als Datei <code>meine-website.html</code> im Download-Ordner.</p>
+        <b class="n">2</b><p><b>Mitnehmen:</b> die Datei auf einen USB-Stick ziehen oder per E-Mail an dich selbst schicken.</p>
+        <b class="n">3</b><p><b>Ansehen:</b> Doppelklick auf die Datei – der Browser zeigt deine Seite.</p>
+        <b class="n">4</b><p><b>Weiterbauen:</b> Rechtsklick auf die Datei → <i>Öffnen mit</i> → <b>Editor</b> (Mac: <b>TextEdit</b>). Dein CSS steht oben zwischen <code>&lt;style&gt;</code> und <code>&lt;/style&gt;</code>, darunter deine Inhalte.</p>
+        <b class="n">5</b><p>Ändern, speichern, im Browser neu laden (Taste <b>F5</b>). Zurück in der Schule lädst du die Datei in der Werkstatt mit <b>Öffnen</b> wieder.</p>
       </div>
     </div>
 
     <div class="kasten">
-      <h2>Weg 2: Ganz ohne Werkstatt – nur mit dem Computer</h2>
+      <h2>Weg 2: Eine neue Seite anfangen</h2>
       <div class="zwei" style="grid-template-columns:1fr 70mm">
         <div class="schritt">
           <b class="n">1</b><p>Einen Texteditor öffnen: Windows → <b>Editor</b>, Mac → <b>TextEdit</b>, dort <i>Format → In reinen Text umwandeln</i>.</p>

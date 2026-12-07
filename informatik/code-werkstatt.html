@@ -265,9 +265,9 @@ button{font:inherit;cursor:pointer}
 <div class="modal" id="mSave" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="box">
     <h2 id="sTitle">Seite gespeichert</h2>
-    <p id="sMsg">Deine Webseite liegt jetzt im Download-Ordner als <b>meine-website.html</b>. Zu Hause öffnest du sie in der Werkstatt wieder mit <b>Öffnen</b>. Mit <b>Werkstatt mitnehmen</b> lädst du die Werkstatt selbst herunter – dann funktioniert sie zu Hause auch ohne Internet. Falls nichts heruntergeladen wurde, kopiere den Code hier und speichere ihn in einer Textdatei mit der Endung .html.</p>
+    <p id="sMsg">Deine Webseite liegt jetzt im Download-Ordner als <b>meine-website.html</b>. Zu Hause öffnest du sie in der Werkstatt wieder mit <b>Öffnen</b>. Falls nichts heruntergeladen wurde, kopiere den Code hier und speichere ihn in einer Textdatei mit der Endung .html.</p>
     <textarea class="codeout" id="sOut" readonly aria-label="Kompletter Code deiner Seite"></textarea>
-    <div class="row"><button id="sMit">Werkstatt mitnehmen</button><button id="sCopy">Code kopieren</button><button class="pri" data-close>Fertig</button></div>
+    <div class="row"><button id="sCopy">Code kopieren</button><button class="pri" data-close>Fertig</button></div>
   </div>
 </div>
 
@@ -413,7 +413,6 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt=s=>s.split('`').map((p,i)=>i%2?'<code>'+esc(p)+'</code>':p).join('');
 const KEY='codewerkstatt1';
-const URSPRUNG='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const fresh=()=>({course:'crash',idx:{crash:0,full:0},code:{crash:{...C.crash.start},full:{...C.full.start}},done:{crash:[],full:[]}});
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.code)S=Object.assign(fresh(),r)}catch(e){}
@@ -528,11 +527,6 @@ $('#fOpen').onchange=async e=>{
   else{h=t.replace(/<style[^>]*>[\s\S]*?<\/style>\s*/gi,'')}
   eH.value=h;eS.value=css?css+'\n':'';changed();render();check();setTab('h');
   if(innerWidth<=1100)showPane('pV');
-};
-$('#sMit').onclick=()=>{
-  const h=URSPRUNG.replace(/<body data-api="[^"]*">/,'<body>');
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='code-werkstatt.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#sMit').textContent='Heruntergeladen ✓'}catch(e){}
-  setTimeout(()=>$('#sMit').textContent='Werkstatt mitnehmen',2500);
 };
 $('#bSave').onclick=()=>{
   const full=docOf(eH.value,eS.value);$('#sOut').value=full;

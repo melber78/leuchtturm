@@ -240,7 +240,7 @@ h2.abschnitt{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;c
 </style>
 <section class="wrap" id="handouts">
   <h2 class="abschnitt">Handouts für zu Hause</h2>
-  <a class="karte modul" href="informatik-handouts.php"><i class="fa-solid fa-print"></i><span><b>4 Handouts zum Drucken</b><span class="kl">je 1 A4-Seite</span><small>Zu Hause weiterbauen (mit QR-Code) · HTML-Spickzettel · CSS-Spickzettel mit Farbcodes · fertige Beispielseite zum Nachbauen</small></span></a>
+  <a class="karte modul" href="informatik-handouts.php"><i class="fa-solid fa-print"></i><span><b>4 Handouts zum Drucken</b><span class="kl">je 1 A4-Seite</span><small>Zu Hause weiterbauen mit dem Texteditor · HTML-Spickzettel · CSS-Spickzettel mit Farbcodes · fertige Beispielseite zum Nachbauen</small></span></a>
 </section>
 
 <section class="wrap" id="galerie">
