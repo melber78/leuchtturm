@@ -54,6 +54,8 @@ foreach ((array)$aktenRoh as $code => $a) {
         $d = (string)($st["datum"] ?? "");
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d < date("Y-m-d", strtotime("-120 days"))) continue;
         // schon gehalten, aber mit Datum in der Zukunft (vor dem Halten verschoben): steht am Tag, an dem sie gehalten wurde – nicht am geplanten Tag
+        // in der Zukunft als „gehalten“ eingetragen, aber nie vorgezogen (Versehen beim Eintragen) → als geplant zeigen
+        if (($st["status"] ?? "") === "erledigt" && $d > date("Y-m-d") && empty($st["vorher"])) $st["status"] = "offen";
         if (($st["status"] ?? "") === "erledigt" && $d > date("Y-m-d")) {
             $v = (string)($st["vorher"] ?? "");
             $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && $v <= date("Y-m-d") ? $v : date("Y-m-d");

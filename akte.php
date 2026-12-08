@@ -97,6 +97,9 @@ if ($aktion === "auto_verschieben" || $aktion === "auto_rueckgaengig" || $aktion
     } else {
         foreach ($alle as $k => &$ak) {
             if (!is_array($ak) || empty($ak["stunden"])) continue;
+            // Reparatur: Stunde in der Zukunft, aber als „gehalten“ eingetragen (nie vorgezogen) → wieder ○ geplant
+            foreach ($ak["stunden"] as &$st) if (($st["status"] ?? "") === "erledigt" && ($st["datum"] ?? "") > date("Y-m-d") && empty($st["vorher"])) { $st["status"] = "offen"; $geaendert = true; }
+            unset($st);
             // älteste verpasste Stunde zuerst
             $verpasst = array_values(array_filter($ak["stunden"], fn($st) => ($st["status"] ?? "") === "offen" && empty($st["nichtSchieben"])
                 && ($st["datum"] ?? "") >= $meta["ab"] && $montag($st["datum"]) < $heuteMo));
@@ -245,6 +248,7 @@ switch ($aktion) {
             "heft" => array_values(array_filter(array_map("strval", (array)($s["heft"] ?? [])), fn($i) => preg_match('/^[A-Za-z0-9_.-]{1,60}$/', $i))),
             "rezept" => $rezeptPruefen($s["rezept"] ?? null),
         ];
+        if ($neu["status"] === "erledigt" && $neu["datum"] > date("Y-m-d")) $neu["status"] = "offen";   // Zukunft = geplant, nicht gehalten
         if ($neu["status"] === "erledigt") foreach ($neu["heft"] as $hid) $akte["erledigt"][$hid] = date("Y-m-d");
         array_unshift($akte["stunden"], $neu);
         usort($akte["stunden"], fn($a, $b) => strcmp($b["datum"], $a["datum"]));
@@ -257,7 +261,7 @@ switch ($aktion) {
         $s = (array)($eingabe["stunde"] ?? []);
         foreach ($akte["stunden"] as &$st) {
             if ($st["id"] !== $id) continue;
-            if (isset($s["datum"])) $st["datum"] = $datum($s["datum"]);
+            if (isset($s["datum"])) { $st["datum"] = $datum($s["datum"]); if (($st["status"] ?? "") === "erledigt" && $st["datum"] > date("Y-m-d") && !isset($s["status"])) $st["status"] = "offen"; }
             if (isset($s["dauer"])) $st["dauer"] = max(5, min(240, (int)$s["dauer"]));
             if (isset($s["inhalt"])) $st["inhalt"] = $text($s["inhalt"], 1500);
             if (isset($s["beobachtung"])) $st["beobachtung"] = $text($s["beobachtung"], 1500);

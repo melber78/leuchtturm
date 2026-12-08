@@ -11938,7 +11938,7 @@ function std_akteLeiste(){
     el.style.display = code ? "flex" : "none";
     if (!code) return;
     el.innerHTML = `<i class="fa-solid fa-folder-open" style="color:var(--meer);"></i> Stunde (${std_letzte.dauer} Min.) für <b>${ws_esc(code)}</b>${std_letzte.kind2 ? ` und <b>${ws_esc(std_letzte.kind2)}</b>` : ""}
-        <input type="date" id="std-akte-datum" value="${new Date().toISOString().slice(0, 10)}" style="width:auto; padding:6px 10px;">
+        <input type="date" id="std-akte-datum" value="${new Date().toISOString().slice(0, 10)}" style="width:auto; padding:6px 10px;" onchange="const st = document.getElementById('std-akte-stand'); if (st && this.value > new Date().toISOString().slice(0, 10)) st.value = 'offen';">
         ${std_akteId ? "" : `<select id="std-akte-stand" style="width:auto; padding:6px 10px;"><option value="offen">○ geplant</option><option value="erledigt" ${std_standVorschlag === "erledigt" ? "selected" : ""}>✓ schon gehalten</option></select>`}
         ${std_akteId ? `<button class="btn klein" onclick="std_inAkte(true)"><i class="fa-solid fa-floppy-disk"></i> Änderungen in der Akte speichern</button><button class="btn sekundaer klein" onclick="std_inAkte(false)">Als neue Stunde eintragen</button>`
             : (std_ersatz && std_ersatz.kind === code && !std_letzte.kind2
