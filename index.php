@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Neu: 6 Mathe-Tafelbilder für die Großen", "Gleichungen mit der Waage, Negative Zahlen, Koordinatensystem, Dreisatz & Zuordnungen, Winkel (mit dem Finger aufziehen, Geodreieck) und Fläche & Umfang.", "tafelbilder.php#gleichung"],
     ["2026-12-08", "Neu: 4 Mathe-Tafelbilder Grundschule", "Zehnerübergang (Zwanzigerfeld zum Legen), Hunderterfeld & Zahlenstrahl, Rechnen mit Geld (Münzen antippen) und Symmetrie (spiegeln und prüfen).", "tafelbilder.php#zehner"],
     ["2026-12-08", "Neu: 4 Deutsch-Tafelbilder", "Silben-Werkstatt, Rechtschreib-Detektiv (Verlängern, Ableiten, kurz/lang, groß/klein), Satzzeichen (Satzende, wörtliche Rede, Komma) und Wörterbuch-Training – alles zum Antippen und Prüfen, auch am Handy.", "tafelbilder.php#detektiv"],
     ["2026-12-08", "Stellenwerttafel überarbeitet", "Neu: Wert jeder Ziffer unter der Tafel (700 + 40 + 3) und Reiter „Üben: legen & lesen“ – Zahl mit Plättchen legen und prüfen oder Plättchen lesen und die Zahl eintippen, mit Hinweis auf die richtige Stelle. Alle Erklär-Tafeln (Mathe & Deutsch) sehen am Handy besser aus.", "tafelbilder.php#stellen"],
@@ -317,6 +318,7 @@ $BEREICHE = [
             ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Im Dunkeln leuchten und lesen – auch Wort suchen"],
         ]],
         ["Klasse 3–7", [
+            ["tafelbilder.php#flaeche", "fa-vector-square", "Fläche & Umfang", "Kästchen zählen, Formel, zusammengesetzt"],
             ["tafelbilder.php#detektiv", "fa-magnifying-glass", "Rechtschreib-Detektiv", "Verlängern, Ableiten, kurz/lang, groß/klein"],
             ["tafelbilder.php#satzzeichen", "fa-quote-left", "Satzzeichen", "Satzende, wörtliche Rede, Komma"],
             ["tafelbilder.php#woerterbuch", "fa-book", "Wörterbuch-Training", "ABC, Leitwörter, Grundform"],
@@ -324,6 +326,11 @@ $BEREICHE = [
             ["tafelbilder.php#wortarten", "fa-spell-check", "Wortarten & Satzglieder", "Einfärben, Umstellprobe"],
         ]],
         ["Höhere Klassen", [
+            ["tafelbilder.php#gleichung", "fa-scale-balanced", "Gleichungen mit der Waage", "Waage-Regel zum Ausprobieren"],
+            ["tafelbilder.php#negativ", "fa-temperature-low", "Negative Zahlen", "Thermometer, Zahlenstrahl, Vergleichen"],
+            ["tafelbilder.php#koord", "fa-chart-line", "Koordinatensystem", "Punkte ablesen und setzen"],
+            ["tafelbilder.php#dreisatz", "fa-right-left", "Dreisatz & Zuordnungen", "Proportional, antiproportional"],
+            ["tafelbilder.php#winkel", "fa-compass-drafting", "Winkel", "Aufziehen, Winkelarten, messen"],
             ["tafelbilder.php#brueche", "fa-chart-pie", "Brüche (Kl. 5/6)", "Bild, Merksatz und Rechenweg zum Aufdecken"],
             ["tafelbilder.php#prozent", "fa-percent", "Prozent & Dezimalzahlen", "Hunderterfeld, Prozentstreifen"],
             ["tafelbilder.php#groessen", "fa-ruler", "Größen umrechnen", "Einheitentreppe"],

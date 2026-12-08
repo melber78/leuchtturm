@@ -661,6 +661,42 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln und prüfen, ob eine Figur symmetrisch ist.</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
         </button>
 <?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.gleichung.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#efe5fa,#cdb6ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">2<i>x</i> + 3 = 11</div></div>
+            <div class="k-text"><h2>Gleichungen mit der Waage</h2><p>Waage-Regel zum Ausprobieren: auf beiden Seiten wegnehmen oder teilen – und sehen, wie die Waage kippt, wenn man es nur auf einer Seite macht. Drei Stufen bis x auf beiden Seiten.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6–9</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.negativ.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#a9c8ec);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">−3 °C + 5</div></div>
+            <div class="k-text"><h2>Negative Zahlen</h2><p>Thermometer, Rechnen am Zahlenstrahl (über die 0, mit Klammern und Vorzeichenregeln) und Vergleichen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6/7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.koord.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">P(3 | 5)</div></div>
+            <div class="k-text"><h2>Koordinatensystem</h2><p>Punkte ablesen und selbst setzen (antippen) – im 1. Quadranten oder von −5 bis 5. Erkennt, wenn x und y vertauscht wurden.</p><div class="k-tags"><span>Mathe</span><span>Kl. 5–8</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.dreisatz.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fde9d9,#f6c7a3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">: 4 · 6</div></div>
+            <div class="k-text"><h2>Dreisatz & Zuordnungen</h2><p>Proportional und antiproportional über die 1 – Tabelle mit Pfeilen zum Aufdecken – und „Welche Zuordnung ist das?“.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6–8</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.winkel.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">∠ 60°</div></div>
+            <div class="k-text"><h2>Winkel</h2><p>Winkel mit dem Finger aufziehen und Winkelarten erkennen, schätzen und mit dem Geodreieck messen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 5–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.flaeche.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#dcefee,#a9d8d3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A = a · b</div></div>
+            <div class="k-text"><h2>Fläche & Umfang</h2><p>Rechteck mit Kästchen: Rand zählen, Kästchen zählen, Formel. Zusammengesetzte Flächen und „Gleiche Fläche – anderer Umfang?“.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–7</span></div></div>
+        </button>
+<?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "informatik")): ?>
         <div class="tb-gruppe klein">Informatik</div>
         <button class="kachel" type="button" onclick="location.href='tafel-informatik.php'">
@@ -795,6 +831,12 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         <button class="kachel" type="button" onclick="tafelMatheGS.symmetrie.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">◧ ◨</div></div>
             <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln (senkrecht oder waagerecht) und prüfen: Ist die Figur symmetrisch?</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheSek.flaeche.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#dcefee,#a9d8d3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A = a · b</div></div>
+            <div class="k-text"><h2>Fläche & Umfang</h2><p>Rand zählen, Kästchen zählen, Formel – mit Rechtecken zum Verstellen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–7</span></div></div>
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
@@ -1002,6 +1044,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe-sek.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe-sek.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe-gs.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe-gs.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-rechtschreibung.js?v=<?= @filemtime(__DIR__ . "/tafel-rechtschreibung.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-pausen.js?v=<?= @filemtime(__DIR__ . "/tafel-pausen.js") ?: 1 ?>"></script><?php endif; ?>
