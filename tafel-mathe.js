@@ -69,6 +69,24 @@ const ZUSATZ_CSS = `
 .swt-k .knopf{ display:flex; gap:4px; }
 .swt-k .knopf button{ font:900 18px "Nunito",sans-serif; border:0; background:white; color:#2f4a1f; width:36px; height:36px; border-radius:50%; cursor:pointer; box-shadow:0 2px 6px rgba(47,74,31,.12); }
 .swt-komma{ align-self:center; font-size:clamp(40px,8vmin,90px); font-weight:900; color:#d1342b; }
+.swt-wert{ text-align:center; font-weight:900; font-size:clamp(18px,3.4vmin,40px); border-top:3px dashed #c9d6e3; padding-top:4px; font-variant-numeric:tabular-nums; }
+.swt-wert small{ display:block; font-size:.5em; color:#7c8a96; font-weight:800; }
+.swt-ziel{ font-size:clamp(34px,7vmin,90px); font-weight:900; color:#2f4a1f; text-align:center; line-height:1.1; }
+.swt-ziel.wort{ font-size:clamp(22px,4.2vmin,52px); }
+.swt-rueck{ border-radius:14px; padding:10px 14px; font-weight:800; font-size:clamp(15px,2vmin,21px); line-height:1.4; }
+.swt-rueck.ok{ background:#e8f5ec; color:#1f5e3a; border-left:6px solid #2e8b57; }
+.swt-rueck.nein{ background:#fdecea; color:#7a2a24; border-left:6px solid #d1342b; }
+.swt-pruef{ font:900 18px "Nunito",sans-serif; border:0; border-radius:999px; padding:12px 22px; background:#2f4a1f; color:white; cursor:pointer; min-height:48px; }
+@media (max-width:900px), (orientation:portrait){
+  .swt{ gap:6px; }
+  .swt-k{ padding:6px 2px 8px; border-radius:12px; }
+  .swt-k h5 small{ display:none; }
+  .swt-k .pl{ min-height:0; gap:3px; }
+  .swt-k .pl i{ width:clamp(10px,3.2vw,16px); }
+  .swt-k .knopf{ flex-direction:column; gap:6px; }
+  .swt-k .knopf button{ width:40px; height:40px; }
+  .swt-wert{ font-size:clamp(15px,4.4vw,24px); }
+}
 .swt-unter{ grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:900; }
 .swt-unter .gross{ font-size:clamp(30px,6vmin,72px); }
 .swt-unter .wort{ font-size:clamp(16px,2.6vmin,30px); color:#52606b; }
@@ -331,11 +349,14 @@ WK.zahl = () => {
     const s = WS.zahl, n = s.n, d = s.d.slice(0, n), wert = d.reduce((t, z, i) => t + z * Math.pow(10, i), 0);
     const spalten = d.map((z, i) => [i, z]).reverse().map(([i, z]) => spalte(STELLE[i], KURZ[i], z, FARBE[i], "d", 9, i)).join("");
     const teile = d.map((z, i) => [i, z]).reverse().filter(([, z]) => z).map(([i, z]) => `${z} ${KURZ[i]}`).join(" + ") || "0";
+    const werte = d.map((z, i) => [i, z]).reverse();
+    const zerlegt = werte.filter(([, z]) => z).map(([i, z]) => fz(z * Math.pow(10, i))).join(" + ") || "0";
+    const wertZeile = werte.map(([i, z]) => `<div class="swt-wert" data-s="1" style="color:${FARBE[i]}">${fz(z * Math.pow(10, i))}<small>${z} ${z === 1 ? STELLE[i].replace(/er$/, "er") : STELLE[i]}</small></div>`).join("");
     return { frage: "Wie heißt die Zahl? Lies die Stellenwerttafel von links nach rechts.",
-        bild: `<div class="swt" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${spalten}<div class="swt-unter"><div class="gross" data-s="1">${fz(wert)}</div><div class="wort" data-s="2">${zahlwort(wert)}</div></div></div>`,
+        bild: `<div class="swt" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${spalten}${wertZeile}<div class="swt-unter"><div class="gross" data-s="2">${fz(wert)}</div><div class="wort" data-s="3">${zahlwort(wert)}</div></div></div>`,
         merke: `<b>Merke</b>Jede Stelle ist zehnmal so viel wert wie die Stelle rechts daneben: 10 Einer = 1 Zehner, 10 Zehner = 1 Hunderter, 10 Hunderter = 1 Tausender. Eine leere Stelle schreibst du als <b>0</b>.`,
         regler: wahl("n", [[2, "bis 100"], [3, "bis 1 000"], [4, "bis 10 000"], [5, "bis 100 000"]], n),
-        schritte: [["Was steht in den Stellen?", teile], ["Die Zahl", `<b>${fz(wert)}</b>`], ["Das Zahlwort", zahlwort(wert)]] };
+        schritte: [["Was steht in den Stellen?", teile], ["Was ist jede Ziffer wert?", zerlegt], ["Die Zahl", `<b>${fz(wert)}</b>`], ["Das Zahlwort", zahlwort(wert)]] };
 };
 WK.zahl.st = (k, dd) => { const i = +k.slice(1); WS.zahl.d[i] = grenze(WS.zahl.d[i] + dd, 0, 9); };
 WK.zahl.set = () => { WS.zahl.n = +WS.zahl.n; WK.zahl.neu(); };
@@ -376,8 +397,70 @@ WK.komma = () => {
 WK.komma.st = (k, dd) => { const i = +k.slice(1); WS.komma.d[i] = grenze(WS.komma.d[i] + dd, 0, 9); };
 WK.komma.neu = () => { WS.komma.d = [zuf(0, 9), zuf(0, 9), zuf(1, 9), Math.random() < .4 ? zuf(1, 9) : 0]; };
 
+/* Üben: Zahl mit Plättchen legen – oder Plättchen lesen und die Zahl eintippen */
+WS.ueben = { art: "legen", n: 3, wort: "0", ziel: 352, d: [0, 0, 0, 0, 0], rueck: null, zeig: false };
+function ziffern(x){ return Array.from({ length: 5 }, (_, i) => Math.floor(x / Math.pow(10, i)) % 10); }
+function uebZiel(n){
+    // gern mit einer 0 in der Mitte – genau da passieren die meisten Fehler
+    const d = Array.from({ length: n }, (_, i) => i === n - 1 ? zuf(1, 9) : (Math.random() < .3 ? 0 : zuf(1, 9)));
+    return d.reduce((t, z, i) => t + z * Math.pow(10, i), 0);
+}
+WK.ueben = () => {
+    const u = WS.ueben, n = +u.n, zd = ziffern(u.ziel).slice(0, n);
+    const legen = u.art === "legen";
+    const anzeige = legen ? u.d.slice(0, n) : zd;
+    const spalten = anzeige.map((z, i) => [i, z]).reverse().map(([i, z]) => {
+        const s = spalte(STELLE[i], KURZ[i], z, FARBE[i], "u", 9, i);
+        return legen ? s.replace(/<div class="zf"[^>]*>\d+<\/div>/, `<div class="zf" style="color:${FARBE[i]}">${z}</div>`) : s.replace(/<div class="zf"[^>]*>\d+<\/div>/, "").replace(/<div class="knopf">[\s\S]*?<\/div><\/div>$/, "</div>");
+    }).join("");
+    let rueck = "";
+    if (u.rueck) rueck = `<div class="swt-rueck ${u.rueck.ok ? "ok" : "nein"}">${u.rueck.text}</div>`;
+    const ziel = legen ? (u.wort === "1" ? `<div class="swt-ziel wort">${zahlwort(u.ziel)}</div>` : `<div class="swt-ziel">${fz(u.ziel)}</div>`) : "";
+    const eingabe = legen ? "" : `<form class="ek-eingabe"><input inputmode="numeric" pattern="[0-9 ]*" autocomplete="off" placeholder="Zahl eintippen" aria-label="Zahl"><button>Prüfen</button></form>`;
+    return { frage: legen ? "Leg diese Zahl mit Plättchen in die Stellenwerttafel:" : "Welche Zahl ist das? Lies die Plättchen und tipp die Zahl ein.",
+        aufgabe: "",
+        bild: `<div style="display:flex;flex-direction:column;gap:10px;width:100%">${ziel}<div class="swt" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${spalten}</div>
+            ${legen ? `<div style="display:flex;justify-content:center"><button class="swt-pruef" data-a="pruefen">Prüfen ✓</button></div>` : ""}${rueck}</div>`,
+        merke: `<b>Merke</b>Lies und lege immer von <b>links nach rechts</b>: erst die größte Stelle. Steht in einer Stelle nichts, schreibst du eine <b>0</b> – sonst rutschen die anderen Ziffern auf den falschen Platz.`,
+        regler: wahl("art", [["legen", "Zahl legen"], ["lesen", "Zahl lesen"]], u.art, true) + wahl("n", [[2, "bis 100"], [3, "bis 1 000"], [4, "bis 10 000"], [5, "bis 100 000"]], n) + (legen ? wahl("wort", [["0", "als Zahl"], ["1", "als Zahlwort"]], u.wort) : ""),
+        unten: eingabe + `<div class="ek-knoepfe" style="margin-top:0"><button data-a="loesung"><i class="fa-solid fa-eye"></i> Lösung zeigen</button></div>` };
+};
+WK.ueben.st = (k, dd) => { const i = +k.slice(1); WS.ueben.d[i] = grenze(WS.ueben.d[i] + dd, 0, 9); WS.ueben.rueck = null; };
+WK.ueben.set = () => { WK.ueben.neu(); };
+WK.ueben.neu = () => { const u = WS.ueben; u.ziel = uebZiel(+u.n); u.d = [0, 0, 0, 0, 0]; u.rueck = null; };
+function uebPruefLegen(){
+    const u = WS.ueben, n = +u.n, zd = ziffern(u.ziel);
+    for (let i = n - 1; i >= 0; i--) if (u.d[i] !== zd[i]){
+        const z = zd[i];
+        u.rueck = { ok: false, text: `Schau bei den <b>${STELLE[i]}n</b>: Du hast ${u.d[i]} Plättchen gelegt, es sollen <b>${z}</b> sein.${z === 0 ? " Eine 0 heißt: Diese Stelle bleibt leer." : ""}` };
+        return;
+    }
+    const teile = zd.slice(0, n).map((z, i) => [i, z]).reverse().filter(([, z]) => z).map(([i, z]) => fz(z * Math.pow(10, i))).join(" + ");
+    u.rueck = { ok: true, text: `Richtig ✓ ${fz(u.ziel)} = ${teile}` };
+}
+WK.ueben.knopf = (a, t, api) => {
+    if (!a) return;   // „Prüfen“ im Eingabefeld löst das Formular aus – nicht hier neu zeichnen
+    const u = WS.ueben;
+    if (a === "pruefen") uebPruefLegen();
+    if (a === "loesung"){ if (u.art === "legen") u.d = ziffern(u.ziel); u.rueck = { ok: true, text: `Lösung: <b>${fz(u.ziel)}</b> – ${zahlwort(u.ziel)}` }; }
+    api.zeichnen();
+};
+WK.ueben.eingabe = (v) => {
+    const u = WS.ueben, x = parseInt(String(v).replace(/\D/g, ""), 10);
+    if (isNaN(x)) return false;
+    if (x === u.ziel) u.rueck = { ok: true, text: `Richtig ✓ <b>${fz(u.ziel)}</b> – ${zahlwort(u.ziel)}` };
+    else {
+        const n = +u.n, zd = ziffern(u.ziel), gd = ziffern(x); let tipp = "";
+        if (String(x).length !== String(u.ziel).length) tipp = String(x).length < String(u.ziel).length ? " Da fehlt eine Stelle – denk an die <b>0</b> bei leeren Stellen." : " Das sind zu viele Stellen.";
+        else for (let i = n - 1; i >= 0; i--) if (gd[i] !== zd[i]){ tipp = ` Schau noch mal bei den <b>${STELLE[i]}n</b>.`; break; }
+        u.rueck = { ok: false, text: `${fz(x)} stimmt noch nicht.${tipp}` };
+    }
+    return true;
+};
+WK.ueben.fehlerText = "Bitte eine Zahl eintippen.";
+
 const stellen = ET.neu({ id: "stellen", titel: "Stellenwerttafel", unter: "Klasse 1–6", hash: "stellen", speicher: "lt-stellen",
-    kapitel: [["zahl", "Zahlen darstellen"], ["buendeln", "Bündeln & Entbündeln"], ["komma", "Kommazahlen"]], K: WK, S: WS, aufgebaut: css });
+    kapitel: [["zahl", "Zahlen darstellen"], ["ueben", "Üben: legen & lesen"], ["buendeln", "Bündeln & Entbündeln"], ["komma", "Kommazahlen"]], K: WK, S: WS, aufgebaut: css });
 
 /* =====================================================================
    3) Uhr & Zeit

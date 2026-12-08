@@ -131,6 +131,15 @@ const CSS = `
   .ek-tabs{ padding:0 10px 8px; }
   .ek-titel small{ display:none; }
   .ek-knoepfe button{ flex:1 1 auto; justify-content:center; }
+  /* Kopfzeile in einer Reihe: Titel wird gekürzt statt umzubrechen */
+  .ek-leiste{ flex-wrap:nowrap; }
+  .ek-titel{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:17px; }
+  .ek-leiste > span[style*="flex:1"]{ display:none; }
+  /* Bilder aus HTML (keine Zeichnung) wachsen mit statt überzulaufen */
+  .ek-bild:not(:has(> svg)){ height:auto; min-height:0; }
+  /* Auswahl-Knöpfe umbrechen statt Zahlen zu zerreißen */
+  .ek-wahl{ flex-wrap:wrap; border-radius:18px; }
+  .ek-wahl button{ white-space:nowrap; min-height:40px; }
 }
 
 .ek-bild .zu-s{ opacity:0; transition:opacity .4s; }

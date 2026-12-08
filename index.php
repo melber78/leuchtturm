@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Stellenwerttafel überarbeitet", "Neu: Wert jeder Ziffer unter der Tafel (700 + 40 + 3) und Reiter „Üben: legen & lesen“ – Zahl mit Plättchen legen und prüfen oder Plättchen lesen und die Zahl eintippen, mit Hinweis auf die richtige Stelle. Alle Erklär-Tafeln (Mathe & Deutsch) sehen am Handy besser aus.", "tafelbilder.php#stellen"],
     ["2026-12-08", "Einmaleins: eigene Aufgabe", "Überall, wo man Zahlen einstellt (Was ist mal?, Was ist geteilt?, Punktefeld, Geteilt im Punktefeld, Aufgabenfamilie), kann man jetzt eine eigene Aufgabe eintippen – z. B. 17 : 3. Mit Rest schaltet sich automatisch die Rest-Kiste dazu.", "tafelbilder.php#1x1-teilen"],
     ["2026-12-08", "Einmaleins: selbst schieben", "Bei „Was ist geteilt?“ ziehen die Kinder Äpfel, Eier, Kekse oder Sterne selbst auf Teller, in Körbe … (verteilen und aufteilen, mit Prüfen). Bei „Was ist mal?“: Bild zur Aufgabe selbst legen und ungleiche Gruppen gerecht machen. Klappt mit Finger, Maus und an der Tafel.", "tafelbilder.php#1x1-teilen"],
     ["2026-12-08", "Einmaleins fürs Handy & zuhause", "Eigene Seite ohne Login unter /einmaleins/ – als App aufs Handy installierbar. Neu beim Üben: „Allein üben“ mit Zahlentasten (2 Versuche, dann Lösung). Tauschaufgabe in der Tabelle jetzt per Knopf mit gedrehtem Punktefeld und lila Feld. Handy-Ansicht verbessert (Zahlenstrahl, Tricks zum Wischen).", "einmaleins/"],
