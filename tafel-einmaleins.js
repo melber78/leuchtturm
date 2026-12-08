@@ -130,9 +130,19 @@ function aufbauen(){
         <div class="ee-blitz" id="eeBlitz"><div class="ee-blitz-box"></div></div>`;
     document.body.appendChild(el);
     el.addEventListener("click", klick);
-    window.addEventListener("resize", () => { if (el.classList.contains("an")) groesse(); });
+    window.addEventListener("resize", () => { if (el.classList.contains("an")){ groesse(); panel(); } });
+    let fitAn = false;
+    new MutationObserver(() => { if (fitAn) return; fitAn = true; requestAnimationFrame(() => { einpassen(el); fitAn = false; }); }).observe(el, { childList: true, subtree: true });
 }
 
+// Große Aufgaben (z. B. 10 · 10 = 100) nie abschneiden: Schrift verkleinern, bis alles passt
+function einpassen(root){
+    root.querySelectorAll(".ee-aufgabe").forEach(x => {
+        if (x.dataset.fs === undefined) x.dataset.fs = x.style.fontSize; else x.style.fontSize = x.dataset.fs;
+        let fs = parseFloat(getComputedStyle(x).fontSize), n = 0;
+        while (x.scrollWidth > x.clientWidth + 1 && fs > 18 && n++ < 40){ fs *= 0.93; x.style.fontSize = fs + "px"; }
+    });
+}
 function groesse(){
     const g = el.querySelector("#eeGitter"), haupt = el.querySelector(".ee-haupt");
     const hoch = matchMedia("(max-width:900px), (orientation:portrait)").matches;
@@ -140,7 +150,7 @@ function groesse(){
     const n = zustand.bis + 1;
     let s;
     if (hoch) s = Math.min(window.innerWidth - 24, window.innerHeight * 0.72);
-    else s = Math.min(r.height - 4, (r.width - 300) * 0.98);
+    else s = Math.min(r.height - 4, r.width - 440);   // rechts genug Platz für Aufgabe + Punktefeld lassen
     s = Math.max(220, Math.floor(s));
     g.style.width = g.style.height = s + "px";
     g.style.gridTemplateColumns = g.style.gridTemplateRows = `repeat(${n}, 1fr)`;
@@ -192,7 +202,8 @@ function markieren(){
 
 function punktfeld(a, b){
     const schmal = window.innerWidth < 700;
-    const gr = Math.max(8, Math.min(schmal ? 18 : 26, Math.floor((schmal ? 200 : 260) / Math.max(a, b))));
+    const pw = ((el.querySelector("#eePanel") || {}).clientWidth || 400) - 60, m = Math.max(a, b);
+    const gr = Math.max(8, Math.min(schmal ? 18 : 26, Math.floor((schmal ? 200 : 260) / m), Math.floor(pw / (m * 1.3 + 1))));
     const luecke = Math.round(gr * .7), abstand = Math.max(3, Math.round(gr * .22));
     let html = `<div class="ee-punktfeld" style="display:flex; flex-direction:column; gap:${abstand}px;">`;
     for (let i = 0; i < a; i++){
