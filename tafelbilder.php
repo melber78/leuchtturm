@@ -522,6 +522,29 @@ body{ background:#f6f2ea; }
 .k-start .mini-raster{ display:flex; gap:8px; }
 .k-start .mini-raster i{ width:52px; height:46px; background:white; border-radius:10px; box-shadow:0 3px 8px rgba(47,74,31,.08); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:22px; }
 .k-ee{ background:linear-gradient(135deg,#fff3d1,#e2f0ff); }
+
+/* Ordnen & Finden: Suche, Klasse, Bereich */
+.tb-filter{ position:sticky; top:0; z-index:5; background:var(--bg, #fbf6ec); padding:10px 0 12px; margin:-4px 0 14px; display:flex; flex-direction:column; gap:8px; }
+.tb-such{ display:flex; gap:8px; align-items:center; }
+.tb-such input{ flex:1; min-width:0; font:800 17px "Nunito",sans-serif; border:2px solid #e5dccb; border-radius:999px; padding:11px 18px; background:#fff; color:#2f4a1f; }
+.tb-such input:focus{ outline:none; border-color:#2f4a1f; }
+.tb-such button{ font:900 15px "Nunito",sans-serif; border:2px solid #e5dccb; background:#fff; color:#2f4a1f; border-radius:999px; padding:10px 14px; cursor:pointer; white-space:nowrap; min-height:46px; }
+.tb-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+.tb-chips::-webkit-scrollbar{ display:none; }
+.tb-chips button{ flex:none; font:800 15px "Nunito",sans-serif; border:2px solid #e5dccb; background:#fff; color:#2f4a1f; border-radius:999px; padding:8px 14px; cursor:pointer; min-height:42px; }
+.tb-chips button.an{ background:#2f4a1f; border-color:#2f4a1f; color:#fff; }
+.tb-chips b{ flex:none; align-self:center; font:900 12px "Nunito",sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#8a7a60; margin:0 2px 0 4px; }
+.tb-anzahl{ font:800 14px "Nunito",sans-serif; color:#8a7a60; }
+.tb-leer{ grid-column:1/-1; text-align:center; font:800 17px "Nunito",sans-serif; color:#8a7a60; padding:30px 0; }
+.tb-sek{ grid-column:1/-1; font:900 19px "Nunito",sans-serif; color:#2f4a1f; margin-top:18px; padding-bottom:6px; border-bottom:3px solid #e5dccb; display:flex; align-items:center; gap:10px; }
+.tb-sek small{ font-size:14px; color:#8a7a60; }
+@media (max-width:700px){ .tb-filter{ position:static; } }
+.kacheln.geordnet > .tb-gruppe{ display:none !important; }
+.kacheln.kompakt{ grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+.kacheln.kompakt .k-buehne{ height:78px; } .kacheln.kompakt .k-buehne > *{ transform:scale(.6); }
+.kacheln.kompakt .k-text{ padding:10px 14px 12px; gap:4px; } .kacheln.kompakt .kachel h2{ font-size:17px; } .kacheln.kompakt .kachel p{ display:none; }
+.kacheln.kompakt .kachel{ border-radius:18px; }
+@media (max-width:700px){ .kacheln.kompakt{ grid-template-columns:1fr 1fr; } .kacheln.kompakt .kachel h2{ font-size:15px; } }
 .tb-gruppe{ grid-column:1/-1; font:900 14px "Nunito",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#8a7a60; margin:6px 0 -8px 4px; }
 .tb-gruppe:not(.klein){ font-size:19px; color:#2f4a1f; margin-top:22px; padding-bottom:6px; border-bottom:3px solid #e5dccb; }
 .tb-gruppe.klein{ font-size:12.5px; margin-top:4px; }
@@ -589,6 +612,14 @@ async function tafelCodeNeu(){
 }
 async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbilder dort funktionieren dann nicht mehr.")) return; const j = await tafelApi({ aktion: "loeschen", id }); if (j.ok) tafelListe(j.liste); }
 </script>
+<?php endif; ?>
+<?php if (!$TAFEL_APP): ?>
+    <div class="tb-filter" id="tbFilter">
+        <div class="tb-such"><input id="tbSuche" type="search" placeholder="Tafelbild suchen … (z. B. Uhr, Komma, Brüche)" autocomplete="off" aria-label="Tafelbild suchen"><button type="button" id="tbAnsicht" title="Ansicht wechseln">☰ kompakt</button></div>
+        <div class="tb-chips" id="tbKlasse"><b>Klasse</b><button data-kl="">alle</button><button data-kl="12">1/2</button><button data-kl="34">3/4</button><button data-kl="56">5/6</button><button data-kl="79">7–9</button></div>
+        <div class="tb-chips" id="tbBereich"><b>Bereich</b><button data-be="">alles</button><button data-be="start">Tagesstart & Ruhe</button><button data-be="mathe">Mathe</button><button data-be="deutsch">Deutsch & Lesen</button><button data-be="spiel">Spiele & mehr</button></div>
+        <div class="tb-anzahl" id="tbAnzahl"></div>
+    </div>
 <?php endif; ?>
     <div class="kacheln">
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "gluecksrad"))): ?>
@@ -1442,5 +1473,68 @@ if (location.hash === "#pause" && window.lernTafel) lernTafel.starten("pausevorb
 if (location.hash === "#startklar" && window.tafelMorgen) tafelMorgen.startklar();
 window.addEventListener("hashchange", () => { if (location.hash === "#buchstabenkurs") kursOeffnen(); });
 </script>
+<?php if (!$TAFEL_APP): ?>
+<script>
+/* Tafelbilder ordnen: jedes nur einmal, nach Bereich sortiert – Filter nach Klasse, Bereich und Suche */
+(function(){
+    const box = document.querySelector("#uebersicht .kacheln"); if (!box) return;
+    const BEREICHE = [["start", "☀️ Tagesstart, Ruhe & Bewegung"], ["mathe", "➗ Mathe"], ["deutsch", "📖 Deutsch & Lesen"], ["spiel", "🎲 Spiele, Informatik & Technik"]];
+    const gesehen = new Set(), karten = [];
+    let gruppe = "";
+    [...box.children].forEach(k => {
+        if (k.classList.contains("tb-gruppe")){ gruppe = k.textContent; return; }
+        if (!k.classList.contains("kachel")) return;
+        const key = k.getAttribute("onclick") || k.querySelector("h2").textContent;
+        if (gesehen.has(key)){ k.remove(); return; }
+        gesehen.add(key);
+        const tags = [...k.querySelectorAll(".k-tags span")].map(t => t.textContent).join(" ");
+        const txt = (k.querySelector("h2").textContent + " " + (k.querySelector("p") || {}).textContent + " " + tags).toLowerCase();
+        // Klassen aus „Kl. 1–4“, „Kl. 5/6“, „Kl. 1“, „alle Klassen“
+        let kl = new Set();
+        const m = tags.match(/Kl\.\s*(\d+)\s*(?:[–\-\/]\s*(\d+))?/);
+        if (m){ const a = +m[1], b = +(m[2] || m[1]); for (let i = a; i <= b; i++) kl.add(i); } else [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(i => kl.add(i));
+        let be = "spiel";
+        if (/mathe/i.test(tags) || /Mathe/.test(gruppe) && !/Spiel/.test(tags)) be = "mathe";
+        if (/Deutsch|Lesen|LRS|Tafelstift/.test(tags) && !/Spiel/.test(tags)) be = "deutsch";
+        if (/Ruhe|Bewegung|Arbeitsphase|Stundenanfang|Tagesbeginn|Stundenbeginn|Pause|Mikrofon|Drankommen/.test(tags) || /Tagesstart|Ruhe/.test(gruppe)) be = "start";
+        if (/Spiel/.test(tags)) be = "spiel";
+        const minKl = Math.min(...kl);
+        karten.push({ k, kl, be, txt, minKl });
+    });
+    // neu ordnen: Bereich, dann Klassenstufe
+    box.classList.add("geordnet");
+    const leer = document.createElement("div"); leer.className = "tb-leer"; leer.textContent = "Nichts gefunden – anderes Wort oder andere Klasse probieren.";
+    const sek = {};
+    BEREICHE.forEach(([id, name]) => { const h = document.createElement("div"); h.className = "tb-sek"; h.dataset.be = id; h.innerHTML = name + ' <small></small>'; sek[id] = h; box.appendChild(h);
+        karten.filter(c => c.be === id).sort((a, b) => a.minKl - b.minKl).forEach(c => box.appendChild(c.k)); });
+    box.appendChild(leer);
+    const st = (() => { try { return JSON.parse(localStorage.getItem("tb_filter") || "{}"); } catch (x) { return {}; } })();
+    st.kl = st.kl || ""; st.be = st.be || ""; st.kompakt = !!st.kompakt;
+    const such = document.getElementById("tbSuche");
+    function anwenden(){
+        const q = (such.value || "").trim().toLowerCase(), kls = st.kl ? st.kl.split("").map(Number) : [];
+        const klSet = st.kl === "79" ? [7, 8, 9] : kls;
+        let n = 0; const proBe = {};
+        karten.forEach(c => {
+            const ok = (!st.be || c.be === st.be) && (!klSet.length || klSet.some(i => c.kl.has(i))) && (!q || q.split(/\s+/).every(w => c.txt.includes(w)));
+            c.k.style.display = ok ? "" : "none"; if (ok){ n++; proBe[c.be] = (proBe[c.be] || 0) + 1; }
+        });
+        BEREICHE.forEach(([id]) => { sek[id].style.display = proBe[id] ? "" : "none"; sek[id].querySelector("small").textContent = proBe[id] ? proBe[id] : ""; });
+        leer.style.display = n ? "none" : "";
+        document.getElementById("tbAnzahl").textContent = `${n} Tafelbild${n === 1 ? "" : "er"}`;
+        document.querySelectorAll("#tbKlasse [data-kl]").forEach(b => b.classList.toggle("an", b.dataset.kl === st.kl));
+        document.querySelectorAll("#tbBereich [data-be]").forEach(b => b.classList.toggle("an", b.dataset.be === st.be));
+        box.classList.toggle("kompakt", st.kompakt);
+        document.getElementById("tbAnsicht").textContent = st.kompakt ? "▦ groß" : "☰ kompakt";
+        try { localStorage.setItem("tb_filter", JSON.stringify(st)); } catch (x) {}
+    }
+    document.getElementById("tbKlasse").addEventListener("click", e => { const b = e.target.closest("[data-kl]"); if (b){ st.kl = b.dataset.kl; anwenden(); } });
+    document.getElementById("tbBereich").addEventListener("click", e => { const b = e.target.closest("[data-be]"); if (b){ st.be = b.dataset.be; anwenden(); } });
+    document.getElementById("tbAnsicht").addEventListener("click", () => { st.kompakt = !st.kompakt; anwenden(); });
+    such.addEventListener("input", anwenden);
+    anwenden();
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>
