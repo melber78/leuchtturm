@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Einmaleins für zuhause: öffentlich, ohne Login, speichert keine Daten auf dem Server -->
+<title>Einmaleins</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f4a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einmaleins">
+<link rel="manifest" href="manifest.php">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+html,body{margin:0;height:100%;background:#fff8e8;font-family:"Nunito",sans-serif;-webkit-tap-highlight-color:transparent}
+.tb-k{font:800 15px "Nunito",sans-serif;border:0;border-radius:999px;padding:9px 15px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;white-space:nowrap;min-height:44px;background:rgba(47,74,31,.08);color:#2f4a1f}
+.tb-k.rund{width:44px;padding:0;justify-content:center}
+.tb-luft{flex:1}
+/* kein „Zurück zur Übersicht“ – hier ist die Einmaleins-Tafel alles */
+#ew [data-x="zu"], #ee [data-a="zu"]{display:none}
+#ew, #ee{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+</style></head><body>
+<script>
+window.EW_ZUHAUSE = true;   // Üben startet mit „Allein üben“
+window.TB_GEGNER = { ella: ["Kind", "🦉 Ella", "Kind gegen Ella"], zwei: ["Kind", "Erwachsene", "Kind gegen Erwachsene"] };
+window.tbGegner = function(neu){ try { if (neu) localStorage.setItem("ew_gegner", neu); return window.TB_GEGNER[localStorage.getItem("ew_gegner")] ? localStorage.getItem("ew_gegner") : "ella"; } catch (x) { return "ella"; } };
+window.tbSeiten = function(){ return window.TB_GEGNER[window.tbGegner()]; };
+function vollbild(){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(function(){}); } catch (x) {} }
+</script>
+<script src="../tafel-einmaleins.js"></script>
+<script src="../tafel-1x1.js"></script>
+<script>
+{ const go = () => { const m = /^#1x1-(\w+)$/.exec(location.hash); window.tafel1x1.oeffnen(m ? m[1] : "tabelle"); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); }
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {}));
+</script>
+</body></html>

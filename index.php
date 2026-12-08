@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Einmaleins fürs Handy & zuhause", "Eigene Seite ohne Login unter /einmaleins/ – als App aufs Handy installierbar. Neu beim Üben: „Allein üben“ mit Zahlentasten (2 Versuche, dann Lösung). Tauschaufgabe in der Tabelle jetzt per Knopf mit gedrehtem Punktefeld und lila Feld. Handy-Ansicht verbessert (Zahlenstrahl, Tricks zum Wischen).", "einmaleins/"],
     ["2026-12-08", "Einmaleins: Was ist geteilt?", "Neuer Reiter zum Geteilt-Verstehen: gerecht verteilen (Runde für Runde, jeder Teller bekommt eins), aufteilen (immer gleich viele in einen Korb), mit Rest und der Frosch springt zurück bis 0 – immer mit Probe als Malaufgabe und dem blau/orange-Farbcode.", "tafelbilder.php#1x1-teilen"],
     ["2026-12-08", "Einmaleins: damit es jedes Kind versteht", "Neuer Einstieg „Was ist mal?“ mit Äpfeln, Eiern, Keksen und Sternen (Bild erklären, Mal oder nicht?, Aufgabe → Bild), „Reihen springen“ mit dem Frosch am Zahlenstrahl, Farbcode blau = wie viele Gruppen / orange = wie viele in jeder Gruppe, mitzählen Reihe für Reihe im Punktefeld und Nachbaraufgaben als Punktefeld. Reiter jetzt in Lernweg-Reihenfolge.", "tafelbilder.php#1x1-einstieg"],
     ["2026-12-07", "Kurzlinks für Werkstatt & Galerie", "Statt langer Adressen: …/w für die Werkstatt und …/g für die Klassen-Galerie – danach geben die Schüler einfach den Code ein. Im QR-Code steckt der Code schon drin.", "informatik.php"],

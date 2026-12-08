@@ -40,6 +40,15 @@ const CSS = `
 .ee-z.wahl{ background:#d9a23f !important; color:#2f4a1f !important; box-shadow:inset 0 0 0 4px #2f4a1f; z-index:1; }
 .ee-z.wahl::after{ display:none; }
 .ee-z.geschafft::before{ content:"✓"; position:absolute; top:2px; right:4px; font-size:.45em; color:#2e8b57; font-weight:900; }
+.ee-z.tausch{ background:#efe5fa !important; color:#5b3d86 !important; box-shadow:inset 0 0 0 4px #7a5a9e; z-index:1; }
+.ee-z.tausch::after{ display:none; }
+.ee-tausch{ background:#f4eefb; border:2px dashed #b49ad6; border-radius:16px; padding:1.2vmin 1.4vmin; display:flex; flex-direction:column; gap:.8vmin; align-items:center; text-align:center; }
+.ee-tausch .ee-tausch-titel{ font-size:clamp(20px,3.4vmin,40px); font-weight:900; color:#5b3d86; white-space:nowrap; }
+.ee-tausch small{ font-size:clamp(13px,1.8vmin,19px); font-weight:800; color:#6b5a85; line-height:1.35; }
+.ee-tausch-knopf{ font:900 clamp(15px,2vmin,20px) "Nunito",sans-serif; border:2px solid #b49ad6; background:white; color:#5b3d86; border-radius:999px; padding:10px 18px; min-height:44px; cursor:pointer; align-self:center; }
+#ee.gruen .ee-tausch{ background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.4); } #ee.gruen .ee-tausch .ee-tausch-titel, #ee.gruen .ee-tausch small{ color:#fff7e6; }
+.ee-zahl-a{ color:#1d5fa8; } .ee-zahl-b{ color:#d9822b; }
+#ee.gruen .ee-zahl-a{ color:#9cc8ff; } #ee.gruen .ee-zahl-b{ color:#ffc072; }
 .ee-z.gedimmt{ opacity:.35; }
 .ee-panel{ flex:1; max-width:520px; min-width:260px; background:white; border-radius:22px; box-shadow:0 6px 24px rgba(47,74,31,.1); padding:2.4vmin 2.6vmin; display:flex; flex-direction:column; gap:1.6vmin; overflow:auto; color:#1f2d36; }
 #ee.gruen .ee-panel{ background:rgba(255,255,255,.1); color:#fff7e6; box-shadow:none; }
@@ -169,11 +178,13 @@ function gitter(){
     markieren();
 }
 
+// Tauschaufgabe nur auf Knopfdruck zeigen – gilt für das gerade gewählte Feld
+function tauschAn(){ return !!(zustand.wahl && zustand.tausch === key(...zustand.wahl) && zustand.wahl[0] !== zustand.wahl[1]); }
 function markieren(){
     const { wahl, reihe } = zustand;
     el.querySelectorAll("#eeGitter .ee-z").forEach(z => {
         const a = +z.dataset.a, b = +z.dataset.b, k = z.dataset.kopf ? +z.dataset.kopf : null;
-        z.classList.remove("wahl", "reihe", "weg", "kern", "quadrat", "gedimmt", "zu", "geschafft");
+        z.classList.remove("wahl", "reihe", "weg", "kern", "quadrat", "gedimmt", "zu", "geschafft", "tausch");
         if (k != null){
             if ((reihe && k === reihe) || (wahl && (k === wahl[0] || k === wahl[1]))) z.classList.add("reihe");
             return;
@@ -185,6 +196,7 @@ function markieren(){
         if (zustand.quadrat && a === b) z.classList.add("quadrat");
         if (reihe){ if (a === reihe || b === reihe) z.classList.add("reihe"); else z.classList.add("gedimmt"); }
         if (wahl){
+            if (tauschAn() && a === wahl[1] && b === wahl[0]) z.classList.add("tausch");
             if (a === wahl[0] && b === wahl[1]) z.classList.add("wahl");
             else if ((a === wahl[0] && b < wahl[1]) || (b === wahl[1] && a < wahl[0])) z.classList.add("weg");
         }
@@ -228,13 +240,19 @@ function panel(){
     const p = el.querySelector("#eePanel"), { wahl, reihe } = zustand;
     if (wahl){
         const [a, b] = wahl, zu = zustand.zu.has(key(a, b));
+        const A = `<span class="ee-zahl-a">${a}</span>`, Bz = `<span class="ee-zahl-b">${b}</span>`, getauscht = tauschAn();
         p.innerHTML = `
-            <div class="ee-aufgabe">${a} · ${b} = <span class="erg${zu ? " zu" : ""}" data-aufdecken="1">${a * b}</span></div>
+            <div class="ee-aufgabe">${A} · ${Bz} = <span class="erg${zu ? " zu" : ""}" data-aufdecken="1">${a * b}</span></div>
             ${zu ? `<div class="ee-zeile"><small>Tippe auf das Feld, um aufzudecken</small></div>` : `
-            <div class="ee-zeile"><small>Tauschaufgabe</small>${b} · ${a} = ${a * b}</div>
             <div class="ee-zeile ee-trick"><small>So kannst du rechnen</small>${trick(a, b)}</div>`}
+            ${getauscht ? `<div class="ee-tausch">
+                <div class="ee-tausch-titel">🔄 ${Bz} · ${A} = ${zu ? "?" : a * b}</div>
+                <small>Die Zahlen sind getauscht – das Ergebnis bleibt gleich.<br>Das Punktefeld ist nur gedreht: ${b} Reihen mit je ${a} Punkten.<br>In der Tabelle: lila Feld.</small>
+                ${punktfeld(b, a)}
+                <button class="ee-tausch-knopf" data-tausch="1">↩ zurück zu ${a} · ${b}</button></div>` : `
             <div class="ee-zeile"><small>${a} Reihen mit je ${b} Punkten</small></div>
-            ${punktfeld(a, b)}`;
+            ${punktfeld(a, b)}
+            ${a === b ? `<div class="ee-zeile"><small>Gleiche Zahlen – hier gibt es keine Tauschaufgabe</small></div>` : `<button class="ee-tausch-knopf" data-tausch="1">🔄 Tauschaufgabe zeigen</button>`}`}`;
         return;
     }
     if (reihe){
@@ -281,7 +299,7 @@ function blitzZeigen(loesung){
 }
 
 function klick(e){
-    const t = e.target.closest("[data-a],[data-kopf],[data-blitz],[data-w],[data-aufdecken]");
+    const t = e.target.closest("[data-a],[data-kopf],[data-blitz],[data-w],[data-aufdecken],[data-tausch]");
     if (!t){ el.querySelector("#eeMenue").classList.remove("an"); return; }
     if (t.dataset.blitz){
         const w = t.dataset.blitz;
@@ -300,6 +318,7 @@ function klick(e){
         else { el.classList.toggle("gruen", t.dataset.w === "gruen"); markieren(); }
         return;
     }
+    if (t.dataset.tausch){ zustand.tausch = zustand.wahl && !zustand.tausch ? key(...zustand.wahl) : null; return markieren(); }
     if (t.dataset.aufdecken){ if (zustand.wahl){ zustand.zu.delete(key(...zustand.wahl)); markieren(); } return; }
     if (t.dataset.kopf){
         const k = +t.dataset.kopf;

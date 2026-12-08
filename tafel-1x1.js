@@ -110,7 +110,22 @@ const CSS = `
 .ew-vorrat-text{ font-weight:800; color:#7c8a96; font-size:clamp(14px,2vmin,22px); }
 .ew-vorrat-text b{ color:#2f4a1f; }
 .ew-k:disabled{ opacity:.45; cursor:default; }
+.ew-strahl.eng .zl{ font-size:24px; } .ew-strahl.eng .zk{ font-size:15px; } .ew-strahl.eng .zp{ font-size:19px; }
+.ew-eingabe{ display:flex; flex-direction:column; align-items:center; gap:1.2vmin; width:100%; max-width:420px; }
+.ew-anzeige{ min-width:3.2em; min-height:1.25em; padding:.05em .4em; border-radius:18px; background:#f6f8fa; border:3px solid #c9d6e3; font-size:clamp(42px,9vmin,96px); font-weight:900; color:#2f4a1f; text-align:center; font-variant-numeric:tabular-nums; line-height:1.2; }
+.ew-anzeige.ok{ border-color:#2e8b57; background:#e8f5ec; color:#2e8b57; } .ew-anzeige.falsch{ border-color:#d1342b; background:#fdecea; color:#d1342b; }
+.ew-tasten{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; }
+.ew-tasten button{ font:900 clamp(22px,3.6vmin,34px) "Nunito",sans-serif; border:0; border-radius:16px; background:#f1ece2; color:#2f4a1f; min-height:clamp(52px,7.5vmin,74px); cursor:pointer; touch-action:manipulation; }
+.ew-tasten button.ok{ background:#2e8b57; color:white; } .ew-tasten button.weg{ background:#e6dccb; }
+.ew-rueck{ font-weight:900; font-size:clamp(17px,2.6vmin,28px); text-align:center; min-height:1.4em; }
+.ew-rueck.ok{ color:#2e8b57; } .ew-rueck.falsch{ color:#d1342b; }
 @media (max-width:900px), (orientation:portrait){
+  .ew-tricks{ display:flex; overflow-x:auto; gap:8px; padding-bottom:4px; scrollbar-width:none; }
+  .ew-trick{ flex:none; min-width:128px; }
+  .ew-leiste{ padding:6px 10px 4px; }
+  .ew-haupt{ padding:0 8px 10px; gap:10px; }
+  .ew-buehne, .ew-panel{ border-radius:18px; padding:14px 12px; }
+  .ew-blitz{ font-size:clamp(48px,15vw,110px); }
   #ew{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .ew-haupt{ flex-direction:column; flex:none; }
   .ew-panel{ max-width:none; min-width:0; }
@@ -140,6 +155,11 @@ function aufbauen(){
         <div class="ew-haupt"><div class="ew-buehne" id="ewB"></div><div class="ew-panel" id="ewP"></div></div>`;
     document.body.appendChild(el);
     el.addEventListener("click", klick);
+    document.addEventListener("keydown", e => {
+        if (!el.classList.contains("an") || S.tab !== "ueben" || !S.ue.allein || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = /^\d$/.test(e.key) ? e.key : e.key === "Enter" ? "ok" : e.key === "Backspace" ? "weg" : (e.key === "r" || e.key === "R") ? "R" : null;
+        if (t){ e.preventDefault(); ueTaste(t); }
+    });
     window.addEventListener("resize", () => { if (el.classList.contains("an")) zeichnen(); });
 }
 
@@ -312,11 +332,48 @@ function ueAufgabe(){
     if (art === "rest"){ const g = Math.max(2, r), a = z(2, 9), x = a * g + z(1, g - 1); return { t: `${x} : ${g}`, e: `${a} R ${x - a * g}` }; }
     const a = z(11, 19), b = z(2, 9); return { t: `${a} · ${b}`, e: a * b, gross: [a, b] };
 }
+/* Allein üben (z. B. zuhause am Handy): Antwort über Zahlentasten eingeben */
+const normErg = x => String(x).replace(/\s+/g, "").toUpperCase();
+let ueTimer = null;
+function ueNaechste(){ const u = S.ue; let n; do n = ueAufgabe(); while (u.aufgabe && n.t === u.aufgabe.t); u.aufgabe = n; u.zeigen = false; u.eingabe = ""; u.status = null; u.versuch = 0; u.n++; }
+function ueTaste(t){
+    const u = S.ue; if (!u.allein || !u.aufgabe) return;
+    if (u.status === "ok") return;
+    if (u.status === "loesung"){ if (t === "ok") { ueNaechste(); zeichnen(); } return; }
+    if (u.status === "falsch"){ u.status = null; u.eingabe = ""; }
+    if (t === "weg") u.eingabe = u.eingabe.slice(0, -1).replace(/ R$/, "");
+    else if (t === "R"){ if (u.eingabe && !u.eingabe.includes("R")) u.eingabe += " R "; }
+    else if (t === "ok"){
+        if (!u.eingabe.trim()) return;
+        if (normErg(u.eingabe) === normErg(u.aufgabe.e)){
+            u.status = "ok"; u.punkte.k++; clearTimeout(ueTimer);
+            ueTimer = setTimeout(() => { if (S.ue.status === "ok"){ ueNaechste(); if (S.tab === "ueben" && el.classList.contains("an")) zeichnen(); } }, 1100);
+        } else if (++u.versuch >= 2){ u.status = "loesung"; u.punkte.e++; }
+        else u.status = "falsch";
+    }
+    else if (/^\d$/.test(t) && u.eingabe.replace(/\D/g, "").length < 4) u.eingabe += t;
+    zeichnen();
+}
+function uebenAllein(B, x){
+    const u = S.ue, rest = typeof x.e === "string" && x.e.includes("R");
+    const anzeige = u.status === "loesung" ? x.e : (u.eingabe || "&nbsp;");
+    const rueck = u.status === "ok" ? "Richtig! ✓" : u.status === "falsch" ? "Noch nicht – versuch's noch einmal!" : u.status === "loesung" ? `So ist es richtig: <b>${x.e}</b>` : "";
+    const zerlege = x.gross && u.status === "loesung" ? `<div class="ew-mittel" style="font-size:clamp(16px,2.6vmin,28px)">${x.gross[0]} · ${x.gross[1]} = 10 · ${x.gross[1]} + ${x.gross[0] - 10} · ${x.gross[1]} = ${10 * x.gross[1]} + ${(x.gross[0] - 10) * x.gross[1]}</div>` : "";
+    const tasten = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(z => `<button data-taste="${z}">${z}</button>`).join("")
+        + `<button class="weg" data-taste="weg" aria-label="löschen">⌫</button><button data-taste="0">0</button><button class="ok" data-taste="ok">${u.status === "loesung" ? "▶" : "✓"}</button>`
+        + (rest ? `<button style="grid-column:1/-1" data-taste="R">Rest</button>` : "");
+    B.innerHTML = `<div class="ew-blitz" style="font-size:clamp(44px,11vmin,140px)">${x.luecke ? x.t : `${x.t} =`}</div>
+        <div class="ew-eingabe"><div class="ew-anzeige ${u.status === "ok" ? "ok" : u.status === "falsch" || u.status === "loesung" ? "falsch" : ""}">${anzeige}</div>
+        <div class="ew-rueck ${u.status === "ok" ? "ok" : u.status ? "falsch" : ""}">${rueck}</div>${zerlege}
+        <div class="ew-tasten">${tasten}</div></div>
+        <div class="ew-info">Aufgabe ${u.n + 1} · ✓ ${u.punkte.k} richtig · ✗ ${u.punkte.e} falsch</div>`;
+}
 function ueben(B, P){
     const u = S.ue;
     if (!u.aufgabe) u.aufgabe = ueAufgabe();
+    if (u.allein === undefined) u.allein = !!window.EW_ZUHAUSE;
     const x = u.aufgabe, [sa, sb] = window.tbSeiten ? window.tbSeiten() : ["Klasse", "🦉 Ella"];
-    B.innerHTML = `<div class="ew-blitz">${x.luecke ? x.t : `${x.t} = ${u.zeigen ? `<span class="ew-rot">${x.e}</span>` : `<span class="ew-rot">?</span>`}`}</div>
+    if (u.allein) uebenAllein(B, x); else B.innerHTML = `<div class="ew-blitz">${x.luecke ? x.t : `${x.t} = ${u.zeigen ? `<span class="ew-rot">${x.e}</span>` : `<span class="ew-rot">?</span>`}`}</div>
         ${x.luecke && u.zeigen ? `<div class="ew-gross ew-rot">${x.e}</div>` : ""}
         ${x.gross && u.zeigen ? `<div class="ew-mittel">${x.gross[0]} · ${x.gross[1]} = 10 · ${x.gross[1]} + ${x.gross[0] - 10} · ${x.gross[1]} = ${10 * x.gross[1]} + ${(x.gross[0] - 10) * x.gross[1]}</div>` : ""}
         <div class="ew-knoepfe" style="justify-content:center">${u.zeigen ? `<button class="ew-k gruen" data-ue="k">✓ Punkt für ${sa === "Klasse" ? "die Klasse" : sa}</button><button class="ew-k lila" data-ue="e">Punkt für ${sb === "Lehrkraft" ? "die Lehrkraft" : sb}</button>` : `<button class="ew-k gold" data-ue="zeigen">Lösung zeigen</button>`}<button class="ew-k" data-ue="weiter">Nächste ▶</button></div>
@@ -324,8 +381,8 @@ function ueben(B, P){
     P.innerHTML = `<div class="ew-h">Was üben?</div><div class="ew-chips">${UE_ARTEN.map(([k, n]) => `<button class="ew-chip ${u.art === k ? "an" : ""}" data-ueart="${k}">${n}</button>`).join("")}</div>
         <div class="ew-h">Reihen</div><div class="ew-chips">${[...Array(10).keys()].map(i => `<button class="ew-chip ${u.reihen.includes(i + 1) ? "an" : ""}" data-uereihe="${i + 1}">${i + 1}</button>`).join("")}</div>
         <div class="ew-knoepfe"><button class="ew-k" data-uealle="1">alle</button><button class="ew-k" data-uealle="schwer">nur schwere (3, 4, 6, 7, 8, 9)</button><button class="ew-k" data-uealle="0">↺ Punkte auf 0</button></div>
-        <div class="ew-h">Wer spielt?</div><div class="ew-chips">${Object.entries(window.TB_GEGNER || {}).map(([k, v]) => `<button class="ew-chip ${window.tbGegner() === k ? "an" : ""}" data-gegner="${k}">${v[2]}</button>`).join("")}</div>
-        <div class="ew-merke"><b>So geht's</b>${sb.includes("Ella") ? "Die Aufgabe steht groß an der Tafel. Wer sie zuerst richtig sagt, holt den Punkt – für die Klasse oder für Eule Ella 🦉." : sa === "Team A" ? "Die Klasse ist in zwei Teams geteilt. Abwechselnd ist ein Team dran – richtig gelöst gibt einen Punkt." : "Die Klasse spielt gegen dich: Wer zuerst richtig antwortet, bekommt den Punkt."} Erst dann „Lösung zeigen“.</div>`;
+        <div class="ew-h">Wer spielt?</div><div class="ew-chips"><button class="ew-chip ${u.allein ? "an" : ""}" data-allein="1">🙋 Allein üben</button>${Object.entries(window.TB_GEGNER || {}).map(([k, v]) => `<button class="ew-chip ${!u.allein && window.tbGegner() === k ? "an" : ""}" data-gegner="${k}">${v[2]}</button>`).join("")}</div>
+        <div class="ew-merke"><b>So geht's</b>${u.allein ? "Ergebnis mit den Zahlentasten eintippen und mit ✓ prüfen. Zwei Versuche – dann kommt die Lösung. Am Computer geht auch die Tastatur (Enter = prüfen)." : sb.includes("Ella") ? "Die Aufgabe steht groß an der Tafel. Wer sie zuerst richtig sagt, holt den Punkt – für die Klasse oder für Eule Ella 🦉." : sa === "Team A" ? "Die Klasse ist in zwei Teams geteilt. Abwechselnd ist ein Team dran – richtig gelöst gibt einen Punkt." : "Die Klasse spielt gegen dich: Wer zuerst richtig antwortet, bekommt den Punkt."} Erst dann „Lösung zeigen“.</div>`;
 }
 
 /* ---------- 7 · Das große 1 × 1 (11–20 mal 1–10) ---------- */
@@ -448,11 +505,11 @@ function maloderNeu(){
 
 /* ---------- 2 · Reihen springen am Zahlenstrahl ---------- */
 function springen(B, P){
-    const p = S.sp, n = p.n, k = p.k, W = 1000, X0 = 50, X1 = 950, Y = 175, max = 10 * n;
+    const p = S.sp, n = p.n, k = p.k, eng = B.clientWidth < 600, W = eng ? 620 : 1000, X0 = eng ? 28 : 50, X1 = W - (eng ? 44 : 50), Y = 175, max = 10 * n;
     const pos = v => X0 + v / max * (X1 - X0);
     const farben = ["#557428", "#e2574c", "#3f9a5a", "#e6a13a", "#8e5bc7", "#00897b", "#c0398b", "#5b6f84", "#8d6e63", "#1d5fa8"];
     const hb = Math.min(115, (X1 - X0) / 10 * .95);
-    let svg = `<svg class="ew-strahl" viewBox="0 0 ${W} 280" aria-hidden="true"><line x1="${X0 - 20}" y1="${Y}" x2="${X1 + 25}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X1 + 25} ${Y - 9} l14 9 l-14 9 z" fill="#2f4a1f"/>`;
+    let svg = `<svg class="ew-strahl ${eng ? "eng" : ""}" viewBox="0 0 ${W} 280" aria-hidden="true"><line x1="${X0 - 20}" y1="${Y}" x2="${X1 + 25}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X1 + 25} ${Y - 9} l14 9 l-14 9 z" fill="#2f4a1f"/>`;
     if (max <= 50) for (let v = 0; v <= max; v++) if (v % n) svg += `<line x1="${pos(v)}" y1="${Y - 6}" x2="${pos(v)}" y2="${Y + 6}" stroke="#9aa8b4" stroke-width="2"/>`;
     for (let j = 0; j <= 10; j++){
         const x = pos(j * n);
@@ -526,8 +583,8 @@ function teilen(B, P){
     const merke = `<div class="ew-merke" style="background:#eef4fb;border-left-color:#1d5fa8"><b style="color:#1d5fa8">Merke</b>Geteilt heißt: <b>gerecht verteilen</b> oder <b>aufteilen</b> – jede Gruppe bekommt <b>gleich viele</b>.<br>Geteilt ist <b>Mal rückwärts</b>: ${B_(ver ? g : q)} · ${O_(ver ? q : g)}${r ? ` + ${r}` : ""} = ${n}, also ${n} : ${ver ? B_(g) : O_(g)} = ${ver ? O_(q) : B_(q)}${r ? ` Rest ${r}` : ""}.${r ? "<br>Was nicht mehr für alle reicht, ist der <b>Rest</b>." : ""}</div>`;
 
     if (t.modus === "frosch"){
-        const W = 1000, X0 = 50, X1 = 950, Y = 175, pos = v => X0 + v / n * (X1 - X0), spr = Math.min(q, s), hb = Math.min(115, (X1 - X0) / q * .95);
-        let svg = `<svg class="ew-strahl" viewBox="0 0 ${W} 260" aria-hidden="true"><line x1="${X0 - 25}" y1="${Y}" x2="${X1 + 20}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X0 - 25} ${Y - 9} l-14 9 l14 9 z" fill="#2f4a1f"/>`;
+        const eng = B.clientWidth < 600, W = eng ? 620 : 1000, X0 = eng ? 44 : 50, X1 = W - (eng ? 28 : 50), Y = 175, pos = v => X0 + v / n * (X1 - X0), spr = Math.min(q, s), hb = Math.min(115, (X1 - X0) / q * .95);
+        let svg = `<svg class="ew-strahl ${eng ? "eng" : ""}" viewBox="0 0 ${W} 260" aria-hidden="true"><line x1="${X0 - 25}" y1="${Y}" x2="${X1 + 20}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X0 - 25} ${Y - 9} l-14 9 l14 9 z" fill="#2f4a1f"/>`;
         if (n <= 50) for (let v = 0; v <= n; v++) if (v % g) svg += `<line x1="${pos(v)}" y1="${Y - 6}" x2="${pos(v)}" y2="${Y + 6}" stroke="#9aa8b4" stroke-width="2"/>`;
         for (let j = 0; j <= q; j++){ const v = j * g, x = pos(v); svg += `<line x1="${x}" y1="${Y - 14}" x2="${x}" y2="${Y + 14}" stroke="#2f4a1f" stroke-width="4"/>`; if (v === n || v === 0 || v >= n - spr * g) svg += `<text x="${x}" y="${Y + 48}" class="zl ${v === n ? "" : "rot"}">${v}</text>`; }
         const farben = ["#557428", "#e2574c", "#3f9a5a", "#e6a13a", "#8e5bc7", "#00897b", "#c0398b", "#5b6f84", "#8d6e63", "#1d5fa8"];
@@ -586,8 +643,11 @@ function zeichnen(){
     if (S.tab === "tabelle"){ if (window.tafelEinmaleins) window.tafelEinmaleins.oeffnen({ tabs: tabsHtml() }); return; }
     if (window.tafelEinmaleins) window.tafelEinmaleins.verstecken();
     el.querySelectorAll(".ew-tab").forEach(t => t.classList.toggle("an", t.dataset.tab === S.tab));
+    const aktiv = el.querySelector(".ew-tab.an"); if (aktiv && aktiv.scrollIntoView) aktiv.scrollIntoView({ block: "nearest", inline: "nearest" });
     el.querySelector("#ewPunkte").classList.toggle("an", S.tab === "ueben");
-    if (window.tbSeiten){ const [sa, sb] = window.tbSeiten(); el.querySelector("#ewNa").textContent = sa; el.querySelector("#ewNb").textContent = sb; }
+    if (S.ue.allein === undefined) S.ue.allein = !!window.EW_ZUHAUSE;
+    if (S.ue.allein){ el.querySelector("#ewNa").textContent = "✓"; el.querySelector("#ewNb").textContent = "✗"; }
+    else if (window.tbSeiten){ const [sa, sb] = window.tbSeiten(); el.querySelector("#ewNa").textContent = sa; el.querySelector("#ewNb").textContent = sb; }
     el.querySelector("#ewPk").textContent = S.ue.punkte.k; el.querySelector("#ewPe").textContent = S.ue.punkte.e;
     const B = el.querySelector("#ewB"), P = el.querySelector("#ewP");
     ({ einstieg, teilen, springen, verstehen, reihe, tricks, geteilt, familie, ueben, gross: grosses })[S.tab](B, P);
@@ -602,10 +662,12 @@ function maxSchritte(){
     return 0;
 }
 function klick(e){
-    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest]");
+    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest],[data-allein],[data-taste]");
     if (!t) return;
     const d = t.dataset;
-    if (d.gegner){ window.tbGegner(d.gegner); return zeichnen(); }
+    if (d.gegner){ window.tbGegner(d.gegner); S.ue.allein = false; return zeichnen(); }
+    if (d.allein){ S.ue.allein = true; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
+    if (d.taste) return ueTaste(d.taste);
     if (d.tab){ S.tab = d.tab; S.schritt = 0; history.replaceState(null, "", location.pathname + location.search + "#1x1-" + S.tab); return zeichnen(); }
     if (d.szene){ S.ein.sz = d.szene; if (S.ein.modus !== "maloder") S.schritt = 0; return zeichnen(); }
     if (d.emodus){ S.ein.modus = d.emodus; S.schritt = 0; if (d.emodus === "maloder") maloderNeu(); return zeichnen(); }
@@ -640,9 +702,9 @@ function klick(e){
     if (d.trick){ S.trick = d.trick; S.bsp = null; S.schritt = 0; return zeichnen(); }
     if (d.gtart){ S.gt.art = d.gtart; S.schritt = 0; return zeichnen(); }
     if (d.gtrest){ S.gt.rest = !S.gt.rest; geteiltNeu(); S.schritt = 0; return zeichnen(); }
-    if (d.ueart){ S.ue.art = d.ueart; S.ue.aufgabe = null; S.ue.zeigen = false; return zeichnen(); }
-    if (d.uereihe){ const r = +d.uereihe, l = S.ue.reihen; const i = l.indexOf(r); i >= 0 ? l.splice(i, 1) : l.push(r); S.ue.aufgabe = null; S.ue.zeigen = false; return zeichnen(); }
-    if (d.uealle){ if (d.uealle === "1") S.ue.reihen = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; else if (d.uealle === "schwer") S.ue.reihen = [3, 4, 6, 7, 8, 9]; else { S.ue.punkte = { k: 0, e: 0 }; S.ue.n = 0; } S.ue.aufgabe = null; S.ue.zeigen = false; return zeichnen(); }
+    if (d.ueart){ S.ue.art = d.ueart; S.ue.aufgabe = null; S.ue.zeigen = false; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
+    if (d.uereihe){ const r = +d.uereihe, l = S.ue.reihen; const i = l.indexOf(r); i >= 0 ? l.splice(i, 1) : l.push(r); S.ue.aufgabe = null; S.ue.zeigen = false; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
+    if (d.uealle){ if (d.uealle === "1") S.ue.reihen = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; else if (d.uealle === "schwer") S.ue.reihen = [3, 4, 6, 7, 8, 9]; else { S.ue.punkte = { k: 0, e: 0 }; S.ue.n = 0; } S.ue.aufgabe = null; S.ue.zeigen = false; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
     if (d.ue){
         if (d.ue === "zeigen") S.ue.zeigen = true;
         else { if (d.ue === "k") S.ue.punkte.k++; if (d.ue === "e") S.ue.punkte.e++; S.ue.n++; let n; do n = ueAufgabe(); while (S.ue.aufgabe && n.t === S.ue.aufgabe.t); S.ue.aufgabe = n; S.ue.zeigen = false; }
