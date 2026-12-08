@@ -1,321 +1,510 @@
-/* Leise-Werkstatt – Lautstärke-Tafelbilder mit Mikrofon
-   Drachen-Eier · Schneemann bauen · Blumenwiese · Lautstärke-Ampel
-   Je leiser die Klasse, desto mehr passiert. Wird es zu laut, geht es zurück.
-   Das Mikrofon wird nur im Browser ausgewertet – nichts wird aufgenommen oder gespeichert. */
+/* ===============================================================
+   Leise-Wald · Sammel-Welten & Lautstärke-Ampel
+   Drachen-Eier · Pinguin-Rutsche · Blumengarten · Lautstärke-Ampel
+   Hängt sich in die Leise-Welten ein (tafel-leise-welten.js).
+   Je leiser die Klasse, desto mehr wird gesammelt. Bei Lärm geht es zurück.
+   =============================================================== */
 (function(){
-const ET = window.ErklaerTafel; if (!ET) return;
-const { wahl } = ET;
-const richtig = () => { if (window.LT_AQUARIUM) window.LT_AQUARIUM.richtig(); };
+"use strict";
+const LW = window.leiseWelten; if (!LW) return;
+const W = LW.WELTEN;
 
-/* ---------- Mikrofon ---------- */
-const M = { an: false, fehler: "", ctx: null, ana: null, strom: null, buf: null, pegel: 0, lautZeit: 0 };
-async function mikroStart(){
-    M.fehler = "";
-    try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("kein");
-        M.strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        M.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const q = M.ctx.createMediaStreamSource(M.strom);
-        M.ana = M.ctx.createAnalyser(); M.ana.fftSize = 1024; q.connect(M.ana);
-        M.buf = new Float32Array(M.ana.fftSize);
-        M.an = true;
-    } catch (e) {
-        M.an = false;
-        M.fehler = e && e.name === "NotAllowedError" ? "Das Mikrofon ist nicht erlaubt. Bitte oben in der Adresszeile das Mikrofon für diese Seite freigeben und neu laden." : "Es wurde kein Mikrofon gefunden.";
-    }
-}
-function mikroStopp(){
-    try { if (M.strom) M.strom.getTracks().forEach(t => t.stop()); } catch (x) {}
-    try { if (M.ctx) M.ctx.close(); } catch (x) {}
-    M.an = false; M.strom = M.ctx = M.ana = null; M.pegel = 0;
-}
-function messen(dt){
-    if (!M.an || !M.ana) return 0;
-    if (M.ana.getFloatTimeDomainData) M.ana.getFloatTimeDomainData(M.buf);
-    let q = 0; for (let i = 0; i < M.buf.length; i++) q += M.buf[i] * M.buf[i];
-    const db = 20 * Math.log10(Math.sqrt(q / M.buf.length) + 1e-8);
-    const roh = Math.max(0, Math.min(100, (db + 62) * 2)); // ca. -62 dB → 0, -12 dB → 100
-    const k = roh > M.pegel ? .35 : .08; // schnell hoch, langsam runter
-    M.pegel += (roh - M.pegel) * k;
-    if (M.pegel > +S.grenze) M.lautZeit = Math.min(2, M.lautZeit + dt); else M.lautZeit = Math.max(0, M.lautZeit - dt * 2);
-    return M.pegel;
-}
-const istLaut = () => M.lautZeit > .3;
-
-/* ---------- Zustand ---------- */
-const S = { kap: "drachen", grenze: "55", zeit: "60",
-    drachen: { p: 0, n: 0 }, schnee: { p: 0, n: 0 }, blumen: { p: 0, n: 0 }, ampel: {} };
-const DFARBEN = [["#5cb85c", "#2f7d3a"], ["#e2603a", "#a83b1c"], ["#3f8fd8", "#1f5a9a"], ["#9b6bd3", "#6a3fa0"], ["#f0b429", "#c27c0e"], ["#e85d9a", "#a8326a"], ["#2fb5a8", "#1c7a70"]];
-const EFARBEN = [["#f6e7c8", "#e3a857"], ["#dcecf9", "#6aa7dc"], ["#fbe0ea", "#e57aa3"], ["#e6f4dc", "#7cbf62"], ["#efe5fa", "#a684d6"], ["#fff3c4", "#e6b422"], ["#e0f5f2", "#45b3a3"]];
-
-/* ---------- Zeichnungen (selbst gezeichnet) ---------- */
-function drache(i){
-    const [c1, c2] = DFARBEN[i % DFARBEN.length];
-    return `<svg viewBox="0 0 120 120" class="le-drache">
-        <path d="M84 92 Q112 96 106 70 Q104 84 88 82 Z" fill="${c2}"/>
-        <path d="M36 66 Q8 44 14 76 Q22 70 34 80 Z" fill="${c2}"/><path d="M84 66 Q112 44 106 76 Q98 70 86 80 Z" fill="${c2}"/>
-        <ellipse cx="60" cy="82" rx="28" ry="27" fill="${c1}"/>
-        <ellipse cx="60" cy="88" rx="17" ry="16" fill="#fff1cf"/>
-        <path d="M51 82 h18 M50 90 h20 M52 98 h16" stroke="#ecd49c" stroke-width="2"/>
-        <ellipse cx="45" cy="107" rx="9" ry="5" fill="${c2}"/><ellipse cx="75" cy="107" rx="9" ry="5" fill="${c2}"/>
-        <path d="M42 26 L38 10 L50 22 Z" fill="#ffd36b"/><path d="M78 26 L82 10 L70 22 Z" fill="#ffd36b"/>
-        <path d="M54 20 L60 9 L66 20 Z" fill="${c2}"/>
-        <circle cx="60" cy="44" r="25" fill="${c1}"/>
-        <circle cx="50" cy="42" r="7" fill="#fff"/><circle cx="70" cy="42" r="7" fill="#fff"/>
-        <circle cx="51" cy="43" r="4" fill="#2b2b2b"/><circle cx="69" cy="43" r="4" fill="#2b2b2b"/>
-        <circle cx="52.5" cy="41.5" r="1.4" fill="#fff"/><circle cx="70.5" cy="41.5" r="1.4" fill="#fff"/>
-        <ellipse cx="42" cy="52" rx="4.5" ry="3" fill="#f59aa8" opacity=".7"/><ellipse cx="78" cy="52" rx="4.5" ry="3" fill="#f59aa8" opacity=".7"/>
-        <path d="M52 54 Q60 61 68 54" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="56" cy="50" r="1.2" fill="#2b2b2b" opacity=".5"/><circle cx="64" cy="50" r="1.2" fill="#2b2b2b" opacity=".5"/>
-    </svg>`;
-}
-function ei(i){
-    const [c1, c2] = EFARBEN[i % EFARBEN.length];
-    return `<svg viewBox="0 0 120 150" class="le-ei">
-        <path d="M60 6 C28 6 10 60 10 92 C10 124 32 144 60 144 C88 144 110 124 110 92 C110 60 92 6 60 6 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/>
-        <circle cx="40" cy="60" r="9" fill="${c2}" opacity=".55"/><circle cx="78" cy="48" r="6" fill="${c2}" opacity=".55"/>
-        <circle cx="82" cy="100" r="11" fill="${c2}" opacity=".55"/><circle cx="38" cy="112" r="6" fill="${c2}" opacity=".55"/><circle cx="60" cy="84" r="5" fill="${c2}" opacity=".55"/>
-        <path d="M34 34 Q28 50 30 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
-        <polyline class="riss r1" points="22,78 34,70 42,80 52,68" fill="none" stroke="#5a4630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-        <polyline class="riss r2" points="52,68 62,80 72,66 84,78 98,70" fill="none" stroke="#5a4630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-        <polyline class="riss r3" points="60,6 56,22 66,30 58,44" fill="none" stroke="#5a4630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>`;
-}
-const nest = `<svg viewBox="0 0 220 60" class="le-nest"><ellipse cx="110" cy="34" rx="104" ry="22" fill="#8a5a2b"/>
-    <path d="M14 30 Q60 46 110 38 Q160 46 206 30 M20 40 Q80 22 140 44 Q180 30 200 42 M30 24 Q100 50 190 26" fill="none" stroke="#c48a4a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M24 36 Q70 20 120 40 M100 28 Q150 50 196 34" fill="none" stroke="#6b4320" stroke-width="4" stroke-linecap="round"/></svg>`;
-
-/* Schneemann: Teile in Bau-Reihenfolge */
-const SM_TEILE = [
-    `<circle cx="150" cy="228" r="56" fill="#fff" stroke="#c9d8ea" stroke-width="3"/>`,
-    `<circle cx="150" cy="152" r="41" fill="#fff" stroke="#c9d8ea" stroke-width="3"/>`,
-    `<circle cx="150" cy="92" r="29" fill="#fff" stroke="#c9d8ea" stroke-width="3"/>`,
-    `<circle cx="140" cy="86" r="4.5" fill="#2b2b2b"/><circle cx="160" cy="86" r="4.5" fill="#2b2b2b"/>`,
-    `<path d="M150 94 L178 100 L150 101 Z" fill="#f08a24" stroke="#c96a12" stroke-width="1.5" stroke-linejoin="round"/>`,
-    `<g fill="#2b2b2b"><circle cx="138" cy="106" r="2.4"/><circle cx="144" cy="110" r="2.4"/><circle cx="151" cy="111" r="2.4"/><circle cx="158" cy="109" r="2.4"/></g>`,
-    `<g fill="#2b2b2b"><circle cx="150" cy="138" r="4.5"/><circle cx="150" cy="156" r="4.5"/><circle cx="150" cy="174" r="4.5"/></g>`,
-    `<path d="M112 148 L72 120 M84 128 L76 112 M84 128 L68 132 M188 148 L228 120 M216 128 L224 112 M216 128 L232 132" stroke="#7a5230" stroke-width="5" stroke-linecap="round" fill="none"/>`,
-    `<path d="M122 118 Q150 132 178 118 L180 128 Q150 142 120 128 Z" fill="#d1342b"/><path d="M164 126 L170 156 L182 154 L174 124 Z" fill="#d1342b"/><path d="M168 140 h10 M170 148 h10" stroke="#fff" stroke-width="2.5"/>`,
-    `<rect x="122" y="60" width="56" height="8" rx="3" fill="#2b2b2b"/><rect x="132" y="30" width="36" height="34" rx="3" fill="#2b2b2b"/><rect x="132" y="52" width="36" height="6" fill="#1f5fa8"/>`
-];
-const smOrte = [[150, 228], [150, 152], [150, 92], [150, 86], [150, 98], [150, 108], [150, 156], [150, 134], [150, 130], [150, 50]];
-
-/* Blumenwiese */
-const BL = [[40, 150, "#e2453a"], [88, 120, "#f5c923"], [136, 160, "#8e5bc7"], [184, 130, "#ff8fab"], [232, 156, "#2f78d0"], [280, 118, "#f08a24"], [328, 148, "#e85d9a"], [372, 126, "#f5c923"]];
-function blume(i){
-    const [x, h, c] = BL[i];
-    const blatt = i % 2 ? `<path d="M${x} 200 Q${x - 22} ${190 - h * .3} ${x - 2} ${196 - h * .45}" fill="#5aa04a"/>` : `<path d="M${x} 200 Q${x + 22} ${190 - h * .3} ${x + 2} ${196 - h * .45}" fill="#5aa04a"/>`;
-    const blaetter = Array.from({ length: 6 }, (_, k) => { const w = k * 60 * Math.PI / 180; return `<ellipse cx="${(x + Math.cos(w) * 11).toFixed(1)}" cy="${(200 - h + Math.sin(w) * 11).toFixed(1)}" rx="9" ry="9" fill="${c}"/>`; }).join("");
-    return `<g class="le-blume" data-i="${i}" style="transform-origin:${x}px 200px">
-        <line x1="${x}" y1="200" x2="${x}" y2="${200 - h}" stroke="#3f8a3a" stroke-width="5" stroke-linecap="round"/>${blatt}
-        <g class="kopf" style="transform-origin:${x}px ${200 - h}px">${blaetter}<circle cx="${x}" cy="${200 - h}" r="8" fill="#fff3b0" stroke="#e0a800" stroke-width="2"/></g></g>`;
-}
-
-/* ---------- CSS ---------- */
 const CSS = `
-.le{ display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:980px; margin:auto; }
-.ek-bild:has(> .le){ align-items:flex-start; overflow-y:auto; }
-.le-mess{ position:relative; width:100%; max-width:760px; height:30px; border-radius:999px; background:#e6ebf1; overflow:hidden; }
-.le-pegel{ position:absolute; inset:0 auto 0 0; width:0; border-radius:999px; background:linear-gradient(90deg,#5cb85c,#9ccc4a); transition:width .08s linear; }
-.le-pegel.mittel{ background:linear-gradient(90deg,#5cb85c,#f5c923); } .le-pegel.laut{ background:linear-gradient(90deg,#f5c923,#e2453a); }
-.le-strich{ position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; background:#2f4a1f; border-radius:2px; pointer-events:none; }
-.le-strich::after{ content:"zu laut"; position:absolute; left:8px; top:5px; font:800 12px "Nunito",sans-serif; color:#2f4a1f; white-space:nowrap; }
-.le-mess input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; }
-.le-hinweis{ font:700 13px "Nunito",sans-serif; color:#6b7684; margin-top:-6px; text-align:center; }
-.le-szene{ position:relative; width:100%; max-width:760px; aspect-ratio:16/10; border-radius:22px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.12); }
-.le-start{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(255,255,255,.55); backdrop-filter:blur(2px); text-align:center; padding:16px; box-sizing:border-box; z-index:5; }
-.le-start p{ margin:0; font:800 clamp(15px,2.2vmin,20px) "Nunito",sans-serif; color:#2f4a1f; max-width:460px; }
-.le-k{ font:900 clamp(16px,2.2vmin,22px) "Nunito",sans-serif; border:0; border-radius:999px; padding:12px 24px; background:#2f4a1f; color:#fff; cursor:pointer; min-height:50px; }
-.le-k.hell{ background:#e8eef3; color:#2f4a1f; }
-.le-info{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; font:900 clamp(15px,2.3vmin,24px) "Nunito",sans-serif; color:#2f4a1f; }
-.le-info span{ background:#fff; border-radius:999px; padding:7px 16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
-.le-info .laut{ background:#fdecea; color:#a8261d; }
+@keyframes s3Atmen{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.03,.97); } }
+@keyframes s3Wackel{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-5deg); } 75%{ transform:rotate(5deg); } }
+@keyframes s3Zittern{ 0%,100%{ transform:translateX(0) rotate(0); } 25%{ transform:translateX(-4px) rotate(-2.5deg); } 75%{ transform:translateX(4px) rotate(2.5deg); } }
+@keyframes s3Plopp{ 0%{ transform:scale(0); opacity:0; } 60%{ transform:scale(1.18); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+@keyframes s3Schweben{ 0%,100%{ transform:translate(0,0); } 33%{ transform:translate(14px,-18px); } 66%{ transform:translate(-12px,-6px); } }
+@keyframes s3Glimmen{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
+@keyframes s3Deckel{ 0%{ transform:translate(0,0) rotate(0); opacity:1; } 100%{ transform:translate(150px,-260px) rotate(120deg); opacity:0; } }
+@keyframes s3Funken{ 0%{ transform:scale(.2); opacity:1; } 100%{ transform:scale(1.8); opacity:0; } }
+@keyframes s3Polar{ 0%,100%{ opacity:.35; transform:translateX(0); } 50%{ opacity:.85; transform:translateX(40px); } }
+@keyframes s3Wiegen{ 0%,100%{ transform:rotate(-2.5deg); } 50%{ transform:rotate(2.5deg); } }
+@keyframes s3Sturm{ 0%,100%{ transform:rotate(-14deg); } 50%{ transform:rotate(4deg); } }
+@keyframes s3Drehen{ to{ transform:rotate(360deg); } }
+@keyframes s3Flug{ 0%{ transform:translate(-10vw,10vh) rotate(-8deg); } 30%{ transform:translate(30vw,-6vh) rotate(6deg); } 60%{ transform:translate(62vw,8vh) rotate(-6deg); } 100%{ transform:translate(112vw,-10vh) rotate(4deg); } }
+
+.s3-zaehl{ position:absolute; left:50%; top:66px; transform:translateX(-50%); z-index:16; display:flex; align-items:center; gap:8px; padding:8px 18px; border-radius:999px;
+  background:rgba(255,255,255,.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font:900 clamp(15px,2.2vmin,22px) "Nunito",sans-serif; text-shadow:0 1px 4px rgba(0,0,0,.35); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 20px rgba(0,0,0,.15); white-space:nowrap; }
+.s3-zaehl b{ font-size:1.25em; font-variant-numeric:tabular-nums; }
+.s3-atmen{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Atmen 3.2s ease-in-out infinite; }
+.s3-plopp{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Plopp .9s cubic-bezier(.3,1.5,.5,1) both; }
+.s3-lauf{ transition:transform 1.8s cubic-bezier(.45,.05,.25,1); }
+.s3-glueh{ animation:s3Glimmen 3s ease-in-out infinite; }
+.s3-schweb{ animation:s3Schweben 9s ease-in-out infinite; }
+
 /* Drachen */
-.le-tag{ background:linear-gradient(#bfe3f7,#e9f6fd 60%,#cfe9c3 60%,#a9d58f); }
-.le-huegel{ position:absolute; left:-10%; right:-10%; bottom:-30%; height:62%; background:#8cc775; border-radius:50% 50% 0 0; }
-.le-wolke{ position:absolute; width:16%; height:9%; background:#fff; border-radius:999px; opacity:.9; animation:leWolke 40s linear infinite; }
-.le-wolke::before{ content:""; position:absolute; width:55%; height:140%; left:18%; bottom:30%; background:#fff; border-radius:50%; }
-@keyframes leWolke{ from{ transform:translateX(-30vw); } to{ transform:translateX(110vw); } }
-.le-mitte{ position:absolute; left:50%; bottom:10%; width:34%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }
-.le-mitte .le-ei{ width:62%; margin-bottom:-12%; position:relative; z-index:1; transform-origin:50% 90%; transition:transform .2s; }
-.le-nest{ width:100%; position:relative; z-index:2; }
-.le-ei .riss{ opacity:0; transition:opacity .4s; }
-.le-ei.r1 .r1, .le-ei.r2 .r1, .le-ei.r2 .r2, .le-ei.r3 .riss{ opacity:1; }
-.le-ei.wackel{ animation:leWackel .5s ease-in-out infinite; }
-.le-ei.zittert{ animation:leZittern .14s linear infinite; }
-@keyframes leWackel{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-6deg); } 75%{ transform:rotate(6deg); } }
-@keyframes leZittern{ 0%,100%{ transform:translateX(0) rotate(0); } 25%{ transform:translateX(-3px) rotate(-3deg); } 75%{ transform:translateX(3px) rotate(3deg); } }
-.le-geschluepft{ position:absolute; left:3%; right:3%; top:4%; display:flex; flex-wrap:wrap; gap:1%; justify-content:center; }
-.le-geschluepft .le-drache{ width:9%; min-width:34px; animation:leHuepf 2.4s ease-in-out infinite; }
-.le-geschluepft .le-drache:nth-child(2n){ animation-delay:-.8s; } .le-geschluepft .le-drache:nth-child(3n){ animation-delay:-1.5s; }
-@keyframes leHuepf{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8%); } }
-.le-neu{ position:absolute; left:50%; bottom:16%; width:26%; transform:translateX(-50%); z-index:3; animation:leSchluepf 1.2s ease-out both; }
-@keyframes leSchluepf{ 0%{ transform:translateX(-50%) scale(.2); opacity:0; } 60%{ transform:translateX(-50%) scale(1.15); opacity:1; } 100%{ transform:translateX(-50%) scale(1); } }
-.le-balken{ position:absolute; left:50%; bottom:3.5%; width:40%; height:4%; transform:translateX(-50%); background:rgba(255,255,255,.7); border-radius:999px; overflow:hidden; z-index:3; }
-.le-balken i{ display:block; height:100%; width:0; background:#f0b429; border-radius:999px; }
-/* Schnee */
-.le-nacht{ background:linear-gradient(#1f3a63,#4f76a8 70%); }
-.le-boden{ position:absolute; left:0; right:0; bottom:0; height:16%; background:#f4f8fc; border-radius:50% 50% 0 0 / 30% 30% 0 0; }
-.le-flocke{ position:absolute; top:-5%; width:7px; height:7px; border-radius:50%; background:#fff; opacity:.85; animation:leFall linear infinite; }
-@keyframes leFall{ to{ transform:translateY(115cqh) translateX(20px); } }
-.le-szene{ container-type:size; }
-.le-sm{ position:absolute; left:50%; bottom:3%; height:92%; transform:translateX(-50%); }
-.le-sm g.teil{ transition:opacity .3s, transform .3s; }
-.le-sonne{ position:absolute; right:6%; top:8%; width:18%; aspect-ratio:1; border-radius:50%; background:radial-gradient(#ffe66b,#f5b52a); box-shadow:0 0 40px 14px rgba(255,214,80,.7); opacity:0; transform:scale(.4); transition:opacity .4s, transform .4s; }
-.le-sonne.an{ opacity:1; transform:scale(1); }
-.le-zaehl{ position:absolute; left:4%; bottom:4%; display:flex; gap:4px; z-index:2; }
-.le-zaehl svg{ width:28px; }
-/* Blumen */
-.le-wiese{ background:linear-gradient(#cdeafc,#f2fbff 55%,#a8d98a 55%,#7fc267); }
-.le-wiese svg.feld{ position:absolute; left:0; right:0; bottom:0; width:100%; height:100%; }
-.le-blume{ transition:transform .3s; }
-.le-wiese.wind .le-blume{ animation:leWind .6s ease-in-out infinite; }
-@keyframes leWind{ 0%,100%{ transform:rotate(-7deg); } 50%{ transform:rotate(7deg); } }
-.le-biene{ position:absolute; font-size:clamp(22px,5cqw,44px); animation:leFlug 7s ease-in-out infinite; }
-@keyframes leFlug{ 0%{ left:10%; top:18%; } 25%{ left:60%; top:10%; } 50%{ left:82%; top:28%; } 75%{ left:35%; top:30%; } 100%{ left:10%; top:18%; } }
+.w-drachen{ background:#2b2350; }
+.w-drachen .ei{ transform-box:fill-box; transform-origin:50% 100%; }
+.w-drachen .ei.wackel{ animation:s3Wackel 1.1s ease-in-out infinite; }
+.w-drachen.laut .ei{ animation:s3Zittern .16s linear infinite; }
+.w-drachen .riss{ stroke-dasharray:1 1; stroke-dashoffset:1; }
+.w-drachen .deckel.fliegt{ transform-box:fill-box; transform-origin:50% 50%; animation:s3Deckel 1.1s cubic-bezier(.2,.7,.4,1) forwards; }
+.w-drachen .funken.los circle{ transform-box:fill-box; transform-origin:50% 50%; animation:s3Funken 1.3s ease-out forwards; }
+.w-drachen.laut .dr .s3-atmen{ animation:s3Zittern .2s linear infinite; }
+
+/* Pinguine */
+.w-pinguine{ background:#10204a; }
+.w-pinguine .polar{ animation:s3Polar 12s ease-in-out infinite; }
+.w-pinguine .watschel{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wackel .7s ease-in-out infinite; }
+.w-pinguine.laut .watschel{ animation:s3Zittern .16s linear infinite; }
+.w-pinguine .scholle{ animation:s3Wiegen 6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%; }
+
+/* Garten */
+.w-garten{ background:#9fd3f5; }
+.w-garten .sonnenstrahlen{ transform-box:fill-box; transform-origin:50% 50%; animation:s3Drehen 90s linear infinite; }
+.w-garten .bl-wiegen{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wiegen 4s ease-in-out infinite; }
+.w-garten.laut .bl-wiegen{ animation:s3Sturm .7s ease-in-out infinite; }
+.w-garten .falter{ position:absolute; left:0; top:28%; font-size:clamp(28px,5vmin,52px); animation:s3Flug 9s linear 1 forwards; filter:drop-shadow(0 4px 6px rgba(0,0,0,.2)); }
+
 /* Ampel */
-.le-ampel{ display:flex; align-items:center; justify-content:center; background:#f6f8fb; }
-.le-gesicht{ width:min(46%,300px); aspect-ratio:1; }
-.le-gesicht circle.kreis{ transition:fill .3s; }
-.le-text{ position:absolute; bottom:6%; left:0; right:0; text-align:center; font:900 clamp(22px,4cqw,44px) "Nunito",sans-serif; color:#2f4a1f; }
-.le-fertig{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:900 clamp(22px,5cqw,48px) "Nunito",sans-serif; color:#2f4a1f; text-shadow:0 2px 0 #fff; z-index:4; animation:leSchluepfT 1s ease-out both; pointer-events:none; text-align:center; }
-@keyframes leSchluepfT{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
-@media (max-width:700px){
-  .le-szene{ aspect-ratio:4/3.4; border-radius:16px; }
-  .le-mitte{ width:52%; } .le-neu{ width:40%; } .le-balken{ width:60%; }
-  .le-geschluepft .le-drache{ width:13%; }
-}`;
-let cssDa = false;
-function css(){ if (cssDa) return; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); cssDa = true; }
+.w-ampel{ background:#0d1626; }
+.w-ampel .lampe-an, .w-ampel .lampe-glow{ transition:opacity .45s ease; }
+.w-ampel .s3-label{ position:absolute; left:50%; bottom:9%; transform:translateX(-50%); z-index:5; text-align:center; font:900 clamp(30px,6.5vmin,72px) "Nunito",sans-serif; white-space:nowrap; transition:color .45s; text-shadow:0 4px 24px rgba(0,0,0,.45); }
+.w-ampel .s3-label small{ display:block; font-size:.3em; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:6px; }
+@media (max-aspect-ratio: 1/1){ .w-ampel svg.amp{ transform:scale(2.3); transform-origin:50% 38%; } .w-ampel .s3-label{ bottom:12%; }
+  .l2-szene.w-drachen svg.mitte, .l2-szene.w-pinguine svg.mitte, .l2-szene.w-garten svg.mitte{ transform:scale(1.7); transform-origin:50% 100%; } }
+`;
+const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
-/* ---------- gemeinsame Teile ---------- */
-const mess = () => `<div class="le-mess"><div class="le-pegel"></div><div class="le-strich" style="left:${S.grenze}%"></div><input type="range" min="15" max="95" value="${S.grenze}" aria-label="Grenze für zu laut"></div>
-    <div class="le-hinweis">${M.an ? "Grenze verschieben: Strich nach links = strenger, nach rechts = lockerer" : "Lautstärke-Anzeige"}</div>`;
-const start = () => M.an ? "" : `<div class="le-start">${M.fehler ? `<p>⚠️ ${M.fehler}</p>` : `<p>Das Mikrofon hört nur zu, wie laut es ist. Nichts wird aufgenommen oder gespeichert.</p>`}
-    <button class="le-k" data-a="mikro">🎤 Mikrofon starten</button></div>`;
-const zeitText = s => { s = Math.max(0, Math.ceil(s)); return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s} s`; };
-const tempo = () => wahl("zeit", [["30", "30 s"], ["60", "1 min"], ["120", "2 min"], ["300", "5 min"]], S.zeit);
-const merkeAllg = `<b>So geht's</b>Mikrofon starten und das Gerät vorne hinlegen. Ist es zu streng oder zu locker, den Strich auf der Anzeige verschieben. Bei „Zeit“ stellst du ein, wie lange die Klasse leise sein muss.`;
+const richtung = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+const zaehler = (sz, txt) => { const d = document.createElement("div"); d.className = "s3-zaehl"; d.innerHTML = txt(0); sz.appendChild(d); return n => { d.innerHTML = txt(n); }; };
+const NS = "http://www.w3.org/2000/svg";
+const svgG = html => { const g = document.createElementNS(NS, "g"); g.innerHTML = html; return g; };
+const einordnen = (ebene, g, y) => { g.dataset.y = y; const davor = [...ebene.children].find(c => +c.dataset.y > y); ebene.insertBefore(g, davor || null); };
+const neuAnimieren = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
 
-const K = {};
-/* Drachen-Eier */
-K.drachen = () => {
-    const s = S.drachen, neu = s.frisch;
-    return { frage: "Psst … Je leiser ihr seid, desto schneller schlüpft der kleine Drache. Wird es zu laut, dauert es länger!",
-        bild: `<div class="le">${mess()}
-            <div class="le-szene le-tag"><div class="le-wolke" style="top:8%;animation-delay:-5s"></div><div class="le-wolke" style="top:20%;animation-delay:-24s;animation-duration:55s"></div>
-                <div class="le-huegel"></div>
-                <div class="le-geschluepft">${Array.from({ length: Math.min(s.n, 20) }, (_, i) => drache(i)).join("")}</div>
-                ${neu ? `<div class="le-neu">${drache(s.n - 1)}</div><div class="le-fertig" style="align-items:flex-start;padding-top:18%">Geschlüpft! 🎉</div>` : `<div class="le-mitte">${ei(s.n)}${nest}</div>`}
-                <div class="le-balken"><i></i></div>${start()}</div>
-            <div class="le-info"><span>🐉 ${s.n} ${s.n === 1 ? "Drache" : "Drachen"} geschlüpft</span><span class="le-rest"></span></div></div>`,
-        merke: merkeAllg, regler: tempo(), schritte: [] };
-};
-K.drachen.tick = (dt, laut, el, api) => {
-    const s = S.drachen, z = +S.zeit;
-    if (s.frisch){ s.frischZeit -= dt; if (s.frischZeit <= 0){ s.frisch = false; api.zeichnen(); } return; }
-    s.p = Math.max(0, Math.min(1, s.p + (laut ? -2 * dt / z : dt / z)));
-    const e = el.querySelector(".le-ei");
-    if (e){ e.classList.toggle("r1", s.p > .3); e.classList.toggle("r2", s.p > .6); e.classList.toggle("r3", s.p > .85); e.classList.toggle("zittert", laut); e.classList.toggle("wackel", !laut && s.p > .75); }
-    const b = el.querySelector(".le-balken i"); if (b) b.style.width = (s.p * 100) + "%";
-    const r = el.querySelector(".le-rest"); if (r){ r.textContent = laut ? "Zu laut – das Ei braucht länger!" : `Noch ${zeitText((1 - s.p) * z)} leise sein`; r.className = "le-rest" + (laut ? " laut" : ""); }
-    if (s.p >= 1){ s.p = 0; s.n++; s.frisch = true; s.frischZeit = 3.5; richtig(); api.zeichnen(); }
-};
+/* =====================================================================
+   1) Drachen-Eier
+   ===================================================================== */
+const DR_FARBEN = [
+    ["#8fe0a0", "#3aa15a", "#1f6b39", "#b9f0c4"], ["#ffb08a", "#e2603a", "#9c3518", "#ffd2b8"], ["#9cc8ff", "#3f7fd8", "#1f4f9a", "#cfe3ff"],
+    ["#d4b2ff", "#8e5bc7", "#5a2f8f", "#eadbff"], ["#ffe08a", "#e8a91c", "#9a6a00", "#fff0c2"], ["#ffaed0", "#e0568f", "#9a2a5c", "#ffd6e7"], ["#8fe6dc", "#2fb5a8", "#16756c", "#c8f4ef"]];
+const EI_FARBEN = [["#fdf3e1", "#e9c99a", "#c98a4a"], ["#e8f3ff", "#b8d6f5", "#5b93d1"], ["#fde8f1", "#f3bcd3", "#d86a9a"], ["#ecf8e6", "#c3e6b2", "#6aaf55"], ["#f3ecfd", "#d6c3f2", "#8a63c9"], ["#fff8dc", "#f3df9a", "#d0a520"]];
 
-/* Schneemann bauen */
-K.schnee = () => {
-    const s = S.schnee;
-    const flocken = Array.from({ length: 22 }, (_, i) => `<span class="le-flocke" style="left:${(i * 37) % 100}%;animation-duration:${6 + (i * 7) % 6}s;animation-delay:-${(i * 13) % 9}s;width:${4 + i % 4}px;height:${4 + i % 4}px"></span>`).join("");
-    const mini = `<svg viewBox="0 0 40 60"><circle cx="20" cy="44" r="14" fill="#fff"/><circle cx="20" cy="22" r="10" fill="#fff"/><rect x="12" y="6" width="16" height="7" fill="#2b2b2b"/></svg>`;
-    return { frage: "Psst … Seid ihr leise, wird der Schneemann Stück für Stück gebaut. Wird es zu laut, kommt die Sonne – und er schmilzt!",
-        bild: `<div class="le">${mess()}
-            <div class="le-szene le-nacht">${flocken}<div class="le-sonne"></div><div class="le-boden"></div>
-                <svg class="le-sm" viewBox="0 0 300 300">${SM_TEILE.map((t, i) => `<g class="teil" data-i="${i}" style="opacity:0;transform-origin:${smOrte[i][0]}px ${smOrte[i][1]}px">${t}</g>`).join("")}</svg>
-                <div class="le-zaehl">${Array.from({ length: Math.min(s.n, 12) }, () => mini).join("")}</div>
-                ${s.frisch ? `<div class="le-fertig">Fertig gebaut! ⛄</div>` : ""}${start()}</div>
-            <div class="le-info"><span>⛄ ${s.n} ${s.n === 1 ? "Schneemann" : "Schneemänner"}</span><span class="le-rest"></span></div></div>`,
-        merke: merkeAllg, regler: tempo(), schritte: [] };
-};
-K.schnee.tick = (dt, laut, el, api) => {
-    const s = S.schnee, z = +S.zeit, n = SM_TEILE.length;
-    if (s.frisch){ s.frischZeit -= dt; if (s.frischZeit <= 0){ s.frisch = false; s.p = 0; api.zeichnen(); } }
-    else s.p = Math.max(0, Math.min(1, s.p + (laut ? -1.5 * dt / z : dt / z)));
-    const teile = s.frisch ? n : s.p * n;
-    el.querySelectorAll(".le-sm g.teil").forEach((g, i) => { const f = Math.max(0, Math.min(1, teile - i)); g.style.opacity = f; g.style.transform = `scale(${.3 + .7 * f})`; });
-    const so = el.querySelector(".le-sonne"); if (so) so.classList.toggle("an", laut && !s.frisch);
-    const r = el.querySelector(".le-rest"); if (r && !s.frisch){ r.textContent = laut ? "Zu laut – die Sonne kommt!" : `Noch ${zeitText((1 - s.p) * z)} leise sein`; r.className = "le-rest" + (laut ? " laut" : ""); }
-    if (!s.frisch && s.p >= 1){ s.n++; s.frisch = true; s.frischZeit = 4; richtig(); api.zeichnen(); }
-};
+function drDefs(){
+    return DR_FARBEN.map(([h, m, d, b], i) => `
+        <radialGradient id="drK${i}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${h}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+        <linearGradient id="drF${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m}" stop-opacity=".95"/><stop offset="1" stop-color="${d}"/></linearGradient>
+        <radialGradient id="drB${i}" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("") + `
+        <linearGradient id="drHorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#e6c98a"/></linearGradient>
+        <radialGradient id="drAuge" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a4a3a"/><stop offset=".6" stop-color="#231a12"/><stop offset="1" stop-color="#0d0905"/></radialGradient>
+        <filter id="drWeich" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="drWange" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>`;
+}
+/* kleiner Drache, Füße bei (0,0), etwa 170 hoch */
+function drache(i){
+    const k = i % DR_FARBEN.length, d = DR_FARBEN[k][2];
+    return `<ellipse cx="0" cy="2" rx="56" ry="10" fill="#000" opacity=".3" filter="url(#drWeich)"/>
+    <g class="s3-atmen">
+      <path d="M30 -22 C70 -18 86 -40 78 -62 C92 -52 98 -28 80 -10 C64 4 40 0 26 -8Z" fill="url(#drK${k})"/>
+      <path d="M76 -64 L96 -74 L90 -52 Z" fill="${d}"/>
+      <path d="M-34 -70 C-70 -110 -104 -96 -110 -64 C-96 -74 -86 -66 -84 -56 C-74 -66 -62 -60 -60 -48 C-50 -58 -40 -54 -36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
+      <path d="M34 -70 C70 -110 104 -96 110 -64 C96 -74 86 -66 84 -56 C74 -66 62 -60 60 -48 C50 -58 40 -54 36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
+      <path d="M-40 -72 L-92 -78 M40 -72 L92 -78" stroke="${d}" stroke-width="2" opacity=".5"/>
+      <ellipse cx="0" cy="-46" rx="44" ry="42" fill="url(#drK${k})"/>
+      <ellipse cx="0" cy="-40" rx="27" ry="30" fill="url(#drB${k})"/>
+      <path d="M-20 -54 Q0 -48 20 -54 M-24 -40 Q0 -34 24 -40 M-21 -26 Q0 -20 21 -26" stroke="${d}" stroke-width="2" fill="none" opacity=".25"/>
+      <ellipse cx="-24" cy="-4" rx="16" ry="9" fill="url(#drK${k})"/><ellipse cx="24" cy="-4" rx="16" ry="9" fill="url(#drK${k})"/>
+      <path d="M-34 -1 l-3 5 M-28 1 l-2 5 M-22 1 l0 5 M34 -1 l3 5 M28 1 l2 5 M22 1 l0 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="-30" cy="-46" rx="9" ry="13" transform="rotate(25 -30 -46)" fill="url(#drK${k})"/><ellipse cx="30" cy="-46" rx="9" ry="13" transform="rotate(-25 30 -46)" fill="url(#drK${k})"/>
+      <path d="M-24 -128 C-34 -150 -30 -164 -18 -170 C-24 -156 -16 -146 -10 -136Z" fill="url(#drHorn)"/>
+      <path d="M24 -128 C34 -150 30 -164 18 -170 C24 -156 16 -146 10 -136Z" fill="url(#drHorn)"/>
+      <path d="M-8 -136 L0 -152 L8 -136Z M-20 -130 L-16 -144 L-8 -132Z M20 -130 L16 -144 L8 -132Z" fill="${d}"/>
+      <ellipse cx="0" cy="-102" rx="44" ry="38" fill="url(#drK${k})"/>
+      <ellipse cx="0" cy="-86" rx="24" ry="15" fill="url(#drB${k})"/>
+      <ellipse cx="-7" cy="-90" rx="2.6" ry="1.8" fill="${d}"/><ellipse cx="7" cy="-90" rx="2.6" ry="1.8" fill="${d}"/>
+      <path d="M-10 -80 Q0 -73 10 -80" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-16" cy="-108" rx="11" ry="13" fill="#fff"/><ellipse cx="16" cy="-108" rx="11" ry="13" fill="#fff"/>
+      <ellipse cx="-15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/><ellipse cx="15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/>
+      <circle cx="-12" cy="-110" r="3" fill="#fff"/><circle cx="18" cy="-110" r="3" fill="#fff"/><circle cx="-17" cy="-102" r="1.4" fill="#fff" opacity=".8"/><circle cx="13" cy="-102" r="1.4" fill="#fff" opacity=".8"/>
+      <ellipse cx="-30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/><ellipse cx="30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/>
+      <path d="M-34 -122 Q-20 -134 -6 -126" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
+    </g>`;
+}
+const DR_PLAETZE = [[540, 812, .78], [1060, 812, .78], [440, 858, .86], [1160, 858, .86], [640, 882, .92], [960, 882, .92], [470, 770, .62], [1130, 770, .62], [560, 748, .54], [1040, 748, .54], [740, 900, .98], [860, 900, .98]];
 
-/* Blumenwiese */
-K.blumen = () => {
-    const s = S.blumen;
-    return { frage: "Psst … Bei Stille wachsen die Blumen. Wird es zu laut, kommt der Wind und knickt sie wieder um!",
-        bild: `<div class="le">${mess()}
-            <div class="le-szene le-wiese"><svg class="feld" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax meet">${BL.map((_, i) => blume(i)).join("")}</svg>
-                ${s.frisch ? `<div class="le-biene">🐝</div><div class="le-biene" style="animation-delay:-3s">🦋</div><div class="le-fertig">Die Wiese blüht! 🌼</div>` : ""}${start()}</div>
-            <div class="le-info"><span>🌼 ${s.n} ${s.n === 1 ? "Wiese" : "Wiesen"} zum Blühen gebracht</span><span class="le-rest"></span></div></div>`,
-        merke: merkeAllg, regler: tempo(), schritte: [] };
-};
-K.blumen.tick = (dt, laut, el, api) => {
-    const s = S.blumen, z = +S.zeit, n = BL.length;
-    if (s.frisch){ s.frischZeit -= dt; if (s.frischZeit <= 0){ s.frisch = false; s.p = 0; api.zeichnen(); } }
-    else s.p = Math.max(0, Math.min(1, s.p + (laut ? -1.5 * dt / z : dt / z)));
-    const g = s.frisch ? n : s.p * n;
-    el.querySelectorAll(".le-blume").forEach((b, i) => { const f = Math.max(0, Math.min(1, g - i)); b.style.transform = `scaleY(${f})`; const k = b.querySelector(".kopf"); if (k) k.style.transform = `scale(${Math.max(0, f * 2 - 1)}, ${f > 0 ? 1 / Math.max(f, .05) * Math.max(0, f * 2 - 1) : 0})`; });
-    const w = el.querySelector(".le-wiese"); if (w) w.classList.toggle("wind", laut && !s.frisch);
-    const r = el.querySelector(".le-rest"); if (r && !s.frisch){ r.textContent = laut ? "Zu laut – der Wind kommt!" : `Noch ${zeitText((1 - s.p) * z)} leise sein`; r.className = "le-rest" + (laut ? " laut" : ""); }
-    if (!s.frisch && s.p >= 1){ s.n++; s.frisch = true; s.frischZeit = 5; richtig(); api.zeichnen(); }
-};
+W.drachen = { titel: "Drachen-Eier", emoji: "🐉", art: "sammeln", stueck: "Drache",
+  text: "Bei Stille bekommt das Ei Risse, wackelt – und ein kleiner Drache schlüpft. Dann kommt das nächste Ei. Wird es zu laut, zittert das Ei und es dauert länger.",
+  aufbauen(sz){
+    const sterne = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 397) % 1600}" cy="${(i * 131) % 330}" r="${1 + i % 3 * .6}" fill="#fff" class="s3-glueh" style="animation-delay:${-i * .37}s;animation-duration:${3 + i % 4}s"/>`).join("");
+    const gluehw = Array.from({ length: 18 }, (_, i) => { const x = 150 + (i * 271) % 1300, y = 420 + (i * 97) % 360; return `<g class="s3-schweb" style="animation-delay:${-i * .9}s;animation-duration:${7 + i % 5}s"><circle cx="${x}" cy="${y}" r="10" fill="#ffe9a0" filter="url(#dGlow2)" class="s3-glueh" style="animation-delay:${-i * .5}s"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fffbe0"/></g>`; }).join("");
+    sz.innerHTML = `
+      <svg class="voll" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="dHimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b45"/><stop offset=".38" stop-color="#4a3576"/><stop offset=".62" stop-color="#b8648a"/><stop offset=".8" stop-color="#f29c7a"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+          <radialGradient id="dSonne" cx=".5" cy=".72" r=".45"><stop offset="0" stop-color="#fff2c2" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc98a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a7a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="dBerg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5f9e"/><stop offset="1" stop-color="#c58aa0"/></linearGradient>
+          <linearGradient id="dBerg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f3f78"/><stop offset="1" stop-color="#8a6a92"/></linearGradient>
+          <linearGradient id="dHuegel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8a6a"/><stop offset="1" stop-color="#2f5a48"/></linearGradient>
+          <linearGradient id="dWiese" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a52"/><stop offset="1" stop-color="#1f4a32"/></linearGradient>
+          <filter id="dFern" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+          <filter id="dGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+        </defs>
+        <rect width="1600" height="900" fill="url(#dHimmel)"/>${sterne}
+        <rect width="1600" height="900" fill="url(#dSonne)"/>
+        <circle cx="1270" cy="150" r="46" fill="#fff6dc" opacity=".9"/><circle cx="1270" cy="150" r="90" fill="#fff6dc" opacity=".2" filter="url(#dGlow)"/>
+        <path d="M-100 600 L120 420 L260 500 L430 340 L600 520 L760 400 L920 530 L1100 360 L1280 500 L1440 400 L1700 560 V900 H-100Z" fill="url(#dBerg1)" filter="url(#dFern)" opacity=".85"/>
+        <path d="M430 340 L470 372 L440 378 L405 360Z M1100 360 L1140 392 L1108 396 L1078 380Z" fill="#fff" opacity=".5" filter="url(#dFern)"/>
+        <path d="M-100 660 L80 540 L250 610 L420 520 L640 640 L860 560 L1060 650 L1260 540 L1450 620 L1700 580 V900 H-100Z" fill="url(#dBerg2)" filter="url(#dFern)"/>
+        <path d="M-100 720 Q300 640 700 700 T1700 690 V900 H-100Z" fill="url(#dHuegel)"/>
+        <path d="M-100 790 Q400 740 800 770 T1700 770 V900 H-100Z" fill="url(#dWiese)"/>
+      </svg>
+      <svg class="voll mitte" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>${drDefs()}
+          ${EI_FARBEN.map(([a, b, c], i) => `<radialGradient id="eK${i}" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${a}"/><stop offset=".8" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join("")}
+          <linearGradient id="dFels" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d8aa6"/><stop offset=".5" stop-color="#5f5a78"/><stop offset="1" stop-color="#36324a"/></linearGradient>
+          <linearGradient id="dNest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79358"/><stop offset="1" stop-color="#6b4320"/></linearGradient>
+          <filter id="dKorn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+          <filter id="dSch" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+          <filter id="dGlow2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+          <radialGradient id="dLicht" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="800" cy="808" rx="230" ry="26" fill="#0d1a12" opacity=".45" filter="url(#dSch)"/>
+        <path d="M600 800 C590 740 640 700 720 694 C780 688 840 690 900 696 C960 702 1010 740 1000 800 Z" fill="url(#dFels)"/>
+        <path d="M600 800 C590 740 640 700 720 694 C780 688 840 690 900 696 C960 702 1010 740 1000 800 Z" fill="#fff" filter="url(#dKorn)"/>
+        <path d="M650 730 C700 712 760 708 800 710" stroke="#fff" stroke-width="5" opacity=".18" fill="none" stroke-linecap="round"/>
+        <circle class="ei-licht" cx="800" cy="610" r="160" fill="url(#dLicht)" opacity="0"/>
+        <g class="dr-ebene"></g>
+        <g class="ei-ganz">
+          <g class="ei">
+            <ellipse cx="800" cy="700" rx="80" ry="14" fill="#000" opacity=".3" filter="url(#drWeich)"/>
+            <path class="ei-form" d="M800 488 C740 488 708 590 708 640 C708 690 748 716 800 716 C852 716 892 690 892 640 C892 590 860 488 800 488Z" fill="url(#eK0)"/>
+            <g class="ei-tupfen" opacity=".55"><ellipse cx="770" cy="560" rx="13" ry="10"/><ellipse cx="836" cy="545" rx="8" ry="7"/><ellipse cx="846" cy="628" rx="17" ry="14"/><ellipse cx="760" cy="660" rx="10" ry="9"/><ellipse cx="805" cy="610" rx="7" ry="6"/><ellipse cx="826" cy="684" rx="9" ry="6"/></g>
+            <path d="M752 540 C744 566 742 590 746 610" stroke="#fff" stroke-width="10" opacity=".55" fill="none" stroke-linecap="round"/>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path class="riss-g" d="M714 612 L736 600 L748 616 L766 598 L782 614 L798 596 L814 614 L832 596 L850 612 L868 598 L886 610" stroke="#ffe27a" stroke-width="9" opacity="0" filter="url(#drWange)"/>
+              <path class="riss" pathLength="1" d="M714 612 L736 600 L748 616 L766 598 L782 614" stroke="#4a2e18" stroke-width="4"/>
+              <path class="riss" pathLength="1" d="M782 614 L798 596 L814 614 L832 596 L850 612 L868 598 L886 610" stroke="#4a2e18" stroke-width="4"/>
+              <path class="riss" pathLength="1" d="M800 490 L792 518 L808 532 L796 556 L806 570" stroke="#4a2e18" stroke-width="3.5"/>
+            </g>
+          </g>
+        </g>
+        <g class="schlupf" opacity="0">
+          <path class="unten" d="M714 612 L736 600 L748 616 L766 598 L782 614 L798 596 L814 614 L832 596 L850 612 L868 598 L886 610 C892 628 892 634 892 640 C892 690 852 716 800 716 C748 716 708 690 708 640 C708 632 710 622 714 612Z" fill="url(#eK0)"/>
+          <g class="deckel"><path d="M714 612 L736 600 L748 616 L766 598 L782 614 L798 596 L814 614 L832 596 L850 612 L868 598 L886 610 C878 560 850 488 800 488 C750 488 722 560 714 612Z" fill="url(#eK0)"/></g>
+          <g class="funken">${Array.from({ length: 12 }, (_, i) => `<circle cx="${(800 + Math.cos(i * .52) * 140).toFixed(0)}" cy="${(580 + Math.sin(i * .52) * 120).toFixed(0)}" r="${5 + i % 3 * 3}" fill="${["#fff3b0", "#ffd1e6", "#c8f4ef"][i % 3]}"/>`).join("")}</g>
+        </g>
+        <g class="nest">
+          <path d="M700 702 C690 680 720 664 760 672 C800 662 850 664 880 672 C910 666 914 690 900 702 C880 722 720 722 700 702Z" fill="url(#dNest)"/>
+          <path d="M704 690 Q780 712 900 688 M712 700 Q800 676 892 702 M720 680 Q800 700 880 676" stroke="#e2b276" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+          <path d="M708 696 Q760 676 830 704 M770 682 Q840 712 896 692" stroke="#5a3418" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+        </g>
+        ${gluehw}
+      </svg>`;
+    const svg = sz.querySelectorAll("svg")[1], ebene = svg.querySelector(".dr-ebene"), eiG = svg.querySelector(".ei"), ganz = svg.querySelector(".ei-ganz");
+    const risse = [...svg.querySelectorAll(".riss")], glut = svg.querySelector(".riss-g"), licht = svg.querySelector(".ei-licht"), schlupf = svg.querySelector(".schlupf");
+    const zeig = zaehler(sz, n => `🐉 <b>${n}</b> ${n === 1 ? "Drache" : "Drachen"} geschlüpft`);
+    const besetzt = [];
+    const farbeEi = n => { const f = `url(#eK${n % EI_FARBEN.length})`; svg.querySelectorAll(".ei-form, .schlupf path").forEach(x => x.setAttribute("fill", f)); svg.querySelector(".ei-tupfen").setAttribute("fill", EI_FARBEN[n % EI_FARBEN.length][2]); };
+    farbeEi(0);
+    let warte = 0, neuEi = false;
+    return {
+      schritt(p, laut, dt){
+        if (warte > 0){
+          warte -= dt;
+          if (warte < 1.2 && !neuEi){ neuEi = true; schlupf.setAttribute("opacity", 0); ganz.style.display = ""; neuAnimieren(ganz, "s3-plopp"); }
+          return;
+        }
+        [[0, .45], [.25, .7], [.5, .9]].forEach(([a, b], i) => risse[i].style.strokeDashoffset = (1 - Math.max(0, Math.min(1, (p - a) / (b - a)))).toFixed(3));
+        glut.setAttribute("opacity", Math.max(0, (p - .8) / .2).toFixed(2));
+        licht.setAttribute("opacity", Math.max(0, (p - .7) / .3 * .9).toFixed(2));
+        eiG.classList.toggle("wackel", !laut && p > .6);
+      },
+      geschafft(n){
+        const i = n - 1;
+        ganz.style.display = "none"; licht.setAttribute("opacity", 0); ganz.classList.remove("s3-plopp");
+        schlupf.setAttribute("opacity", 1);
+        neuAnimieren(schlupf.querySelector(".deckel"), "fliegt");
+        neuAnimieren(schlupf.querySelector(".funken"), "los");
+        const platz = DR_PLAETZE[i % DR_PLAETZE.length];
+        const alt = besetzt[i % DR_PLAETZE.length]; if (alt) alt.remove();
+        const g = svgG(`<g class="s3-plopp">${drache(i)}</g>`); g.classList.add("dr", "s3-lauf");
+        g.style.transform = "translate(800px, 680px) scale(1.15)";
+        einordnen(ebene, g, platz[1]);
+        besetzt[i % DR_PLAETZE.length] = g;
+        setTimeout(() => { g.style.transform = `translate(${platz[0]}px, ${platz[1]}px) scale(${platz[2]})`; }, 2300);
+        zeig(n);
+        setTimeout(() => farbeEi(n), 2600);
+        risse.forEach(r => r.style.strokeDashoffset = 1); glut.setAttribute("opacity", 0); eiG.classList.remove("wackel");
+        warte = 3.8; neuEi = false;
+        return ["Geschlüpft! 🎉", `${n} ${n === 1 ? "kleiner Drache ist" : "kleine Drachen sind"} schon da.`];
+      }
+    };
+  } };
 
-/* Lautstärke-Ampel */
-K.ampel = () => ({ frage: "Wie laut ist es gerade in der Klasse?",
-    bild: `<div class="le">${mess()}
-        <div class="le-szene le-ampel"><svg class="le-gesicht" viewBox="0 0 200 200"><circle class="kreis" cx="100" cy="100" r="92" fill="#5cb85c"/>
-            <circle cx="70" cy="80" r="11" fill="#fff"/><circle cx="130" cy="80" r="11" fill="#fff"/><circle cx="70" cy="82" r="6" fill="#2b2b2b"/><circle cx="130" cy="82" r="6" fill="#2b2b2b"/>
-            <path class="mund" d="M60 130 Q100 165 140 130" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/></svg>
-            <div class="le-text">Schön leise</div>${start()}</div></div>`,
-    merke: `<b>So geht's</b>Grün = schön leise, Gelb = etwas leiser bitte, Rot = zu laut. Die Grenze für Rot stellst du mit dem Strich auf der Anzeige ein.`, schritte: [] });
-K.ampel.tick = (dt, laut, el) => {
-    const g = +S.grenze, p = M.pegel, stufe = laut ? 2 : p > g * .75 ? 1 : 0;
-    const k = el.querySelector(".le-gesicht .kreis"), m = el.querySelector(".le-gesicht .mund"), t = el.querySelector(".le-text");
-    if (k) k.setAttribute("fill", ["#5cb85c", "#f5c923", "#e2453a"][stufe]);
-    if (m) m.setAttribute("d", ["M60 130 Q100 165 140 130", "M62 138 L138 138", "M62 150 Q100 115 138 150"][stufe]);
-    if (t) t.textContent = ["Schön leise", "Etwas leiser bitte", "Zu laut!"][stufe];
-};
+/* =====================================================================
+   2) Pinguin-Rutsche
+   ===================================================================== */
+const SCHAL = [["#e2453a", "#a81e1e"], ["#2f78d0", "#174a8a"], ["#f5c923", "#c8930c"], ["#3aa15a", "#1f6b39"], ["#8e5bc7", "#5a2f8f"], ["#ff8fab", "#c8507a"], ["#f08a24", "#b85a0c"]];
+function pgDefs(){
+    return `<radialGradient id="pgK" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#4a5a78"/><stop offset=".5" stop-color="#1e2638"/><stop offset="1" stop-color="#0b0f18"/></radialGradient>
+      <radialGradient id="pgB" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d5e6"/></radialGradient>
+      <linearGradient id="pgO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24a"/><stop offset="1" stop-color="#f08a24"/></linearGradient>
+      ${SCHAL.map(([a, b], i) => `<linearGradient id="pgS${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}
+      <filter id="pgW" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>`;
+}
+/* Pinguin nach rechts schauend, Füße bei (0,0), etwa 130 hoch */
+function pinguin(i, atmen = true){
+    const s = i % SCHAL.length;
+    return `<ellipse cx="0" cy="2" rx="40" ry="8" fill="#0a1a33" opacity=".35" filter="url(#pgW)"/>
+      <g${atmen ? ' class="s3-atmen"' : ""}>
+      <ellipse cx="-12" cy="0" rx="13" ry="6" fill="url(#pgO)"/><ellipse cx="14" cy="0" rx="13" ry="6" fill="url(#pgO)"/>
+      <path d="M0 -130 C-38 -130 -48 -80 -46 -50 C-44 -16 -26 -2 0 -2 C26 -2 46 -16 46 -50 C48 -80 38 -130 0 -130Z" fill="url(#pgK)"/>
+      <path d="M4 -96 C-20 -96 -30 -62 -28 -44 C-26 -18 -12 -8 6 -8 C26 -8 36 -22 36 -46 C36 -70 26 -96 4 -96Z" fill="url(#pgB)"/>
+      <path d="M-40 -78 C-62 -62 -64 -40 -56 -26 C-50 -40 -44 -54 -36 -62Z" fill="url(#pgK)"/>
+      <path d="M38 -78 C58 -64 62 -46 58 -34 C50 -46 44 -56 34 -62Z" fill="url(#pgK)"/>
+      <path d="M-30 -92 C-10 -80 20 -80 36 -92 L38 -80 C18 -68 -10 -68 -32 -80Z" fill="url(#pgS${s})"/>
+      <path d="M-24 -82 L-34 -48 L-20 -48 L-14 -78Z" fill="url(#pgS${s})"/><path d="M-32 -60 h12 M-33 -54 h12" stroke="#fff" stroke-width="2" opacity=".7"/>
+      <ellipse cx="10" cy="-110" rx="9" ry="10" fill="#fff"/><ellipse cx="26" cy="-110" rx="8" ry="9.5" fill="#fff"/>
+      <circle cx="12" cy="-109" r="5" fill="#0b0f18"/><circle cx="27" cy="-109" r="4.6" fill="#0b0f18"/><circle cx="14" cy="-111" r="1.8" fill="#fff"/><circle cx="29" cy="-111" r="1.6" fill="#fff"/>
+      <path d="M18 -100 L44 -96 L18 -90Z" fill="url(#pgO)"/>
+      <ellipse cx="4" cy="-94" rx="5" ry="3" fill="#ff8fa3" opacity=".55" filter="url(#pgW)"/><ellipse cx="36" cy="-90" rx="4" ry="2.6" fill="#ff8fa3" opacity=".55" filter="url(#pgW)"/>
+      <path d="M-26 -118 Q-12 -128 2 -124" stroke="#fff" stroke-width="3.5" opacity=".25" fill="none" stroke-linecap="round"/>
+      </g>`;
+}
+const PG_PLAETZE = [[1070, 790, .66], [1130, 782, .64], [1190, 790, .66], [1010, 826, .74], [1100, 824, .74], [1170, 830, .76], [1040, 860, .82], [1130, 862, .84], [960, 858, .8], [1200, 866, .84], [1080, 892, .9], [990, 892, .88]];
 
-/* ---------- Schleife ---------- */
-let api0 = null, el0 = null, raf = 0, letzte = 0;
-function schleife(t){
-    raf = 0;
-    if (!el0 || !document.body.contains(el0) || !el0.classList.contains("an")){ return; }
-    const dt = letzte ? Math.min(.25, (t - letzte) / 1000) : 0; letzte = t;
-    if (M.an){
-        const p = messen(dt), laut = istLaut();
-        const b = el0.querySelector(".le-pegel"); if (b){ b.style.width = p + "%"; b.className = "le-pegel" + (laut ? " laut" : p > +S.grenze * .75 ? " mittel" : ""); }
-        if (K[S.kap].tick) K[S.kap].tick(dt, laut, el0, api0);
+W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: "Pinguin",
+  text: "Bei Stille watschelt ein Pinguin Schritt für Schritt den Eisberg hinauf und rutscht oben auf dem Bauch zu den anderen. Wird es zu laut, rutscht er wieder hinunter.",
+  aufbauen(sz){
+    const sterne = Array.from({ length: 36 }, (_, i) => `<circle cx="${(i * 433) % 1600}" cy="${(i * 151) % 300}" r="${1 + i % 3 * .5}" fill="#fff" class="s3-glueh" style="animation-delay:${-i * .41}s;animation-duration:${3 + i % 4}s"/>`).join("");
+    const flocken = Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 53) % 1600}" cy="0" r="${2 + i % 3}" fill="#fff" opacity=".85" style="animation:l2Fallen ${9 + i % 7}s linear infinite;animation-delay:${-i * .8}s;--dx:30px"/>`).join("");
+    sz.innerHTML = `
+      <svg class="voll" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="pH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1638"/><stop offset=".45" stop-color="#1d3f74"/><stop offset=".75" stop-color="#4f86b4"/><stop offset="1" stop-color="#f2c7c0"/></linearGradient>
+          <linearGradient id="pPolar1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffc8" stop-opacity="0"/><stop offset=".5" stop-color="#5df0b4" stop-opacity=".65"/><stop offset="1" stop-color="#3fc4e6" stop-opacity="0"/></linearGradient>
+          <linearGradient id="pPolar2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48cff" stop-opacity="0"/><stop offset=".5" stop-color="#9f7dff" stop-opacity=".5"/><stop offset="1" stop-color="#5df0b4" stop-opacity="0"/></linearGradient>
+          <linearGradient id="pFern" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f2fb"/><stop offset="1" stop-color="#9fbad6"/></linearGradient>
+          <linearGradient id="pMeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5f8f"/><stop offset="1" stop-color="#0f2a4a"/></linearGradient>
+          <filter id="pBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+          <filter id="pFernB"><feGaussianBlur stdDeviation="2.5"/></filter>
+        </defs>
+        <rect width="1600" height="900" fill="url(#pH)"/>${sterne}
+        <path class="polar" d="M-100 200 C200 80 420 260 700 140 C980 20 1200 220 1700 110 L1700 260 C1200 380 980 180 700 300 C420 420 200 240 -100 360Z" fill="url(#pPolar1)" filter="url(#pBlur)"/>
+        <path class="polar" style="animation-delay:-6s" d="M-100 120 C300 40 500 200 900 90 C1200 10 1400 160 1700 60 L1700 170 C1400 270 1200 120 900 200 C500 310 300 150 -100 230Z" fill="url(#pPolar2)" filter="url(#pBlur)"/>
+        <path d="M-100 640 L90 520 L170 560 L300 470 L420 580 L1180 590 L1300 480 L1420 560 L1520 500 L1700 610 V900 H-100Z" fill="url(#pFern)" filter="url(#pFernB)" opacity=".9"/>
+        <rect x="-100" y="640" width="1800" height="300" fill="url(#pMeer)"/>
+        <path d="M-100 650 H1700" stroke="#9fd0ff" stroke-width="2" opacity=".4"/>
+        ${[[120, 700, 90], [1450, 690, 70], [260, 770, 60]].map(([x, y, w], i) => `<g class="scholle" style="animation-delay:${-i * 2}s"><ellipse cx="${x}" cy="${y + 8}" rx="${w}" ry="10" fill="#0a1d36" opacity=".5"/><path d="M${x - w} ${y} Q${x} ${y - 16} ${x + w} ${y} L${x + w - 8} ${y + 10} Q${x} ${y + 16} ${x - w + 8} ${y + 10}Z" fill="#eaf4fd"/></g>`).join("")}
+        ${flocken}
+      </svg>
+      <svg class="voll mitte" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>${pgDefs()}
+          <linearGradient id="pEis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e4f0fb"/><stop offset="1" stop-color="#a9c8e6"/></linearGradient>
+          <linearGradient id="pEisS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bcd6ee" stop-opacity="0"/><stop offset="1" stop-color="#7fa6cc" stop-opacity=".75"/></linearGradient>
+          <filter id="pSch" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+        </defs>
+        <ellipse cx="800" cy="846" rx="600" ry="40" fill="#061528" opacity=".5" filter="url(#pSch)"/>
+        <path d="M300 850 C340 820 360 720 430 664 C500 606 560 490 640 450 C690 426 720 430 744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790 C1180 760 1300 760 1370 820 L1380 862 L290 862Z" fill="url(#pEis)"/>
+        <path d="M744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790 C1000 800 940 790 900 760 C840 700 800 600 744 452Z" fill="url(#pEisS)"/>
+        <path d="M420 676 C470 630 520 570 580 516 M640 470 C670 450 700 444 722 452" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790" stroke="#7fb4e0" stroke-width="18" fill="none" stroke-linecap="round" opacity=".45"/>
+        <path d="M744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+        ${[[520, 580], [470, 720], [650, 610], [980, 830], [700, 770], [380, 810]].map(([x, y], i) => `<path d="M${x} ${y - 7} L${x + 2} ${y - 2} L${x + 7} ${y} L${x + 2} ${y + 2} L${x} ${y + 7} L${x - 2} ${y + 2} L${x - 7} ${y} L${x - 2} ${y - 2}Z" fill="#fff" class="s3-glueh" style="animation-delay:${-i * .7}s"/>`).join("")}
+        <path id="pgAuf" d="M300 850 C340 820 360 720 430 664 C500 606 560 490 640 450 C690 426 720 430 744 452" fill="none"/>
+        <path id="pgRutsch" d="M744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790" fill="none"/>
+        <g class="pg-ebene"></g>
+        <g class="pg-aktiv"><g class="pg-dreh"><g class="pg-pop"><g class="watschel"></g></g></g></g>
+      </svg>`;
+    const svg = sz.querySelectorAll("svg")[1], ebene = svg.querySelector(".pg-ebene"), aktiv = svg.querySelector(".pg-aktiv"), dreh = svg.querySelector(".pg-dreh"), pop = svg.querySelector(".pg-pop"), wat = svg.querySelector(".watschel");
+    const auf = svg.querySelector("#pgAuf"), ru = svg.querySelector("#pgRutsch"), la = auf.getTotalLength(), lr = ru.getTotalLength();
+    const zeig = zaehler(sz, n => `🐧 <b>${n}</b> ${n === 1 ? "Pinguin" : "Pinguine"} gerutscht`);
+    const besetzt = [];
+    let nr = 0, rutsch = -1, ziel = null, zielI = 0;
+    wat.innerHTML = pinguin(0, false);
+    const setze = (pt, winkel, sk) => { aktiv.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${(pt.y + 4).toFixed(1)})`); dreh.setAttribute("transform", `rotate(${winkel.toFixed(1)}) scale(${sk.toFixed(3)})`); };
+    return {
+      schritt(p, laut, dt){
+        if (rutsch >= 0){
+          rutsch += dt;
+          if (rutsch < 1.5){ const t = rutsch / 1.5, e = t * t, a = ru.getPointAtLength(e * lr), b = ru.getPointAtLength(Math.min(lr, e * lr + 6)); setze(a, richtung(a, b) + 90 - 8, .8); }
+          else if (rutsch < 2.5){ const t = rutsch - 1.5, s = ru.getPointAtLength(lr), q = 1 - Math.pow(1 - t, 2); setze({ x: s.x + (ziel[0] - s.x) * q, y: s.y + (ziel[1] - s.y) * q }, 100 * (1 - q), .8 + (ziel[2] - .8) * q); }
+          else {
+            const g = svgG(pinguin(zielI)); g.setAttribute("transform", `translate(${ziel[0]} ${ziel[1]}) scale(${ziel[2]})`);
+            const alt = besetzt[zielI % PG_PLAETZE.length]; if (alt) alt.remove();
+            einordnen(ebene, g, ziel[1]); besetzt[zielI % PG_PLAETZE.length] = g;
+            rutsch = -1; wat.innerHTML = pinguin(nr, false); wat.classList.add("watschel");
+            setze(auf.getPointAtLength(.22 * la), 0, .8); neuAnimieren(pop, "s3-plopp");
+          }
+          return;
+        }
+        const a = auf.getPointAtLength((.22 + p * .78) * la);
+        setze(a, laut ? -14 : 0, .8);
+        wat.classList.toggle("watschel", laut || (p > 0 && p < 1));
+      },
+      geschafft(n){
+        zielI = n - 1; nr = n; ziel = PG_PLAETZE[zielI % PG_PLAETZE.length]; rutsch = 0;
+        wat.classList.remove("watschel");
+        zeig(n);
+        return ["Wuiii! 🐧", `${n} ${n === 1 ? "Pinguin ist" : "Pinguine sind"} schon gerutscht.`];
+      }
+    };
+  } };
+
+/* =====================================================================
+   3) Blumengarten
+   ===================================================================== */
+const BL_ARTEN = [
+    { b: ["#ff8a7a", "#d6342b"], m: ["#ffe27a", "#c89a10"], n: 6, art: "rund" }, { b: ["#ffffff", "#dfe5ef"], m: ["#ffd84a", "#e09a10"], n: 12, art: "lang" },
+    { b: ["#ffd1e6", "#e0568f"], m: ["#fff3c4", "#e6b422"], n: 5, art: "herz" }, { b: ["#ffe27a", "#e8a91c"], m: ["#8a5a2b", "#4a2e12"], n: 14, art: "lang" },
+    { b: ["#cfe3ff", "#3f7fd8"], m: ["#ffffff", "#cfd8e6"], n: 5, art: "rund" }, { b: ["#e8d4ff", "#8e5bc7"], m: ["#ffe27a", "#c89a10"], n: 8, art: "lang" },
+    { b: ["#ffc08a", "#f08a24"], m: ["#5a2a12", "#2a1206"], n: 6, art: "herz" }];
+function blDefs(){
+    return BL_ARTEN.map((a, i) => `<radialGradient id="blB${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="40"><stop offset="0" stop-color="${a.b[1]}"/><stop offset=".85" stop-color="${a.b[0]}"/></radialGradient>
+      <radialGradient id="blM${i}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${a.m[0]}"/><stop offset="1" stop-color="${a.m[1]}"/></radialGradient>`).join("") + `
+      <linearGradient id="blStiel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fae4a"/><stop offset="1" stop-color="#2f7030"/></linearGradient>
+      <linearGradient id="blBlatt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ad46a"/><stop offset="1" stop-color="#2f7030"/></linearGradient>
+      <radialGradient id="blKnospe" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#b8e39a"/><stop offset="1" stop-color="#3f8a3a"/></radialGradient>
+      <filter id="blSch" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>`;
+}
+function bluete(i){
+    const k = i % BL_ARTEN.length, a = BL_ARTEN[k], r = a.art === "lang" ? 36 : 32;
+    const blatt = a.art === "lang" ? `<ellipse cx="0" cy="${-r * .6}" rx="${r * .19}" ry="${r * .5}" fill="url(#blB${k})" stroke="${a.b[1]}" stroke-width=".8" stroke-opacity=".4"/>`
+        : a.art === "herz" ? `<path d="M0 0 C${-r * .75} ${-r * .3} ${-r * .62} ${-r * 1.02} 0 ${-r * .8} C${r * .62} ${-r * 1.02} ${r * .75} ${-r * .3} 0 0Z" fill="url(#blB${k})"/>`
+        : `<circle cx="0" cy="${-r * .55}" r="${r * .48}" fill="url(#blB${k})"/>`;
+    return `${Array.from({ length: a.n }, (_, j) => `<g transform="rotate(${(360 / a.n * j).toFixed(1)})">${blatt}</g>`).join("")}
+      <circle r="${a.n > 12 ? 16 : 11}" fill="url(#blM${k})"/><circle cx="-3" cy="-4" r="3.2" fill="#fff" opacity=".45"/>`;
+}
+const BL_PLAETZE = [[480, 836, 200], [800, 840, 230], [1120, 836, 205], [640, 868, 170], [960, 870, 175], [400, 880, 150], [1200, 880, 150], [560, 806, 190], [1040, 806, 195], [720, 892, 140], [880, 894, 140], [470, 900, 120], [1130, 900, 120], [800, 800, 170]];
+
+W.garten = { titel: "Blumengarten", emoji: "🌷", art: "sammeln", stueck: "Blume",
+  text: "Bei Stille wächst eine Blume nach der anderen – Stiel, Blätter, Knospe, und dann blüht sie auf. Wird es zu laut, kommt Wind und die Blume geht wieder ein Stück zurück.",
+  aufbauen(sz){
+    sz.innerHTML = `
+      <svg class="voll" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6"/><stop offset=".55" stop-color="#b6e0f7"/><stop offset="1" stop-color="#f4f9e8"/></linearGradient>
+          <radialGradient id="gSonne" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffe98a"/><stop offset="1" stop-color="#ffe98a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8dc9a"/><stop offset="1" stop-color="#86c06a"/></linearGradient>
+          <linearGradient id="gH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc86c"/><stop offset="1" stop-color="#4f9a42"/></linearGradient>
+          <linearGradient id="gH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa64c"/><stop offset="1" stop-color="#2f6f2e"/></linearGradient>
+          <radialGradient id="gWolke" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbe9f5"/></radialGradient>
+          <filter id="gFern"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <rect width="1600" height="900" fill="url(#gH)"/>
+        <g transform="translate(1320 150)"><g class="sonnenstrahlen">${Array.from({ length: 12 }, (_, i) => `<path d="M0 -160 L16 -72 L-16 -72Z" fill="#fff3b0" opacity=".35" transform="rotate(${i * 30})"/>`).join("")}</g><circle r="120" fill="url(#gSonne)"/><circle r="58" fill="#fff6c8"/></g>
+        ${[[200, 140, 1], [700, 90, .8], [1050, 210, .65]].map(([x, y, s], i) => `<g style="animation:l2Ziehen ${90 + i * 30}s linear infinite;animation-delay:${-i * 35}s"><g transform="translate(${x} ${y}) scale(${s})" opacity=".95"><ellipse cx="0" cy="20" rx="120" ry="34" fill="url(#gWolke)"/><circle cx="-40" cy="0" r="44" fill="url(#gWolke)"/><circle cx="20" cy="-18" r="56" fill="url(#gWolke)"/><circle cx="76" cy="6" r="38" fill="url(#gWolke)"/></g></g>`).join("")}
+        <path d="M-100 600 Q250 470 620 560 T1300 520 T1700 560 V900 H-100Z" fill="url(#gH1)" filter="url(#gFern)"/>
+        <path d="M-100 690 Q300 600 760 660 T1700 640 V900 H-100Z" fill="url(#gH2)"/>
+        ${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 223) % 1600}" cy="${648 + (i * 37) % 60}" r="${4 + i % 3}" fill="${["#fff", "#ffd1e6", "#ffe27a"][i % 3]}" opacity=".85"/>`).join("")}
+        <path d="M-100 780 Q400 730 800 760 T1700 750 V900 H-100Z" fill="url(#gH3)"/>
+      </svg>
+      <svg class="voll mitte" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>${blDefs()}</defs>
+        <g class="bl-ebene"></g>
+        <g class="bl-aktiv"></g>
+        ${Array.from({ length: 80 }, (_, i) => { const x = (i * 97) % 1700 - 50, h = 26 + (i * 13) % 34; return `<path d="M${x} 905 Q${x + 4} ${900 - h / 2} ${x + 10 - (i % 3) * 8} ${900 - h}" stroke="${["#3f8a3a", "#5fae4a", "#2f7030"][i % 3]}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }).join("")}
+      </svg>`;
+    const svg = sz.querySelectorAll("svg")[1], ebene = svg.querySelector(".bl-ebene"), aktiv = svg.querySelector(".bl-aktiv");
+    const zeig = zaehler(sz, n => `🌷 <b>${n}</b> ${n === 1 ? "Blume" : "Blumen"} erblüht`);
+    const besetzt = [];
+    let nr = 0, teile = null, wachsTimer = 0;
+    function neueBlume(){
+        const [x, y, h] = BL_PLAETZE[nr % BL_PLAETZE.length], seite = nr % 2 ? -1 : 1, k = nr % BL_ARTEN.length;
+        const alt = besetzt[nr % BL_PLAETZE.length]; if (alt){ alt.remove(); besetzt[nr % BL_PLAETZE.length] = null; }
+        aktiv.innerHTML = `<g transform="translate(${x} ${y}) scale(1.55)"><g class="bl-wiegen" style="animation-delay:${-nr * .7}s">
+            <ellipse cx="0" cy="2" rx="26" ry="6" fill="#1f4a1f" opacity=".35" filter="url(#blSch)"/>
+            <g class="bl-stiel"><path d="M0 0 C${seite * 8} ${-h * .35} ${-seite * 6} ${-h * .7} 0 ${-h}" stroke="url(#blStiel)" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+            <g class="bl-blatt1"><path d="M0 0 C${seite * 20} -16 ${seite * 48} -14 ${seite * 62} -34 C${seite * 40} -40 ${seite * 14} -26 0 0Z" fill="url(#blBlatt)"/><path d="M0 0 C${seite * 20} -14 ${seite * 40} -20 ${seite * 58} -32" stroke="#2f7030" stroke-width="1.5" fill="none" opacity=".6"/></g>
+            <g class="bl-blatt2"><path d="M0 0 C${-seite * 18} -14 ${-seite * 40} -12 ${-seite * 52} -28 C${-seite * 34} -34 ${-seite * 12} -22 0 0Z" fill="url(#blBlatt)"/></g>
+            <g class="bl-oben">
+              <g class="bl-knospe" ><ellipse cx="0" cy="-10" rx="13" ry="19" fill="${BL_ARTEN[k].b[1]}"/><path d="M-14 -2 C-15 -16 -9 -26 0 -28 C-4 -18 -4 -6 0 4Z M14 -2 C15 -16 9 -26 0 -28 C4 -18 4 -6 0 4Z" fill="url(#blKnospe)"/></g>
+              <g class="bl-auf"><g transform="scale(1.35)">${bluete(nr)}</g></g>
+            </g></g></g>`;
+        teile = { stiel: aktiv.querySelector(".bl-stiel"), b1: aktiv.querySelector(".bl-blatt1"), b2: aktiv.querySelector(".bl-blatt2"), oben: aktiv.querySelector(".bl-oben"), kn: aktiv.querySelector(".bl-knospe"), auf: aktiv.querySelector(".bl-auf"), h, seite };
     }
-    raf = requestAnimationFrame(schleife);
-}
-function nachher(el, api){
-    api0 = api; el0 = el;
-    const r = el.querySelector(".le-mess input");
-    if (r) r.addEventListener("input", () => { S.grenze = r.value; const st = el.querySelector(".le-strich"); if (st) st.style.left = r.value + "%"; try { localStorage.setItem("lt-leise-grenze", r.value); } catch (x) {} });
-    if (!raf){ letzte = 0; raf = requestAnimationFrame(schleife); }
-}
-try { const g = localStorage.getItem("lt-leise-grenze"); if (g) S.grenze = g; } catch (x) {}
-Object.keys(K).forEach(k => {
-    const f = K[k];
-    const neuF = function(){ const d = f(); d.nachher = nachher; return d; };
-    Object.assign(neuF, f);
-    neuF.knopf = async (a, t, api) => { if (a === "mikro"){ await mikroStart(); api.zeichnen(); } };
-    neuF.set = (k2, v) => { S[k2] = v; };
-    K[k] = neuF;
-});
+    neueBlume();
+    const sanft = x => Math.max(0, Math.min(1, x)), ease = t => 1 - Math.pow(1 - t, 3);
+    return {
+      schritt(p, laut, dt){
+        if (wachsTimer > 0){ wachsTimer -= dt; if (wachsTimer <= 0){ nr++; neueBlume(); } else return; }
+        if (!teile) return;
+        const s = ease(sanft(p / .45)), b1 = ease(sanft((p - .2) / .25)), b2 = ease(sanft((p - .35) / .25)), kn = ease(sanft((p - .45) / .25)), auf = ease(sanft((p - .72) / .28));
+        teile.stiel.setAttribute("transform", `scale(1 ${Math.max(.001, s).toFixed(3)})`);
+        teile.b1.setAttribute("transform", `translate(${teile.seite * 2} ${(-teile.h * .32 * s).toFixed(1)}) scale(${b1.toFixed(3)})`);
+        teile.b2.setAttribute("transform", `translate(${-teile.seite * 2} ${(-teile.h * .55 * s).toFixed(1)}) scale(${b2.toFixed(3)})`);
+        teile.oben.setAttribute("transform", `translate(0 ${(-teile.h * s).toFixed(1)})`);
+        teile.kn.setAttribute("transform", `scale(${(kn * (1 - auf * .6)).toFixed(3)})`); teile.kn.setAttribute("opacity", (1 - auf).toFixed(2));
+        teile.auf.setAttribute("transform", `rotate(${(-50 * (1 - auf)).toFixed(1)}) scale(${auf.toFixed(3)})`);
+      },
+      geschafft(n){
+        const g = aktiv.firstElementChild, y = BL_PLAETZE[nr % BL_PLAETZE.length][1];
+        if (g){ einordnen(ebene, g, y); besetzt[nr % BL_PLAETZE.length] = g; }
+        teile = null; aktiv.innerHTML = "";
+        const fl = document.createElement("div"); fl.className = "falter"; fl.textContent = n % 2 ? "🦋" : "🐝"; sz.appendChild(fl); setTimeout(() => fl.remove(), 9200);
+        wachsTimer = 1.4; zeig(n);
+        return ["Aufgeblüht! 🌷", `${n} ${n === 1 ? "Blume blüht" : "Blumen blühen"} schon im Garten.`];
+      }
+    };
+  } };
 
-const leise = ET.neu({ id: "leisewerkstatt", titel: "Leise-Wald", unter: "Sammeln & Lautstärke-Ampel", hash: "stille", speicher: "lt-leise", ohneSilben: true,
-    kapitel: [["drachen", "Drachen-Eier"], ["schnee", "Schneemann bauen"], ["blumen", "Blumenwiese"], ["ampel", "Lautstärke-Ampel"]], K, S, aufgebaut: css });
-const zu = leise.schliessen; leise.schliessen = () => { mikroStopp(); if (raf) cancelAnimationFrame(raf); raf = 0; zu(); };
-leise.kapitel = k => { if (K[k]) S.kap = k; leise.oeffnen(); };
-window.tafelLeise = leise;
+/* =====================================================================
+   4) Lautstärke-Ampel
+   ===================================================================== */
+W.ampel = { titel: "Lautstärke-Ampel", emoji: "🚦", art: "ampel",
+  text: "Grün: schön leise. Gelb: etwas leiser, bitte. Rot: zu laut. Mit „Wie laut darf es sein?“ stellst du ein, ab wann die Ampel rot wird.",
+  aufbauen(sz){
+    const L = [["rot", "#ff5a4a", "#ffe0d8", "#2a0c0a", "#4a1814"], ["gelb", "#ffc21a", "#fff6d0", "#2a2006", "#4a3a0e"], ["gruen", "#2fd27a", "#d8ffe8", "#08261a", "#103c2a"]];
+    sz.innerHTML = `
+      <svg class="voll" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="aRaum" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#22375a"/><stop offset=".6" stop-color="#111c31"/><stop offset="1" stop-color="#070b15"/></radialGradient>
+          <radialGradient id="aSchein" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="aBoden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1424"/><stop offset="1" stop-color="#05080f"/></linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#aRaum)"/>
+        <radialGradient id="aScheinG"><stop class="sc" offset="0" stop-color="#5ef0a0" stop-opacity=".28"/><stop class="sc" offset=".55" stop-color="#5ef0a0" stop-opacity=".08"/><stop class="sc" offset="1" stop-color="#5ef0a0" stop-opacity="0"/></radialGradient><ellipse cx="800" cy="360" rx="640" ry="460" fill="url(#aScheinG)"/>
+        <rect y="770" width="1600" height="130" fill="url(#aBoden)"/>
+        <ellipse class="a-boden" cx="800" cy="790" rx="360" ry="34" fill="#5ef0a0" opacity=".18" style="transition:fill .5s;filter:blur(18px)"/>
+      </svg>
+      <svg class="voll amp" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="aGeh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a212c"/><stop offset=".16" stop-color="#3d4859"/><stop offset=".5" stop-color="#252e3b"/><stop offset=".86" stop-color="#151a22"/><stop offset="1" stop-color="#2e3847"/></linearGradient>
+          <linearGradient id="aMast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232a35"/><stop offset=".4" stop-color="#5a6678"/><stop offset="1" stop-color="#181e26"/></linearGradient>
+          <linearGradient id="aBlende" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46526a"/><stop offset="1" stop-color="#0f141b"/></linearGradient>
+          ${L.map(([n, c, h, d1, d2]) => `<radialGradient id="aAn_${n}" cx=".42" cy=".38" r=".72"><stop offset="0" stop-color="${h}"/><stop offset=".32" stop-color="${c}"/><stop offset="1" stop-color="${d2}"/></radialGradient>
+            <radialGradient id="aAus_${n}" cx=".42" cy=".38" r=".72"><stop offset="0" stop-color="${d2}"/><stop offset="1" stop-color="${d1}"/></radialGradient>`).join("")}
+          <filter id="aGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>
+          <filter id="aSch" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+          <pattern id="aWaben" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.8" fill="#fff" opacity=".1"/></pattern>
+        </defs>
+        <rect x="782" y="620" width="36" height="170" fill="url(#aMast)"/>
+        <rect x="702" y="76" width="224" height="560" rx="50" fill="#000" opacity=".5" filter="url(#aSch)"/>
+        <rect x="688" y="64" width="224" height="560" rx="50" fill="url(#aGeh)"/>
+        <rect x="689.5" y="65.5" width="221" height="557" rx="49" fill="none" stroke="#8090a6" stroke-width="2" opacity=".5"/>
+        <rect x="702" y="78" width="196" height="532" rx="38" fill="none" stroke="#000" stroke-width="2" opacity=".35"/>
+        ${L.map(([n], i) => { const cy = 164 + i * 180; return `
+          <circle cx="800" cy="${cy}" r="76" fill="#05070a"/>
+          <circle cx="800" cy="${cy}" r="68" fill="url(#aAus_${n})"/>
+          <circle class="lampe-an" cx="800" cy="${cy}" r="68" fill="url(#aAn_${n})" opacity="0"/>
+          <circle cx="800" cy="${cy}" r="68" fill="url(#aWaben)"/>
+          <ellipse cx="774" cy="${cy - 32}" rx="32" ry="14" fill="#fff" opacity=".16" transform="rotate(-25 774 ${cy - 32})"/>
+          <path d="M710 ${cy - 54} Q800 ${cy - 122} 890 ${cy - 54} L898 ${cy - 64} Q800 ${cy - 140} 702 ${cy - 64}Z" fill="url(#aBlende)"/>`; }).join("")}
+        <g style="mix-blend-mode:screen">${L.map((l, i) => `<circle class="lampe-glow" cx="800" cy="${164 + i * 180}" r="110" fill="${l[1]}" opacity="0" filter="url(#aGlow)"/>`).join("")}</g>
+      </svg>
+      <div class="s3-label"><small>Lautstärke</small><span>Schön leise</span></div>`;
+    const an = [...sz.querySelectorAll(".lampe-an")], glow = [...sz.querySelectorAll(".lampe-glow")], schein = [...sz.querySelectorAll(".sc")], boden = sz.querySelector(".a-boden"), lab = sz.querySelector(".s3-label span"), labEl = sz.querySelector(".s3-label");
+    const TEXT = ["Schön leise", "Etwas leiser, bitte", "Zu laut!"], FARBE = ["#5ef0a0", "#ffd24a", "#ff7262"], LAMPE = [2, 1, 0];
+    let stufe = -1, kand = 0, halt = 0;
+    const zeige = s => {
+        stufe = s;
+        an.forEach((l, i) => l.setAttribute("opacity", i === LAMPE[s] ? 1 : 0));
+        glow.forEach((l, i) => l.setAttribute("opacity", i === LAMPE[s] ? .9 : 0));
+        schein.forEach(x => x.setAttribute("stop-color", FARBE[s])); boden.setAttribute("fill", FARBE[s]);
+        lab.textContent = TEXT[s]; labEl.style.color = FARBE[s];
+    };
+    zeige(0);
+    return {
+      schritt(p, laut, dt, Wd, Hd, pegel, grenze){
+        const s = pegel > grenze ? 2 : pegel > grenze * .72 ? 1 : 0;
+        if (s === stufe){ halt = 0; kand = s; return; }
+        if (s !== kand){ kand = s; halt = 0; }
+        halt += dt;
+        // lauter wird sofort gezeigt, leiser erst nach kurzer Ruhe – damit nichts flackert
+        if (halt > (s > stufe ? .2 : .9)) zeige(s);
+      }
+    };
+  } };
 })();

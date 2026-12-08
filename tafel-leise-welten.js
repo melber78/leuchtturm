@@ -685,13 +685,13 @@ WELTEN.burg = { titel: "Burg bauen", emoji: "🏰", art: "arbeit",
 /* =====================================================================
    Ablauf: Mikrofon, Fortschritt, Ende
    ===================================================================== */
-const E = { ruheMin: 3, arbeitMin: 10 };
+const E = { ruheMin: 3, arbeitMin: 10, sammelMin: 1 };
 try { Object.assign(E, JSON.parse(localStorage.getItem("lt-leise-welten") || "{}")); } catch (x) {}
 const merken = () => { try { localStorage.setItem("lt-leise-welten", JSON.stringify(E)); } catch (x) {} };
 let schwelle = 45; try { schwelle = +localStorage.getItem("lt-leise-schwelle") || 45; } catch (x) {}
 
 let el, sz, karte, welt, key, inst, raf = 0, stream = null, ctx = null, analyser = null, puffer = null, laeuft = false, glatt = 0, letzte = 0;
-let p = 0, zeit = 0, leise = 0, fertig = false, sim = null;
+let p = 0, zeit = 0, leise = 0, fertig = false, sim = null, zaehl = 0, pause = 0, karteT = 0;
 
 function aufbauen(){
     if (el) return;
@@ -709,8 +709,16 @@ function klang(f, d = .12, typ = "sine"){
 }
 const gong = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => klang(f, .35, "triangle"), i * 180));
 
+const minText = m => m < 1 ? Math.round(m * 60) + " Sek." : m + " Min.";
 function menue(){
     const ruhe = welt.art === "ruhe";
+    if (welt.art === "sammeln" || welt.art === "ampel") return (welt.art === "sammeln" ? `<h4>Ruhe pro ${welt.stueck}</h4>
+      <div class="l2-reihe">${[.5, 1, 2, 3, 5].map(m => `<button data-min="${m}" class="${E.sammelMin === m ? "an" : ""}">${minText(m)}</button>`).join("")}</div>` : "") + `
+      <h4>Wie laut darf es sein?</h4>
+      <label>streng <input id="l2Schwelle" type="range" min="15" max="85" value="${schwelle}"> locker</label>
+      <p>${welt.text}</p>
+      <h4>Andere Welt</h4>
+      <div class="l2-reihe">${Object.entries(WELTEN).map(([k, w]) => `<button data-welt="${k}" class="${k === key ? "an" : ""}">${w.emoji} ${w.titel}</button>`).join("")}</div>`;
     return `<h4>${ruhe ? "Fertig nach" : "Arbeitszeit"}</h4>
       <div class="l2-reihe">${(ruhe ? [1, 2, 3, 5, 10] : [3, 5, 8, 10, 12, 15, 20, 25, 30]).map(m => `<button data-min="${m}" class="${(ruhe ? E.ruheMin : E.arbeitMin) === m ? "an" : ""}">${m} Min.${ruhe ? " Ruhe" : ""}</button>`).join("")}</div>
       <h4>Wie laut darf es sein?</h4>
@@ -722,7 +730,7 @@ function menue(){
 
 function neu(){
     cancelAnimationFrame(raf);
-    p = 0; zeit = 0; leise = 0; fertig = false;
+    p = 0; zeit = 0; leise = 0; fertig = false; zaehl = 0; pause = 0;
     el.className = "an" + (laeuft ? " ruhig" : "");
     el.innerHTML = `
       <div class="l2-szene w-${key}"></div>
@@ -734,9 +742,9 @@ function neu(){
         <button class="l2-k l2-immer" data-a="zu" title="Schließen">✕</button></div>
       <div class="l2-menue">${menue()}</div>
       <div class="l2-messer"><div class="l2-pegel"></div><div class="l2-grenze"></div></div>
-      ${welt.art === "arbeit" ? `<div class="l2-uhr"></div>` : ""}
+      ${welt.art === "arbeit" || welt.art === "sammeln" ? `<div class="l2-uhr"></div>` : ""}
       <div class="l2-karte"><b></b><span></span></div>
-      ${laeuft ? "" : `<div class="l2-start"><div><h2>${welt.emoji} ${welt.titel}</h2><p>${welt.text}<br><small>${welt.art === "ruhe" ? "Ruhepause · fertig nach " + E.ruheMin + " Min. Ruhe" : "Arbeitsphase · " + E.arbeitMin + " Min."} · Das Mikrofon misst nur die Lautstärke, es wird nichts aufgenommen.</small></p><button data-a="start">▶ Start</button><p class="l2-fehler" hidden></p></div></div>`}`;
+      ${laeuft ? "" : `<div class="l2-start"><div><h2>${welt.emoji} ${welt.titel}</h2><p>${welt.text}<br><small>${welt.art === "sammeln" ? "Sammeln · " + minText(E.sammelMin) + " Ruhe pro " + welt.stueck : welt.art === "ampel" ? "Lautstärke-Anzeige für alle Klassen" : welt.art === "ruhe" ? "Ruhepause · fertig nach " + E.ruheMin + " Min. Ruhe" : "Arbeitsphase · " + E.arbeitMin + " Min."} · Das Mikrofon misst nur die Lautstärke, es wird nichts aufgenommen.</small></p><button data-a="start">▶ Start</button><p class="l2-fehler" hidden></p></div></div>`}`;
     sz = el.querySelector(".l2-szene"); karte = el.querySelector(".l2-karte");
     grenze();
     inst = welt.aufbauen(sz);
@@ -759,7 +767,7 @@ async function start(){
     laeuft = true;
     el.classList.add("ruhig");
     const s = el.querySelector(".l2-start"); if (s) s.remove();
-    p = 0; zeit = 0; leise = 0; fertig = false; letzte = performance.now();
+    p = 0; zeit = 0; leise = 0; fertig = false; zaehl = 0; pause = 0; letzte = performance.now();
 }
 
 function messen(){
@@ -780,7 +788,22 @@ function schritt(jetzt){
         glatt = glatt * .85 + messen() * .15;
         laut = glatt > schwelle;
         const pg = el.querySelector(".l2-pegel"); pg.style.width = glatt + "%"; pg.classList.toggle("laut", laut);
-        if (!fertig){
+        if (welt.art === "sammeln"){
+            const ziel = E.sammelMin * 60, u = el.querySelector(".l2-uhr");
+            if (pause > 0){ pause -= dt; p = 0; }
+            else {
+                p = laut ? Math.max(0, p - dt / ziel * 1.5) : Math.min(1, p + dt / ziel);
+                if (p >= 1){
+                    zaehl++; p = 0; pause = 4; gong();
+                    if (window.LT_AQUARIUM) window.LT_AQUARIUM.richtig();
+                    const t = inst.geschafft ? inst.geschafft(zaehl) : null;
+                    if (t){ karte.querySelector("b").textContent = t[0]; karte.querySelector("span").textContent = t[1] || ""; karte.classList.add("an"); clearTimeout(karteT); karteT = setTimeout(() => karte.classList.remove("an"), 3200); }
+                }
+            }
+            if (u) u.textContent = pause > 0 ? "" : laut ? "zu laut!" : (r => "noch " + Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0"))(Math.ceil((1 - p) * ziel));
+        }
+        else if (welt.art === "ampel"){}
+        else if (!fertig){
             if (welt.art === "ruhe"){
                 const ziel = E.ruheMin * 60;
                 if (!laut) p = Math.min(1, p + dt / ziel); else if (welt.faellt) p = Math.max(0, p - dt / ziel * .6);
@@ -796,7 +819,7 @@ function schritt(jetzt){
             }
         }
     }
-    inst.schritt(p, laut && !fertig, dt, W, H);
+    inst.schritt(p, laut && !fertig, dt, W, H, laeuft ? glatt : 0, schwelle);
 }
 
 function ende(){
@@ -818,7 +841,7 @@ function ende(){
 }
 
 function stoppen(){
-    cancelAnimationFrame(raf); raf = 0;
+    cancelAnimationFrame(raf); raf = 0; clearTimeout(karteT);
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (ctx) try { ctx.close(); } catch (x) {}
     stream = ctx = analyser = null; laeuft = false; glatt = 0;
@@ -827,7 +850,7 @@ function stoppen(){
 function klick(e){
     const t = e.target.closest("button");
     if (!t){ if (!e.target.closest(".l2-menue")) { const m = el.querySelector(".l2-menue"); if (m) m.classList.remove("an"); } return; }
-    if (t.dataset.min){ if (welt.art === "ruhe") E.ruheMin = +t.dataset.min; else E.arbeitMin = +t.dataset.min; merken(); return neu(); }
+    if (t.dataset.min){ if (welt.art === "sammeln") E.sammelMin = +t.dataset.min; else if (welt.art === "ruhe") E.ruheMin = +t.dataset.min; else E.arbeitMin = +t.dataset.min; merken(); return neu(); }
     if (t.dataset.welt){ key = t.dataset.welt; welt = WELTEN[key]; history.replaceState(null, "", "#leise-" + key); return neu(); }
     const a = t.dataset.a;
     if (a === "start") return start();
@@ -853,7 +876,7 @@ function schliessen(){
     try { history.replaceState(null, "", location.pathname); } catch (x) {}
 }
 
-window.leiseWelten = { starten, schliessen, WELTEN,
+window.leiseWelten = { starten, schliessen, WELTEN, _p: () => p, _setP(x){ p = x; },
     // nur für Tests: Lautstärke vorgeben und Zeit vorspulen
     _sim(f){ sim = f; }, _vor(sek){ if (fertig) return; if (welt.art === "ruhe") p = Math.min(1, p + sek / (E.ruheMin * 60)); else { zeit += sek; leise += sek; p = Math.min(1, leise / (E.arbeitMin * 60)); } } };
 document.addEventListener("DOMContentLoaded", () => { const m = /^#leise-([a-z]+)$/.exec(location.hash); if (m && WELTEN[m[1]]) starten(m[1]); });

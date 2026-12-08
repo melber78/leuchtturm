@@ -3,13 +3,13 @@
 // Aufruf: zeigen/tafel.php?t=lesespiele  (nur Tafelbilder aus der Liste unten)
 $ERLAUBT = ["stellen", "uhr", "schriftlich", "groessen", "prozent", "wortarten", "silben", "detektiv", "satzzeichen", "woerterbuch",
     "zehner", "hunderter", "geld", "symmetrie", "gleichung", "negativ", "koord", "dreisatz", "winkel", "flaeche",
-    "anlaute", "zahlen20", "kalender", "formen", "lesemaler", "wortwerkstatt", "rechengeschichten", "zahlenmauer", "legespiel", "memory", "aquarium", "lesespiele", "stille"];
+    "anlaute", "zahlen20", "kalender", "formen", "lesemaler", "wortwerkstatt", "rechengeschichten", "zahlenmauer", "legespiel", "memory", "aquarium", "lesespiele"];
 $t = preg_replace('/[^a-z0-9]/', '', strtolower($_GET["t"] ?? ""));
 if (!in_array($t, $ERLAUBT, true)) { http_response_code(404); echo "Dieses Tafelbild gibt es hier nicht."; exit; }
 $titel = "Tafelbild";
 if (is_file(__DIR__ . "/../tafel/bausteine.php")) { require __DIR__ . "/../tafel/bausteine.php"; if (defined("LT_BAUSTEINE") && isset(LT_BAUSTEINE[$t])) $titel = LT_BAUSTEINE[$t][0]; }
 $v = function($f){ return @filemtime(__DIR__ . "/../" . $f) ?: 1; };
-$dateien = ["marke/stimme.js", "marke/silbenfarben.js", "tafel-erklaer.js", "tafel-mathe.js", "tafel-deutsch.js", "tafel-rechtschreibung.js", "tafel-mathe-gs.js", "tafel-mathe-sek.js", "tafel-klasse12.js", "tafel-klasse12b.js", "tafel-lesespiele.js", "tafel-leise.js"];
+$dateien = ["marke/stimme.js", "marke/silbenfarben.js", "tafel-erklaer.js", "tafel-mathe.js", "tafel-deutsch.js", "tafel-rechtschreibung.js", "tafel-mathe-gs.js", "tafel-mathe-sek.js", "tafel-klasse12.js", "tafel-klasse12b.js", "tafel-lesespiele.js"];
 header("X-Robots-Tag: noindex");
 ?><!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
