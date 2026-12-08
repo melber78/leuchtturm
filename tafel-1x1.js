@@ -113,6 +113,13 @@ const CSS = `
 .ew-restkiste{ display:flex; flex-direction:column; align-items:center; gap:.4vmin; background:#fdecea; border:3px dashed #e8a29c; border-radius:18px; padding:1vmin 1.4vmin; min-width:min(40%,220px); touch-action:none; transition:background .15s, box-shadow .15s; }
 .ew-restkiste-titel{ font-weight:900; color:#d1342b; font-size:clamp(14px,2vmin,20px); text-transform:uppercase; letter-spacing:.06em; }
 .ew-restkiste .ew-vorrat-text{ text-align:center; }
+.ew-eigen{ background:#f6f8fa; border-radius:14px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; }
+.ew-eigen-titel{ font-size:13px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#8a7a60; }
+.ew-eigen-zeile{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ew-eigen-zeile input{ width:3.2em; font:900 24px "Nunito",sans-serif; text-align:center; border:2px solid #c9d6e3; border-radius:12px; padding:6px 4px; color:#2f4a1f; background:white; min-height:44px; box-sizing:border-box; }
+.ew-eigen-zeile input:focus{ outline:none; border-color:#2f4a1f; }
+.ew-eigen-zeile b{ font-size:26px; color:#2f4a1f; }
+.ew-eigen-fehler{ color:#d1342b; font-weight:800; font-size:15px; line-height:1.35; }
 .ew-buehne-unten{ display:flex; flex-direction:column; gap:1vmin; width:100%; max-width:620px; }
 .ew-ziehbar{ cursor:grab; touch-action:none; }
 .ew-vorrat2{ display:flex; flex-direction:column; align-items:center; gap:.5vmin; background:#fff8e8; border:3px dashed #e6dccb; border-radius:18px; padding:1vmin 1.4vmin; max-width:min(100%,680px); touch-action:none; transition:background .15s, box-shadow .15s; }
@@ -172,12 +179,19 @@ function aufbauen(){
     document.body.appendChild(el);
     el.addEventListener("click", klick);
     el.addEventListener("pointerdown", zzRunter);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-eig]")){ e.preventDefault(); const k = el.querySelector("[data-eigen]"); if (k) k.click(); } });
     document.addEventListener("keydown", e => {
         if (!el.classList.contains("an") || S.tab !== "ueben" || !S.ue.allein || e.ctrlKey || e.metaKey || e.altKey) return;
         const t = /^\d$/.test(e.key) ? e.key : e.key === "Enter" ? "ok" : e.key === "Backspace" ? "weg" : (e.key === "r" || e.key === "R") ? "R" : null;
         if (t){ e.preventDefault(); ueTaste(t); }
     });
-    window.addEventListener("resize", () => { if (el.classList.contains("an")) zeichnen(); });
+    // Neu zeichnen nur, wenn sich die Breite ändert – die Handy-Tastatur ändert nur die Höhe (sonst verliert das Eingabefeld den Fokus)
+    let breiteVorher = window.innerWidth;
+    window.addEventListener("resize", () => {
+        if (!el.classList.contains("an")) return;
+        if (window.innerWidth === breiteVorher || (document.activeElement && document.activeElement.matches && document.activeElement.matches("#ew input"))) return;
+        breiteVorher = window.innerWidth; zeichnen();
+    });
 }
 
 /* ---------- Bausteine ---------- */
@@ -200,6 +214,50 @@ function schritte(liste){
     return `<div class="ew-schritte">${liste.map((s, i) => `<div class="ew-schritt ${i < S.schritt ? "" : "zu"}" data-schritt="${i}"><span class="nr">${i + 1}</span><div class="inhalt">${s}</div></div>`).join("")}</div>
         <div class="ew-knoepfe"><button class="ew-k blau" data-x="weiter">Weiter ▶</button><button class="ew-k" data-x="alle">Alles zeigen</button><button class="ew-k" data-x="zurueck">↺ von vorn</button><button class="ew-k gold" data-x="neu">🎲 Neue Aufgabe</button></div>`;
 }
+// Eigene Aufgabe eintippen (z. B. 17 : 3) – Grenzen prüft eigenSetzen()
+function eigenForm(id, a, zeichen, b){
+    if (S.eigFehler && S.eigEingabe){ [a, b] = S.eigEingabe; }
+    return `<div class="ew-eigen"><span class="ew-eigen-titel">✏️ Eigene Aufgabe</span><div class="ew-eigen-zeile">
+        <input data-eig="1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${a}" aria-label="erste Zahl">
+        <b>${zeichen}</b>
+        <input data-eig="2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${b}" aria-label="zweite Zahl">
+        <button class="ew-k blau" data-eigen="${id}">Los ▶</button></div>
+        ${S.eigFehler ? `<div class="ew-eigen-fehler">${S.eigFehler}</div>` : ""}</div>`;
+}
+function eigenSetzen(id, a, b){
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1) return "Bitte zwei Zahlen eintragen.";
+    const t = S.tl;
+    if (id === "ver"){
+        if (b < 2 || b > 6) return "Verteilen geht hier auf 2 bis 6 Gruppen.";
+        const max = Math.min(60, b * 10 + b - 1); if (a > max) return `Bei ${b} Gruppen bitte höchstens ${max}.`;
+        t.n = a; t.g = b; t.rest = a % b !== 0;
+    } else if (id === "auf"){
+        if (b > 10) return "Bitte höchstens 10 in eine Gruppe.";
+        const max = Math.min(60, b * 8 + b - 1); if (a > max) return `Mit je ${b} bitte höchstens ${max} – sonst werden es zu viele Gruppen.`;
+        t.n = a; t.g = b; t.rest = a % b !== 0;
+    } else if (id === "frosch"){
+        if (b < 2 || b > 10) return "Sprünge von 2 bis 10.";
+        if (a % b) return `${a} : ${b} geht nicht ohne Rest – der Frosch muss genau bei 0 landen. Zum Beispiel ${Math.floor(a / b) * b || b * 2} : ${b}.`;
+        if (a / b > 10) return "Bitte höchstens 10 Sprünge.";
+        t.n = a; t.g = b;
+    } else if (id === "ein"){
+        if (a > 6) return "Bitte höchstens 6 Gruppen – sonst wird das Bild zu voll.";
+        if (b > 10) return "Bitte höchstens 10 in jeder Gruppe.";
+        S.ein.a = a; S.ein.b = b;
+    } else if (id === "verst"){
+        if (a > 10 || b > 10) return "Bitte Zahlen von 1 bis 10.";
+        S.a = a; S.b = b;
+    } else if (id === "gt"){
+        if (b < 2 || b > 10) return "Bitte durch 2 bis 10.";
+        if (a > 100) return "Bitte höchstens 100.";
+        S.gt.n = a; S.gt.g = b; S.gt.rest = a % b !== 0;
+    } else if (id === "fam"){
+        if (a > 10 || b > 10) return "Bitte Zahlen von 1 bis 10.";
+        S.fam = { a, b };
+    }
+    S.zz = null; S.schritt = 0;
+    return null;
+}
 function stepper(name, wert, min, max, key){
     return `<span class="ew-st">${name}<button data-st="${key}" data-d="-1">−</button><b>${wert}</b><button data-st="${key}" data-d="1">+</button></span>`;
 }
@@ -212,7 +270,7 @@ function verstehen(B, P){
     B.innerHTML = `<div class="ew-mittel">${tausch ? `${B_(b)} Reihen mit je ${O_(a)} Punkten` : `${B_(a)} Reihen mit je ${O_(b)} Punkten`}</div>
         ${tausch ? feld(b, a, (i) => "g" + ((i % 10) + 1)) : feld(a, b, (i) => s >= 1 ? "g" + ((i % 10) + 1) : "", null, null, s >= 2 ? (i => (i ? "→ " : "") + (i + 1) * b) : null)}
         <div class="ew-gross">${s >= 3 ? (tausch ? `${B_(b)} · ${O_(a)} = <span class="ew-rot">${a * b}</span>` : `${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>`) : s >= 2 ? `${B_(a)} · ${O_(b)} = ?` : "?"}</div>`;
-    P.innerHTML = `<div class="ew-h">Aufgabe wählen</div><div class="ew-knoepfe">${stepper("Reihen", a, 1, 10, "a")}${stepper("je", b, 1, 10, "b")}</div>
+    P.innerHTML = `<div class="ew-h">Aufgabe wählen</div><div class="ew-knoepfe">${stepper("Reihen", a, 1, 10, "a")}${stepper("je", b, 1, 10, "b")}</div>${eigenForm("verst", a, "·", b)}
         <div class="ew-merke"><b>Merke</b>Mal heißt: <b>gleich große Gruppen zusammenzählen</b>. ${B_(a)} · ${O_(b)} bedeutet ${B_(a)}-mal die ${O_(b)}: ${B_(a)} Reihen, in jeder ${O_(b)} Punkte.</div>
         ${schritte([
             `Wie viele Punkte sind es? <small>Zähl nicht einzeln – zähl in Reihen! Jede Reihe hat eine Farbe.</small>`,
@@ -307,7 +365,7 @@ function geteilt(B, P){
     B.innerHTML = `<div class="ew-mittel">${n} Punkte ${auf ? `– immer <b>${g}</b> in eine Gruppe` : `– gerecht auf <b>${g}</b> Kinder verteilt`}</div>${bild}
         <div class="ew-gross">${n} : ${auf ? O_(g) : B_(g)} = ${s >= 2 ? (auf ? B_(voll) : O_(voll)) + (r ? ` <span class="ew-rot">Rest ${r}</span>` : "") : "?"}</div>`;
     P.innerHTML = `<div class="ew-h">Art</div><div class="ew-chips"><button class="ew-chip ${auf ? "an" : ""}" data-gtart="auf">Aufteilen</button><button class="ew-chip ${!auf ? "an" : ""}" data-gtart="ver">Verteilen</button><button class="ew-chip ${rest ? "an" : ""}" data-gtrest="1">mit Rest</button></div>
-        <div class="ew-knoepfe">${stepper("Punkte", n, 2, 100, "n")}${stepper("durch", g, 2, 10, "g")}</div>
+        <div class="ew-knoepfe">${stepper("Punkte", n, 2, 100, "n")}${stepper("durch", g, 2, 10, "g")}</div>${eigenForm("gt", n, ":", g)}
         <div class="ew-merke"><b>Merke</b>${auf ? `<b>Aufteilen:</b> Wie oft passt die ${g} in die ${n}? Man bildet Gruppen mit je ${g}.` : `<b>Verteilen:</b> ${n} Dinge gerecht auf ${g} Kinder – jedes bekommt gleich viel.`} Beide Male rechnet man <b>${n} : ${g}</b>.</div>
         ${schritte([
             auf ? `Kreise immer <b>${g}</b> Punkte ein. <small>Jede Farbe ist eine Gruppe.</small>` : `Verteile reihum: jedes Kind bekommt einen, dann noch einen … <small>Jede Farbe ist ein Kind.</small>`,
@@ -329,7 +387,7 @@ function familie(B, P){
     B.innerHTML = `<div class="ew-haus"><div class="ew-dach"><span>${c}</span></div><div class="ew-hauswand"><div class="kopf"><span>${a}</span><span>${b}</span></div>
         ${zeile(`${a} · ${b}`, c, 0)}${zeile(`${b} · ${a}`, c, 1)}${zeile(`${c} : ${a}`, b, 2)}${zeile(`${c} : ${b}`, a, 3)}</div></div>`;
     P.innerHTML = `<div class="ew-merke"><b>Aufgabenfamilie</b>Drei Zahlen – vier Aufgaben: zwei Malaufgaben (Tauschaufgaben) und zwei Geteiltaufgaben (Umkehraufgaben). Wer eine kennt, kennt alle vier!</div>
-        <div class="ew-knoepfe">${stepper("Zahl 1", a, 1, 10, "fa")}${stepper("Zahl 2", b, 1, 10, "fb")}</div>
+        <div class="ew-knoepfe">${stepper("Zahl 1", a, 1, 10, "fa")}${stepper("Zahl 2", b, 1, 10, "fb")}</div>${eigenForm("fam", a, "·", b)}
         <div class="ew-info" style="text-align:left">Die Klasse nennt die Aufgaben – tippe auf eine Zeile im Haus, um aufzudecken.</div>
         <div class="ew-knoepfe"><button class="ew-k blau" data-x="weiter">Weiter ▶</button><button class="ew-k" data-x="alle">Alles zeigen</button><button class="ew-k gold" data-x="neu">🎲 Neues Haus</button></div>
         <div class="ew-merke" style="background:#eef4fb;border-left-color:#557428"><b style="color:#557428">Knobelaufgabe</b>Nur das Dach steht da: <b>${c}</b>. Welche Zahlen können unten stehen?
@@ -503,7 +561,7 @@ function einstieg(B, P){
         B.innerHTML = `<div class="ew-blitz" style="font-size:clamp(54px,12vmin,150px)">${B_(a)} · ${O_(b)}</div>
             ${s >= 1 ? gruppenBild(e.sz, Array(a).fill(b), { nr: true, leer: s < 2, anzahl: s >= 2, summe: s >= 3 }) : `<div class="ew-info">Wie sieht das als Bild aus?</div>`}
             ${s >= 3 ? `<div class="ew-gross" style="font-size:clamp(30px,6vmin,80px)">${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span></div>` : ""}`;
-        P.innerHTML = modi + szenen + wieChips(false, "eselbst") + `<div class="ew-knoepfe">${stepper("Gruppen", a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
+        P.innerHTML = modi + szenen + wieChips(false, "eselbst") + `<div class="ew-knoepfe">${stepper("Gruppen", a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>${eigenForm("ein", a, "·", b)}` + schritte([
             `${B_(a)} heißt: <b>${a} ${a === 1 ? sc.g1 : sc.g}</b> hinstellen <small>Die erste Zahl sagt, wie viele Gruppen.</small>`,
             `${O_(b)} heißt: <b>${b} ${b === 1 ? sc.d1 : sc.d}</b> ${sc.auf} <small>Die zweite Zahl sagt, wie viele in jeder Gruppe.</small>`,
             `Zusammen: ${Array(a).fill(b).join(" + ")} = <span class="ew-rot">${a * b}</span>`,
@@ -516,7 +574,7 @@ function einstieg(B, P){
         ? `<div class="ew-mittel">Jede Gruppe wird eine Reihe</div>${feld(a, b, (i) => "g" + ((i % 10) + 1), .5)}`
         : gruppenBild(e.sz, Array(a).fill(b), { nr: s >= 1, anzahl: s >= 2, summe: s >= 3 }))
         + `<div class="ew-gross" style="font-size:clamp(28px,6vmin,84px)">${s === 0 ? "Was siehst du?" : s === 1 ? `${B_(a)} ${a === 1 ? sc.g1 : sc.g}` : s === 2 ? `${B_(a)} ${a === 1 ? sc.g1 : sc.g} mit je ${O_(b)} ${b === 1 ? sc.d1 : sc.d}` : s === 3 ? `${Array(a).fill(O_(b)).join(" + ")} = <span class="ew-rot">${a * b}</span>` : `${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>`}</div>`;
-    P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
+    P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>${eigenForm("ein", a, "·", b)}` + schritte([
         `Wie viele ${sc.g}? → ${B_(a)}`,
         `Wie viele ${sc.d} ${sc.auf}? → ${O_(b)} <small>Überall gleich viele!</small>`,
         `Zusammenzählen: ${Array(a).fill(b).join(" + ")} = <span class="ew-rot">${a * b}</span> <small>Das ist lang …</small>`,
@@ -627,7 +685,7 @@ function teilen(B, P){
         svg += `<g transform="translate(${xf} ${Y - 20})"><ellipse cx="0" cy="0" rx="17" ry="13" fill="#3f9a5a" stroke="#2c6e3f" stroke-width="2.5"/><circle cx="-8" cy="-11" r="6" fill="white" stroke="#2c6e3f" stroke-width="2"/><circle cx="8" cy="-11" r="6" fill="white" stroke="#2c6e3f" stroke-width="2"/><circle cx="-9" cy="-11" r="2.6" fill="#1f2d36"/><circle cx="7" cy="-11" r="2.6" fill="#1f2d36"/><path d="M-8 3 q8 7 16 0" stroke="#1f2d36" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></svg>`;
         B.innerHTML = `<div class="ew-mittel">Der Frosch steht auf der ${N(n)}. Er springt immer ${O_(g)} zurück.</div>${svg}
             <div class="ew-gross" style="font-size:clamp(30px,6.5vmin,90px)">${N(n)} : ${O_(g)} = ${s > q ? `${B_(q)}` : "?"}</div>`;
-        P.innerHTML = modi + `<div class="ew-knoepfe">${stepper("Start", n, 2, 100, "tn")}${stepper("Sprung", g, 2, 10, "tg")}</div>`
+        P.innerHTML = modi + `<div class="ew-knoepfe">${stepper("Start", n, 2, 100, "tn")}${stepper("Sprung", g, 2, 10, "tg")}</div>${eigenForm("frosch", n, ":", g)}`
             + `<div class="ew-merke"><b>Frage</b>Wie oft muss der Frosch springen, bis er bei <b>0</b> ist? Die Klasse zählt die Sprünge mit.</div>`
             + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Jetzt</b>${s === 0 ? `Der Frosch wartet auf der ${n}. Wo landet er nach dem 1. Sprung?` : s <= q ? `Sprung ${s}: ${n - (s - 1) * g} − ${g} = <b>${n - s * g}</b>${n - s * g === 0 ? " – angekommen!" : ""}` : s === q + 1 ? `Er ist ${B_(q)}-mal gesprungen: ${N(n)} : ${O_(g)} = ${B_(q)}` : `Probe mit Mal: ${B_(q)} · ${O_(g)} = ${n} ✓ <small style="display:block;color:#7c8a96">${q} Sprünge mit je ${g} – vorwärts ist das Mal!</small>`}</div>`
             + knoepfe(s < q ? "🐸 Springen" : s === q ? "Wie oft?" : s === q + 1 ? "Probe" : "fertig ✓") + merke;
@@ -647,7 +705,7 @@ function teilen(B, P){
             : s === restPhase && r ? `Es sind noch ${r} übrig – zu wenig für eine ganze Runde. Das ist der <span class="ew-rot">Rest</span>.`
             : s === ergebnisPhase ? `Jede Gruppe hat ${O_(q)}: ${N(n)} : ${B_(g)} = ${O_(ergebnisText)}`
             : probe;
-        P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(sc.g, g, 2, 6, "tg")}</div>`
+        P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(sc.g, g, 2, 6, "tg")}</div>${eigenForm("ver", n, ":", g)}`
             + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Jetzt</b>${jetzt}</div>`
             + knoepfe(s < q ? "Runde verteilen ▶" : s < ergebnisPhase ? "Weiter ▶" : s === ergebnisPhase ? "Probe ▶" : "fertig ✓") + merke;
         return;
@@ -662,7 +720,7 @@ function teilen(B, P){
         : s === restPhase && r ? `Es sind noch ${r} übrig – zu wenig für eine ganze Gruppe. Das ist der <span class="ew-rot">Rest</span>.`
         : s === ergebnisPhase ? `Es sind ${B_(q)} ${q === 1 ? sc.g1 : sc.g} geworden: ${N(n)} : ${O_(g)} = ${B_(ergebnisText)}`
         : probe;
-    P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper("je", g, 2, 10, "tg")}</div>`
+    P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper("je", g, 2, 10, "tg")}</div>${eigenForm("auf", n, ":", g)}`
         + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Jetzt</b>${jetzt}</div>`
         + knoepfe(s < q ? `${SZENEN[t.sz].g1} packen ▶` : s < ergebnisPhase ? "Weiter ▶" : s === ergebnisPhase ? "Probe ▶" : "fertig ✓") + merke;
 }
@@ -797,7 +855,7 @@ function teilenSelbst(B, P, modi, szenen){
     const okText = !ok ? "" : ver
         ? `Gerecht! ${f[3]} hat ${O_(erg.q)}${erg.r ? ` – ${erg.r} ${erg.r === 1 ? "bleibt" : "bleiben"} übrig, das ist der Rest` : ""}.<br>${N(n)} : ${B_(g)} = ${O_(erg.q)}${erg.r ? ` Rest ${erg.r}` : ""} · Probe: ${B_(g)} · ${O_(erg.q)}${erg.r ? ` + ${erg.r}` : ""} = ${n} ✓`
         : `${B_(erg.q)} ${erg.q === 1 ? sc.g1 : sc.g} sind voll${erg.r ? ` – ${erg.r} ${erg.r === 1 ? "bleibt" : "bleiben"} übrig, das ist der Rest` : ""}.<br>${N(n)} : ${O_(g)} = ${B_(erg.q)}${erg.r ? ` Rest ${erg.r}` : ""} · Probe: ${B_(erg.q)} · ${O_(g)}${erg.r ? ` + ${erg.r}` : ""} = ${n} ✓`;
-    P.innerHTML = modi + szenen + wieChips(true, "tselbst") + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(ver ? sc.g : "je", g, 2, ver ? 6 : 10, "tg")}</div>`
+    P.innerHTML = modi + szenen + wieChips(true, "tselbst") + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(ver ? sc.g : "je", g, 2, ver ? 6 : 10, "tg")}</div>${eigenForm(ver ? "ver" : "auf", n, ":", g)}`
         + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Aufgabe</b>${ver
             ? `Zieh die ${sc.d} aus dem Vorrat ${f[0]} die ${sc.g}. ${f[3]} soll <b>gleich viele</b> bekommen. Tipp: reihum – jede Gruppe eins, dann wieder jede eins.`
             : `Pack immer genau ${O_(g)} ${sc.d} ${f[1]}. Eine leere Gruppe steht immer bereit. Wie viele werden voll?`}${t.rest ? `<br><b>Mit Rest:</b> Was nicht mehr ${ver ? "für eine ganze Runde" : "für eine volle Gruppe"} reicht, kommt in die <b>Rest-Kiste</b>.` : ""}<small style="display:block;color:#7c8a96;margin-top:4px">Falsch hingelegt? Einfach zurück in den Vorrat ziehen.</small></div>`
@@ -813,7 +871,7 @@ function malSelbst(B, P, modi, szenen){
         ${vorratZiehbar(e.sz, 0, true)}
         ${gruppenZiehbar(e.sz, z.mengen, { klasse: (i, m) => m > b ? "zuviel" : m === b ? "voll" : "" })}
         <div class="ew-buehne-unten">${rueckBox(erg, ok ? `${sc.auf[0].toUpperCase() + sc.auf.slice(1)} sind ${O_(b)}: ${Array(a).fill(b).join(" + ")} = ${a * b}, also ${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>` : "")}<div class="ew-knoepfe" style="justify-content:center"><button class="ew-k blau" data-x="zzPruefen">Prüfen ✓</button></div></div>`;
-    P.innerHTML = modi + szenen + wieChips(true, "eselbst") + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>`
+    P.innerHTML = modi + szenen + wieChips(true, "eselbst") + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>${eigenForm("ein", a, "·", b)}`
         + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Aufgabe</b>Leg das Bild zu ${B_(a)} · ${O_(b)}: Da stehen ${B_(a)} ${a === 1 ? sc.g1 : sc.g}. Zieh ${sc.auf} genau ${O_(b)} ${b === 1 ? sc.d1 : sc.d} hin. Dann: Wie viele sind es zusammen?</div>`
         + `<div class="ew-knoepfe"><button class="ew-k" data-x="zzNeu">↺ alles zurück</button><button class="ew-k gold" data-x="neu">🎲 Neue Aufgabe</button></div>`;
 }
@@ -844,12 +902,21 @@ function maxSchritte(){
     return 0;
 }
 function klick(e){
-    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest],[data-allein],[data-taste],[data-tselbst],[data-eselbst]");
+    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest],[data-allein],[data-taste],[data-tselbst],[data-eselbst],[data-eigen]");
     if (!t) return;
     const d = t.dataset;
+    if (!d.eigen) S.eigFehler = null;
     if (d.gegner){ window.tbGegner(d.gegner); S.ue.allein = false; return zeichnen(); }
     if (d.allein){ S.ue.allein = true; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
     if (d.taste) return ueTaste(d.taste);
+    if (d.eigen){
+        const w = n => +((el.querySelector(`[data-eig="${n}"]`) || {}).value || "").replace(/\D/g, "");
+        S.eigEingabe = [w(1) || "", w(2) || ""];
+        S.eigFehler = eigenSetzen(d.eigen, w(1), w(2));
+        zeichnen();
+        if (!S.eigFehler && window.innerWidth < 900){ const B = el.querySelector("#ewB"); if (B) B.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        return;
+    }
     if (d.tselbst){ S.tl.selbst = d.tselbst === "1"; S.schritt = 0; S.zz = null; return zeichnen(); }
     if (d.eselbst){ S.ein.selbst = d.eselbst === "1"; S.schritt = 0; S.zz = null; return zeichnen(); }
     if (d.tab){ S.tab = d.tab; S.schritt = 0; history.replaceState(null, "", location.pathname + location.search + "#1x1-" + S.tab); return zeichnen(); }
