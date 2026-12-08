@@ -655,6 +655,12 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Schriftlich rechnen</h2><p>Plus, Minus (Ergänzen oder Abziehen), Mal und Geteilt – Stelle für Stelle mit Übertrag zum Aufdecken, eigene Aufgaben eintippen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–6</span></div></div>
         </button>
 <?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheGS.symmetrie.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">◧ ◨</div></div>
+            <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln und prüfen, ob eine Figur symmetrisch ist.</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
+        </button>
+<?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "informatik")): ?>
         <div class="tb-gruppe klein">Informatik</div>
         <button class="kachel" type="button" onclick="location.href='tafel-informatik.php'">
@@ -765,6 +771,30 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         <button class="kachel" type="button" onclick="tafelMathe.uhr.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3f1e0,#b9dcae);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🕗 8:15</div></div>
             <div class="k-text"><h2>Uhr & Zeit</h2><p>Lernuhr mit Zeiger zum Drehen, digital und gesprochen („Viertel nach acht“ oder „viertel neun“), Zeitspannen am Zeitstrahl.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1–4</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheGS.zehner.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fde2df,#f5b3ab);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">8 + 5 = 13</div></div>
+            <div class="k-text"><h2>Zehnerübergang</h2><p>Plättchen im Zwanzigerfeld selbst legen und wegstreichen – erst bis zur 10, dann weiter. Dazu Zahlenstrahl-Sprünge und Blitzblick (Kraft der 5).</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheGS.hunderter.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3f1e0,#b9dcae);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">47 ▦</div></div>
+            <div class="k-text"><h2>Hunderterfeld & Zahlenstrahl</h2><p>Zahlen im Hunderterfeld finden, Vorgänger, Nachfolger, Nachbarzehner und Runden, Zahlen am Zahlenstrahl bis 100 ablesen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheGS.geld.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">3,40 €</div></div>
+            <div class="k-text"><h2>Rechnen mit Geld</h2><p>Passend bezahlen mit Münzen und Scheinen zum Antippen (mit Prüfen und „Geht es mit weniger Münzen?“) und Rückgeld durch Ergänzen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–4</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelMatheGS.symmetrie.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">◧ ◨</div></div>
+            <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln (senkrecht oder waagerecht) und prüfen: Ist die Figur symmetrisch?</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
@@ -972,6 +1002,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe-gs.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe-gs.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-rechtschreibung.js?v=<?= @filemtime(__DIR__ . "/tafel-rechtschreibung.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-pausen.js?v=<?= @filemtime(__DIR__ . "/tafel-pausen.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-ruhig.js?v=<?= @filemtime(__DIR__ . "/tafel-ruhig.js") ?: 1 ?>"></script><?php endif; ?>

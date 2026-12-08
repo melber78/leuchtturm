@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Neu: 4 Mathe-Tafelbilder Grundschule", "Zehnerübergang (Zwanzigerfeld zum Legen), Hunderterfeld & Zahlenstrahl, Rechnen mit Geld (Münzen antippen) und Symmetrie (spiegeln und prüfen).", "tafelbilder.php#zehner"],
     ["2026-12-08", "Neu: 4 Deutsch-Tafelbilder", "Silben-Werkstatt, Rechtschreib-Detektiv (Verlängern, Ableiten, kurz/lang, groß/klein), Satzzeichen (Satzende, wörtliche Rede, Komma) und Wörterbuch-Training – alles zum Antippen und Prüfen, auch am Handy.", "tafelbilder.php#detektiv"],
     ["2026-12-08", "Stellenwerttafel überarbeitet", "Neu: Wert jeder Ziffer unter der Tafel (700 + 40 + 3) und Reiter „Üben: legen & lesen“ – Zahl mit Plättchen legen und prüfen oder Plättchen lesen und die Zahl eintippen, mit Hinweis auf die richtige Stelle. Alle Erklär-Tafeln (Mathe & Deutsch) sehen am Handy besser aus.", "tafelbilder.php#stellen"],
     ["2026-12-08", "Einmaleins: eigene Aufgabe", "Überall, wo man Zahlen einstellt (Was ist mal?, Was ist geteilt?, Punktefeld, Geteilt im Punktefeld, Aufgabenfamilie), kann man jetzt eine eigene Aufgabe eintippen – z. B. 17 : 3. Mit Rest schaltet sich automatisch die Rest-Kiste dazu.", "tafelbilder.php#1x1-teilen"],
@@ -303,6 +304,10 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#zehner", "fa-plus", "Zehnerübergang", "Zwanzigerfeld, Zahlenstrahl, Blitzblick"],
+            ["tafelbilder.php#hunderter", "fa-border-all", "Hunderterfeld & Zahlenstrahl", "Zahlen finden, Nachbarn, Runden"],
+            ["tafelbilder.php#geld", "fa-coins", "Rechnen mit Geld", "Passend bezahlen, Rückgeld"],
+            ["tafelbilder.php#symmetrie", "fa-clone", "Symmetrie", "Spiegeln und prüfen"],
             ["tafelbilder.php#silben", "fa-spell-check", "Silben-Werkstatt", "Silben trennen, zusammensetzen, Selbstlaute"],
             ["tafelbilder.php#boot", "fa-sailboat", "Bootsfahrt zum Leuchtturm", "Lernspiel Mathe & Deutsch, Kl. 1–4"],
             ["tafelbilder.php#uhr", "fa-clock", "Uhr & Zeit", "Lernuhr und Zeitspannen"],
