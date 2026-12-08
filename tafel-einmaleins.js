@@ -169,9 +169,9 @@ function groesse(){
 function gitter(){
     const g = el.querySelector("#eeGitter"), n = zustand.bis;
     let html = `<div class="ee-z ecke">·</div>`;
-    for (let b = 1; b <= n; b++) html += `<div class="ee-z kopf" data-kopf="${b}">${b}</div>`;
+    for (let b = 1; b <= n; b++) html += `<div class="ee-z kopf" data-kopf="${b}" data-achse="spalte">${b}</div>`;
     for (let a = 1; a <= n; a++){
-        html += `<div class="ee-z kopf" data-kopf="${a}">${a}</div>`;
+        html += `<div class="ee-z kopf" data-kopf="${a}" data-achse="zeile">${a}</div>`;
         for (let b = 1; b <= n; b++) html += `<div class="ee-z" data-a="${a}" data-b="${b}">${a * b}</div>`;
     }
     g.innerHTML = html;
@@ -186,7 +186,9 @@ function markieren(){
         const a = +z.dataset.a, b = +z.dataset.b, k = z.dataset.kopf ? +z.dataset.kopf : null;
         z.classList.remove("wahl", "reihe", "weg", "kern", "quadrat", "gedimmt", "zu", "geschafft", "tausch");
         if (k != null){
-            if ((reihe && k === reihe) || (wahl && (k === wahl[0] || k === wahl[1]))) z.classList.add("reihe");
+            const zeile = z.dataset.achse === "zeile";
+            if ((reihe && k === reihe) || (wahl && k === (zeile ? wahl[0] : wahl[1]))) z.classList.add("reihe");
+            else if (wahl && tauschAn() && k === (zeile ? wahl[1] : wahl[0])) z.classList.add("tausch");
             return;
         }
         if (!a) return;
@@ -246,7 +248,7 @@ function panel(){
             ${zu ? `<div class="ee-zeile"><small>Tippe auf das Feld, um aufzudecken</small></div>` : `
             <div class="ee-zeile ee-trick"><small>So kannst du rechnen</small>${trick(a, b)}</div>`}
             ${getauscht ? `<div class="ee-tausch">
-                <div class="ee-tausch-titel">🔄 ${Bz} · ${A} = ${zu ? "?" : a * b}</div>
+                <div class="ee-tausch-titel">🔄 ${b} · ${a} = ${zu ? "?" : a * b}</div>
                 <small>Die Zahlen sind getauscht – das Ergebnis bleibt gleich.<br>Das Punktefeld ist nur gedreht: ${b} Reihen mit je ${a} Punkten.<br>In der Tabelle: lila Feld.</small>
                 ${punktfeld(b, a)}
                 <button class="ee-tausch-knopf" data-tausch="1">↩ zurück zu ${a} · ${b}</button></div>` : `
