@@ -2302,6 +2302,8 @@ const AUFBAU = {
     "k-provokation": ["k-eskalation"],
     "k-rache": ["k-eskalation"],
     "k-mutter": ["k-sprueche"],
+    "k-mutter-2": ["k-mutter"],
+    "k-mutter-3": ["k-mutter-2"],
     "k-schimpfwoerter": ["k-mutter"],
     "k-sprachregel": ["k-mutter", "k-schimpfwoerter"],
     "k-am-boden": ["k-eskalation"],

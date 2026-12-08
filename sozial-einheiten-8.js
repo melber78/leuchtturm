@@ -1,8 +1,10 @@
 /* ============================================================
    Leuchtturm – Sozialtraining: „Klartext“ Teil 3 – NUR Kl. 3/4
    Reihe „Auf Mutter gehen“: Familien-Beleidigungen und sexualisierte
-   Schimpfwörter. Drei Stunden, die aufeinander aufbauen:
+   Schimpfwörter. Stunden, die aufeinander aufbauen:
    1. Warum trifft das so? – Cool-bleiben-Plan
+   1b. Auf Mutter gehen (2): die 3 Sekunden davor (Warnzeichen, Zündschnur)
+   1c. Auf Mutter gehen (3): die andere Seite (Spruch-Macher, Zuschauer, Wiedergutmachen)
    2. Was Schimpfwörter wirklich sagen
    3. Unsere Sprach-Regel (Vertrag + was tun, wenn's doch passiert)
    4. Wer am Boden liegt – Schluss! (Kopftritte, absolute Grenzen, Zuschauer)
@@ -90,6 +92,128 @@ Später sagt ihm sein Onkel: „Kevin kennt deine Mutter gar nicht. Der Spruch h
         { typ: "tabelle", text: "Was passiert dann? Schreib in jede Spalte, was danach passieren kann.", spalten: ["Wenn ich ausraste …", "Wenn ich ruhig bleibe …"], zeilen: [["", ""], ["", ""]] },
         { typ: "luecken", text: "Mein Cool-bleiben-Plan:", nummern: false, saetze: ["✊ So bremse ich meinen Körper: ___", "🧠 Mein Kopf-Satz: ___", "😐 Meine Kurz-Antwort: ___", "🚶 Dahin gehe ich danach: ___"] },
         { typ: "schreiben", text: "Was würde deine Mutter (oder wer für dich wichtig ist) sich wünschen, wie du reagierst?", zeilen: 3 }
+    ]}
+}),
+
+/* ------------------------------------------------------------ */
+K({
+    id: "k-mutter-2",
+    titel: "Auf Mutter gehen (2) – die 3 Sekunden davor",
+    ziel34: "Die eigenen Warnzeichen kennen, merken, wie schnell die Wut kommt und wo die eigene Zündschnur am kürzesten ist – und in den ersten Sekunden bremsen",
+    material: "Alles kommt über die Tafel – du brauchst nichts extra.\nZahlenkarten 1–4 und rot/grün (Antwortkarten-Set)\nZum Ausdrucken für die Mappen (optional): siehe Arbeitsmaterial\nHinweis für dich: Baut auf „Auf Mutter gehen – warum trifft das so hart?“ auf. Die Wörter selbst werden weiter nicht ausgesprochen und nicht angeschrieben.",
+    lerntext34: { titel: "Zurückspulen", text:
+`Wieder Hofpause. Diesmal trifft es Jonas. Er hat Kevin beim Tischtennis gerade 10:2 geschlagen. Kevin knallt den Schläger auf die Platte und sagt einen Spruch über Jonas' Mutter. Laut. Alle drehen sich um.
+
+Jetzt läuft alles in Zeitlupe:
+
+**Sekunde 1:** Jonas wird heiß im Gesicht. Sein Herz hämmert. Seine Hände werden zu Fäusten.
+**Sekunde 2:** Jemand ruft „Uuuh!“. Ein anderer lacht. In Jonas' Kopf brüllt eine Stimme: „Das kannst du nicht stehen lassen!“
+**Sekunde 3:** Jonas macht einen Schritt auf Kevin zu …
+
+**Stopp! Zurückspulen.**
+
+Gleiche Szene. **Sekunde 1:** Jonas merkt die heißen Ohren und die Fäuste. Er kennt das – das ist sein Warnzeichen. **Sekunde 2:** Er steckt die Hände in die Jackentaschen und atmet ganz lange aus. Die Stimme im Kopf brüllt immer noch. Aber Jonas denkt: „Der hat gerade 10:2 verloren. Darum geht's.“ **Sekunde 3:** Er zuckt mit den Schultern, sagt „Zehn zu zwei“ und geht zu seinen Freunden.
+
+Kevin steht allein mit seinem Schläger da. Keiner lacht mehr. Einer sagt: „Alter, du hast halt verloren.“
+
+**Fragen zum Gespräch:**
+1. Woran hat Jonas gemerkt, dass die Wut kommt – noch bevor er etwas getan hat?
+2. Was hat das „Uuuh!“ der Zuschauer mit Jonas gemacht?
+3. In welcher Sekunde hat Jonas beim zweiten Mal gebremst – und wie?
+4. Warum lacht am Ende keiner über Jonas – sondern eher über Kevin?
+5. Wie viele Sekunden hast du, bevor du ausrastest?` },
+    uebungen: [
+        { titel: "Meine Warnzeichen", dauer: "5 Min",
+          text: "Bevor jemand ausrastet, schickt der Körper fast immer Warnzeichen – oft schneller, als man denken kann. Lies die Zeichen einzeln vor und frag nach jedem: **Kennt ihr das?** (Daumen hoch – niemand muss etwas erzählen.)\n\n- 🔥 **Heißes Gesicht, heiße Ohren**\n- 💓 **Das Herz hämmert**\n- ✊ **Fäuste ballen, Zähne zusammenbeißen**\n- 😤 **Schnell und laut atmen**\n- 🦵 **Die Beine wollen sofort los**\n- 🌪️ **Im Kopf wird alles rot oder leer**\n\nDann sagt jedes Kind vom Platz einen Satz: **„Mein Warnzeichen ist …“** Wichtig zu sagen: Das Warnzeichen ist nichts Schlimmes – es ist deine **Alarmanlage**. Wer sie hört, kann bremsen.",
+          quiz: "liste",
+          folie: "Bevor du ausrastest, schickt dein Körper **Warnzeichen**. 🚨\n\nWelche kennst du von dir?",
+          kern: ["34"],
+          emoji: "🚨",
+          warum: "Dein Körper warnt dich, bevor du ausrastest. Wir finden deine Warnzeichen." },
+        { titel: "Meine Zündschnur", dauer: "6 Min",
+          text: "Jetzt geht es um ehrliche Selbsteinschätzung – es gibt **kein Richtig oder Falsch**. Du liest eine Situation vor, alle zeigen gleichzeitig ihre Zahlenkarte: Wie schnell würde ich hochgehen?\n\n- Jemand sagt den Spruch ganz leise, nur zu dir.\n- Jemand sagt ihn laut vor der ganzen Klasse.\n- Dein bester Freund sagt ihn – mit Grinsen, „nur Spaß“.\n- Jemand schreibt ihn in den Gruppenchat.\n- Jemand sagt etwas über deine Oma oder deine Schwester.\n- Ein jüngeres Kind sagt ihn zu dir.\n\nNach jeder Situation fragst du kurz: **Wer hat eine andere Zahl – und warum?** Zum Schluss: **Wo ist eure Zündschnur am kürzesten?** Genau da brauchst du deinen Cool-bleiben-Plan am meisten. Meist ist es dort, wo **Zuschauer** dabei sind.",
+          quiz: "zahlen",
+          antworten: ["1️⃣ bleibe ruhig", "2️⃣ es brodelt", "3️⃣ kurz vorm Platzen", "4️⃣ explodiere sofort"],
+          folie: "Wie **schnell** würdest du hochgehen? 🧨\n\n**1** = bleibe ruhig · **2** = es brodelt · **3** = kurz vorm Platzen · **4** = explodiere sofort\n\nAlle zeigen **gleichzeitig** ihre Zahlenkarte – ehrlich!",
+          kern: ["34"],
+          emoji: "🧨",
+          warum: "Wie lang ist deine Zündschnur? Sei ehrlich – es gibt kein Falsch." },
+        { titel: "Stimmt das?", dauer: "4 Min",
+          text: "Du liest je einen Satz vor, auf „3-2-1“ zeigen alle Daumen hoch (stimmt) oder runter (stimmt nicht). Dann „Auflösen“ und ein Kind begründet kurz.\n\n- Der Körper merkt die Wut oft schneller als der Kopf.\n- Die Wut kommt langsam – man hat viel Zeit zum Überlegen.\n- Wenn alle „Uuuh!“ rufen, muss ich etwas tun.\n- Wer seine Warnzeichen kennt, kann früher bremsen.\n- Wer richtig wütend ist, kann nicht mehr selbst entscheiden.\n- Schon ein langes Ausatmen kann eine Prügelei verhindern.\n\nZur Auflösung: Die Wut kommt in **einer** Sekunde – darum muss der Plan vorher sitzen. Das „Uuuh!“ will eine Show sehen, es entscheidet nicht für dich. Und auch in großer Wut kann man noch entscheiden – es ist nur schwer. Genau das üben wir.",
+          quiz: "daumen",
+          antworten: ["👍 stimmt", "👎 stimmt nicht"],
+          loesungen: ["1", "2", "2", "1", "2", "1"],
+          folie: "Gleich kommen **6 Sätze** über die Wut.\n\n👍 **Daumen hoch** = stimmt · 👎 **Daumen runter** = stimmt nicht\n\nAlle zeigen gleichzeitig – dann lösen wir auf.",
+          kern: ["34"],
+          emoji: "🤔",
+          warum: "6 Sätze über die Wut: Stimmt das – oder nicht?" }
+    ],
+    ab34: { titel: "Meine Zündschnur", aufgaben: [
+        { typ: "ankreuzen", text: "Meine Warnzeichen – kreuze an, was du von dir kennst.", optionen: ["heißes Gesicht", "Herz hämmert", "Fäuste ballen", "schnell atmen", "Beine wollen los", "Kopf wird rot oder leer"], nebeneinander: true },
+        { typ: "tabelle", text: "Die 3 Sekunden: Was passiert bei dir – und was kannst du dann tun?", spalten: ["", "Das passiert bei mir", "Das mache ich dagegen"], zeilen: [["Sekunde 1", "", ""], ["Sekunde 2", "", ""], ["Sekunde 3", "", ""]] },
+        { typ: "luecken", text: "", nummern: false, saetze: ["Meine Zündschnur ist am kürzesten, wenn ___", "Mein wichtigstes Warnzeichen ist ___"] },
+        { typ: "schreiben", text: "Erinnere dich an ein Mal, als du trotz Wut ruhig geblieben bist. Was hat dir geholfen?", zeilen: 3 }
+    ]}
+}),
+
+/* ------------------------------------------------------------ */
+K({
+    id: "k-mutter-3",
+    titel: "Auf Mutter gehen (3) – die andere Seite",
+    ziel34: "Verstehen, warum jemand auf Mutter geht, wie Zuschauer den Streit anheizen oder löschen – und wie man es wiedergutmacht, wenn einem selbst ein Spruch rausgerutscht ist",
+    material: "Alles kommt über die Tafel – du brauchst nichts extra.\nRot/grün (Antwortkarten-Set)\nZum Ausdrucken für die Mappen (optional): siehe Arbeitsmaterial\nHinweis für dich: Niemand muss sagen, ob er selbst schon so etwas gesagt hat. Frag nicht „Wer von euch …?“ – die Gründe werden allgemein besprochen. Die Wörter selbst werden nicht ausgesprochen und nicht angeschrieben.",
+    lerntext34: { titel: "Kevin erzählt", text:
+`Nach der Sache mit Anton muss auch Kevin zum Gespräch bei Herrn Becker, dem Schulsozialarbeiter. Kevin sitzt da mit verschränkten Armen. „Ich hab doch gar nichts gemacht. Anton hat zugeschlagen, nicht ich.“
+
+Herr Becker fragt nur: „Warum hast du den Spruch gesagt?“
+
+Kevin zuckt mit den Schultern. Dann redet er doch. „Ich hab verloren. Und alle haben geguckt. Ich wollte nicht der Verlierer sein.“ Er überlegt. „Und das sagen doch alle. Mein großer Bruder sagt das zehnmal am Tag zu mir.“
+
+„Und wie ist das, wenn dein Bruder das zu dir sagt?“, fragt Herr Becker.
+
+Kevin ist eine Weile still. „Blöd“, sagt er dann. „Ist ja auch meine Mutter.“
+
+Am Abend fragt Kevins Mutter, was in der Schule los war. Er erzählt es. Sie sagt erst nichts. Dann: „So redest du über die Mutter von einem anderen Kind?“ Kevin schaut auf seinen Teller.
+
+In der Schule spielt Anton nicht mehr mit ihm. Ein paar andere auch nicht.
+
+**Fragen zum Gespräch:**
+1. Kevin sagt: „Ich hab doch gar nichts gemacht.“ Stimmt das?
+2. Welche Gründe hatte Kevin für den Spruch? Sind das Gründe – oder Ausreden?
+3. Was merkt Kevin, als es um seinen großen Bruder geht?
+4. Wer hat am Ende verloren – nur Anton oder auch Kevin?
+5. Was könnte Kevin jetzt tun, um es wiedergutzumachen?` },
+    uebungen: [
+        { titel: "Warum gehen Leute auf Mutter?", dauer: "5 Min",
+          text: "Auf der Folie stehen Gründe, warum jemand einen Spruch über die Mutter macht. Lies sie einzeln vor und frag nach jedem: **Ist das ein Grund – oder eine Ausrede?** (Niemand muss sagen, ob er selbst schon so etwas gesagt hat.)\n\n- 🏆 **Ich verliere gerade.** Der Spruch soll den anderen kleiner machen, damit ich nicht der Verlierer bin.\n- 😂 **Die anderen sollen lachen.** Ich will cool wirken.\n- 🔁 **Hab ich selbst schon oft gehört** – zu Hause, im Netz, auf dem Hof. Also sag ich's auch.\n- 🎯 **Es wirkt am schnellsten.** Ich weiß, dass der andere sofort hochgeht.\n- 😤 **Ich bin selbst wütend oder verletzt** und will, dass es dem anderen auch so geht.\n\nZum Schluss die wichtigste Erkenntnis: **Der Spruch sagt nichts über die Mutter – aber viel über den, der ihn sagt:** Er weiß in dem Moment nicht weiter.",
+          quiz: "liste",
+          folie: "Warum macht jemand einen **Spruch über die Mutter**? 🤔\n\nIst das ein **Grund** – oder eine **Ausrede**?",
+          kern: ["34"],
+          emoji: "🔄",
+          warum: "Wir schauen auf die andere Seite: Warum sagt jemand so einen Spruch?" },
+        { titel: "Heizt an oder löscht?", dauer: "5 Min",
+          text: "Ohne Publikum gäbe es viele Sprüche gar nicht. Du liest vor, was Zuschauer tun können. Alle zeigen gleichzeitig: 🔴 rot = **heizt an** · 🟢 grün = **löscht**. Dann „Auflösen“.\n\n- Laut lachen und „Uuuh!“ rufen\n- Das Handy rausholen und filmen\n- Zum Angegriffenen sagen: „Komm, lass uns gehen.“\n- Einfach danebenstehen und zuschauen\n- Zum Spruch-Macher sagen: „Lass seine Familie raus.“\n- Den Spruch später den anderen weitererzählen\n- Ruhig die Aufsicht holen\n\nBesonders bei „danebenstehen“ nachfragen: Warum heizt das auch an? → Wer dasteht, ist **Publikum**. Und für das Publikum wird die Show gemacht.",
+          quiz: "ampel",
+          antworten: ["🔴 heizt an", "🟢 löscht"],
+          loesungen: ["1", "1", "2", "1", "2", "1", "2"],
+          folie: "Was machen die **Zuschauer**? 👀\n\n🔴 **Rot** = heizt an · 🟢 **Grün** = löscht\n\nAlle zeigen **gleichzeitig** ihre Karte.",
+          kern: ["34"],
+          emoji: "🧯",
+          warum: "Zuschauer können anheizen – oder löschen. Was ist was?" },
+        { titel: "Wieder gut machen", dauer: "6 Min",
+          text: "Jedem kann mal ein Spruch rausrutschen. Entscheidend ist, was danach passiert. Du liest eine Situation vor, die Kinder überlegen: **Was kannst du jetzt tun, damit es wieder gut wird?**\n\n- Dir ist beim Fußball ein Spruch über die Mutter von jemandem rausgerutscht. Er ist sauer.\n- Du hast im Gruppenchat einen Mutter-Witz geschickt. Alle haben gelacht – nur einer nicht.\n- Du hast einen Spruch gesagt, der andere hat zugeschlagen. Jetzt habt ihr beide Ärger.\n- Dein Freund macht einen Spruch über die Mutter von jemandem und schaut dich an, damit du lachst.\n\nGute Ideen an der Tafel festhalten: kurz und ehrlich entschuldigen – **ohne „aber“** („Das mit deiner Mutter war mies. Sorry.“) · im Chat löschen und sich entschuldigen · zugeben, dass man angefangen hat · nicht mitlachen.",
+          quiz: "karten",
+          frage: "Was kannst du jetzt tun, damit es wieder gut wird?",
+          folie: "Jedem kann mal ein Spruch **rausrutschen**.\n\nEntscheidend ist, was **danach** passiert. 🔧",
+          kern: ["34"],
+          emoji: "🔧",
+          warum: "Ein Spruch ist rausgerutscht – wie machst du es wieder gut?" }
+    ],
+    ab34: { titel: "Die andere Seite", aufgaben: [
+        { typ: "ankreuzen", text: "Warum hat Kevin den Spruch gesagt? Kreuze an, was in der Geschichte steht.", optionen: ["Er hatte verloren.", "Alle haben geguckt.", "Anton hatte ihn vorher beleidigt.", "Sein Bruder sagt das oft zu ihm.", "Er kannte Antons Mutter."] },
+        { typ: "tabelle", text: "Was können Zuschauer tun? Schreibe je zwei Beispiele.", spalten: ["🔥 Das heizt an", "🧯 Das löscht"], zeilen: [["", ""], ["", ""]] },
+        { typ: "luecken", text: "", nummern: false, saetze: ["Wenn mir ein Spruch rausrutscht, sage ich: „___“", "Wenn ich Zuschauer bin, mache ich: ___"] },
+        { typ: "schreiben", text: "Was würdest du Kevin raten?", zeilen: 3 }
     ]}
 }),
 

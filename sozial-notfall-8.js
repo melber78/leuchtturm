@@ -18,6 +18,34 @@ stunde("k-mutter", nur34(
         schreib("Was würde deine Mutter (oder wer für dich wichtig ist) sich wünschen, wie du reagierst?", 3))
 ));
 
+stunde("k-mutter-2", nur34(
+    blatt("Zurückspulen",
+        kreuz("Was passiert bei Jonas in Sekunde 1? Kreuze an.", ["Er schlägt sofort zu.", "Er wird heiß im Gesicht, die Hände werden zu Fäusten.", "Er lacht über Kevin.", "Er holt die Aufsicht."]),
+        schreib("Was macht Jonas beim zweiten Mal anders? Beschreibe Sekunde 1, 2 und 3.", 4),
+        schreib("Warum lacht am Ende keiner mehr über Jonas?", 3)),
+    blatt("Meine Warnzeichen",
+        kreuz("Welche Warnzeichen kennst du von dir? Kreuze an.", ["heißes Gesicht", "Herz hämmert", "Fäuste ballen", "schnell atmen", "Beine wollen los", "Kopf wird rot oder leer"], true),
+        daumen("Stimmt das? Kreise ein: 👍 oder 👎.", ["Die Wut kommt langsam – man hat viel Zeit.", "Der Körper merkt die Wut oft schneller als der Kopf.", "Wenn alle „Uuuh!“ rufen, muss ich etwas tun.", "Wer seine Warnzeichen kennt, kann früher bremsen."]),
+        schreib("Was kannst du tun, sobald du dein Warnzeichen merkst?", 3)),
+    blatt("Meine Zündschnur",
+        tabelle("Wie schnell würdest du hochgehen? Schreibe 1 (ruhig) bis 4 (explodiere sofort).", ["Situation", "1–4"], [["Jemand sagt den Spruch leise, nur zu dir.", ""], ["Jemand sagt ihn laut vor der ganzen Klasse.", ""], ["Dein bester Freund sagt ihn „nur aus Spaß“.", ""], ["Jemand schreibt ihn in den Gruppenchat.", ""]]),
+        schreib("Wo ist deine Zündschnur am kürzesten? Was hilft dir genau dort?", 4))
+));
+
+stunde("k-mutter-3", nur34(
+    blatt("Kevin erzählt",
+        kreuz("Was sagt Kevin zuerst beim Schulsozialarbeiter? Kreuze an.", ["„Es tut mir leid.“", "„Ich hab doch gar nichts gemacht.“", "„Anton hat angefangen.“", "„Ich weiß es nicht mehr.“"]),
+        schreib("Welche Gründe nennt Kevin für den Spruch? Sind das Gründe oder Ausreden?", 3),
+        schreib("Kevins Bruder sagt den Spruch oft zu ihm. Was merkt Kevin dabei?", 3)),
+    blatt("Heizt an oder löscht?",
+        tabelle("Heizt das an oder löscht das? Schreibe „an“ oder „löscht“.", ["Was der Zuschauer tut", "an / löscht"], [["laut lachen und „Uuuh!“ rufen", ""], ["einfach danebenstehen und zuschauen", ""], ["„Komm, lass uns gehen.“", ""], ["filmen", ""], ["ruhig die Aufsicht holen", ""]]),
+        schreib("Warum heizt auch „nur danebenstehen“ an?", 3)),
+    blatt("Wieder gut machen",
+        schreib("Dir ist ein Spruch über die Mutter von jemandem rausgerutscht. Schreibe eine ehrliche Entschuldigung – ohne „aber“.", 3),
+        luecken("", ["Wenn mein Freund einen Spruch macht und will, dass ich lache, mache ich ___", "Wenn ich einen Mutter-Witz im Chat sehe, mache ich ___"]),
+        schreib("Was würdest du Kevin raten, damit Anton wieder mit ihm spielt?", 3))
+));
+
 stunde("k-schimpfwoerter", nur34(
     blatt("Was heißt das eigentlich?",
         kreuz("Was passiert, als die Lehrerin fragt, was das Wort bedeutet? Kreuze an.", ["Alle erklären es sofort.", "Es wird still, keiner will es erklären.", "Alle lachen laut.", "Die Lehrerin schreibt es an die Tafel."]),
