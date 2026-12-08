@@ -112,11 +112,15 @@ const CSS = `
 
 /* Leiste */
 #praes .p-leiste{ display:flex; align-items:center; gap:8px; padding:8px 14px; background:white; box-shadow:0 -4px 18px rgba(22,50,74,.08); flex-wrap:wrap; }
+#praes:not(.lern) .p-leiste{ flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; }
+#praes:not(.lern) .p-leiste > *{ flex-shrink:0; }
 #praes .p-leiste button{ border:0; background:#f1f4f2; border-radius:12px; padding:10px 14px; font:inherit; font-weight:900; font-size:16px; cursor:pointer; color:#16324a; min-width:46px; }
 #praes .p-leiste button:hover{ background:#e7f1fb; }
 #praes .p-leiste .p-pos{ font-weight:900; color:#7c8a85; min-width:70px; text-align:center; }
 #praes .p-leiste .p-platz{ flex:1; }
 #praes .p-punkte{ display:flex; gap:4px; flex:1; justify-content:center; flex-wrap:wrap; }
+#praes:not(.lern) .p-leiste > .p-punkte{ display:flex; gap:4px; flex:1 1 0; min-width:0; flex-shrink:1; justify-content:center; align-content:center; flex-wrap:wrap; max-height:30px; overflow:hidden; padding:4px 0; }
+@media (max-width:1500px){ #praes .p-leiste .p-wort.knapp{ display:none; } }
 #praes .p-punkte i{ width:9px; height:9px; border-radius:50%; background:#dfe5e2; display:block; cursor:pointer; }
 #praes .p-punkte i.an{ background:#f2a93b; transform:scale(1.4); }
 @media (max-width:700px){
@@ -1014,9 +1018,9 @@ function praesentationStarten(e, startStufe){
             <button data-p="timer" title="Timer">⏱<span class="p-wort"> Timer</span></button>
             <button data-p="silben" class="p-silbenknopf" title="Silbenfarben an/aus – zum Selbstlesen an der Tafel"><span class="p-s1">Sil</span><span class="p-s2">ben</span></button>
             <button data-p="ruhe" title="Ruhe-Signal: zu laut? (Taste R)">🤫<span class="p-wort"> Ruhe!</span></button>
-            ${window.lernTafel ? `<button data-p="pausevorbei" title="Pause vorbei: alles wegräumen, wir fangen an">⏰<span class="p-wort"> Pause vorbei</span></button>` : ""}
+            ${window.lernTafel ? `<button data-p="pausevorbei" title="Pause vorbei: alles wegräumen, wir fangen an">⏰<span class="p-wort knapp"> Pause vorbei</span></button>` : ""}
             ${LERN() && window.lernTafel && window.lernTafel.werkzeuge && window.lernTafel.werkzeuge.duell ? `<button data-p="duell" title="Quiz-Duell: Klasse gegen Eule Ella – Thema wählen">🏆<span class="p-wort"> Duell</span></button>` : ""}
-            ${window.lernTafel ? `<button data-p="leise" title="${LERN() ? "Leise-Wald" : "Leise-Meer"}: je leiser, desto mehr Tiere">${LERN() ? "🌳" : "🌊"}<span class="p-wort"> ${LERN() ? "Leise-Wald" : "Leise-Meer"}</span></button>` : ""}
+            ${window.lernTafel ? `<button data-p="leise" title="${LERN() ? "Leise-Wald" : "Leise-Meer"}: je leiser, desto mehr Tiere">${LERN() ? "🌳" : "🌊"}<span class="p-wort knapp"> ${LERN() ? "Leise-Wald" : "Leise-Meer"}</span></button>` : ""}
             ${!LERN() && window.sozialLesezeichen ? `<button data-p="merken" title="Hier aufhören: Stelle für nächstes Mal merken">🔖<span class="p-wort"> Hier aufhören</span></button>` : ""}
             <button data-p="schale" title="Klangschale">🔔</button>
             <button data-p="vollbild" title="Vollbild (F)">⛶</button>
