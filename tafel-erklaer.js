@@ -116,6 +116,8 @@ const CSS = `
 .ek svg .la{ stroke:#557428; } .ek svg .lb{ stroke:#d17a1c; } .ek svg .lr{ stroke:#d1342b; }
 .ek.kreide svg .la{ stroke:#9fd0f0; } .ek.kreide svg .lb{ stroke:#ffc27a; } .ek.kreide svg .lr{ stroke:#ff9b8f; }
 
+.ek-hinweis{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,40px); opacity:0; background:#2f4a1f; color:#fff; font:800 16px "Nunito",sans-serif; padding:12px 20px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.25); transition:all .25s; z-index:50; max-width:90vw; text-align:center; word-break:break-all; pointer-events:none; }
+.ek-hinweis.an{ opacity:1; transform:translate(-50%,0); }
 .ek-menue{ position:absolute; top:62px; right:14px; background:white; color:#2f4a1f; border-radius:18px; box-shadow:0 12px 40px rgba(47,74,31,.2); padding:14px; display:none; flex-direction:column; gap:8px; z-index:6; min-width:240px; }
 .ek-menue.an{ display:flex; }
 .ek-menue h4{ margin:4px 0 0; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#7c8a96; }
@@ -178,6 +180,7 @@ function neu(cfg){
                 <span style="flex:1"></span>
                 ${window.LT_SILBEN && !cfg.ohneSilben ? `<button class="tb-k" data-a="silben" data-sfk="1" title="Silbenfarben (Lesehilfe) ein/aus"><span class="sf"><span class="s0">Sil</span><span class="s1">ben</span></span></button>` : ""}
                 <button class="tb-k" data-a="bild" data-bildk="1" title="Bild ein- oder ausblenden"><i class="fa-solid fa-image"></i><span class="ek-txt"> Bild</span></button>
+                ${window.LT_TEILEN ? `<button class="tb-k rund" data-a="teilen" title="Link für eine Kollegin (ohne Login)"><i class="fa-solid fa-share-nodes"></i></button>` : ""}
                 <button class="tb-k rund" data-a="menue" title="Einstellungen"><i class="fa-solid fa-sliders"></i></button>
                 <button class="tb-k rund" data-a="voll" title="Vollbild"><i class="fa-solid fa-expand"></i></button>
             </div>
@@ -249,6 +252,14 @@ function neu(cfg){
         if (a === "voll") return window.vollbild ? window.vollbild() : null;
         if (a === "menue") return el.querySelector(".ek-menue").classList.toggle("an");
         if (a === "bild"){ S.bild = !S.bild; merken(); return zeichnen(); }
+        if (a === "teilen"){
+            const url = window.LT_TEILEN + cfg.hash, titel = cfg.titel;
+            const hinweis = txt => { let h = el.querySelector(".ek-hinweis"); if (!h){ h = document.createElement("div"); h.className = "ek-hinweis"; el.appendChild(h); } h.textContent = txt; h.classList.add("an"); clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("an"), 3500); };
+            if (navigator.share) navigator.share({ title: titel, text: `Tafelbild „${titel}“ zum Ausprobieren:`, url }).catch(() => {});
+            else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => hinweis("Link kopiert – jetzt z. B. in WhatsApp einfügen."), () => hinweis(url));
+            else hinweis(url);
+            return;
+        }
         if (a === "silben"){ LT_SILBEN.setzen(!LT_SILBEN.an()); return zeichnen(); }
         if (a === "merke"){ const m = document.createElement("div"); m.className = "ek-merke"; m.innerHTML = K[S.kap]().merke || ""; t.replaceWith(m); return; }
         if (a === "neu"){ S.fehler = ""; K[S.kap].neu(); return zeichnen(); }

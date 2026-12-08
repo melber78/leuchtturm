@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Tafelbilder mit Kolleginnen teilen", "In jedem Erklär- und Lernspiel-Tafelbild oben auf das Teilen-Symbol tippen: Am Handy öffnet sich direkt WhatsApp & Co., am Computer wird der Link kopiert. Die Kollegin kann genau dieses Tafelbild ohne Login ausprobieren – sonst nichts aus dem Leuchtturm.", "tafelbilder.php"],
     ["2026-12-08", "Spielerisch lesen & schreiben", "Neues Tafelbild für Kl. 1/2: Geheimschrift (lesen und selbst schreiben), Silbenzug, Wortregen zum Buchstabenfangen, Rätsel-Schatzsuche und Reimpaare – richtige Antworten füllen auch das Klassen-Aquarium.", "tafelbilder.php#lesespiele"],
     ["2026-12-08", "Neu für die Kleinen", "Lesemaler, Wort-Werkstatt (Zauberwörter, Puzzle, Quatschwörter), Rechengeschichten, Zahlenmauern, Legespiel, Memory und das Klassen-Aquarium als Belohnung.", "tafelbilder.php#lesemaler"],
     ["2026-12-08", "Silbenfarben als Lesehilfe", "In allen Erklär-Tafelbildern und im Einmaleins oben auf „Silben“ tippen: Alle Texte erscheinen Silbe für Silbe in Blau und Rot. Wird pro Gerät gemerkt. (In der Silben-Werkstatt aus, damit die Lösung nicht verraten wird.)", "tafelbilder.php"],

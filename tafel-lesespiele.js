@@ -35,6 +35,15 @@ const CSS = `
 .gs-tabelle button span{ font-size:clamp(26px,4vmin,40px); line-height:1.1; }
 .gs-tabelle button b{ font:700 16px "Andika","Nunito",sans-serif; color:#2f4a1f; }
 .gs-tabelle.ohne b{ visibility:hidden; }
+@media (max-width:700px){
+  .gs-reihe{ flex-wrap:nowrap; gap:4px; width:100%; justify-content:center; }
+  .gs-zeichen{ flex:0 1 auto; min-width:0; gap:4px; }
+  .gs-zeichen .bild{ font-size:min(13vw, calc(84vw / var(--n, 5) - 12px)); padding:3px; border-radius:10px; }
+  .gs-zeichen .bu{ width:min(12vw, calc(84vw / var(--n, 5) - 6px)); height:min(14vw, calc(90vw / var(--n, 5))); font-size:min(9vw, calc(60vw / var(--n, 5))); border-width:2px; }
+  .gs-tabelle{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; width:100%; }
+  .gs-tabelle button{ min-width:0; padding:2px; border-radius:10px; }
+  .gs-tabelle button span{ font-size:24px; } .gs-tabelle button b{ font-size:13px; }
+}
 /* Silbenzug */
 .sz-bahn{ position:relative; width:100%; overflow:hidden; padding:10px 0 26px; }
 .sz-zug{ display:flex; align-items:flex-end; gap:6px; justify-content:center; transition:transform 1.6s ease-in; }
@@ -88,7 +97,7 @@ K.geheim = () => {
     if (lesen){
         const alle = s.auf.length === w.length;
         return { frage: "Geheimschrift! Jedes Bild steht für seinen Anfangslaut. Wie heißt das geheime Wort?",
-            bild: `<div class="ls"><div class="gs-reihe">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild">${CODE[b][0]}</div><div class="bu ${s.auf.includes(i) ? "auf" : ""}" data-x="a:${i}">${s.auf.includes(i) ? b : "?"}</div></div>`).join("")}</div>
+            bild: `<div class="ls"><div class="gs-reihe" style="--n:${w.length}">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild">${CODE[b][0]}</div><div class="bu ${s.auf.includes(i) ? "auf" : ""}" data-x="a:${i}">${s.auf.includes(i) ? b : "?"}</div></div>`).join("")}</div>
                 ${alle ? `<div class="ls-wort">${w[0] + w.slice(1).toLowerCase()}</div>` : ""}
                 <div class="ls-knoepfe"><button class="ls-k hell" data-a="alleauf">alle Buchstaben zeigen</button></div>${tabelle}</div>`,
             merke: `<b>Merke</b>Sag jedes Bild laut und hör auf den <b>ersten Laut</b>: 🐁 Maus → M, 🍎 Apfel → A … Dann die Laute zusammenziehen!`,
@@ -96,7 +105,7 @@ K.geheim = () => {
     }
     return { frage: `Schreib das Wort in Geheimschrift: Tippe die Bilder in der richtigen Reihenfolge an.`,
         bild: `<div class="ls"><div class="ls-wort">${w[0] + w.slice(1).toLowerCase()}</div>
-            <div class="gs-reihe">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild" ${s.ein[i] ? `data-x="e:${i}"` : ""} style="min-width:1.2em;min-height:1.1em;${s.ein[i] ? "" : "background:#f4f7fa;border:3px dashed #9aa8b4"}">${s.ein[i] ? CODE[s.ein[i]][0] : ""}</div></div>`).join("")}</div>
+            <div class="gs-reihe" style="--n:${w.length}">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild" ${s.ein[i] ? `data-x="e:${i}"` : ""} style="min-width:1.2em;min-height:1.1em;${s.ein[i] ? "" : "background:#f4f7fa;border:3px dashed #9aa8b4"}">${s.ein[i] ? CODE[s.ein[i]][0] : ""}</div></div>`).join("")}</div>
             ${rueck(s.r)}${tabelle}</div>`,
         merke: `<b>Merke</b>Sprich das Wort langsam: Welchen Laut hörst du zuerst? Such das Bild, das genauso anfängt. Dann der nächste Laut …`,
         regler: wahl("art", [["lesen", "Geheimschrift lesen"], ["schreiben", "selbst schreiben"]], s.art) + wahl("tabelle", [["1", "Tabelle mit Buchstaben"], ["0", "Tabelle ohne Buchstaben"]], s.tabelle), schritte: [] };
