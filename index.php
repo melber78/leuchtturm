@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Neu für Klasse 1/2", "Anlaute & erstes Lesen (mit Vorlesen), Zahlen bis 20 (Schüttelbox, Vergleichen, Verdoppeln), Wochentage & Monate und Formen, Muster & Lage – alles zum Antippen.", "tafelbilder.php#anlaute"],
     ["2026-12-08", "Tafelbilder besser finden", "Tafelbilder sind jetzt nach Bereich geordnet (Tagesstart & Ruhe, Mathe, Deutsch & Lesen, Spiele & mehr), jedes nur einmal – mit Suche, Filter nach Klasse 1/2, 3/4, 5/6, 7–9 und kompakter Ansicht. Die Auswahl wird gemerkt.", "tafelbilder.php"],
     ["2026-12-08", "Neu: 6 Mathe-Tafelbilder für die Großen", "Gleichungen mit der Waage, Negative Zahlen, Koordinatensystem, Dreisatz & Zuordnungen, Winkel (mit dem Finger aufziehen, Geodreieck) und Fläche & Umfang.", "tafelbilder.php#gleichung"],
     ["2026-12-08", "Neu: 4 Mathe-Tafelbilder Grundschule", "Zehnerübergang (Zwanzigerfeld zum Legen), Hunderterfeld & Zahlenstrahl, Rechnen mit Geld (Münzen antippen) und Symmetrie (spiegeln und prüfen).", "tafelbilder.php#zehner"],
@@ -306,6 +307,10 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#zahlen20", "fa-dice", "Zahlen bis 20", "Wie viele?, Schüttelbox, Vergleichen"],
+            ["tafelbilder.php#kalender", "fa-calendar-days", "Wochentage & Monate", "Tage, Monate, Jahreszeiten"],
+            ["tafelbilder.php#formen", "fa-shapes", "Formen, Muster & Lage", "Muster, Formen, links/rechts"],
+            ["tafelbilder.php#anlaute", "fa-a", "Anlaute & erstes Lesen", "Anlaut, Lautposition, Wort und Bild"],
             ["tafelbilder.php#zehner", "fa-plus", "Zehnerübergang", "Zwanzigerfeld, Zahlenstrahl, Blitzblick"],
             ["tafelbilder.php#hunderter", "fa-border-all", "Hunderterfeld & Zahlenstrahl", "Zahlen finden, Nachbarn, Runden"],
             ["tafelbilder.php#geld", "fa-coins", "Rechnen mit Geld", "Passend bezahlen, Rückgeld"],

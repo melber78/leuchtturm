@@ -35,5 +35,9 @@ const LT_BAUSTEINE = [
     "koord"          => ["Koordinatensystem", "Punkte ablesen und setzen", "#koord", "tafelMatheSek.koord.oeffnen()", "#2e9e5b"],
     "dreisatz"       => ["Dreisatz & Zuordnungen", "Proportional, antiproportional", "#dreisatz", "tafelMatheSek.dreisatz.oeffnen()", "#e08a2c"],
     "winkel"         => ["Winkel", "Aufziehen, Winkelarten, messen", "#winkel", "tafelMatheSek.winkel.oeffnen()", "#d9a23f"],
+    "anlaute"        => ["Anlaute & erstes Lesen", "Anlaut, Lautposition, Wort und Bild", "#anlaute", "tafelK12.anlaute.oeffnen()", "#d1342b"],
+    "zahlen20"       => ["Zahlen bis 20", "Wie viele?, Schüttelbox, Vergleichen", "#zahlen20", "tafelK12.zahlen20.oeffnen()", "#1d5fa8"],
+    "kalender"       => ["Wochentage & Monate", "Tage, Monate, Jahreszeiten", "#kalender", "tafelK12.kalender.oeffnen()", "#2e9e5b"],
+    "formen"         => ["Formen, Muster & Lage", "Muster, Formen, links/rechts", "#formen", "tafelK12.formen.oeffnen()", "#e6a13a"],
     "flaeche"        => ["Fläche & Umfang", "Kästchen zählen, Formel", "#flaeche", "tafelMatheSek.flaeche.oeffnen()", "#16a085"],
 ];
