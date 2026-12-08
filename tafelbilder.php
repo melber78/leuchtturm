@@ -571,6 +571,7 @@ body{ background:#f6f2ea; }
 </style><?php endif; ?>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
+<script src="marke/silbenfarben.js?v=<?= @filemtime(__DIR__ . "/marke/silbenfarben.js") ?: 1 ?>"></script>
 </head>
 <body<?= $TAFEL_APP ? ' class="tafel-app"' : '' ?>>
 

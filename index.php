@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Silbenfarben als Lesehilfe", "In allen Erklär-Tafelbildern und im Einmaleins oben auf „Silben“ tippen: Alle Texte erscheinen Silbe für Silbe in Blau und Rot. Wird pro Gerät gemerkt. (In der Silben-Werkstatt aus, damit die Lösung nicht verraten wird.)", "tafelbilder.php"],
     ["2026-12-08", "Neu für Klasse 1/2", "Anlaute & erstes Lesen (mit Vorlesen), Zahlen bis 20 (Schüttelbox, Vergleichen, Verdoppeln), Wochentage & Monate und Formen, Muster & Lage – alles zum Antippen.", "tafelbilder.php#anlaute"],
     ["2026-12-08", "Tafelbilder besser finden", "Tafelbilder sind jetzt nach Bereich geordnet (Tagesstart & Ruhe, Mathe, Deutsch & Lesen, Spiele & mehr), jedes nur einmal – mit Suche, Filter nach Klasse 1/2, 3/4, 5/6, 7–9 und kompakter Ansicht. Die Auswahl wird gemerkt.", "tafelbilder.php"],
     ["2026-12-08", "Neu: 6 Mathe-Tafelbilder für die Großen", "Gleichungen mit der Waage, Negative Zahlen, Koordinatensystem, Dreisatz & Zuordnungen, Winkel (mit dem Finger aufziehen, Geodreieck) und Fläche & Umfang.", "tafelbilder.php#gleichung"],

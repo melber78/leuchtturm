@@ -18,6 +18,9 @@ const CSS = `
 .ek.kreide .ek-titel{ color:#f3efe3; } .ek.kreide .ek-titel small{ color:#b9c9bf; }
 .ek.kreide .tb-k{ background:rgba(255,255,255,.12); color:#f3efe3; }
 .ek .tb-k.an{ background:#2f4a1f !important; color:#fff !important; }
+.ek .tb-k[data-sfk] .sf .s0{ color:#1d5fa8; } .ek .tb-k[data-sfk] .sf .s1{ color:#d1342b; }
+.ek .tb-k[data-sfk].an{ background:#fff4d6 !important; box-shadow:inset 0 0 0 3px #2f4a1f; }
+.ek .tb-k[data-sfk] .sf{ font-weight:900; }
 .ek.kreide .tb-k.an{ background:#f3efe3 !important; color:#24403a !important; }
 .ek-tabs{ display:flex; gap:6px; overflow-x:auto; padding:0 14px 10px; scrollbar-width:none; flex:none; }
 .ek-tabs::-webkit-scrollbar{ display:none; }
@@ -173,6 +176,7 @@ function neu(cfg){
                 <button class="tb-k rund" data-a="zu" title="Zurück zur Übersicht"><i class="fa-solid fa-arrow-left"></i></button>
                 <span class="ek-titel">${cfg.titel} <small>${cfg.unter || ""}</small></span>
                 <span style="flex:1"></span>
+                ${window.LT_SILBEN && !cfg.ohneSilben ? `<button class="tb-k" data-a="silben" data-sfk="1" title="Silbenfarben (Lesehilfe) ein/aus"><span class="sf"><span class="s0">Sil</span><span class="s1">ben</span></span></button>` : ""}
                 <button class="tb-k" data-a="bild" data-bildk="1" title="Bild ein- oder ausblenden"><i class="fa-solid fa-image"></i><span class="ek-txt"> Bild</span></button>
                 <button class="tb-k rund" data-a="menue" title="Einstellungen"><i class="fa-solid fa-sliders"></i></button>
                 <button class="tb-k rund" data-a="voll" title="Vollbild"><i class="fa-solid fa-expand"></i></button>
@@ -194,6 +198,8 @@ function neu(cfg){
         el.querySelectorAll("[data-kap]").forEach(b => b.classList.toggle("an", b.dataset.kap === S.kap));
         el.querySelectorAll("[data-hg]").forEach(b => b.classList.toggle("an", b.dataset.hg === S.hg));
         el.querySelector("[data-bildk]").classList.toggle("an", !S.bild);
+        const sfAn = !!(window.LT_SILBEN && !cfg.ohneSilben && LT_SILBEN.an());
+        const sfk = el.querySelector("[data-sfk]"); if (sfk) sfk.classList.toggle("an", sfAn);
         const d = K[S.kap]();
         el.querySelector(".ek-frage").innerHTML = d.frage || "";
         el.querySelector(".ek-aufgabe").innerHTML = d.aufgabe || "";
@@ -214,6 +220,7 @@ function neu(cfg){
             </div>`;
         el.querySelectorAll(".ek-bild [data-s]").forEach(x => x.classList.add("zu-s"));
         schritteFolgen();
+        if (sfAn) LT_SILBEN.faerben([".ek-frage", ".ek-aufgabe", ".ek-bild", ".ek-panel .ek-merke"].map(q => el.querySelector(q)));
         if (d.nachher) d.nachher(el, api);
         const tab = el.querySelector(`[data-kap="${S.kap}"]`); if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
@@ -242,6 +249,7 @@ function neu(cfg){
         if (a === "voll") return window.vollbild ? window.vollbild() : null;
         if (a === "menue") return el.querySelector(".ek-menue").classList.toggle("an");
         if (a === "bild"){ S.bild = !S.bild; merken(); return zeichnen(); }
+        if (a === "silben"){ LT_SILBEN.setzen(!LT_SILBEN.an()); return zeichnen(); }
         if (a === "merke"){ const m = document.createElement("div"); m.className = "ek-merke"; m.innerHTML = K[S.kap]().merke || ""; t.replaceWith(m); return; }
         if (a === "neu"){ S.fehler = ""; K[S.kap].neu(); return zeichnen(); }
         if (a === "weiter"){ const n = el.querySelector(".ek-panel .lsg.zu"); if (n){ aufdecken(n); if (n.scrollIntoView) n.scrollIntoView({ block: "nearest", behavior: "smooth" }); } else if (K[S.kap].allesAuf) K[S.kap].allesAuf(el, api); return; }

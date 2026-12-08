@@ -174,6 +174,7 @@ function aufbauen(){
             <span class="ew-titel">Einmaleins</span>
             <span class="ew-punkte" id="ewPunkte"><span><i id="ewNa">Klasse</i> <b id="ewPk">0</b></span><span><i id="ewNb">🦉 Ella</i> <b id="ewPe">0</b></span></span>
             <span class="tb-luft"></span>
+            ${window.LT_SILBEN ? `<button class="tb-k" data-x="silben" title="Silbenfarben (Lesehilfe) ein/aus" style="font-weight:900"><span style="color:#1d5fa8">Sil</span><span style="color:#d1342b">ben</span></button>` : ""}
             <button class="tb-k rund" data-x="voll" title="Vollbild"><i class="fa-solid fa-expand"></i></button>
         </div>
         <div class="ew-tabs">${TABS.map(([k, n]) => `<button class="ew-tab" data-tab="${k}">${n}</button>`).join("")}</div>
@@ -896,6 +897,8 @@ function zeichnen(){
     el.querySelector("#ewPk").textContent = S.ue.punkte.k; el.querySelector("#ewPe").textContent = S.ue.punkte.e;
     const B = el.querySelector("#ewB"), P = el.querySelector("#ewP");
     ({ einstieg, teilen, springen, verstehen, reihe, tricks, geteilt, familie, ueben, gross: grosses })[S.tab](B, P);
+    const sfK = el.querySelector('[data-x="silben"]'); if (sfK) sfK.style.boxShadow = window.LT_SILBEN && LT_SILBEN.an() ? "inset 0 0 0 3px #2f4a1f" : "";
+    if (window.LT_SILBEN && LT_SILBEN.an()) LT_SILBEN.faerben([B, P]);
 }
 function maxSchritte(){
     if (S.tab === "einstieg") return S.ein.modus === "bild" ? 6 : S.ein.modus === "zeig" ? 3 : 1;
@@ -978,6 +981,7 @@ function klick(e){
     const x = d.x;
     if (x === "zu") return schliessen();
     if (x === "voll") return window.vollbild && window.vollbild();
+    if (x === "silben"){ LT_SILBEN.setzen(!LT_SILBEN.an()); return zeichnen(); }
     if (x === "weiter"){ S.schritt = Math.min(maxSchritte(), S.schritt + 1); return zeichnen(); }
     if (x === "alle"){ S.schritt = maxSchritte(); return zeichnen(); }
     if (x === "zurueck"){ S.schritt = 0; return zeichnen(); }

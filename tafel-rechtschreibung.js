@@ -179,7 +179,7 @@ SK.teilen.neu(); SK.bauen.neu(); SK.vokale.neu();
 // Stufe gilt für alle Reiter
 ["teilen", "bauen", "vokale"].forEach(k => { const alt = SK[k].set; SK[k].set = (key, v) => { if (key === "stufe"){ SZ.stufe = v; SZ[k].stufe = v; } alt(); }; });
 
-const silben = ET.neu({ id: "silben", titel: "Silben-Werkstatt", unter: "Klasse 1–4 · LRS", hash: "silben", speicher: "lt-silben",
+const silben = ET.neu({ ohneSilben: true, id: "silben", titel: "Silben-Werkstatt", unter: "Klasse 1–4 · LRS", hash: "silben", speicher: "lt-silben",
     kapitel: [["teilen", "Silben trennen"], ["bauen", "Silben zusammensetzen"], ["vokale", "Selbstlaute finden"]], K: SK, S: SZ, aufgebaut: css });
 
 /* =====================================================================
