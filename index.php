@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Spielerisch lesen & schreiben", "Neues Tafelbild für Kl. 1/2: Geheimschrift (lesen und selbst schreiben), Silbenzug, Wortregen zum Buchstabenfangen, Rätsel-Schatzsuche und Reimpaare – richtige Antworten füllen auch das Klassen-Aquarium.", "tafelbilder.php#lesespiele"],
     ["2026-12-08", "Neu für die Kleinen", "Lesemaler, Wort-Werkstatt (Zauberwörter, Puzzle, Quatschwörter), Rechengeschichten, Zahlenmauern, Legespiel, Memory und das Klassen-Aquarium als Belohnung.", "tafelbilder.php#lesemaler"],
     ["2026-12-08", "Silbenfarben als Lesehilfe", "In allen Erklär-Tafelbildern und im Einmaleins oben auf „Silben“ tippen: Alle Texte erscheinen Silbe für Silbe in Blau und Rot. Wird pro Gerät gemerkt. (In der Silben-Werkstatt aus, damit die Lösung nicht verraten wird.)", "tafelbilder.php"],
     ["2026-12-08", "Neu für Klasse 1/2", "Anlaute & erstes Lesen (mit Vorlesen), Zahlen bis 20 (Schüttelbox, Vergleichen, Verdoppeln), Wochentage & Monate und Formen, Muster & Lage – alles zum Antippen.", "tafelbilder.php#anlaute"],
@@ -309,6 +310,7 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#lesespiele", "fa-train", "Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen, Schatzsuche"],
             ["tafelbilder.php#rechengeschichten", "fa-book-open", "Rechengeschichten", "Welche Rechnung passt?"],
             ["tafelbilder.php#zahlenmauer", "fa-cubes", "Zahlenmauern", "Steine ausrechnen"],
             ["tafelbilder.php#legespiel", "fa-shapes", "Legespiel", "Formen drehen und legen"],

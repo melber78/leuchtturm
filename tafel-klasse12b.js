@@ -512,7 +512,7 @@ AK.aquarium = () => {
             ${voll ? `<div class="aq-fertig"><div class="schatz">🏆</div>Das Aquarium ist voll!<br>Super gemacht!</div>` : ""}</div>
             <div class="aq-zahl">${zeig} von ${ziel} Fischen</div>
             <div class="kb-knoepfe"><button class="kb-k" data-a="dazu">🐟 Fisch dazu</button><button class="kb-k hell" data-a="weg">− einer weg</button><button class="kb-k hell" data-a="leeren">↺ neu anfangen</button></div></div>`,
-        merke: `<b>So geht's</b>Richtige Antworten in Lesemaler, Wort-Werkstatt, Rechengeschichten, Zahlenmauern, Legespiel und Memory zählen automatisch. Mit „Fisch dazu“ kannst du auch selbst belohnen – z. B. für eine leise Arbeitsphase. Der Stand bleibt auf diesem Gerät gespeichert.`,
+        merke: `<b>So geht's</b>Richtige Antworten in Lesemaler, Wort-Werkstatt, Spielerisch lesen & schreiben, Rechengeschichten, Zahlenmauern, Legespiel und Memory zählen automatisch. Mit „Fisch dazu“ kannst du auch selbst belohnen – z. B. für eine leise Arbeitsphase. Der Stand bleibt auf diesem Gerät gespeichert.`,
         regler: wahl("ziel", [["20", "20 Fische"], ["30", "30 Fische"], ["50", "50 Fische"]], AS.ziel), schritte: [] };
 };
 AK.aquarium.knopf = (a, t, api) => {
