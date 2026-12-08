@@ -844,7 +844,7 @@ function stundeHtml(info, zid){
         return gruppen.map(g => `<div class="slot-stunde"><div class="titel">${g.liste.map(x => esc(x.k)).join(" + ")}<small>${(st => new Set(st).size > 1 ? g.liste.map((x, i) => esc(x.k) + " " + st[i]).join(", ") : st[0])(g.liste.map(x => x.s === "erledigt" ? "✓ gehalten" : x.s === "angefangen" ? "◐ angefangen" : "○ geplant"))} · LRS-Stunde aus der Kinder-Akte${g.liste.length > 1 ? " · zusammen" : ""}</small></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${lrsZeilen.length > 1 ? `<select class="lrs-wahl" data-lrsgk="${esc(g.gk)}" title="In welcher Stunde?">${lrsZeilen.map(z => `<option value="${esc(z.id)}" ${z.id === zid ? "selected" : ""}>${esc(z.name)}. Stunde${z.von ? " · " + esc(z.von) : ""}</option>`).join("")}</select>` : ""}
             ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}
-            ${lrsDruckKnopf(g.liste)}${(o => o.length ? `<button class="btn klein flach" data-lrsausfall="${esc(o.map(x => x.k + ":" + x.id).join(","))}" title="Stunde hat nicht stattgefunden – eine Woche weiter (spätere Stunden rücken mit)"><i class="fa-solid fa-forward"></i> Ausgefallen → nächste Woche</button>` : "")(g.liste.filter(x => x.s === "offen"))}</div></div>`).join("") + ohneHtml;
+            ${lrsDruckKnopf(g.liste)}${(o => o.length ? `<button class="btn klein flach" data-lrsausfall="${esc(o.map(x => x.k + ":" + x.id).join(","))}" title="Stunde hat nicht stattgefunden – eine Woche weiter (spätere Stunden rücken mit)"><i class="fa-solid fa-forward"></i> Ausgefallen → nächste Woche</button>` : "")(g.liste.filter(x => x.s === "offen"))}${g.liste.filter(x => x.s !== "erledigt" && ((window.TP_LRS || {})[ansicht.datum] || []).filter(y => y.k === x.k && y.s !== "erledigt").length > 1).map(x => `<button class="btn klein flach" style="color:var(--rot,#c0392b)" data-lrsweg="${esc(x.k + ":" + x.id)}" title="${esc(x.k)} hat an diesem Tag zwei geplante Stunden${x.i ? " – diese: " + esc(x.i.slice(0, 80)) : ""}"><i class="fa-solid fa-trash"></i> ${esc(x.k)} doppelt – diese löschen</button>`).join("")}</div></div>`).join("") + ohneHtml;
     }
     const e = info.einheit;
     const b = ARTEN[info.art] && ARTEN[info.art].bereich;
@@ -945,6 +945,13 @@ function tagEreignisse(d){
     document.getElementById("datumWahl").onchange = e => { if (gueltig(e.target.value)) location.hash = "tag/" + e.target.value; };
     inhalt.querySelector("[data-drucken]").onclick = () => druckeTag(d);
     inhalt.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => hoehe(ta)));
+    inhalt.querySelectorAll("[data-lrsweg]").forEach(b => b.onclick = async () => {
+        const i = b.dataset.lrsweg.indexOf(":"), kind = b.dataset.lrsweg.slice(0, i), id = b.dataset.lrsweg.slice(i + 1);
+        if (!confirm(kind + ": Diese geplante Stunde löschen? Die andere Stunde an diesem Tag bleibt.")) return;
+        b.disabled = true;
+        try { await akteSenden({ aktion: "stunde_loeschen", kind, id }); try { sessionStorage.setItem("tp-toast", "Doppelte Stunde von " + kind + " gelöscht."); } catch (e) {} location.reload(); }
+        catch (err) { b.disabled = false; toast(err.message, true); }
+    });
     inhalt.querySelectorAll("[data-lrsausfall]").forEach(b => b.onclick = async () => {
         b.disabled = true;
         try {
