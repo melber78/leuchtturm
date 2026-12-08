@@ -914,9 +914,10 @@ function merkenDialog(){
         <div class="p-reihe">${wahl.map(k => `<button class="p-knopf gold" data-lzkl="${esc(k.id)}">🔖 ${esc(k.name)}</button>`).join("")}</div>`);
     o.querySelectorAll("[data-lzkl]").forEach(b => b.addEventListener("click", () => {
         const k = wahl.find(x => x.id === b.dataset.lzkl);
-        L.setzen(k.id, { id: zustand.e.ersetzt || zustand.e.id, titel: zustand.e.titel, stufe: zustand.stufe, i: idx, von: voll.length, sig: folienSig(f), stelle: name, datum: new Date().toISOString().slice(0, 10) });
+        const info = L.setzen(k.id, { id: zustand.e.ersetzt || zustand.e.id, titel: zustand.e.titel, stufe: zustand.stufe, i: idx, von: voll.length, sig: folienSig(f), stelle: name, datum: new Date().toISOString().slice(0, 10) });
+        const plan = info ? `<p class="p-text" style="font-size:clamp(15px,1.6vw,24px);margin-top:1vh">📅 ${info.schon ? "Steht schon" : "Automatisch eingetragen"} in der nächsten Stunde: <b>KW ${info.kw} (ab ${esc(info.datum)})</b>${info.schon ? "" : " – die weiteren Stunden rutschen eine Woche nach hinten."}${info.raus ? `<br><span class="p-klein">„${esc(info.raus)}“ passt nicht mehr ins Schuljahr.</span>` : ""}</p>` : "";
         o.querySelector(".p-dialog").innerHTML = `<h2>✅ Gemerkt${kl.length ? " für " + esc(k.name) : ""}</h2>
-            <p class="p-text" style="font-size:clamp(16px,1.8vw,26px)">Wenn du die Stunde das nächste Mal startest, geht es hier weiter – mit einer kurzen Wiederholung vorweg.</p>
+            <p class="p-text" style="font-size:clamp(16px,1.8vw,26px)">Wenn du die Stunde das nächste Mal startest, geht es hier weiter – mit einer kurzen Wiederholung vorweg.</p>${plan}
             <div class="p-reihe"><button class="p-knopf hell" data-zu="1">Weiter präsentieren</button><button class="p-knopf" data-ende="1">Präsentation beenden</button></div>`;
         o.querySelector("[data-ende]").addEventListener("click", praesentationBeenden);
     }));

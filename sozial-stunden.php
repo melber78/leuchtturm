@@ -2273,15 +2273,34 @@ function lzListe(){ const p = plan(); if (!p.lesezeichen || typeof p.lesezeichen
 window.sozialLesezeichen = {
     klassen: stufe => planKlassen().filter(k => !stufe || k.stufe === stufe),
     fuer: e => { const b = basisId(e), L = lzListe(); return Object.keys(L).filter(k => L[k] && L[k].id === b).map(k => Object.assign({}, L[k], { kl: k, klasse: k === "_" ? "" : ((planKlassen().find(x => x.id === k) || {}).name || k) })); },
-    setzen: (klId, d) => {
-        lzListe()[klId] = d;
-        // Steht die Stunde diese Woche für die Klasse im Plan: automatisch „◐ angefangen“ (geht nächste Woche weiter)
-        const kl = planKlassen().find(x => x.id === klId), wi = iso(montag(heuteUtc())), w = plan().wochen[wi];
-        if (kl && w && einheitFuer(w, kl) === d.id && !klasseInWoche(w, kl).status) klassenStatusSetzen(wi, klId, "angefangen");
-        planSpeichern();
-    },
+    setzen: (klId, d) => { lzListe()[klId] = d; const info = fortsetzungEinplanen(klId, d.id); planSpeichern(); return info; },
     loeschen: klId => { delete lzListe()[klId]; planSpeichern(); }
 };
+// „Hier aufhören“: Die Stunde kommt für diese Klasse automatisch in die nächste Stunde (nächste Schulwoche, Ferien werden übersprungen).
+// Was dort schon geplant war, rutscht – wie beim Verschieben – eine Woche nach hinten. Diese Woche bekommt „◐ angefangen“.
+function fortsetzungEinplanen(klId, id){
+    const p = plan(), kl = planKlassen().find(x => x.id === klId); if (!kl || !id) return null;
+    const wi = iso(montag(heuteUtc())), w = p.wochen[wi] = p.wochen[wi] || {};
+    if (einheitFuer(w, kl) === id) { w.klassen = w.klassen || {}; const x = w.klassen[klId] = w.klassen[klId] || {}; x.status = "angefangen"; }
+    const ziele = folgeWochen(wi).filter(d => !klasseInWoche(p.wochen[d] || {}, kl).status);
+    if (!ziele.length) return null;
+    const erst = ziele[0], datum = kurzDatum(tag(erst));
+    if (einheitFuer(p.wochen[erst] || {}, kl) === id) return { kw: kw(tag(erst)), datum, schon: true };   // steht schon drin
+    const alt = ziele.map(d => { const x = klasseInWoche(p.wochen[d] || {}, kl); return { id: einheitFuer(p.wochen[d] || {}, kl), fort: x.fortsetzung, notiz: x.notiz }; });
+    const neu = [{ id, fort: wi }, ...alt], raus = neu.pop();
+    ziele.forEach((d, i) => {
+        if (!neu[i].id && !(p.wochen[d] && p.wochen[d].klassen && p.wochen[d].klassen[klId])) return;   // leere Wochen nicht anlegen
+        const ww = p.wochen[d] = p.wochen[d] || {};
+        ww.klassen = ww.klassen || {};
+        const x = ww.klassen[klId] = ww.klassen[klId] || {};
+        const nid = neu[i].id, plan_ = jeKlasse() ? "" : stufenThema(ww, kl.stufe);
+        if (nid && nid !== plan_) x.einheit = nid; else delete x.einheit;
+        if (/^Fortsetzung von KW/.test(x.notiz || "")) delete x.notiz;
+        delete x.fortsetzung;
+        if (neu[i].fort) { const von = i === 0 ? wi : ziele[i - 1]; x.fortsetzung = von; x.notiz = x.notiz || "Fortsetzung von KW " + kw(tag(von)); }
+    });
+    return { kw: kw(tag(erst)), datum, raus: raus && raus.id ? (finde(raus.id)?.titel || "") : "" };
+}
 window.sozialVorher = e => vorherIds(e).map(finde).filter(Boolean);
 function naechsterStatus(st){ return STATUS_FOLGE[(STATUS_FOLGE.indexOf(st || "") + 1) % STATUS_FOLGE.length]; }
 function planKlassen(){
