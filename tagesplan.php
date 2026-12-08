@@ -844,7 +844,7 @@ function stundeHtml(info, zid){
         return gruppen.map(g => `<div class="slot-stunde"><div class="titel">${g.liste.map(x => esc(x.k)).join(" + ")}<small>${(st => new Set(st).size > 1 ? g.liste.map((x, i) => esc(x.k) + " " + st[i]).join(", ") : st[0])(g.liste.map(x => x.s === "erledigt" ? "✓ gehalten" : x.s === "angefangen" ? "◐ angefangen" : "○ geplant"))} · LRS-Stunde aus der Kinder-Akte${g.liste.length > 1 ? " · zusammen" : ""}</small></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${lrsZeilen.length > 1 ? `<select class="lrs-wahl" data-lrsgk="${esc(g.gk)}" title="In welcher Stunde?">${lrsZeilen.map(z => `<option value="${esc(z.id)}" ${z.id === zid ? "selected" : ""}>${esc(z.name)}. Stunde${z.von ? " · " + esc(z.von) : ""}</option>`).join("")}</select>` : ""}
             ${g.liste.map(x => `<a class="btn klein blau" href="${esc(lrsLink(x))}"><i class="fa-solid fa-book-open"></i> ${g.liste.length > 1 ? esc(x.k) : "Öffnen"}</a>`).join("")}
-            ${lrsDruckKnopf(g.liste)}</div></div>`).join("") + ohneHtml;
+            ${lrsDruckKnopf(g.liste)}${(o => o.length ? `<button class="btn klein flach" data-lrsausfall="${esc(o.map(x => x.k + ":" + x.id).join(","))}" title="Stunde hat nicht stattgefunden – eine Woche weiter (spätere Stunden rücken mit)"><i class="fa-solid fa-forward"></i> Ausgefallen → nächste Woche</button>` : "")(g.liste.filter(x => x.s === "offen"))}</div></div>`).join("") + ohneHtml;
     }
     const e = info.einheit;
     const b = ARTEN[info.art] && ARTEN[info.art].bereich;
@@ -945,6 +945,15 @@ function tagEreignisse(d){
     document.getElementById("datumWahl").onchange = e => { if (gueltig(e.target.value)) location.hash = "tag/" + e.target.value; };
     inhalt.querySelector("[data-drucken]").onclick = () => druckeTag(d);
     inhalt.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => hoehe(ta)));
+    inhalt.querySelectorAll("[data-lrsausfall]").forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        try {
+            const j = await akteSenden({ aktion: "tag_ausgefallen", liste: b.dataset.lrsausfall.split(",").map(x => { const i = x.indexOf(":"); return { kind: x.slice(0, i), id: x.slice(i + 1) }; }) });
+            const h = (j.verschoben || []).filter(v => v.ausloeser);
+            try { sessionStorage.setItem("tp-toast", h.length ? "⏭ Verschoben: " + h.map(v => v.kind).join(", ") + " → " + lrsDatumKurz(h[0].neu) : "Nichts zu verschieben."); } catch (e) {}
+            location.reload();
+        } catch (err) { b.disabled = false; toast(err.message, true); }
+    });
     inhalt.querySelectorAll("[data-lrsplanen]").forEach(b => b.onclick = () => {
         const p = b.closest(".slot-stunde").querySelector(`[data-lrsoffen="${CSS.escape(b.dataset.lrsplanen)}"]`);
         if (p) p.hidden = !p.hidden;
