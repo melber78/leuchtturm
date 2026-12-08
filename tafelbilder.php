@@ -756,7 +756,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "einmaleins")): ?>
-        <button class="kachel" type="button" onclick="tafel1x1.oeffnen('einstieg')">
+        <button class="kachel" type="button" onclick="tafel1x1.oeffnen('tabelle')">
             <div class="k-buehne k-ee"><div class="mini-ee"><b>·</b><b>1</b><b>2</b><b>3</b><b>1</b><i>1</i><i>2</i><i>3</i><b>2</b><i>2</i><i class="w">4</i><i>6</i><b>3</b><i>3</i><i>6</i><i>9</i></div></div>
             <div class="k-text"><h2>Das Einmaleins</h2><p>Alles in einer Tafel – als Lernweg: Was ist mal? (Bilder aus dem Alltag), Punktefeld, Reihen springen am Zahlenstrahl, Was ist geteilt? (verteilen, aufteilen, Frosch springt zurück), 1×1-Tabelle zum Antippen, Kernaufgaben &amp; Nachbarn, Tricks, Geteilt, Aufgabenfamilie, Üben mit Punkten und das große 1 × 1.</p><div class="k-tags"><span>interaktiv</span><span>Kl. 2–6</span></div></div>
         </button>

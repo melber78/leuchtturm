@@ -118,12 +118,12 @@ const CSS = `
 }
 `;
 
-// Reihenfolge = Lernweg: vom Bild zum Punktefeld, zur Reihe, zu den Tricks – dann üben
-const TABS = [["einstieg", "🍎 Was ist mal?"], ["verstehen", "🔵 Punktefeld"], ["springen", "🐸 Reihen springen"], ["reihe", "⭐ Kernaufgaben & Nachbarn"], ["tricks", "💡 Tricks"], ["teilen", "🍪 Was ist geteilt?"], ["geteilt", "➗ Geteilt im Punktefeld"], ["familie", "🏠 Aufgabenfamilie"], ["tabelle", "📋 1 × 1-Tabelle"], ["ueben", "⚡ Üben"], ["gross", "🔢 Das große 1 × 1"]];
+// Tabelle vorn (auch für höhere Klassen); die Bild-Einstiege für die Grundschule hinten
+const TABS = [["tabelle", "📋 1 × 1-Tabelle"], ["verstehen", "🔵 Punktefeld"], ["springen", "🐸 Reihen springen"], ["reihe", "⭐ Kernaufgaben & Nachbarn"], ["tricks", "💡 Tricks"], ["geteilt", "➗ Geteilt im Punktefeld"], ["familie", "🏠 Aufgabenfamilie"], ["ueben", "⚡ Üben"], ["gross", "🔢 Das große 1 × 1"], ["einstieg", "🍎 Was ist mal? · GS"], ["teilen", "🍪 Was ist geteilt? · GS"]];
 const KERN = [1, 2, 5, 10];
 const z = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const zufall = l => l[Math.floor(Math.random() * l.length)];
-let el, S = { tab: "einstieg", tl: { modus: "ver", sz: "teller", n: 12, g: 3, rest: false }, ein: { modus: "bild", sz: "teller", a: 3, b: 4, mengen: null }, sp: { n: 4, k: 0, offen: 0, hopp: false }, zeigK: null, a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
+let el, S = { tab: "tabelle", tl: { modus: "ver", sz: "teller", n: 12, g: 3, rest: false }, ein: { modus: "bild", sz: "teller", a: 3, b: 4, mengen: null }, sp: { n: 4, k: 0, offen: 0, hopp: false }, zeigK: null, a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
 
 function aufbauen(){
     if (el) return;
