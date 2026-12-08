@@ -46,7 +46,7 @@ const LT_BAUSTEINE = [
     "legespiel"      => ["Legespiel", "Formen legen", "#legespiel", "tafelK12b.legespiel.oeffnen()", "#e6a13a"],
     "memory"         => ["Memory", "Paare finden", "#memory", "tafelK12b.memory.oeffnen()", "#3aa15a"],
     "aquarium"       => ["Klassen-Aquarium", "Belohnung", "#aquarium", "tafelK12b.aquarium.oeffnen()", "#1d5a8a"],
-    "stille"         => ["Leise-Werkstatt", "Lautstärke: Drachen, Schneemann, Ampel", "#stille", "tafelLeise.oeffnen()", "#3f8a3a"],
+    "stille"         => ["Leise-Wald: Sammeln & Ampel", "Drachen-Eier, Schneemann, Blumen, Ampel", "#stille", "tafelLeise.oeffnen()", "#3f8a3a"],
     "lesespiele"     => ["Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen", "#lesespiele", "tafelLesespiele.oeffnen()", "#7a5a9e"],
     "flaeche"        => ["Fläche & Umfang", "Kästchen zählen, Formel", "#flaeche", "tafelMatheSek.flaeche.oeffnen()", "#16a085"],
 ];

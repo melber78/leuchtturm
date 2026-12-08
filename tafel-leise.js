@@ -313,8 +313,9 @@ Object.keys(K).forEach(k => {
     K[k] = neuF;
 });
 
-const leise = ET.neu({ id: "leisewerkstatt", titel: "Leise-Werkstatt", unter: "Lautstärke · alle Klassen", hash: "stille", speicher: "lt-leise", ohneSilben: true,
+const leise = ET.neu({ id: "leisewerkstatt", titel: "Leise-Wald", unter: "Sammeln & Lautstärke-Ampel", hash: "stille", speicher: "lt-leise", ohneSilben: true,
     kapitel: [["drachen", "Drachen-Eier"], ["schnee", "Schneemann bauen"], ["blumen", "Blumenwiese"], ["ampel", "Lautstärke-Ampel"]], K, S, aufgebaut: css });
 const zu = leise.schliessen; leise.schliessen = () => { mikroStopp(); if (raf) cancelAnimationFrame(raf); raf = 0; zu(); };
+leise.kapitel = k => { if (K[k]) S.kap = k; leise.oeffnen(); };
 window.tafelLeise = leise;
 })();

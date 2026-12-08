@@ -148,7 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
-    ["2026-12-08", "Leise-Werkstatt", "Lautstärke mit dem Mikrofon: Bei Stille schlüpfen Drachen, ein Schneemann wird gebaut oder die Wiese blüht – wird es zu laut, geht es zurück. Plus Lautstärke-Ampel. Grenze und Zeit einstellbar.", "tafelbilder.php#stille"],
+    ["2026-12-08", "Leise-Wald: Drachen-Eier, Schneemann & Ampel", "Neu in der Leise-Wald-Auswahl: Bei Stille schlüpfen Drachen, ein Schneemann wird gebaut oder die Wiese blüht – wird es zu laut, geht es zurück. Plus Lautstärke-Ampel. Grenze und Zeit einstellbar.", "tafelbilder.php#leise"],
     ["2026-12-08", "Tafelbilder mit Kolleginnen teilen", "In jedem Erklär- und Lernspiel-Tafelbild oben auf das Teilen-Symbol tippen: Am Handy öffnet sich direkt WhatsApp & Co., am Computer wird der Link kopiert. Die Kollegin kann genau dieses Tafelbild ohne Login ausprobieren – sonst nichts aus dem Leuchtturm.", "tafelbilder.php"],
     ["2026-12-08", "Spielerisch lesen & schreiben", "Neues Tafelbild für Kl. 1/2: Geheimschrift (lesen und selbst schreiben), Silbenzug, Wortregen zum Buchstabenfangen, Rätsel-Schatzsuche und Reimpaare – richtige Antworten füllen auch das Klassen-Aquarium.", "tafelbilder.php#lesespiele"],
     ["2026-12-08", "Neu für die Kleinen", "Lesemaler, Wort-Werkstatt (Zauberwörter, Puzzle, Quatschwörter), Rechengeschichten, Zahlenmauern, Legespiel, Memory und das Klassen-Aquarium als Belohnung.", "tafelbilder.php#lesemaler"],
@@ -312,7 +312,6 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
-            ["tafelbilder.php#stille", "fa-microphone", "Leise-Werkstatt", "Drachen-Eier, Schneemann, Ampel"],
             ["tafelbilder.php#lesespiele", "fa-train", "Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen, Schatzsuche"],
             ["tafelbilder.php#rechengeschichten", "fa-book-open", "Rechengeschichten", "Welche Rechnung passt?"],
             ["tafelbilder.php#zahlenmauer", "fa-cubes", "Zahlenmauern", "Steine ausrechnen"],
