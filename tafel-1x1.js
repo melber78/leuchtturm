@@ -109,6 +109,10 @@ const CSS = `
 .ew-vorrat svg{ height:auto; max-height:19vh; }
 .ew-vorrat-text{ font-weight:800; color:#7c8a96; font-size:clamp(14px,2vmin,22px); }
 .ew-vorrat-text b{ color:#2f4a1f; }
+.ew-oben-zwei{ display:flex; gap:1.4vmin; justify-content:center; align-items:stretch; flex-wrap:wrap; width:100%; }
+.ew-restkiste{ display:flex; flex-direction:column; align-items:center; gap:.4vmin; background:#fdecea; border:3px dashed #e8a29c; border-radius:18px; padding:1vmin 1.4vmin; min-width:min(40%,220px); touch-action:none; transition:background .15s, box-shadow .15s; }
+.ew-restkiste-titel{ font-weight:900; color:#d1342b; font-size:clamp(14px,2vmin,20px); text-transform:uppercase; letter-spacing:.06em; }
+.ew-restkiste .ew-vorrat-text{ text-align:center; }
 .ew-buehne-unten{ display:flex; flex-direction:column; gap:1vmin; width:100%; max-width:620px; }
 .ew-ziehbar{ cursor:grab; touch-action:none; }
 .ew-vorrat2{ display:flex; flex-direction:column; align-items:center; gap:.5vmin; background:#fff8e8; border:3px dashed #e6dccb; border-radius:18px; padding:1vmin 1.4vmin; max-width:min(100%,680px); touch-action:none; transition:background .15s, box-shadow .15s; }
@@ -676,6 +680,12 @@ function vorratZiehbar(sz, anzahl, unendlich){
     for (let k = 0; k < zeigen; k++) h += `<span class="ew-ding ew-ziehbar" data-zieh="v"><svg viewBox="0 0 40 40" aria-hidden="true">${dingSvg(sc.i, 20, sc.i === "apfel" ? 23 : 20, 13)}</svg></span>`;
     return h + `</div><span class="ew-vorrat-text">${unendlich ? `Vorrat – nimm so viele ${sc.d}, wie du brauchst` : anzahl ? `Vorrat: noch <b>${anzahl}</b> ${anzahl === 1 ? sc.d1 : sc.d}` : "Vorrat leer ✓"}</span></div>`;
 }
+function restKiste(sz, anzahl){
+    const sc = SZENEN[sz];
+    let h = `<div class="ew-restkiste" data-ziel="r"><span class="ew-restkiste-titel">Rest-Kiste</span><div class="ew-vorrat-items">`;
+    for (let k = 0; k < anzahl; k++) h += `<span class="ew-ding ew-ziehbar" data-zieh="r"><svg viewBox="0 0 40 40" aria-hidden="true">${dingSvg(sc.i, 20, sc.i === "apfel" ? 23 : 20, 13)}</svg></span>`;
+    return h + `</div><span class="ew-vorrat-text">${anzahl ? `<b>${anzahl}</b> übrig` : "Was nicht mehr reicht, kommt hier hinein"}</span></div>`;
+}
 function gruppenZiehbar(sz, mengen, opt){
     opt = opt || {};
     return `<div class="ew-gruppen ${mengen.length > 4 ? "viele" : ""}">${mengen.map((m, i) => `<div class="ew-gruppe ew-zielgruppe ${opt.klasse ? opt.klasse(i, m) : ""}" data-ziel="g:${i}">
@@ -686,10 +696,10 @@ function gruppenZiehbar(sz, mengen, opt){
 function zzAblegen(von, nach){
     const z = S.zz; if (!z || von === nach) return;
     const unendlich = z.art === "mal";
-    if (von === "v"){ if (!unendlich && z.vorrat <= 0) return; }
-    else if (z.mengen[+von.slice(2)] <= 0) return;
-    if (von === "v"){ if (!unendlich) z.vorrat--; } else z.mengen[+von.slice(2)]--;
-    if (nach === "v"){ if (!unendlich) z.vorrat++; } else z.mengen[+nach.slice(2)]++;
+    const hat = q => q === "v" ? (unendlich || z.vorrat > 0) : q === "r" ? (z.rest || 0) > 0 : z.mengen[+q.slice(2)] > 0;
+    if (!hat(von)) return;
+    if (von === "v"){ if (!unendlich) z.vorrat--; } else if (von === "r") z.rest--; else z.mengen[+von.slice(2)]--;
+    if (nach === "v"){ if (!unendlich) z.vorrat++; } else if (nach === "r") z.rest = (z.rest || 0) + 1; else z.mengen[+nach.slice(2)]++;
     if (z.art === "auf"){
         // immer ein leerer Teller/Korb am Ende bereit; leere am Ende nicht doppelt
         while (z.mengen.length > 1 && z.mengen[z.mengen.length - 1] === 0 && z.mengen[z.mengen.length - 2] === 0) z.mengen.pop();
@@ -737,16 +747,20 @@ function zzPruefen(){
     const z = S.zz, sc = SZENEN[z.sz], m = z.mengen;
     if (z.art === "ver"){
         const min = Math.min(...m), max = Math.max(...m);
+        if (min !== max && z.mitRest && max - min === 1 && z.vorrat === 0) return { ok: false, text: `Noch nicht gerecht: Manche haben ${max}, manche nur ${min}. Es reicht nicht für alle gleich viele – nimm die zusätzlichen wieder weg und leg sie in die <b>Rest-Kiste</b>.` };
         if (min !== max) return { ok: false, text: `Noch nicht gerecht: ${m.map((x, i) => x === max ? `Nr. ${i + 1} hat <b>${x}</b>` : "").filter(Boolean).join(", ")}, ${m.map((x, i) => x === min ? `Nr. ${i + 1} nur <b>${x}</b>` : "").filter(Boolean).join(", ")}.` };
-        if (z.vorrat >= m.length) return { ok: false, text: `Bis jetzt gerecht – aber im Vorrat sind noch ${z.vorrat}. Das reicht für noch eine Runde!` };
-        return { ok: true, q: max, r: z.vorrat };
+        const uebrig = z.vorrat + (z.rest || 0);
+        if (uebrig >= m.length) return { ok: false, text: `Bis jetzt gerecht – aber es sind noch ${uebrig} übrig${z.rest ? " (Vorrat und Rest-Kiste)" : ""}. Das reicht für noch eine Runde!` };
+        if (z.mitRest && z.vorrat > 0) return { ok: false, text: `Fast! Für eine ganze Runde reicht es nicht mehr. Leg die übrigen ${z.vorrat} in die <b>Rest-Kiste</b>.` };
+        return { ok: true, q: max, r: uebrig };
     }
     if (z.art === "auf"){
         const zuviel = m.findIndex(x => x > z.g);
         if (zuviel >= 0) return { ok: false, text: `In Nr. ${zuviel + 1} sind ${m[zuviel]} – es sollen immer genau <b>${z.g}</b> sein.` };
-        const teil = m.filter(x => x > 0 && x < z.g), rest = z.vorrat + teil.reduce((a, b) => a + b, 0);
+        const teil = m.filter(x => x > 0 && x < z.g), rest = z.vorrat + (z.rest || 0) + teil.reduce((a, b) => a + b, 0);
         if (rest >= z.g) return { ok: false, text: `Es reicht noch für ${z.g === 1 ? "eine" : "eine volle"} Gruppe mit ${z.g}. Pack weiter!` };
         if (teil.length > 1) return { ok: false, text: `Mehrere Gruppen sind nur halb voll. Pack immer erst eine Gruppe ganz voll.` };
+        if (z.mitRest && (teil.length || z.vorrat > 0)) return { ok: false, text: `Fast! ${teil.length ? "Eine Gruppe ist nicht voll – das ist kein ganzer " + SZENEN[z.sz].g1 + ". " : ""}Was nicht mehr für eine volle Gruppe reicht, kommt in die <b>Rest-Kiste</b>.` };
         return { ok: true, q: m.filter(x => x === z.g).length, r: rest };
     }
     if (z.art === "mal"){
@@ -771,12 +785,12 @@ function wieChips(an, attr){
 function teilenSelbst(B, P, modi, szenen){
     const t = S.tl, sc = SZENEN[t.sz], f = TL_FORM[t.sz], n = t.n, g = t.g, ver = t.modus === "ver";
     const N = x => `<span style="color:#2f4a1f">${x}</span>`;
-    const z = ver ? zzStart("ver", `ver|${n}|${g}|${t.sz}`, { sz: t.sz, mengen: Array(g).fill(0), vorrat: n, g, n })
-                  : zzStart("auf", `auf|${n}|${g}|${t.sz}`, { sz: t.sz, mengen: [0], vorrat: n, g, n });
+    const z = ver ? zzStart("ver", `ver|${n}|${g}|${t.sz}|${t.rest}`, { sz: t.sz, mengen: Array(g).fill(0), vorrat: n, g, n, rest: 0, mitRest: t.rest })
+                  : zzStart("auf", `auf|${n}|${g}|${t.sz}|${t.rest}`, { sz: t.sz, mengen: [0], vorrat: n, g, n, rest: 0, mitRest: t.rest });
     const erg = z.geprueft ? z.ergebnis : null, ok = erg && erg.ok;
     const ergebnis = ok ? (ver ? `${O_(erg.q)}` : `${B_(erg.q)}`) + (erg.r ? ` <span class="ew-rot">Rest ${erg.r}</span>` : "") : "?";
     B.innerHTML = `<div class="ew-mittel" style="font-size:clamp(20px,3.6vmin,46px)">${ver ? `${N(n)} ${sc.d} gerecht ${f[0]} ${B_(g)} ${sc.g} verteilen` : `${N(n)} ${sc.d} – immer ${O_(g)} ${f[1]}`}</div>
-        ${vorratZiehbar(t.sz, z.vorrat)}
+        ${t.rest ? `<div class="ew-oben-zwei">${vorratZiehbar(t.sz, z.vorrat)}${restKiste(t.sz, z.rest)}</div>` : vorratZiehbar(t.sz, z.vorrat)}
         ${gruppenZiehbar(t.sz, z.mengen, { klasse: ver ? null : (i, m) => m > g ? "zuviel" : m === g ? "voll" : "" })}
         <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,76px)">${N(n)} : ${ver ? B_(g) : O_(g)} = ${ergebnis}</div>
         <div class="ew-buehne-unten">§RUECK§<div class="ew-knoepfe" style="justify-content:center"><button class="ew-k blau" data-x="zzPruefen">Prüfen ✓</button></div></div>`;
@@ -786,7 +800,7 @@ function teilenSelbst(B, P, modi, szenen){
     P.innerHTML = modi + szenen + wieChips(true, "tselbst") + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(ver ? sc.g : "je", g, 2, ver ? 6 : 10, "tg")}</div>`
         + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Aufgabe</b>${ver
             ? `Zieh die ${sc.d} aus dem Vorrat ${f[0]} die ${sc.g}. ${f[3]} soll <b>gleich viele</b> bekommen. Tipp: reihum – jede Gruppe eins, dann wieder jede eins.`
-            : `Pack immer genau ${O_(g)} ${sc.d} ${f[1]}. Eine leere Gruppe steht immer bereit. Wie viele werden voll?`}<small style="display:block;color:#7c8a96;margin-top:4px">Falsch hingelegt? Einfach zurück in den Vorrat ziehen.</small></div>`
+            : `Pack immer genau ${O_(g)} ${sc.d} ${f[1]}. Eine leere Gruppe steht immer bereit. Wie viele werden voll?`}${t.rest ? `<br><b>Mit Rest:</b> Was nicht mehr ${ver ? "für eine ganze Runde" : "für eine volle Gruppe"} reicht, kommt in die <b>Rest-Kiste</b>.` : ""}<small style="display:block;color:#7c8a96;margin-top:4px">Falsch hingelegt? Einfach zurück in den Vorrat ziehen.</small></div>`
         + `<div class="ew-knoepfe"><button class="ew-k" data-x="zzNeu">↺ alles zurück</button><button class="ew-k gold" data-x="neu">🎲 Neue Aufgabe</button></div>`
         + `<div class="ew-merke" style="background:#eef4fb;border-left-color:#1d5fa8"><b style="color:#1d5fa8">Merke</b>Geteilt heißt: <b>gerecht verteilen</b> oder <b>aufteilen</b>. Geteilt ist <b>Mal rückwärts</b>.</div>`;
     B.innerHTML = B.innerHTML.replace("§RUECK§", rueckBox(erg, okText));
