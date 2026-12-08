@@ -807,6 +807,12 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?>
+        <button class="kachel" type="button" onclick="tafelLeise.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#cfe9c3,#8cc775);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🥚 🤫 🐉</div></div>
+            <div class="k-text"><h2>Leise-Werkstatt</h2><p>Lautstärke mit dem Mikrofon: Je leiser die Klasse, desto schneller schlüpfen Drachen, wächst der Schneemann oder blüht die Wiese. Wird es zu laut, geht es zurück. Dazu eine Lautstärke-Ampel.</p><div class="k-tags"><span>Klassenführung</span><span>Kl. 1–6</span><span>Ampel: alle</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?>
         <button class="kachel" type="button" onclick="tafelRuhig.oeffnen('gs')">
             <div class="k-buehne" style="background:linear-gradient(135deg,#7fd3e6 0%,#1f7ea6 45%,#3c4a5e 55%,#ff9a4a 100%);display:flex;align-items:center;justify-content:center;gap:10px;font-size:46px;">🐟<span style="font-size:36px">🌧️</span>🔥</div>
             <div class="k-text"><h2>Ruhige Arbeitszeit</h2><p>Läuft ganz ruhig nebenbei, wenn Flüstern erlaubt ist: Aquarium, Wolkenwiese, Märchenwald, Regen am Fenster, Lagerfeuer, Winterlandschaft – mit leisem Klang, ohne Mikrofon.</p><div class="k-tags"><span>Arbeitsphase</span><span>Kl. 1–4</span><span>Klang</span></div></div>
@@ -1149,6 +1155,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-leise.js?v=<?= @filemtime(__DIR__ . "/tafel-leise.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-lesespiele.js?v=<?= @filemtime(__DIR__ . "/tafel-lesespiele.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten") || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-klasse12b.js?v=<?= @filemtime(__DIR__ . "/tafel-klasse12b.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten") || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-klasse12.js?v=<?= @filemtime(__DIR__ . "/tafel-klasse12.js") ?: 1 ?>"></script><?php endif; ?>
