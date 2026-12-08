@@ -34,6 +34,11 @@ const CSS = `
 .gs-zeichen input.bu::placeholder{ color:#d1342b; opacity:1; }
 .gs-zeichen input.bu:focus{ border-style:solid; border-color:#2f4a1f; box-shadow:0 0 0 4px rgba(47,74,31,.18); }
 .gs-zeichen input.bu:focus::placeholder{ color:transparent; }
+.gs-zeichen input.bu.ziel{ border-style:solid; border-color:#e8a91c; background:#fff8dc; transform:scale(1.08); }
+.gs-tabelle button.zieh{ touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.gs-tabelle button.zieh.weg{ opacity:.35; }
+.gs-geist{ position:fixed; z-index:99999; pointer-events:none; transform:translate(-50%,-60%) scale(1.15); display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 12px; border-radius:14px; background:#fff; box-shadow:0 10px 28px rgba(0,0,0,.25); font:800 clamp(18px,3vmin,28px) "Nunito",sans-serif; color:#2f4a1f; }
+.gs-geist span{ font-size:1.5em; line-height:1; }
 .gs-zeichen input.bu.falsch{ border-style:solid; border-color:#d1342b; background:#fdecea; color:#d1342b; animation:gsWackel .35s; }
 @keyframes gsWackel{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
 .gs-tabelle{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:900px; }
@@ -99,32 +104,64 @@ const K = {};
 K.geheim = () => {
     const s = GS.geheim; if (!s.wort) s.wort = zg();
     const lesen = s.art === "lesen", w = s.wort;
-    const tabelle = `<div class="gs-tabelle ${s.tabelle === "1" ? "" : "ohne"}">${Object.entries(CODE).map(([b, [bild, n]]) => `<button ${lesen ? "" : `data-x="c:${b}"`} title="${n}"><span>${bild}</span><b>${b}</b></button>`).join("")}</div>`;
+    const tabelle = `<div class="gs-tabelle ${s.tabelle === "1" ? "" : "ohne"}">${Object.entries(CODE).map(([b, [bild, n]]) => `<button ${lesen ? `data-zieh="${b}" class="zieh"` : `data-x="c:${b}"`} title="${n}"><span>${bild}</span><b>${b}</b></button>`).join("")}</div>`;
     if (lesen){
         const alle = s.auf.length === w.length;
-        return { frage: "Geheimschrift! Jedes Bild steht für seinen Anfangslaut. Wie heißt das geheime Wort? Tippe die Buchstaben in die Kästchen.",
+        return { frage: "Geheimschrift! Jedes Bild steht für seinen Anfangslaut. Wie heißt das geheime Wort? Tippe die Buchstaben ein oder zieh sie von unten in die Kästchen.",
             bild: `<div class="ls"><div class="gs-reihe" style="--n:${w.length}">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild">${CODE[b][0]}</div><input class="bu ${s.auf.includes(i) ? "auf" : ""}" data-i="${i}" value="${s.auf.includes(i) ? b : ""}" placeholder="?" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="Buchstabe ${i + 1}" ${s.auf.includes(i) ? "readonly" : ""}></div>`).join("")}</div>
                 ${alle ? `<div class="ls-wort">${w[0] + w.slice(1).toLowerCase()}</div>` : ""}
                 <div class="ls-knoepfe"><button class="ls-k hell" data-a="alleauf">alle Buchstaben zeigen</button></div>${tabelle}</div>`,
             nachher: (el, api) => {
                 const felder = [...el.querySelectorAll(".gs-reihe input.bu")];
                 const naechstes = i => { const f = felder.find(x => +x.dataset.i > i && !x.readOnly) || felder.find(x => !x.readOnly); if (f) f.focus(); };
+                const setze = (f, v, fokus) => {
+                    const i = +f.dataset.i;
+                    f.value = v; f.classList.remove("falsch");
+                    if (!v || f.readOnly) return;
+                    if (v === w[i]){
+                        if (!s.auf.includes(i)) s.auf.push(i);
+                        f.readOnly = true; f.classList.add("auf");
+                        if (s.auf.length === w.length){ richtig(); api.zeichnen(); }
+                        else if (fokus) naechstes(i);
+                    } else {
+                        void f.offsetWidth; f.classList.add("falsch");
+                        setTimeout(() => { if (!f.readOnly){ f.value = ""; f.classList.remove("falsch"); } }, 900);
+                    }
+                };
+                /* Buchstaben aus der Tabelle ziehen oder antippen */
+                let zuletzt = null;
+                felder.forEach(f => f.addEventListener("focus", () => { zuletzt = f; }));
+                const zielFeld = () => (zuletzt && !zuletzt.readOnly ? zuletzt : felder.find(x => !x.readOnly));
+                el.querySelectorAll(".gs-tabelle button[data-zieh]").forEach(k => {
+                    k.addEventListener("pointerdown", e => {
+                        if (e.button > 0) return;
+                        e.preventDefault();
+                        const b = k.dataset.zieh, x0 = e.clientX, y0 = e.clientY;
+                        let geist = null, ueber = null;
+                        const weg = ev => {
+                            const dx = ev.clientX - x0, dy = ev.clientY - y0;
+                            if (!geist && Math.hypot(dx, dy) > 8){
+                                geist = document.createElement("div"); geist.className = "gs-geist"; geist.innerHTML = k.innerHTML; document.body.appendChild(geist);
+                                k.classList.add("weg");
+                            }
+                            if (!geist) return;
+                            geist.style.left = ev.clientX + "px"; geist.style.top = ev.clientY + "px";
+                            const t = document.elementFromPoint(ev.clientX, ev.clientY), f = t && t.closest && t.closest(".gs-reihe input.bu");
+                            if (ueber && ueber !== f) ueber.classList.remove("ziel");
+                            ueber = f && !f.readOnly ? f : null; if (ueber) ueber.classList.add("ziel");
+                        };
+                        const los = ev => {
+                            window.removeEventListener("pointermove", weg); window.removeEventListener("pointerup", los); window.removeEventListener("pointercancel", los);
+                            k.classList.remove("weg");
+                            if (geist){ geist.remove(); if (ueber){ ueber.classList.remove("ziel"); setze(ueber, b, false); } }
+                            else { const f = zielFeld(); if (f) setze(f, b, true); }
+                        };
+                        window.addEventListener("pointermove", weg); window.addEventListener("pointerup", los); window.addEventListener("pointercancel", los);
+                    });
+                });
                 felder.forEach(f => {
                     const i = +f.dataset.i;
-                    f.addEventListener("input", () => {
-                        const v = (f.value || "").toUpperCase().replace(/[^A-ZÄÖÜ]/g, "").slice(-1);
-                        f.value = v; f.classList.remove("falsch");
-                        if (!v) return;
-                        if (v === w[i]){
-                            if (!s.auf.includes(i)) s.auf.push(i);
-                            f.readOnly = true; f.classList.add("auf");
-                            if (s.auf.length === w.length){ richtig(); api.zeichnen(); }
-                            else naechstes(i);
-                        } else {
-                            f.classList.add("falsch");
-                            setTimeout(() => { if (!f.readOnly){ f.value = ""; f.classList.remove("falsch"); } }, 900);
-                        }
-                    });
+                    f.addEventListener("input", () => setze(f, (f.value || "").toUpperCase().replace(/[^A-ZÄÖÜ]/g, "").slice(-1), true));
                     f.addEventListener("keydown", e => {
                         if (e.key === "Backspace" && !f.value){ const v = felder.filter(x => +x.dataset.i < i && !x.readOnly).pop(); if (v){ e.preventDefault(); v.focus(); } }
                         if (e.key === "ArrowRight"){ const n = felder[i + 1]; if (n) n.focus(); }
