@@ -14413,5 +14413,6 @@ function erstelleRaum(){
 
 </script>
 
+<script src="lrs-auto.js?v=1"></script>
 </body>
 </html>

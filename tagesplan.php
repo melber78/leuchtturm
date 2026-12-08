@@ -1323,5 +1323,6 @@ async function vorlagenLaden(){
 route();
 vorlagenLaden();
 </script>
+<script src="lrs-auto.js?v=1"></script>
 </body>
 </html>

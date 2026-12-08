@@ -1408,6 +1408,7 @@ function plan(){
     }
     if (!DATEN.jahresplan.wochen || Array.isArray(DATEN.jahresplan.wochen)) DATEN.jahresplan.wochen = {};
     planReparieren(DATEN.jahresplan);
+    if (!autoSchiebenGelaufen && mitPlan()) { autoSchiebenGelaufen = true; setTimeout(autoVerschieben, 0); }
     return DATEN.jahresplan;
 }
 // Leere Einträge kamen früher vom Server als [] statt {} zurück. In ein [] eingetragene Werte gehen beim
@@ -1417,6 +1418,47 @@ function alsObjekt(x){
     const o = {};
     if (Array.isArray(x)) Object.keys(x).forEach(k => { if (!/^\d+$/.test(k)) o[k] = x[k]; });
     return o;
+}
+let autoSchiebenGelaufen = false;
+/* Nicht gehaltene Stunden automatisch weiterschieben: Ist eine Woche vorbei und die Stunde einer Klasse
+   steht noch auf ○ offen (oder ✗ ausgefallen), rückt sie in die nächste Schulwoche – die folgenden Stunden
+   rücken je eine Woche nach. Gilt ab der Woche, in der es eingeschaltet wurde (ältere Wochen bleiben unberührt). */
+function autoVerschieben(){
+    const p = plan(), heute = iso(montag(heuteUtc()));
+    if (!p.autoSchiebenAb) { p.autoSchiebenAb = heute; planSpeichern(); return; }
+    const vorher = JSON.stringify(p.wochen), erg = [];
+    planWochen().map(iso).filter(d => d >= p.autoSchiebenAb && d < heute).forEach(d => {
+        planKlassen().forEach(kl => {
+            const w = p.wochen[d] || {}, x = klasseInWoche(w, kl), roh = w.klassen && w.klassen[kl.id];
+            if (w.frei || (roh && roh.nichtSchieben) || !(x.status === "" || x.status === "ausgefallen")) return;
+            const id = einheitFuer(w, kl), n = folgeWochen(d)[0];
+            if (!id) return;
+            if (n && einheitFuer(p.wochen[n] || {}, kl) === id) {   // steht schon in der nächsten Woche → nur als verschoben markieren
+                const r = w.klassen = w.klassen || {}; const y = r[kl.id] = r[kl.id] || {}; y.status = "verschoben"; return;
+            }
+            if (!kannVerschieben(d, kl)) return;
+            const r = stundeVerschieben(d, kl.id);
+            if (r) erg.push({ d, kl, r });
+        });
+    });
+    if (!erg.length) return;
+    planSpeichern();
+    if (location.hash.startsWith("#jahresplan") || location.hash.startsWith("#jahresplan")) zeigeJahresplanBehalten();
+    hinweisRueckgaengig("⏭ Automatisch verschoben (nicht gehalten): " + erg.map(e => `${e.kl.name} „${e.r.titel}“ → KW ${e.r.kw}`).join(" · "), () => {
+        p.wochen = JSON.parse(vorher);
+        erg.forEach(e => { const w = p.wochen[e.d] = p.wochen[e.d] || {}; w.klassen = w.klassen || {}; (w.klassen[e.kl.id] = w.klassen[e.kl.id] || {}).nichtSchieben = true; });
+        planSpeichern(); if (location.hash.startsWith("#jahresplan")) zeigeJahresplanBehalten();
+    });
+}
+function hinweisRueckgaengig(text, rueck){
+    const alt = document.getElementById("autoHinweis"); if (alt) alt.remove();
+    const d = document.createElement("div"); d.id = "autoHinweis";
+    d.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--nacht,#16324a);color:#fff;padding:12px 16px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:min(92vw,720px);display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+    d.innerHTML = `<span style="flex:1;min-width:200px">${esc(text)}</span><button class="btn klein" data-r="1">Rückgängig</button><button class="btn klein" data-x="1">OK</button>`;
+    d.querySelector("[data-r]").onclick = () => { rueck(); d.remove(); toast("Rückgängig gemacht"); };
+    d.querySelector("[data-x]").onclick = () => d.remove();
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 20000);
 }
 function planReparieren(p){
     if (!p || p._repariert) return;
@@ -2609,8 +2651,15 @@ function zeigeJahresplan(){
         const erl = tr.querySelector(".plan-erledigt");
         if (erl) erl.addEventListener("change", ev => { eintrag().erledigt = ev.target.checked; tr.classList.toggle("erledigt", ev.target.checked); planSpeichern(); });
         tr.querySelectorAll(".kl-status").forEach(btn => btn.addEventListener("click", () => {
-            const x = klEintrag(btn.dataset.kl);
-            klassenStatusSetzen(k, btn.dataset.kl, naechsterStatus(x.status));
+            const x = klEintrag(btn.dataset.kl), neu = naechsterStatus(x.status), kl = planKlassen().find(o => o.id === btn.dataset.kl);
+            klassenStatusSetzen(k, btn.dataset.kl, neu);
+            if (neu === "ausgefallen" && kl && kannVerschieben(k, kl)) {   // ausgefallen = gleich in die nächste Woche
+                const vorher = JSON.stringify(p.wochen), r = stundeVerschieben(k, kl.id);
+                if (r) hinweisRueckgaengig(`⏭ ${kl.name}: „${r.titel}“ ist jetzt in KW ${r.kw} – die weiteren Stunden rutschen eine Woche nach hinten.${r.raus ? " Passt nicht mehr: „" + r.raus + "“" : ""}`, () => {
+                    p.wochen = JSON.parse(vorher); const w = p.wochen[k] = p.wochen[k] || {}; w.klassen = w.klassen || {}; (w.klassen[kl.id] = w.klassen[kl.id] || {}).nichtSchieben = true;
+                    planSpeichern(); zeigeJahresplanBehalten();
+                });
+            }
             planSpeichern(); zeigeJahresplanBehalten();
         }));
         tr.querySelectorAll(".plan-schieben").forEach(btn => btn.addEventListener("click", async () => {

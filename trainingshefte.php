@@ -1206,5 +1206,6 @@ async function erstelleTrainingsheft(){
 <?php endif; ?>
 
 </div>
+<script src="lrs-auto.js?v=1"></script>
 </body>
 </html>
