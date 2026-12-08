@@ -29,7 +29,13 @@ const CSS = `
 .gs-zeichen{ display:flex; flex-direction:column; align-items:center; gap:6px; }
 .gs-zeichen .bild{ font-size:clamp(50px,9vmin,100px); line-height:1; background:#fff; border-radius:16px; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
 .gs-zeichen .bu{ width:clamp(46px,7vmin,76px); height:clamp(52px,8vmin,84px); border:3px dashed #9aa8b4; border-radius:12px; display:flex; align-items:center; justify-content:center; font:700 clamp(30px,5.4vmin,58px) "Andika","Nunito",sans-serif; color:#d1342b; cursor:pointer; background:#fff; }
-.gs-zeichen .bu.auf{ border-style:solid; border-color:#2e8b57; }
+.gs-zeichen .bu.auf{ border-style:solid; border-color:#2e8b57; color:#1f6b39; background:#eaf6ee; }
+.gs-zeichen input.bu{ text-align:center; padding:0; box-sizing:border-box; text-transform:uppercase; outline:none; caret-color:#2f4a1f; -webkit-appearance:none; appearance:none; }
+.gs-zeichen input.bu::placeholder{ color:#d1342b; opacity:1; }
+.gs-zeichen input.bu:focus{ border-style:solid; border-color:#2f4a1f; box-shadow:0 0 0 4px rgba(47,74,31,.18); }
+.gs-zeichen input.bu:focus::placeholder{ color:transparent; }
+.gs-zeichen input.bu.falsch{ border-style:solid; border-color:#d1342b; background:#fdecea; color:#d1342b; animation:gsWackel .35s; }
+@keyframes gsWackel{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
 .gs-tabelle{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:900px; }
 .gs-tabelle button{ display:flex; flex-direction:column; align-items:center; border:2px solid #e3e8ee; background:#fff; border-radius:12px; padding:4px 6px; cursor:pointer; min-width:54px; }
 .gs-tabelle button span{ font-size:clamp(26px,4vmin,40px); line-height:1.1; }
@@ -96,10 +102,36 @@ K.geheim = () => {
     const tabelle = `<div class="gs-tabelle ${s.tabelle === "1" ? "" : "ohne"}">${Object.entries(CODE).map(([b, [bild, n]]) => `<button ${lesen ? "" : `data-x="c:${b}"`} title="${n}"><span>${bild}</span><b>${b}</b></button>`).join("")}</div>`;
     if (lesen){
         const alle = s.auf.length === w.length;
-        return { frage: "Geheimschrift! Jedes Bild steht für seinen Anfangslaut. Wie heißt das geheime Wort?",
-            bild: `<div class="ls"><div class="gs-reihe" style="--n:${w.length}">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild">${CODE[b][0]}</div><div class="bu ${s.auf.includes(i) ? "auf" : ""}" data-x="a:${i}">${s.auf.includes(i) ? b : "?"}</div></div>`).join("")}</div>
+        return { frage: "Geheimschrift! Jedes Bild steht für seinen Anfangslaut. Wie heißt das geheime Wort? Tippe die Buchstaben in die Kästchen.",
+            bild: `<div class="ls"><div class="gs-reihe" style="--n:${w.length}">${[...w].map((b, i) => `<div class="gs-zeichen"><div class="bild">${CODE[b][0]}</div><input class="bu ${s.auf.includes(i) ? "auf" : ""}" data-i="${i}" value="${s.auf.includes(i) ? b : ""}" placeholder="?" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="Buchstabe ${i + 1}" ${s.auf.includes(i) ? "readonly" : ""}></div>`).join("")}</div>
                 ${alle ? `<div class="ls-wort">${w[0] + w.slice(1).toLowerCase()}</div>` : ""}
                 <div class="ls-knoepfe"><button class="ls-k hell" data-a="alleauf">alle Buchstaben zeigen</button></div>${tabelle}</div>`,
+            nachher: (el, api) => {
+                const felder = [...el.querySelectorAll(".gs-reihe input.bu")];
+                const naechstes = i => { const f = felder.find(x => +x.dataset.i > i && !x.readOnly) || felder.find(x => !x.readOnly); if (f) f.focus(); };
+                felder.forEach(f => {
+                    const i = +f.dataset.i;
+                    f.addEventListener("input", () => {
+                        const v = (f.value || "").toUpperCase().replace(/[^A-ZÄÖÜ]/g, "").slice(-1);
+                        f.value = v; f.classList.remove("falsch");
+                        if (!v) return;
+                        if (v === w[i]){
+                            if (!s.auf.includes(i)) s.auf.push(i);
+                            f.readOnly = true; f.classList.add("auf");
+                            if (s.auf.length === w.length){ richtig(); api.zeichnen(); }
+                            else naechstes(i);
+                        } else {
+                            f.classList.add("falsch");
+                            setTimeout(() => { if (!f.readOnly){ f.value = ""; f.classList.remove("falsch"); } }, 900);
+                        }
+                    });
+                    f.addEventListener("keydown", e => {
+                        if (e.key === "Backspace" && !f.value){ const v = felder.filter(x => +x.dataset.i < i && !x.readOnly).pop(); if (v){ e.preventDefault(); v.focus(); } }
+                        if (e.key === "ArrowRight"){ const n = felder[i + 1]; if (n) n.focus(); }
+                        if (e.key === "ArrowLeft"){ const n = felder[i - 1]; if (n) n.focus(); }
+                    });
+                });
+            },
             merke: `<b>Merke</b>Sag jedes Bild laut und hör auf den <b>ersten Laut</b>: 🐁 Maus → M, 🍎 Apfel → A … Dann die Laute zusammenziehen!`,
             regler: wahl("art", [["lesen", "Geheimschrift lesen"], ["schreiben", "selbst schreiben"]], s.art) + wahl("tabelle", [["1", "Tabelle mit Buchstaben"], ["0", "Tabelle ohne Buchstaben"]], s.tabelle), schritte: [] };
     }
@@ -222,11 +254,11 @@ K.schatz = () => {
     return { frage: "Rätsel-Schatzsuche: Lies das Rätsel. Jede richtige Lösung ist ein Schritt näher am Schatz!",
         bild: `<div class="ls">${weg}<div class="sch-raetsel">${esc(q.r[0])}<br><b>Was bin ich?</b></div>
             <div class="ls-bilder">${q.opts.map(o => `<button data-x="b:${o}" class="${f ? (o === q.r[1] ? "ok" : o === q.wahl ? "nein" : "") : ""}">${o}${f && o === q.r[1] ? `<small>${q.r[2]}</small>` : ""}</button>`).join("")}</div>
-            ${f ? `${rueck(ok ? { ok: true, text: `Richtig ✓ ${ART[q.r[2]] || "Der"} ${q.r[2]}!` } : { ok: false, text: `Lies noch einmal genau – es ist ${(ART[q.r[2]] || "der").toLowerCase()} ${q.r[2]}.` })}<button class="ls-k" data-a="weiter">Nächstes Rätsel ▶</button>` : ""}</div>`,
+            ${f ? `${rueck(ok ? { ok: true, text: `Richtig ✓ ${ART[q.r[2]] || "Der"} ${q.r[2]}!` } : { ok: false, text: `Lies noch einmal genau – es ist ${(ART[q.r[2]] || "der").toLowerCase()} ${q.r[2]}.` })}<button class="ls-k" data-a="naechstes">Nächstes Rätsel ▶</button>` : ""}</div>`,
         merke: `<b>Merke</b>Lies das ganze Rätsel. Jeder Satz verrät etwas: Farbe, Form, was es tut. Erst wenn alles passt, ist es die Lösung.`, schritte: [] };
 };
 K.schatz.x = (x, t, api) => { const s = GS.schatz; if (s.q.wahl != null) return; s.q.wahl = x.slice(2); if (s.q.wahl === s.q.r[1]){ s.stand++; richtig(); } api.zeichnen(); };
-K.schatz.knopf = (a, t, api) => { const s = GS.schatz; if (a === "weiter"){ s.q = raetselNeu(); api.zeichnen(); } if (a === "nochmal"){ GS.schatz = null; api.zeichnen(); } };
+K.schatz.knopf = (a, t, api) => { const s = GS.schatz; if (a === "naechstes"){ s.q = raetselNeu(); api.zeichnen(); } if (a === "nochmal"){ GS.schatz = null; api.zeichnen(); } };
 K.schatz.neu = () => { if (GS.schatz) GS.schatz.q = raetselNeu(); };
 
 /* ---------- Reimpaare ---------- */
