@@ -58,7 +58,7 @@ function trennen(wort){
 }
 const an = () => { try { return localStorage.getItem(KEY) === "1"; } catch (x) { return false; } };
 const setzen = v => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (x) {} };
-const SKIP = "b, strong, i, svg, input, textarea, select, button.rs-luecke, .rs-b, .gap, .rot, .ew-rot, .ew-b, .ew-o, .lsg.zu, .kein-sf, .sf, code, .k12-wahl, .rs-silben, .rs-silbe";
+const SKIP = "b, strong, i, svg, input, textarea, select, button.rs-luecke, .rs-b, .gap, .rot, .ew-rot, .ew-b, .ew-o, .lsg.zu, .kein-sf, .sf, code, .k12-wahl, .rs-silben, .rs-silbe, .kb-k, .ls-k, .mg-pruef, .rs-pruef, .swt-pruef, .k12-hoer, .ms-knoepfe, .ek-knoepfe, .ew-k, .tb-k, .ew-tab, .ek-tab";
 function css(){
     if (document.getElementById("lt-sf-css")) return;
     const s = document.createElement("style"); s.id = "lt-sf-css";

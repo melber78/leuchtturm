@@ -161,7 +161,7 @@ LK.malen = () => {
             <div class="lm-farben">${Object.entries(FARBEN).map(([n, c]) => `<button data-x="f:${n}" title="${n}" style="background:${c}" class="${s.farbe === n ? "an" : ""}"></button>`).join("")}<button class="radier ${s.farbe === "" ? "an" : ""}" data-x="f:" title="Radierer">🧽</button></div>
             <div class="kb-knoepfe"><button class="kb-k" data-a="pruefen">Prüfen ✓</button></div>${rueck(s.r)}</div>`,
         merke: `<b>Merke</b>Lies den <b>ganzen</b> Satz, bevor du malst. Achte auf kleine Wörter: <b>auf</b>, <b>unter</b>, <b>links</b>, <b>rechts</b>, <b>neben</b> – sie sagen dir, welches Ding gemeint ist.`,
-        regler: wahl("stufe", [["1", "leicht"], ["2", "mit auf, unter, links, rechts"]], LS.stufe), schritte: [] };
+        regler: wahl("stufe", [["1", "leicht"], ["2", "schwer: auf, unter, links, rechts"]], LS.stufe), schritte: [] };
 };
 LK.malen.x = (x, t, api) => {
     const s = LS.malen, [a, v] = x.split(":");
