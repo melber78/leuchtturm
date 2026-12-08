@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Neu: 4 Deutsch-Tafelbilder", "Silben-Werkstatt, Rechtschreib-Detektiv (Verlängern, Ableiten, kurz/lang, groß/klein), Satzzeichen (Satzende, wörtliche Rede, Komma) und Wörterbuch-Training – alles zum Antippen und Prüfen, auch am Handy.", "tafelbilder.php#detektiv"],
     ["2026-12-08", "Stellenwerttafel überarbeitet", "Neu: Wert jeder Ziffer unter der Tafel (700 + 40 + 3) und Reiter „Üben: legen & lesen“ – Zahl mit Plättchen legen und prüfen oder Plättchen lesen und die Zahl eintippen, mit Hinweis auf die richtige Stelle. Alle Erklär-Tafeln (Mathe & Deutsch) sehen am Handy besser aus.", "tafelbilder.php#stellen"],
     ["2026-12-08", "Einmaleins: eigene Aufgabe", "Überall, wo man Zahlen einstellt (Was ist mal?, Was ist geteilt?, Punktefeld, Geteilt im Punktefeld, Aufgabenfamilie), kann man jetzt eine eigene Aufgabe eintippen – z. B. 17 : 3. Mit Rest schaltet sich automatisch die Rest-Kiste dazu.", "tafelbilder.php#1x1-teilen"],
     ["2026-12-08", "Einmaleins: selbst schieben", "Bei „Was ist geteilt?“ ziehen die Kinder Äpfel, Eier, Kekse oder Sterne selbst auf Teller, in Körbe … (verteilen und aufteilen, mit Prüfen). Bei „Was ist mal?“: Bild zur Aufgabe selbst legen und ungleiche Gruppen gerecht machen. Klappt mit Finger, Maus und an der Tafel.", "tafelbilder.php#1x1-teilen"],
@@ -302,6 +303,7 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#silben", "fa-spell-check", "Silben-Werkstatt", "Silben trennen, zusammensetzen, Selbstlaute"],
             ["tafelbilder.php#boot", "fa-sailboat", "Bootsfahrt zum Leuchtturm", "Lernspiel Mathe & Deutsch, Kl. 1–4"],
             ["tafelbilder.php#uhr", "fa-clock", "Uhr & Zeit", "Lernuhr und Zeitspannen"],
             ["tafelbilder.php#stellen", "fa-table-columns", "Stellenwerttafel", "Darstellen, Bündeln, Kommazahlen"],
@@ -310,6 +312,9 @@ $BEREICHE = [
             ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Im Dunkeln leuchten und lesen – auch Wort suchen"],
         ]],
         ["Klasse 3–7", [
+            ["tafelbilder.php#detektiv", "fa-magnifying-glass", "Rechtschreib-Detektiv", "Verlängern, Ableiten, kurz/lang, groß/klein"],
+            ["tafelbilder.php#satzzeichen", "fa-quote-left", "Satzzeichen", "Satzende, wörtliche Rede, Komma"],
+            ["tafelbilder.php#woerterbuch", "fa-book", "Wörterbuch-Training", "ABC, Leitwörter, Grundform"],
             ["tafelbilder.php#schriftlich", "fa-calculator", "Schriftlich rechnen", "Plus, Minus, Mal, Geteilt Schritt für Schritt"],
             ["tafelbilder.php#wortarten", "fa-spell-check", "Wortarten & Satzglieder", "Einfärben, Umstellprobe"],
         ]],

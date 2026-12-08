@@ -671,6 +671,24 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Wortarten & Satzglieder</h2><p>Wörter antippen und einfärben, Prüffragen aufdecken, Satzglieder mit Umstellprobe – Kl. 3/4 einfach, Kl. 5–7 alle Wortarten und Satzglieder.</p><div class="k-tags"><span>Deutsch</span><span>Kl. 3–7</span></div></div>
         </button>
 <?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.detektiv.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🔍 Hun<span style="color:#d1342b">d</span></div></div>
+            <div class="k-text"><h2>Rechtschreib-Detektiv</h2><p>Verlängern (d/t, b/p, g/k), Ableiten (ä/e, äu/eu), kurz oder lang (Sonne/Hose), Groß oder klein mit Artikelprobe – antippen und prüfen.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 2–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.satzzeichen.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fde9d9,#f6c7a3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">. ? ! „ “</div></div>
+            <div class="k-text"><h2>Satzzeichen</h2><p>Punkt, Frage, Ausruf · wörtliche Rede mit Begleitsatz vorn und hinten · Komma bei Aufzählung und vor weil, dass, aber – Zeichen einsetzen und prüfen.</p><div class="k-tags"><span>Deutsch</span><span>Kl. 2–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.woerterbuch.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A → Z</div></div>
+            <div class="k-text"><h2>Wörterbuch-Training</h2><p>Nach dem ABC ordnen (1., 2., 3. Buchstabe), Leitwörter nutzen und die Grundform finden (lief → laufen).</p><div class="k-tags"><span>Deutsch</span><span>Kl. 2–7</span></div></div>
+        </button>
+<?php endif; ?>
 <?php if ((!$LT_GAST)): ?>
         <div class="tb-gruppe klein">Technik</div>
 <?php endif; ?>
@@ -786,6 +804,30 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         <button class="kachel" type="button" onclick="tafelDeutsch.wortarten.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fbe3e1,#f4b9b3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">Nomen · Verb</div></div>
             <div class="k-text"><h2>Wortarten & Satzglieder</h2><p>Wörter antippen und einfärben, Prüffragen aufdecken, Satzglieder mit Umstellprobe – Kl. 3/4 einfach, Kl. 5–7 alle Wortarten und Satzglieder.</p><div class="k-tags"><span>Deutsch</span><span>Kl. 3–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.silben.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f7d98a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)"><span style="color:#1d5fa8">Ra</span><span style="color:#d1342b">ke</span><span style="color:#1d5fa8">te</span></div></div>
+            <div class="k-text"><h2>Silben-Werkstatt</h2><p>Silbengrenzen antippen, Silben zum Wort zusammensetzen, Selbstlaute in jeder Silbe finden – mit Silbenbögen.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 1–4</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.detektiv.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🔍 Hun<span style="color:#d1342b">d</span></div></div>
+            <div class="k-text"><h2>Rechtschreib-Detektiv</h2><p>Verlängern, Ableiten, kurz oder lang, Groß oder klein – antippen und prüfen.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 2–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.satzzeichen.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fde9d9,#f6c7a3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">. ? ! „ “</div></div>
+            <div class="k-text"><h2>Satzzeichen</h2><p>Punkt, Frage, Ausruf · wörtliche Rede · Komma bei Aufzählungen.</p><div class="k-tags"><span>Deutsch</span><span>Kl. 2–7</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelRS.woerterbuch.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A → Z</div></div>
+            <div class="k-text"><h2>Wörterbuch-Training</h2><p>ABC ordnen, Leitwörter, Grundform finden.</p><div class="k-tags"><span>Deutsch</span><span>Kl. 2–7</span></div></div>
         </button>
 <?php endif; ?>
     </div>
@@ -930,6 +972,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-rechtschreibung.js?v=<?= @filemtime(__DIR__ . "/tafel-rechtschreibung.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-pausen.js?v=<?= @filemtime(__DIR__ . "/tafel-pausen.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-ruhig.js?v=<?= @filemtime(__DIR__ . "/tafel-ruhig.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-leise-welten.js?v=<?= @filemtime(__DIR__ . "/tafel-leise-welten.js") ?: 1 ?>"></script><?php endif; ?>
