@@ -854,6 +854,36 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.rechengeschichten.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3f6ff,#a9d6f0);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🐦🐦🐦 + 🐦🐦</div></div>
+            <div class="k-text"><h2>Rechengeschichten</h2><p>Kurze Geschichte mit Bild lesen – welche Rechnung passt? Plus oder minus, bis 10 oder 20, mit Antwortsatz.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.zahlenmauer.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#f6d7c3,#e8b08f);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">▦ 9 ▦</div></div>
+            <div class="k-text"><h2>Zahlenmauern</h2><p>Steine antippen und ausrechnen – 3 oder 4 Reihen, bis 10, 20 oder 100, auch als Knobel-Mauer.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1–3</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.legespiel.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">▲■▲</div></div>
+            <div class="k-text"><h2>Legespiel</h2><p>Formen antippen, drehen und in die Umriss-Figur legen: Haus, Boot, Rakete, Fisch.</p><div class="k-tags"><span>Mathe</span><span>Raumlage</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.memory.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🂠 ? 5</div></div>
+            <div class="k-text"><h2>Memory</h2><p>Paare finden an der Tafel: Zahl ↔ Menge, Wort ↔ Bild oder Aufgabe ↔ Ergebnis – Klasse gegen Ella oder Team A gegen Team B.</p><div class="k-tags"><span>Spiel</span><span>Mathe</span><span>Deutsch</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.aquarium.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#8fd3f4,#2b7bb9);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🐠🐟🐡</div></div>
+            <div class="k-text"><h2>Klassen-Aquarium</h2><p>Belohnung: Für jede richtige Antwort in den Lernspielen schwimmt ein Fisch ins Aquarium – ist es voll, gibt es den Pokal. Auch selbst Fische dazugeben.</p><div class="k-tags"><span>Belohnung</span><span>Kl. 1–4</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
         <button class="kachel" type="button" onclick="tafelK12.kalender.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">Mo Di Mi</div></div>
             <div class="k-text"><h2>Wochentage & Monate</h2><p>Welcher Tag kommt nach …? Monate und Jahreszeiten, gestern – heute – morgen mit dem echten Datum.</p><div class="k-tags"><span>Mathe</span><span>Zeit</span><span>Kl. 1/2</span></div></div>
@@ -938,6 +968,18 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
         <button class="kachel" type="button" onclick="tafelK12.anlaute.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fde2df,#f5b3ab);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🚗 <span style="color:#d1342b">Au</span>to</div></div>
             <div class="k-text"><h2>Anlaute & erstes Lesen</h2><p>Anlaut hören (mit Vorlesen), wo hörst du den Laut – Anfang, Mitte, Ende –, und Wort lesen, passendes Bild antippen.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.lesemaler.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#e3f6ff,#a9d6f0);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🖍️ Lesen & malen</div></div>
+            <div class="k-text"><h2>Lesemaler</h2><p>Sätze lesen und das Bild passend anmalen – leicht oder mit auf, unter, links, rechts. Mit Prüfen.</p><div class="k-tags"><span>Deutsch</span><span>Lesen</span><span>Kl. 1/2</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
+        <button class="kachel" type="button" onclick="tafelK12b.wortwerkstatt.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(135deg,#fde9d9,#f6c7a3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)"><span style="color:#d1342b">M</span>aus → <span style="color:#d1342b">H</span>aus</div></div>
+            <div class="k-text"><h2>Wort-Werkstatt</h2><p>Zauberwörter (ein Buchstabe – neues Wort), Wörter-Puzzle mit Bild, Quatschwörter lesen (Klasse gegen Ella) und Echt oder Quatsch?</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>
@@ -1100,6 +1142,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten") || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-klasse12b.js?v=<?= @filemtime(__DIR__ . "/tafel-klasse12b.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten") || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-klasse12.js?v=<?= @filemtime(__DIR__ . "/tafel-klasse12.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe-sek.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe-sek.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe-gs.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe-gs.js") ?: 1 ?>"></script><?php endif; ?>

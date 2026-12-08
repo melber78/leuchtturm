@@ -39,5 +39,12 @@ const LT_BAUSTEINE = [
     "zahlen20"       => ["Zahlen bis 20", "Wie viele?, Schüttelbox, Vergleichen", "#zahlen20", "tafelK12.zahlen20.oeffnen()", "#1d5fa8"],
     "kalender"       => ["Wochentage & Monate", "Tage, Monate, Jahreszeiten", "#kalender", "tafelK12.kalender.oeffnen()", "#2e9e5b"],
     "formen"         => ["Formen, Muster & Lage", "Muster, Formen, links/rechts", "#formen", "tafelK12.formen.oeffnen()", "#e6a13a"],
+    "lesemaler"      => ["Lesemaler", "Lesen und anmalen", "#lesemaler", "tafelK12b.lesemaler.oeffnen()", "#2f78d0"],
+    "wortwerkstatt"  => ["Wort-Werkstatt", "Zauberwörter, Puzzle, Quatschwörter", "#wortwerkstatt", "tafelK12b.wortwerkstatt.oeffnen()", "#f08a24"],
+    "rechengeschichten" => ["Rechengeschichten", "Welche Rechnung passt?", "#rechengeschichten", "tafelK12b.rechengeschichten.oeffnen()", "#2b7bb9"],
+    "zahlenmauer"    => ["Zahlenmauern", "Steine ausrechnen", "#zahlenmauer", "tafelK12b.zahlenmauer.oeffnen()", "#a85b3b"],
+    "legespiel"      => ["Legespiel", "Formen legen", "#legespiel", "tafelK12b.legespiel.oeffnen()", "#e6a13a"],
+    "memory"         => ["Memory", "Paare finden", "#memory", "tafelK12b.memory.oeffnen()", "#3aa15a"],
+    "aquarium"       => ["Klassen-Aquarium", "Belohnung", "#aquarium", "tafelK12b.aquarium.oeffnen()", "#1d5a8a"],
     "flaeche"        => ["Fläche & Umfang", "Kästchen zählen, Formel", "#flaeche", "tafelMatheSek.flaeche.oeffnen()", "#16a085"],
 ];
