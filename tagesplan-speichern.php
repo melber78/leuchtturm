@@ -87,6 +87,34 @@ if ($aktion === "lrs_kinder") {
     antwort(true, ["zeit" => date("H:i")]);
 }
 
+// Mein Tag: Sozialtraining/Lernangebot fällt aus (Vertretung statt der Stunde) → im Jahresplan dieser Klasse
+// „✗ ausgefallen“ setzen. Beim nächsten Öffnen des Bereichs rückt die Stunde automatisch in die nächste Woche.
+if ($aktion === "plan_ausfall") {
+    $DAT = ["sozial" => "sozialtraining.json", "lernangebot" => "lernangebot.json", "lernangebot-neu" => "lernangebot-neu.json"];
+    $b = (string)($anfrage->bereich ?? ""); $kl = (string)($anfrage->klasse ?? ""); $datum = (string)($anfrage->datum ?? "");
+    if (!isset($DAT[$b]) || !preg_match('/^[A-Za-z0-9_-]{1,40}$/', $kl) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $datum)) antwort(false, ["fehler" => "Ungültige Angaben."]);
+    $mo = date("Y-m-d", strtotime($datum . " -" . ((int)date("N", strtotime($datum)) - 1) . " days"));
+    $f = lt_daten($DAT[$b]);
+    if (!file_exists($f)) antwort(true, ["geaendert" => false]);
+    $fp = fopen($f, "c+"); flock($fp, LOCK_EX);
+    $d = json_decode(stream_get_contents($fp), true);
+    $geaendert = false;
+    if (is_array($d) && is_array($d["jahresplan"] ?? null) && isset($d["jahresplan"]["wochen"]) && is_array($d["jahresplan"]["wochen"])) {
+        $w = &$d["jahresplan"]["wochen"][$mo];
+        if (!is_array($w)) $w = [];
+        if (empty($w["frei"])) {
+            if (!isset($w["klassen"]) || !is_array($w["klassen"])) $w["klassen"] = [];
+            $x = &$w["klassen"][$kl]; if (!is_array($x)) $x = [];
+            if (empty($x["status"])) { $x["status"] = "ausgefallen"; $x["notiz"] = trim(($x["notiz"] ?? "") . " Vertretung am " . date("d.m.", strtotime($datum))); $geaendert = true; }
+            unset($x);
+        }
+        unset($w);
+    }
+    if ($geaendert) { ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); fflush($fp); }
+    flock($fp, LOCK_UN); fclose($fp);
+    antwort(true, ["geaendert" => $geaendert]);
+}
+
 if ($aktion === "tag_speichern") {
     $datum = (string)($anfrage->datum ?? "");
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $datum)) antwort(false, ["fehler" => "Ungültiges Datum."]);

@@ -1427,10 +1427,11 @@ function autoVerschieben(){
     const p = plan(), heute = iso(montag(heuteUtc()));
     if (!p.autoSchiebenAb) { p.autoSchiebenAb = heute; planSpeichern(); return; }
     const vorher = JSON.stringify(p.wochen), erg = [];
-    planWochen().map(iso).filter(d => d >= p.autoSchiebenAb && d < heute).forEach(d => {
+    planWochen().map(iso).filter(d => d >= p.autoSchiebenAb && d <= heute).forEach(d => {
         planKlassen().forEach(kl => {
             const w = p.wochen[d] || {}, x = klasseInWoche(w, kl), roh = w.klassen && w.klassen[kl.id];
-            if (w.frei || (roh && roh.nichtSchieben) || !(x.status === "" || x.status === "ausgefallen")) return;
+            // laufende Woche: nur, was schon als ausgefallen markiert ist (z. B. Vertretung in „Mein Tag“)
+            if (w.frei || (roh && roh.nichtSchieben) || !(x.status === "ausgefallen" || (x.status === "" && d < heute))) return;
             const id = einheitFuer(w, kl), n = folgeWochen(d)[0];
             if (!id) return;
             if (n && einheitFuer(p.wochen[n] || {}, kl) === id) {   // steht schon in der nächsten Woche → nur als verschoben markieren

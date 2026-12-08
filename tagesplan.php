@@ -479,6 +479,61 @@ function tagSpeichern(datum){
     const t = DATEN.tage[datum];
     if (t && t.slots) Object.keys(t.slots).forEach(k => { if (!Object.keys(t.slots[k]).filter(x => t.slots[k][x] !== "" && t.slots[k][x] !== undefined && !(Array.isArray(t.slots[k][x]) && !t.slots[k][x].length)).length) delete t.slots[k]; });
     spaeterSpeichern("tag" + datum, () => senden({ aktion: "tag_speichern", datum, tag: tagLeer(DATEN.tage[datum]) ? null : DATEN.tage[datum] }));
+    setTimeout(() => ausfallPruefen(datum), 60);
+}
+/* Vertretung (oder „fällt aus“) statt LRS / Sozialtraining / Lernangebot:
+   - LRS: die geplanten Stunden dieses Tages rücken sofort eine Woche weiter (gleicher Wochentag, Ferien übersprungen),
+     spätere geplante Stunden des Kindes rücken mit. Bleibt noch eine LRS-Stunde am Tag, wandern nur die Kinder,
+     die fest in der ausgefallenen Stunde sind.
+   - Sozialtraining/Lernangebot: im Jahresplan „✗ ausgefallen“ – beim Öffnen des Bereichs rückt die Stunde in die nächste Woche. */
+const ausfallLaeuft = new Set();
+async function ausfallPruefen(datum){
+    if (!gueltig(datum) || ausfallLaeuft.has(datum)) return;
+    const zeilen = sp().zeiten.filter(z => z.typ !== "pause").map(z => ({ z, i: slotInfo(datum, z.id, true) }));
+    const ab = i => (i.def.ab || i.def.nurWoche) ? (abWoche(datum) || "") : "";
+    const ersetzt = (x, arten) => x.i.geaendert && arten.includes(x.i.def.art) && (x.i.art !== x.i.def.art || x.i.aus);
+    const verloren = zeilen.filter(x => ersetzt(x, ["lrs"]));
+    let weg = [];
+    if (verloren.length) {
+        const offen = ((window.TP_LRS || {})[datum] || []).filter(x => x.s === "offen" && x.id && !lrsAus().includes(x.k));
+        if (!zeilen.some(x => x.i.art === "lrs" && !x.i.aus)) weg = offen;
+        else {
+            const fest = verloren.flatMap(x => festeKinder(x.i.def, ab(x.i)));
+            const gr = new Set(offen.filter(x => fest.includes(x.k)).map(x => x.g || x.id));
+            weg = offen.filter(x => gr.has(x.g || x.id));
+        }
+    }
+    const plan = zeilen.filter(x => ersetzt(x, ["sozial", "lernangebot", "lernangebot-neu"])).map(x => {
+        const kl = ab(x.i) === "B" ? (x.i.def.klasseB || "") : (x.i.def.klasse || ""), e = kl ? planEintrag(x.i.def.art, datum, kl) : null;
+        return e && e.id && !e.status && !e.frei ? { b: x.i.def.art, kl, e } : null;
+    }).filter(Boolean);
+    if (!weg.length && !plan.length) return;
+    ausfallLaeuft.add(datum);
+    const meldung = [];
+    try {
+        if (weg.length) {
+            const j = await akteSenden({ aktion: "tag_ausgefallen", liste: weg.map(x => ({ kind: x.k, id: x.id })) });
+            (j.verschoben || []).forEach(v => {
+                const L = window.TP_LRS = window.TP_LRS || {};
+                const i = (L[v.datum] || []).findIndex(x => x.k === v.kind && x.id === v.id);
+                if (i >= 0) { const [x] = L[v.datum].splice(i, 1); (L[v.neu] = L[v.neu] || []).push(x); }
+                (window.TP_LRS_OFFEN && window.TP_LRS_OFFEN[v.kind] || []).forEach(x => { if (x.id === v.id) x.d = v.neu; });
+            });
+            const haupt = (j.verschoben || []).filter(v => v.ausloeser);
+            if (haupt.length) meldung.push("LRS " + haupt.map(v => v.kind).join(", ") + " → " + lrsDatumKurz(haupt[0].neu));
+        }
+        for (const p of plan) {
+            const j = await senden({ aktion: "plan_ausfall", bereich: p.b, klasse: p.kl, datum });
+            if (j.geaendert) {
+                const w = PLAENE[p.b].jahresplan.wochen[montag(datum)]; w.klassen = (w.klassen && !Array.isArray(w.klassen)) ? w.klassen : {};
+                (w.klassen[p.kl] = w.klassen[p.kl] || {}).status = "ausgefallen";
+                meldung.push((ARTEN[p.b] ? ARTEN[p.b].name : p.b) + " " + p.kl.toUpperCase() + " → nächste Woche");
+            }
+        }
+        Object.keys(lrsCache).forEach(x => delete lrsCache[x]);
+        if (meldung.length) { toast("⏭ Ausgefallen, schon verschoben: " + meldung.join(" · ")); neuZeichnen(); }
+    } catch (err) { toast(err.message, true); }
+    finally { ausfallLaeuft.delete(datum); }
 }
 window.addEventListener("beforeunload", ev => { if (offen.size) { ev.preventDefault(); ev.returnValue = ""; } });
 
@@ -755,9 +810,10 @@ let ansicht = { name: "tag", datum: heute(), spTag: 1 };
 function route(){
     const [n, d] = decodeURIComponent(location.hash.slice(1)).split("/");
     if (n === "stundenplan") { ansicht.name = "stundenplan"; return zeigeStundenplan(); }
-    if (n === "woche") { ansicht.name = "woche"; ansicht.datum = gueltig(d) ? d : (ansicht.datum || heute()); return zeigeWoche(); }
+    if (n === "woche") { ansicht.name = "woche"; ansicht.datum = gueltig(d) ? d : (ansicht.datum || heute()); ausfallPruefen(heute()); return zeigeWoche(); }
     ansicht.name = "tag"; ansicht.datum = gueltig(d) ? d : heute();
     zeigeTag();
+    ausfallPruefen(ansicht.datum);   // z. B. übers Handy-Widget geändert
 }
 function neuZeichnen(){ const y = window.scrollY; route(); window.scrollTo(0, y); }
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });

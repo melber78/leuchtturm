@@ -43,12 +43,12 @@ $aktion = (string)($eingabe["aktion"] ?? "");
 // Alle späteren geplanten Stunden dieses Kindes rücken genauso weit mit (die Reihenfolge bleibt).
 // Gilt erst ab der Woche, in der es eingeschaltet wurde. „auto_rueckgaengig“ nimmt es zurück.
 // ---------------------------------------------------------------
-if ($aktion === "auto_verschieben" || $aktion === "auto_rueckgaengig") {
+if ($aktion === "auto_verschieben" || $aktion === "auto_rueckgaengig" || $aktion === "tag_ausgefallen") {
     $metaDatei = lt_daten("lrs-auto-verschieben.json");
     $meta = json_decode((string)@file_get_contents($metaDatei), true) ?: [];
     $montag = fn($d) => date("Y-m-d", strtotime($d . " -" . ((int)date("N", strtotime($d)) - 1) . " days"));
     $heuteMo = $montag(date("Y-m-d"));
-    if (empty($meta["ab"])) { $meta["ab"] = $heuteMo; file_put_contents($metaDatei, json_encode($meta)); $antwort(true, ["verschoben" => []]); }
+    if (empty($meta["ab"]) && $aktion === "auto_verschieben") { $meta["ab"] = $heuteMo; file_put_contents($metaDatei, json_encode($meta)); $antwort(true, ["verschoben" => []]); }
     $ferien = [];
     $plan = json_decode((string)@file_get_contents(lt_daten("sozialtraining.json")), true);
     foreach ((array)($plan["jahresplan"]["wochen"] ?? []) as $wo => $w) if (is_array($w) && !empty($w["frei"])) $ferien[$wo] = true;
@@ -56,7 +56,35 @@ if ($aktion === "auto_verschieben" || $aktion === "auto_rueckgaengig") {
     $alle = json_decode(stream_get_contents($fp), true);
     if (!is_array($alle)) { flock($fp, LOCK_UN); fclose($fp); $antwort(false, ["fehler" => "akten.json konnte nicht gelesen werden – es wurde nichts geändert."]); }
     $liste = []; $geaendert = false;
-    if ($aktion === "auto_rueckgaengig") {
+    // Eine Stunde eine Woche weiter (bis sie in der Zukunft liegt, Ferien überspringen); spätere geplante Stunden rücken mit
+    $weiter = function (&$ak, $k, $id) use ($montag, $ferien, &$liste) {
+        $alt = null; foreach ($ak["stunden"] as $st) if (($st["id"] ?? "") === $id && ($st["status"] ?? "") === "offen") $alt = $st["datum"];
+        if ($alt === null) return false;
+        $neu = $alt; $n = 0;
+        do { $neu = date("Y-m-d", strtotime($neu . " +7 days")); $n++; } while (($neu < date("Y-m-d") || isset($ferien[$montag($neu)])) && $n < 60);
+        $tage = $n * 7;
+        foreach ($ak["stunden"] as &$st) {
+            if (($st["status"] ?? "") !== "offen") continue;
+            if ($st["id"] === $id) { $liste[] = ["kind" => $k, "id" => $st["id"], "datum" => $st["datum"], "neu" => $neu, "inhalt" => mb_substr((string)($st["inhalt"] ?? ""), 0, 60), "ausloeser" => true];
+                $st["vorher"] = $st["datum"]; $st["datum"] = $neu; $st["auto"] = true; }
+            elseif ($st["datum"] > $alt) {
+                $d = date("Y-m-d", strtotime($st["datum"] . " +" . $tage . " days"));
+                while (isset($ferien[$montag($d)])) $d = date("Y-m-d", strtotime($d . " +7 days"));
+                $liste[] = ["kind" => $k, "id" => $st["id"], "datum" => $st["datum"], "neu" => $d, "inhalt" => "", "ausloeser" => false];
+                $st["vorher"] = $st["datum"]; $st["datum"] = $d;
+            }
+        }
+        unset($st);
+        usort($ak["stunden"], fn($a, $b) => strcmp($b["datum"], $a["datum"]));
+        return true;
+    };
+    if ($aktion === "tag_ausgefallen") {
+        // Mein Tag: Die LRS-Stunde wurde durch Vertretung o. Ä. ersetzt → diese Stunden gleich in die nächste Woche
+        foreach ((array)($eingabe["liste"] ?? []) as $r) {
+            $k = (string)($r["kind"] ?? ""); if (!isset($alle[$k]["stunden"]) || !is_array($alle[$k]["stunden"])) continue;
+            if ($weiter($alle[$k], $k, (string)($r["id"] ?? ""))) $geaendert = true;
+        }
+    } elseif ($aktion === "auto_rueckgaengig") {
         foreach (array_reverse((array)($eingabe["liste"] ?? [])) as $r) {
             $k = (string)($r["kind"] ?? ""); if (!isset($alle[$k]["stunden"])) continue;
             foreach ($alle[$k]["stunden"] as &$st) {
@@ -77,22 +105,7 @@ if ($aktion === "auto_verschieben" || $aktion === "auto_rueckgaengig") {
                 // aktuelles Datum dieser Stunde (kann durch eine frühere Verschiebung schon gewandert sein)
                 $alt = null; foreach ($ak["stunden"] as $st) if ($st["id"] === $v["id"]) $alt = $st["datum"];
                 if ($alt === null || $montag($alt) >= $heuteMo) continue;
-                $neu = $alt; $n = 0;
-                do { $neu = date("Y-m-d", strtotime($neu . " +7 days")); $n++; } while (($neu < date("Y-m-d") || isset($ferien[$montag($neu)])) && $n < 60);
-                $tage = $n * 7;
-                foreach ($ak["stunden"] as &$st) {
-                    if (($st["status"] ?? "") !== "offen") continue;
-                    if ($st["id"] === $v["id"]) { $liste[] = ["kind" => $k, "id" => $st["id"], "datum" => $st["datum"], "neu" => $neu, "inhalt" => mb_substr((string)($st["inhalt"] ?? ""), 0, 60), "ausloeser" => true];
-                        $st["vorher"] = $st["datum"]; $st["datum"] = $neu; $st["auto"] = true; }
-                    elseif ($st["datum"] > $alt) {   // spätere geplante Stunden rücken mit
-                        $d = date("Y-m-d", strtotime($st["datum"] . " +" . $tage . " days"));
-                        while (isset($ferien[$montag($d)])) $d = date("Y-m-d", strtotime($d . " +7 days"));
-                        $liste[] = ["kind" => $k, "id" => $st["id"], "datum" => $st["datum"], "neu" => $d, "inhalt" => "", "ausloeser" => false];
-                        $st["vorher"] = $st["datum"]; $st["datum"] = $d;
-                    }
-                }
-                unset($st);
-                $geaendert = true;
+                if ($weiter($ak, $k, $v["id"])) $geaendert = true;
             }
             if ($geaendert) usort($ak["stunden"], fn($a, $b) => strcmp($b["datum"], $a["datum"]));
         }
