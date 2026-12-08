@@ -120,6 +120,8 @@ const CSS = `
 .ew-eigen-zeile input:focus{ outline:none; border-color:#2f4a1f; }
 .ew-eigen-zeile b{ font-size:26px; color:#2f4a1f; }
 .ew-eigen-fehler{ color:#d1342b; font-weight:800; font-size:15px; line-height:1.35; }
+.ew-warum{ background:#fdecea; border-left:6px solid #d1342b; border-radius:12px; padding:1vmin 1.6vmin; font-size:clamp(16px,2.4vmin,28px); font-weight:700; color:#1f2d36; line-height:1.4; max-width:760px; }
+.ew-warum b{ color:#d1342b; } .ew-warum.ok{ background:#e8f5ec; border-left-color:#2e8b57; } .ew-warum.ok b{ color:#2e8b57; }
 .ew-buehne-unten{ display:flex; flex-direction:column; gap:1vmin; width:100%; max-width:620px; }
 .ew-ziehbar{ cursor:grab; touch-action:none; }
 .ew-vorrat2{ display:flex; flex-direction:column; align-items:center; gap:.5vmin; background:#fff8e8; border:3px dashed #e6dccb; border-radius:18px; padding:1vmin 1.4vmin; max-width:min(100%,680px); touch-action:none; transition:background .15s, box-shadow .15s; }
@@ -539,7 +541,10 @@ function einstieg(B, P){
         if (auf && !gleich){
             const zz = zzStart("gerecht", `ger|${e.mengen.join(",")}|${e.sz}`, { sz: e.sz, mengen: [...e.mengen], vorrat: 0 });
             const jetzt = zz.mengen.every(m => m === zz.mengen[0]), summe = zz.mengen.reduce((x, y) => x + y, 0);
-            B.innerHTML = `<div class="ew-mittel">${jetzt ? "Jetzt ist es gerecht!" : "Schieb so, dass überall gleich viele sind!"}</div>${gruppenZiehbar(e.sz, zz.mengen)}
+            const warum = jetzt
+                ? `<div class="ew-warum ok"><b>✓ Jetzt ist es eine Malaufgabe,</b> weil ${sc.auf} gleich viele ${sc.d} sind: überall ${zz.mengen[0]}.</div>`
+                : `<div class="ew-warum"><b>✗ So ist es keine Malaufgabe,</b> weil nicht ${sc.auf} gleich viele ${sc.d} sind (${zz.mengen.join(", ")}). So geht nur Plus.</div>`;
+            B.innerHTML = `${warum}<div class="ew-mittel">${jetzt ? "Geschafft!" : "Schieb so, dass überall gleich viele sind!"}</div>${gruppenZiehbar(e.sz, zz.mengen)}
                 <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,72px)">${jetzt ? `✓ ${B_(zz.mengen.length)} · ${O_(zz.mengen[0])} = <span class="ew-rot">${summe}</span>` : `${zz.mengen.join(" + ")} = ${summe}`}</div>`;
             P.innerHTML = modi + szenen + `<div class="ew-merke" style="background:#fdecea;border-left-color:#d1342b"><b style="color:#d1342b">Keine Malaufgabe</b>Die ${sc.g} haben nicht gleich viele ${sc.d}.</div>`
                 + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Mach eine Malaufgabe daraus</b>Zieh ${sc.d} von einer Gruppe zur anderen, bis ${sc.auf} gleich viele sind.</div>`
