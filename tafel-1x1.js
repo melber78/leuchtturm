@@ -109,6 +109,18 @@ const CSS = `
 .ew-vorrat svg{ height:auto; max-height:19vh; }
 .ew-vorrat-text{ font-weight:800; color:#7c8a96; font-size:clamp(14px,2vmin,22px); }
 .ew-vorrat-text b{ color:#2f4a1f; }
+.ew-buehne-unten{ display:flex; flex-direction:column; gap:1vmin; width:100%; max-width:620px; }
+.ew-ziehbar{ cursor:grab; touch-action:none; }
+.ew-vorrat2{ display:flex; flex-direction:column; align-items:center; gap:.5vmin; background:#fff8e8; border:3px dashed #e6dccb; border-radius:18px; padding:1vmin 1.4vmin; max-width:min(100%,680px); touch-action:none; transition:background .15s, box-shadow .15s; }
+.ew-vorrat-items{ display:flex; flex-wrap:wrap; justify-content:center; gap:.2vmin .4vmin; min-height:clamp(34px,5.4vmin,52px); align-items:center; }
+.ew-ding svg{ width:clamp(34px,5.4vmin,52px); height:auto; display:block; }
+.ew-vorrat-leer{ color:#b8a98d; font-weight:800; }
+.ew-zielgruppe{ border-radius:18px; padding:.4vmin; transition:background .15s, box-shadow .15s; }
+.ziel-an{ background:#e8f5ec !important; box-shadow:0 0 0 4px #2e8b57; }
+.ew-zielgruppe.zuviel .ew-badge.o{ background:#d1342b; color:white; }
+.ew-zielgruppe.voll .ew-badge.o{ background:#2e8b57; color:white; }
+.ew-geist{ position:fixed; width:64px; height:64px; margin:-32px 0 0 -32px; pointer-events:none; z-index:100; filter:drop-shadow(0 8px 12px rgba(0,0,0,.25)); }
+.ew-geist svg{ width:100%; height:100%; }
 .ew-k:disabled{ opacity:.45; cursor:default; }
 .ew-strahl.eng .zl{ font-size:24px; } .ew-strahl.eng .zk{ font-size:15px; } .ew-strahl.eng .zp{ font-size:19px; }
 .ew-eingabe{ display:flex; flex-direction:column; align-items:center; gap:1.2vmin; width:100%; max-width:420px; }
@@ -138,7 +150,7 @@ const TABS = [["tabelle", "📋 1 × 1-Tabelle"], ["verstehen", "🔵 Punktefeld
 const KERN = [1, 2, 5, 10];
 const z = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const zufall = l => l[Math.floor(Math.random() * l.length)];
-let el, S = { tab: "tabelle", tl: { modus: "ver", sz: "teller", n: 12, g: 3, rest: false }, ein: { modus: "bild", sz: "teller", a: 3, b: 4, mengen: null }, sp: { n: 4, k: 0, offen: 0, hopp: false }, zeigK: null, a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
+let el, S = { tab: "tabelle", zz: null, tl: { modus: "ver", sz: "teller", n: 12, g: 3, rest: false, selbst: true }, ein: { modus: "bild", sz: "teller", a: 3, b: 4, mengen: null, selbst: true }, sp: { n: 4, k: 0, offen: 0, hopp: false }, zeigK: null, a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
 
 function aufbauen(){
     if (el) return;
@@ -155,6 +167,7 @@ function aufbauen(){
         <div class="ew-haupt"><div class="ew-buehne" id="ewB"></div><div class="ew-panel" id="ewP"></div></div>`;
     document.body.appendChild(el);
     el.addEventListener("click", klick);
+    el.addEventListener("pointerdown", zzRunter);
     document.addEventListener("keydown", e => {
         if (!el.classList.contains("an") || S.tab !== "ueben" || !S.ue.allein || e.ctrlKey || e.metaKey || e.altKey) return;
         const t = /^\d$/.test(e.key) ? e.key : e.key === "Enter" ? "ok" : e.key === "Backspace" ? "weg" : (e.key === "r" || e.key === "R") ? "R" : null;
@@ -461,6 +474,17 @@ function einstieg(B, P){
     if (e.modus === "maloder"){
         if (!e.mengen) maloderNeu();
         const gleich = e.mengen.every(m => m === e.mengen[0]), auf = s >= 1;
+        if (auf && !gleich){
+            const zz = zzStart("gerecht", `ger|${e.mengen.join(",")}|${e.sz}`, { sz: e.sz, mengen: [...e.mengen], vorrat: 0 });
+            const jetzt = zz.mengen.every(m => m === zz.mengen[0]), summe = zz.mengen.reduce((x, y) => x + y, 0);
+            B.innerHTML = `<div class="ew-mittel">${jetzt ? "Jetzt ist es gerecht!" : "Schieb so, dass überall gleich viele sind!"}</div>${gruppenZiehbar(e.sz, zz.mengen)}
+                <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,72px)">${jetzt ? `✓ ${B_(zz.mengen.length)} · ${O_(zz.mengen[0])} = <span class="ew-rot">${summe}</span>` : `${zz.mengen.join(" + ")} = ${summe}`}</div>`;
+            P.innerHTML = modi + szenen + `<div class="ew-merke" style="background:#fdecea;border-left-color:#d1342b"><b style="color:#d1342b">Keine Malaufgabe</b>Die ${sc.g} haben nicht gleich viele ${sc.d}.</div>`
+                + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Mach eine Malaufgabe daraus</b>Zieh ${sc.d} von einer Gruppe zur anderen, bis ${sc.auf} gleich viele sind.</div>`
+                + (jetzt ? `<div class="ew-merke" style="background:#e8f5ec;border-left-color:#2e8b57"><b style="color:#2e8b57">Geschafft ✓</b>Überall ${zz.mengen[0]}: Jetzt ist es eine Malaufgabe – ${B_(zz.mengen.length)} · ${O_(zz.mengen[0])} = ${summe}.</div>` : "")
+                + `<div class="ew-knoepfe"><button class="ew-k" data-x="zzNeu">↺ zurück</button><button class="ew-k gold" data-x="neu">🎲 Neues Bild</button></div>` + farben;
+            return;
+        }
         B.innerHTML = `<div class="ew-mittel">Ist das eine Malaufgabe?</div>${gruppenBild(e.sz, e.mengen, { anzahl: auf, nr: auf })}
             <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,72px)">${!auf ? "Gleich viele?" : gleich
                 ? `✓ Ja! ${B_(e.mengen.length)} · ${O_(e.mengen[0])} = <span class="ew-rot">${e.mengen.length * e.mengen[0]}</span>`
@@ -470,11 +494,12 @@ function einstieg(B, P){
             ${auf ? `<div class="ew-merke" style="background:${gleich ? "#e8f5ec" : "#fdecea"};border-left-color:${gleich ? "#2e8b57" : "#d1342b"}"><b style="color:${gleich ? "#2e8b57" : "#d1342b"}">${gleich ? "Malaufgabe" : "Keine Malaufgabe"}</b>${gleich ? `Überall ${e.mengen[0]} ${sc.d} – das sind ${e.mengen.length}-mal die ${e.mengen[0]}.` : `Die ${sc.g} haben nicht gleich viele ${sc.d}. Dann geht nur Plus.`}</div>` : ""}${farben}`;
         return;
     }
+    if (e.modus === "zeig" && e.selbst) return malSelbst(B, P, modi, szenen);
     if (e.modus === "zeig"){
         B.innerHTML = `<div class="ew-blitz" style="font-size:clamp(54px,12vmin,150px)">${B_(a)} · ${O_(b)}</div>
             ${s >= 1 ? gruppenBild(e.sz, Array(a).fill(b), { nr: true, leer: s < 2, anzahl: s >= 2, summe: s >= 3 }) : `<div class="ew-info">Wie sieht das als Bild aus?</div>`}
             ${s >= 3 ? `<div class="ew-gross" style="font-size:clamp(30px,6vmin,80px)">${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span></div>` : ""}`;
-        P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper("Gruppen", a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
+        P.innerHTML = modi + szenen + wieChips(false, "eselbst") + `<div class="ew-knoepfe">${stepper("Gruppen", a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
             `${B_(a)} heißt: <b>${a} ${a === 1 ? sc.g1 : sc.g}</b> hinstellen <small>Die erste Zahl sagt, wie viele Gruppen.</small>`,
             `${O_(b)} heißt: <b>${b} ${b === 1 ? sc.d1 : sc.d}</b> ${sc.auf} <small>Die zweite Zahl sagt, wie viele in jeder Gruppe.</small>`,
             `Zusammen: ${Array(a).fill(b).join(" + ")} = <span class="ew-rot">${a * b}</span>`,
@@ -497,9 +522,9 @@ function einstieg(B, P){
     ]) + farben;
 }
 function maloderNeu(){
-    const e = S.ein, n = z(2, 5), m = z(2, 6);
+    const e = S.ein, n = z(2, 5), m = z(3, 6); S.zz = null;
     e.mengen = Array(n).fill(m);
-    if (Math.random() < .5){ const i = z(0, n - 1); e.mengen[i] = Math.max(1, Math.min(10, m + zufall([-2, -1, 1, 2]))); }
+    if (Math.random() < .5){ const i = z(0, n - 1); let j = z(0, n - 2); if (j >= i) j++; const d = z(1, Math.min(2, m - 1)); e.mengen[i] -= d; e.mengen[j] += d; }
     e.sz = zufall(Object.keys(SZENEN)); S.schritt = 0;
 }
 
@@ -582,6 +607,8 @@ function teilen(B, P){
     const probe = `Probe mit Mal: ${B_(ver ? g : q)} · ${O_(ver ? q : g)}${r ? ` + ${r}` : ""} = ${n} ✓`;
     const merke = `<div class="ew-merke" style="background:#eef4fb;border-left-color:#1d5fa8"><b style="color:#1d5fa8">Merke</b>Geteilt heißt: <b>gerecht verteilen</b> oder <b>aufteilen</b> – jede Gruppe bekommt <b>gleich viele</b>.<br>Geteilt ist <b>Mal rückwärts</b>: ${B_(ver ? g : q)} · ${O_(ver ? q : g)}${r ? ` + ${r}` : ""} = ${n}, also ${n} : ${ver ? B_(g) : O_(g)} = ${ver ? O_(q) : B_(q)}${r ? ` Rest ${r}` : ""}.${r ? "<br>Was nicht mehr für alle reicht, ist der <b>Rest</b>." : ""}</div>`;
 
+    if (t.selbst && t.modus !== "frosch") return teilenSelbst(B, P, modi, szenen);
+    const wie = t.modus === "frosch" ? "" : wieChips(false, "tselbst");
     if (t.modus === "frosch"){
         const eng = B.clientWidth < 600, W = eng ? 620 : 1000, X0 = eng ? 44 : 50, X1 = W - (eng ? 28 : 50), Y = 175, pos = v => X0 + v / n * (X1 - X0), spr = Math.min(q, s), hb = Math.min(115, (X1 - X0) / q * .95);
         let svg = `<svg class="ew-strahl ${eng ? "eng" : ""}" viewBox="0 0 ${W} 260" aria-hidden="true"><line x1="${X0 - 25}" y1="${Y}" x2="${X1 + 20}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X0 - 25} ${Y - 9} l-14 9 l14 9 z" fill="#2f4a1f"/>`;
@@ -616,7 +643,7 @@ function teilen(B, P){
             : s === restPhase && r ? `Es sind noch ${r} übrig – zu wenig für eine ganze Runde. Das ist der <span class="ew-rot">Rest</span>.`
             : s === ergebnisPhase ? `Jede Gruppe hat ${O_(q)}: ${N(n)} : ${B_(g)} = ${O_(ergebnisText)}`
             : probe;
-        P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(sc.g, g, 2, 6, "tg")}</div>`
+        P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(sc.g, g, 2, 6, "tg")}</div>`
             + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Jetzt</b>${jetzt}</div>`
             + knoepfe(s < q ? "Runde verteilen ▶" : s < ergebnisPhase ? "Weiter ▶" : s === ergebnisPhase ? "Probe ▶" : "fertig ✓") + merke;
         return;
@@ -631,9 +658,150 @@ function teilen(B, P){
         : s === restPhase && r ? `Es sind noch ${r} übrig – zu wenig für eine ganze Gruppe. Das ist der <span class="ew-rot">Rest</span>.`
         : s === ergebnisPhase ? `Es sind ${B_(q)} ${q === 1 ? sc.g1 : sc.g} geworden: ${N(n)} : ${O_(g)} = ${B_(ergebnisText)}`
         : probe;
-    P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper("je", g, 2, 10, "tg")}</div>`
+    P.innerHTML = modi + szenen + wie + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper("je", g, 2, 10, "tg")}</div>`
         + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Jetzt</b>${jetzt}</div>`
         + knoepfe(s < q ? `${SZENEN[t.sz].g1} packen ▶` : s < ergebnisPhase ? "Weiter ▶" : s === ergebnisPhase ? "Probe ▶" : "fertig ✓") + merke;
+}
+
+/* ---------- Selbst schieben: Dinge mit Finger/Maus auf Teller, Körbe … ziehen ---------- */
+// S.zz = { art: "ver" | "auf" | "mal" | "gerecht", key, sz, mengen: [...], vorrat, g, n, a, b, geprueft }
+function zzStart(art, key, werte){
+    if (S.zz && S.zz.key === key) return S.zz;
+    S.zz = Object.assign({ art, key, geprueft: false }, werte);
+    return S.zz;
+}
+function vorratZiehbar(sz, anzahl, unendlich){
+    const sc = SZENEN[sz], zeigen = unendlich ? 10 : anzahl;
+    let h = `<div class="ew-vorrat2" data-ziel="v"><div class="ew-vorrat-items">`;
+    for (let k = 0; k < zeigen; k++) h += `<span class="ew-ding ew-ziehbar" data-zieh="v"><svg viewBox="0 0 40 40" aria-hidden="true">${dingSvg(sc.i, 20, sc.i === "apfel" ? 23 : 20, 13)}</svg></span>`;
+    return h + `</div><span class="ew-vorrat-text">${unendlich ? `Vorrat – nimm so viele ${sc.d}, wie du brauchst` : anzahl ? `Vorrat: noch <b>${anzahl}</b> ${anzahl === 1 ? sc.d1 : sc.d}` : "Vorrat leer ✓"}</span></div>`;
+}
+function gruppenZiehbar(sz, mengen, opt){
+    opt = opt || {};
+    return `<div class="ew-gruppen ${mengen.length > 4 ? "viele" : ""}">${mengen.map((m, i) => `<div class="ew-gruppe ew-zielgruppe ${opt.klasse ? opt.klasse(i, m) : ""}" data-ziel="g:${i}">
+        <span class="ew-badge b">${opt.nrText ? opt.nrText(i) : i + 1}</span>
+        <div class="${m ? "ew-ziehbar" : ""}" ${m ? `data-zieh="g:${i}"` : ""}>${gruppeSvg(sz, m)}</div>
+        <span class="ew-badge o">${m}</span></div>`).join("")}</div>`;
+}
+function zzAblegen(von, nach){
+    const z = S.zz; if (!z || von === nach) return;
+    const unendlich = z.art === "mal";
+    if (von === "v"){ if (!unendlich && z.vorrat <= 0) return; }
+    else if (z.mengen[+von.slice(2)] <= 0) return;
+    if (von === "v"){ if (!unendlich) z.vorrat--; } else z.mengen[+von.slice(2)]--;
+    if (nach === "v"){ if (!unendlich) z.vorrat++; } else z.mengen[+nach.slice(2)]++;
+    if (z.art === "auf"){
+        // immer ein leerer Teller/Korb am Ende bereit; leere am Ende nicht doppelt
+        while (z.mengen.length > 1 && z.mengen[z.mengen.length - 1] === 0 && z.mengen[z.mengen.length - 2] === 0) z.mengen.pop();
+        if (z.mengen[z.mengen.length - 1] > 0 && z.mengen.length < 12) z.mengen.push(0);
+    }
+    z.geprueft = false;
+    zeichnen();
+}
+let zg = null;
+function zzRunter(e){
+    const q = e.target.closest("[data-zieh]"); if (!q || !el.contains(q)) return;
+    e.preventDefault();
+    const z = S.zz, sc = SZENEN[z ? z.sz : "teller"];
+    const geist = document.createElement("div"); geist.className = "ew-geist";
+    geist.innerHTML = `<svg viewBox="0 0 40 40">${dingSvg(sc.i, 20, sc.i === "apfel" ? 23 : 20, 13)}</svg>`;
+    document.body.appendChild(geist);
+    zg = { von: q.dataset.zieh, geist, ziel: null };
+    zzBewegen(e);
+    document.addEventListener("pointermove", zzBewegen);
+    document.addEventListener("pointerup", zzLoslassen);
+    document.addEventListener("pointercancel", zzAbbruch);
+}
+function zzZielBei(x, y){ const t = document.elementFromPoint(x, y); return t ? t.closest("[data-ziel]") : null; }
+function zzBewegen(e){
+    if (!zg) return;
+    zg.geist.style.left = e.clientX + "px"; zg.geist.style.top = e.clientY + "px";
+    const t = zzZielBei(e.clientX, e.clientY);
+    if (t !== zg.ziel){ if (zg.ziel) zg.ziel.classList.remove("ziel-an"); zg.ziel = t; if (t) t.classList.add("ziel-an"); }
+}
+function zzAbbruch(){
+    if (!zg) return;
+    zg.geist.remove(); if (zg.ziel) zg.ziel.classList.remove("ziel-an");
+    document.removeEventListener("pointermove", zzBewegen); document.removeEventListener("pointerup", zzLoslassen); document.removeEventListener("pointercancel", zzAbbruch);
+    zg = null;
+}
+function zzLoslassen(e){
+    if (!zg) return;
+    const von = zg.von, t = zzZielBei(e.clientX, e.clientY);
+    zzAbbruch();
+    if (t) zzAblegen(von, t.dataset.ziel);
+}
+
+/* Auswertung je Art */
+function zzPruefen(){
+    const z = S.zz, sc = SZENEN[z.sz], m = z.mengen;
+    if (z.art === "ver"){
+        const min = Math.min(...m), max = Math.max(...m);
+        if (min !== max) return { ok: false, text: `Noch nicht gerecht: ${m.map((x, i) => x === max ? `Nr. ${i + 1} hat <b>${x}</b>` : "").filter(Boolean).join(", ")}, ${m.map((x, i) => x === min ? `Nr. ${i + 1} nur <b>${x}</b>` : "").filter(Boolean).join(", ")}.` };
+        if (z.vorrat >= m.length) return { ok: false, text: `Bis jetzt gerecht – aber im Vorrat sind noch ${z.vorrat}. Das reicht für noch eine Runde!` };
+        return { ok: true, q: max, r: z.vorrat };
+    }
+    if (z.art === "auf"){
+        const zuviel = m.findIndex(x => x > z.g);
+        if (zuviel >= 0) return { ok: false, text: `In Nr. ${zuviel + 1} sind ${m[zuviel]} – es sollen immer genau <b>${z.g}</b> sein.` };
+        const teil = m.filter(x => x > 0 && x < z.g), rest = z.vorrat + teil.reduce((a, b) => a + b, 0);
+        if (rest >= z.g) return { ok: false, text: `Es reicht noch für ${z.g === 1 ? "eine" : "eine volle"} Gruppe mit ${z.g}. Pack weiter!` };
+        if (teil.length > 1) return { ok: false, text: `Mehrere Gruppen sind nur halb voll. Pack immer erst eine Gruppe ganz voll.` };
+        return { ok: true, q: m.filter(x => x === z.g).length, r: rest };
+    }
+    if (z.art === "mal"){
+        const falsch = m.findIndex(x => x !== z.b);
+        if (falsch >= 0) return { ok: false, text: `In Nr. ${falsch + 1} sind ${m[falsch]} ${sc.d}. Es sollen in jeder Gruppe genau <b>${z.b}</b> sein.` };
+        return { ok: true };
+    }
+    const gleich = m.every(x => x === m[0]);
+    return gleich ? { ok: true } : { ok: false, text: "Noch nicht überall gleich viele." };
+}
+function zzKnoepfe(extra){
+    return `<div class="ew-knoepfe"><button class="ew-k blau" data-x="zzPruefen">Prüfen ✓</button><button class="ew-k" data-x="zzNeu">↺ alles zurück</button>${extra || ""}</div>`;
+}
+function rueckBox(erg, okText){
+    if (!erg) return "";
+    return erg.ok ? `<div class="ew-merke" style="background:#e8f5ec;border-left-color:#2e8b57"><b style="color:#2e8b57">Richtig ✓</b>${okText}</div>`
+        : `<div class="ew-merke" style="background:#fdecea;border-left-color:#d1342b"><b style="color:#d1342b">Schau noch mal</b>${erg.text}</div>`;
+}
+function wieChips(an, attr){
+    return `<div class="ew-h">Wie?</div><div class="ew-chips"><button class="ew-chip ${an ? "an" : ""}" data-${attr}="1">✋ Selbst schieben</button><button class="ew-chip ${!an ? "an" : ""}" data-${attr}="0">▶ Vorführen (Schritt für Schritt)</button></div>`;
+}
+function teilenSelbst(B, P, modi, szenen){
+    const t = S.tl, sc = SZENEN[t.sz], f = TL_FORM[t.sz], n = t.n, g = t.g, ver = t.modus === "ver";
+    const N = x => `<span style="color:#2f4a1f">${x}</span>`;
+    const z = ver ? zzStart("ver", `ver|${n}|${g}|${t.sz}`, { sz: t.sz, mengen: Array(g).fill(0), vorrat: n, g, n })
+                  : zzStart("auf", `auf|${n}|${g}|${t.sz}`, { sz: t.sz, mengen: [0], vorrat: n, g, n });
+    const erg = z.geprueft ? z.ergebnis : null, ok = erg && erg.ok;
+    const ergebnis = ok ? (ver ? `${O_(erg.q)}` : `${B_(erg.q)}`) + (erg.r ? ` <span class="ew-rot">Rest ${erg.r}</span>` : "") : "?";
+    B.innerHTML = `<div class="ew-mittel" style="font-size:clamp(20px,3.6vmin,46px)">${ver ? `${N(n)} ${sc.d} gerecht ${f[0]} ${B_(g)} ${sc.g} verteilen` : `${N(n)} ${sc.d} – immer ${O_(g)} ${f[1]}`}</div>
+        ${vorratZiehbar(t.sz, z.vorrat)}
+        ${gruppenZiehbar(t.sz, z.mengen, { klasse: ver ? null : (i, m) => m > g ? "zuviel" : m === g ? "voll" : "" })}
+        <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,76px)">${N(n)} : ${ver ? B_(g) : O_(g)} = ${ergebnis}</div>
+        <div class="ew-buehne-unten">§RUECK§<div class="ew-knoepfe" style="justify-content:center"><button class="ew-k blau" data-x="zzPruefen">Prüfen ✓</button></div></div>`;
+    const okText = !ok ? "" : ver
+        ? `Gerecht! ${f[3]} hat ${O_(erg.q)}${erg.r ? ` – ${erg.r} ${erg.r === 1 ? "bleibt" : "bleiben"} übrig, das ist der Rest` : ""}.<br>${N(n)} : ${B_(g)} = ${O_(erg.q)}${erg.r ? ` Rest ${erg.r}` : ""} · Probe: ${B_(g)} · ${O_(erg.q)}${erg.r ? ` + ${erg.r}` : ""} = ${n} ✓`
+        : `${B_(erg.q)} ${erg.q === 1 ? sc.g1 : sc.g} sind voll${erg.r ? ` – ${erg.r} ${erg.r === 1 ? "bleibt" : "bleiben"} übrig, das ist der Rest` : ""}.<br>${N(n)} : ${O_(g)} = ${B_(erg.q)}${erg.r ? ` Rest ${erg.r}` : ""} · Probe: ${B_(erg.q)} · ${O_(g)}${erg.r ? ` + ${erg.r}` : ""} = ${n} ✓`;
+    P.innerHTML = modi + szenen + wieChips(true, "tselbst") + `<div class="ew-knoepfe">${stepper(sc.d, n, 2, 60, "tn")}${stepper(ver ? sc.g : "je", g, 2, ver ? 6 : 10, "tg")}</div>`
+        + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Aufgabe</b>${ver
+            ? `Zieh die ${sc.d} aus dem Vorrat ${f[0]} die ${sc.g}. ${f[3]} soll <b>gleich viele</b> bekommen. Tipp: reihum – jede Gruppe eins, dann wieder jede eins.`
+            : `Pack immer genau ${O_(g)} ${sc.d} ${f[1]}. Eine leere Gruppe steht immer bereit. Wie viele werden voll?`}<small style="display:block;color:#7c8a96;margin-top:4px">Falsch hingelegt? Einfach zurück in den Vorrat ziehen.</small></div>`
+        + `<div class="ew-knoepfe"><button class="ew-k" data-x="zzNeu">↺ alles zurück</button><button class="ew-k gold" data-x="neu">🎲 Neue Aufgabe</button></div>`
+        + `<div class="ew-merke" style="background:#eef4fb;border-left-color:#1d5fa8"><b style="color:#1d5fa8">Merke</b>Geteilt heißt: <b>gerecht verteilen</b> oder <b>aufteilen</b>. Geteilt ist <b>Mal rückwärts</b>.</div>`;
+    B.innerHTML = B.innerHTML.replace("§RUECK§", rueckBox(erg, okText));
+}
+function malSelbst(B, P, modi, szenen){
+    const e = S.ein, sc = SZENEN[e.sz], a = e.a, b = e.b;
+    const z = zzStart("mal", `mal|${a}|${b}|${e.sz}`, { sz: e.sz, mengen: Array(a).fill(0), vorrat: 0, a, b });
+    const erg = z.geprueft ? z.ergebnis : null, ok = erg && erg.ok;
+    B.innerHTML = `<div class="ew-blitz" style="font-size:clamp(46px,10vmin,130px)">${B_(a)} · ${O_(b)}${ok ? ` = <span class="ew-rot">${a * b}</span>` : ""}</div>
+        ${vorratZiehbar(e.sz, 0, true)}
+        ${gruppenZiehbar(e.sz, z.mengen, { klasse: (i, m) => m > b ? "zuviel" : m === b ? "voll" : "" })}
+        <div class="ew-buehne-unten">${rueckBox(erg, ok ? `${sc.auf[0].toUpperCase() + sc.auf.slice(1)} sind ${O_(b)}: ${Array(a).fill(b).join(" + ")} = ${a * b}, also ${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>` : "")}<div class="ew-knoepfe" style="justify-content:center"><button class="ew-k blau" data-x="zzPruefen">Prüfen ✓</button></div></div>`;
+    P.innerHTML = modi + szenen + wieChips(true, "eselbst") + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>`
+        + `<div class="ew-merke" style="background:#f6f8fa;border-left-color:#557428"><b style="color:#557428">Aufgabe</b>Leg das Bild zu ${B_(a)} · ${O_(b)}: Da stehen ${B_(a)} ${a === 1 ? sc.g1 : sc.g}. Zieh ${sc.auf} genau ${O_(b)} ${b === 1 ? sc.d1 : sc.d} hin. Dann: Wie viele sind es zusammen?</div>`
+        + `<div class="ew-knoepfe"><button class="ew-k" data-x="zzNeu">↺ alles zurück</button><button class="ew-k gold" data-x="neu">🎲 Neue Aufgabe</button></div>`;
 }
 
 /* ---------- Steuerung ---------- */
@@ -662,12 +830,14 @@ function maxSchritte(){
     return 0;
 }
 function klick(e){
-    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest],[data-allein],[data-taste]");
+    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr],[data-tmodus],[data-tszene],[data-trest],[data-allein],[data-taste],[data-tselbst],[data-eselbst]");
     if (!t) return;
     const d = t.dataset;
     if (d.gegner){ window.tbGegner(d.gegner); S.ue.allein = false; return zeichnen(); }
     if (d.allein){ S.ue.allein = true; S.ue.eingabe = ""; S.ue.status = null; S.ue.versuch = 0; return zeichnen(); }
     if (d.taste) return ueTaste(d.taste);
+    if (d.tselbst){ S.tl.selbst = d.tselbst === "1"; S.schritt = 0; S.zz = null; return zeichnen(); }
+    if (d.eselbst){ S.ein.selbst = d.eselbst === "1"; S.schritt = 0; S.zz = null; return zeichnen(); }
     if (d.tab){ S.tab = d.tab; S.schritt = 0; history.replaceState(null, "", location.pathname + location.search + "#1x1-" + S.tab); return zeichnen(); }
     if (d.szene){ S.ein.sz = d.szene; if (S.ein.modus !== "maloder") S.schritt = 0; return zeichnen(); }
     if (d.emodus){ S.ein.modus = d.emodus; S.schritt = 0; if (d.emodus === "maloder") maloderNeu(); return zeichnen(); }
@@ -738,6 +908,8 @@ function klick(e){
     if (x === "spWeiter"){ const p = S.sp; if (p.offen < p.k) p.offen++; else if (p.k < 10){ p.k++; p.hopp = true; } return zeichnen(); }
     if (x === "spAlle"){ S.sp.k = 10; S.sp.offen = 10; return zeichnen(); }
     if (x === "spVorn"){ S.sp.k = 0; S.sp.offen = 0; return zeichnen(); }
+    if (x === "zzPruefen"){ if (S.zz){ S.zz.ergebnis = zzPruefen(); S.zz.geprueft = true; } return zeichnen(); }
+    if (x === "zzNeu"){ S.zz = null; return zeichnen(); }
     if (x === "kern"){ S.kernOffen = true; return zeichnen(); }
     if (x === "wege"){ S.wegeZeigen = !S.wegeZeigen; return zeichnen(); }
     if (x === "reiheAlle"){ S.offen = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); return zeichnen(); }
