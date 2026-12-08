@@ -159,6 +159,9 @@ const CSS = `
 #praes .p-wdh-satz{ font-family:"Andika","Nunito",sans-serif; font-weight:700; font-size:clamp(18px,min(2.5vw,4.1vh),40px); line-height:1.25; background:#fff7e6; border:3px solid #e8c98f; border-radius:18px; padding:.45em .9em; text-align:left; animation:pFade .35s; }
 #praes .p-wdh-satz.erledigt{ background:#eef6ea; border-color:#9cc59a; }
 #praes .p-wdh-jetzt{ font-size:clamp(18px,min(2.3vw,3.8vh),36px); font-weight:800; margin-top:1vh; }
+#praes .p-geh{ margin-top:2.4vh; padding-top:1.6vh; border-top:2px dashed #d8e0dc; width:min(1100px,92vw); }
+#praes .p-geh .p-knopf{ font-size:clamp(14px,1.5vw,22px); }
+#praes .p-geh .p-knopf.fertig{ background:#e3f1df; color:#2f6a3b; }
 #praes .p-lz{ display:flex; flex-direction:column; gap:1vh; margin:1.5vh 0; }
 #praes .p-lz-zeile{ display:flex; gap:.6vw; align-items:stretch; justify-content:center; flex-wrap:wrap; }
 #praes .p-dialog{ background:white; border-radius:30px; padding:3vh 3vw; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.3); max-width:92vw; max-height:calc(100% - 16px); overflow-y:auto; box-sizing:border-box; }
@@ -922,6 +925,41 @@ function merkenDialog(){
         o.querySelector("[data-ende]").addEventListener("click", praesentationBeenden);
     }));
 }
+function gehaltenHtml(){
+    const L = window.sozialLesezeichen; if (!L || !L.gehalten) return "";
+    const kl = L.klassen(zustand.stufe); if (!kl.length) return "";
+    return `<div class="p-geh"><div class="p-klein">Stunde geschafft? Tippe die Klasse an:</div>
+        <div class="p-reihe">${kl.map(k => `<button class="p-knopf hell" data-gehalten="${esc(k.id)}">✓ ${esc(k.name)} gehalten</button>`).join("")}</div>
+        <div class="p-weiterwahl"></div></div>`;
+}
+function gehaltenAktivieren(el){
+    el.querySelectorAll("[data-gehalten]").forEach(b => b.addEventListener("click", () => {
+        const L = window.sozialLesezeichen, klId = b.dataset.gehalten, name = b.textContent.replace(/^✓\s*|\s*gehalten$/g, "");
+        const info = L.gehalten(klId, zustand.e.ersetzt || zustand.e.id) || {};
+        if (zustand.lzKl === klId) zustand.lzKl = null;
+        b.classList.add("fertig"); b.textContent = "✓ " + name + " – eingetragen"; b.disabled = true;
+        const nx = info.naechste;
+        el.querySelector(".p-weiterwahl").innerHTML = `<div class="p-klein" style="margin-top:1.2vh">Noch Zeit übrig?</div>
+            <div class="p-reihe">${nx ? `<button class="p-knopf gold" data-gleichweiter="1">▶ Gleich weiter mit „${esc(nx.titel)}“</button>` : ""}<button class="p-knopf hell" data-vertiefung="1">➕ Mit Vertiefung auffüllen</button></div>`;
+        const gw = el.querySelector("[data-gleichweiter]");
+        if (gw) gw.addEventListener("click", () => { const e2 = window.sozialFinde && window.sozialFinde(nx.id); if (e2) praesentationStarten(e2, zustand.stufe, { direkt: true }); });
+        el.querySelector("[data-vertiefung]").addEventListener("click", vertiefungZeigen);
+    }));
+}
+function vertiefungZeigen(){
+    const f = zustand.folien, teile = [];
+    f.forEach((x, i) => {
+        if (x.typ === "fragen") teile.push([i, "💬 Gesprächsrunde: Fragen zur Geschichte"]);
+        else if (x.typ === "wasjetzt") teile.push([i, "⏸️ Was passiert jetzt? – noch einmal abstimmen"]);
+        else if (x.typ === "uebung" && x.u) teile.push([i, (x.u.emoji || "🔁") + " Übung „" + x.u.titel + "“" + (x.u.zusatz ? " (Zusatz)" : " – noch einmal")]);
+        else if (x.typ === "merke") teile.push([i, "💡 Merksatz noch einmal"]);
+    });
+    const o = overlay(`<h2>➕ Mit Vertiefung auffüllen</h2><div class="p-klein">Gleiches Thema – such dir aus, womit ihr die Zeit füllt:</div>
+        <div class="p-lz">${teile.map(([i, t]) => `<button class="p-knopf hell" data-vt="${i}">${esc(t)}</button>`).join("")}
+        ${window.lernTafel ? `<button class="p-knopf hell" data-p="leise">🌊 Leise-Meer: Arbeitsblatt in Stillarbeit</button>` : ""}</div>`);
+    o.querySelectorAll("[data-vt]").forEach(b => b.addEventListener("click", () => { o.remove(); zeigen(+b.dataset.vt, true); }));
+    o.querySelectorAll('[data-p="leise"]').forEach(b => b.addEventListener("click", () => o.remove()));
+}
 function fortsetzenFragen(lz){
     const o = overlay(`<h2>🔖 Letztes Mal nicht ganz geschafft?</h2>
         <div class="p-klein">Hier habt ihr aufgehört:</div>
@@ -999,7 +1037,7 @@ function folienBauen(e, stufe){
 /* ---------------- Präsentation ---------------- */
 let zustand = null;
 
-function praesentationStarten(e, startStufe){
+function praesentationStarten(e, startStufe, opt = {}){
     if (!document.getElementById("praesCss")) { const st = document.createElement("style"); st.id = "praesCss"; st.textContent = CSS; document.head.appendChild(st); }
     praesentationBeenden();
     const wurzel = document.createElement("div");
@@ -1035,11 +1073,16 @@ function praesentationStarten(e, startStufe){
     wurzel.querySelector(".p-silbenknopf").classList.toggle("an", zustand.silben);
     if (zustand.silben) silbenLaden().then(() => { if (zustand) silbenAnwenden(zustand.buehne); });
     zustand.folien = folienBauen(e, zustand.stufe);
+    if (opt.direkt) {   // gleich im Anschluss: kein zweites Ankommen
+        const alt = zustand.folien; alt.forEach(x => { if (typeof x.weiter === "number") x._wz = alt[x.weiter]; });
+        zustand.folien = alt.filter(x => !["barometer", "wiederholung", "rueckblick"].includes(x.typ));
+        zustand.folien.forEach(x => { if (x._wz) x.weiter = zustand.folien.indexOf(x._wz); });
+    }
     wurzel.addEventListener("click", leistenKlick);
     document.addEventListener("keydown", tasten);
     zeigen(0);
     const lz = !LERN() && window.sozialLesezeichen ? window.sozialLesezeichen.fuer(e).filter(x => !x.stufe || x.stufe === zustand.stufe) : [];
-    if (lz.length) fortsetzenFragen(lz);
+    if (lz.length && !opt.direkt) fortsetzenFragen(lz);
     if (wurzel.requestFullscreen) wurzel.requestFullscreen().catch(() => {});
 }
 /* Ruhe-Signal: großes Bild + Gong. Die Wartezeit läuft sichtbar mit – weiter geht's, wenn alle leise sind. */
@@ -1439,7 +1482,7 @@ function folieHtml(f, e){
         case "abschluss":
             return `<h2>Was nimmst du heute mit?</h2><div class="p-text" style="font-size:clamp(22px,3vw,46px)">„Heute habe ich gelernt …“</div>
                 <div class="p-welle">${Array.from({ length: zustand.anzahl }, () => '<span class="p-hand">👏</span>').join("")}</div>
-                <div class="p-reihe"><button class="p-knopf gold" data-welle="1">👏 Applauswelle!</button><button class="p-knopf hell" data-p="rad">🎡 Wer erzählt?</button></div>`;
+                <div class="p-reihe"><button class="p-knopf gold" data-welle="1">👏 Applauswelle!</button><button class="p-knopf hell" data-p="rad">🎡 Wer erzählt?</button></div>${gehaltenHtml()}`;
     }
     return "";
 }
@@ -1551,6 +1594,7 @@ function folieAktivieren(el, f){
         const fb = el.querySelector("[data-folgen]");
         if (fb) fb.addEventListener("click", () => { el.querySelectorAll(".p-folge").forEach(x => x.hidden = false); const q = el.querySelector("[data-wegfrage]"); if (q) q.hidden = false; fb.remove(); });
     }
+    if (f.typ === "abschluss") gehaltenAktivieren(el);
     if (f.typ === "abschluss" && zustand.folien.some(x => x.typ === "merke") && !zustand.folien.some(x => x.typ === "miniziel")) {
         const m = merkeFuer(zustand.e); if (m) rueckMerken(zustand.stufe, { id: zustand.e.ersetzt || zustand.e.id, titel: zustand.e.titel, merksatz: m[0], ziel: "" });
     }

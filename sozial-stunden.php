@@ -2186,6 +2186,9 @@ function klassenStatusSetzen(wocheIso, klId, neu){
     const alt = x.status || "";
     x.status = neu;
     if (!kl || alt === neu) return;
+    // ✓ gehalten: nächste Stunde automatisch in die nächste leere Schulwoche · zurückgenommen: wieder raus
+    if (alt === "gehalten") naechsteAustragen(wocheIso, kl);
+    if (neu === "gehalten") { const id = einheitFuer(w, kl); naechsteEintragen(wocheIso, kl, id); const L = lzListe(); if (L[klId] && L[klId].id === id) delete L[klId]; }
     const naechste = planWochen().map(iso).find(d => d > wocheIso && !(p.wochen[d] && p.wochen[d].frei));
     if (!naechste) return;
     const thema = einheitFuer(w, kl);
@@ -2301,6 +2304,69 @@ function fortsetzungEinplanen(klId, id){
     });
     return { kw: kw(tag(erst)), datum, raus: raus && raus.id ? (finde(raus.id)?.titel || "") : "" };
 }
+// Eintrag einer Klasse in einer Woche setzen (berücksichtigt das gemeinsame Stufen-Thema)
+function klEinheitSetzen(d, kl, nid){
+    const p = plan(), ww = p.wochen[d] = p.wochen[d] || {};
+    ww.klassen = ww.klassen || {};
+    const x = ww.klassen[kl.id] = ww.klassen[kl.id] || {};
+    const plan_ = jeKlasse() ? "" : stufenThema(ww, kl.stufe);
+    if (nid && nid !== plan_) x.einheit = nid; else delete x.einheit;
+    delete x.fortsetzung; delete x.auto;
+    if (/^Fortsetzung von KW/.test(x.notiz || "")) delete x.notiz;
+    return x;
+}
+// Nächste Stunde: zuerst, was im Plan als Nächstes steht; sonst die Folgestunde der Reihe; sonst die nächste Stunde derselben Kategorie
+function naechsteStunde(kl, id, abWoche, nurOhnePlan){
+    const p = plan();
+    if (!nurOhnePlan) for (const d of folgeWochen(abWoche)) { const n = einheitFuer(p.wochen[d] || {}, kl); if (n && n !== id && finde(n)) return finde(n); }
+    const e = finde(id); if (!e) return null;
+    const passt = x => x && !(x.nur34 && kl.stufe === "12");
+    const reihe = danachIds(e).map(finde).filter(passt)[0]; if (reihe) return reihe;
+    const alle = alleEinheiten().filter(x => x.kategorie === e.kategorie && passt(x));
+    const i = alle.findIndex(x => basisId(x) === basisId(e));
+    return i >= 0 && alle[i + 1] ? alle[i + 1] : null;
+}
+function naechsteEintragen(wocheIso, kl, id){
+    const p = plan(), n = folgeWochen(wocheIso)[0]; if (!n || !id) return null;
+    if (einheitFuer(p.wochen[n] || {}, kl)) return null;   // da steht schon etwas
+    const nx = naechsteStunde(kl, id, n, true); if (!nx) return null;
+    const nid = basisId(nx);
+    if (folgeWochen(wocheIso).some(d => einheitFuer(p.wochen[d] || {}, kl) === nid)) return null;   // ist schon später eingeplant
+    const x = klEinheitSetzen(n, kl, nid); x.auto = wocheIso;
+    return nx;
+}
+function naechsteAustragen(wocheIso, kl){
+    const p = plan(), n = folgeWochen(wocheIso)[0], x = n && p.wochen[n] && p.wochen[n].klassen && p.wochen[n].klassen[kl.id];
+    if (x && x.auto === wocheIso && !x.status) { delete x.einheit; delete x.auto; }
+}
+// Eine Stunde wurde vorgezogen und schon ganz geschafft: aus den kommenden Wochen herausnehmen, der Rest rückt nach
+function vorgezogenErledigt(wocheIso, kl, id){
+    const p = plan(), ziele = folgeWochen(wocheIso).filter(d => !klasseInWoche(p.wochen[d] || {}, kl).status);
+    const k = ziele.findIndex(d => einheitFuer(p.wochen[d] || {}, kl) === id);
+    if (k < 0) return;
+    for (let i = k; i < ziele.length; i++) {
+        const nid = i + 1 < ziele.length ? einheitFuer(p.wochen[ziele[i + 1]] || {}, kl) : "";
+        if (!nid && !(p.wochen[ziele[i]] && p.wochen[ziele[i]].klassen && p.wochen[ziele[i]].klassen[kl.id])) continue;
+        klEinheitSetzen(ziele[i], kl, nid);
+    }
+}
+window.sozialLesezeichen.gehalten = (klId, id) => {
+    const p = plan(), kl = planKlassen().find(x => x.id === klId); if (!kl || !id) return null;
+    const wi = iso(montag(heuteUtc())), w = p.wochen[wi] = p.wochen[wi] || {};
+    const L = lzListe(); if (L[klId] && L[klId].id === id) delete L[klId];
+    if (einheitFuer(w, kl) === id || !einheitFuer(w, kl)) {
+        if (!einheitFuer(w, kl)) klEinheitSetzen(wi, kl, id);
+        klassenStatusSetzen(wi, klId, "gehalten");
+    } else {
+        vorgezogenErledigt(wi, kl, id);
+        w.klassen = w.klassen || {}; const x = w.klassen[klId] = w.klassen[klId] || {};
+        const t = "+ „" + (finde(id)?.titel || "") + "“ geschafft"; if (!(x.notiz || "").includes(t)) x.notiz = ((x.notiz || "") + " " + t).trim();
+    }
+    planSpeichern();
+    const nx = naechsteStunde(kl, id, wi);
+    return { naechste: nx ? { id: basisId(nx), titel: nx.titel } : null };
+};
+window.sozialFinde = id => finde(id);
 window.sozialVorher = e => vorherIds(e).map(finde).filter(Boolean);
 function naechsterStatus(st){ return STATUS_FOLGE[(STATUS_FOLGE.indexOf(st || "") + 1) % STATUS_FOLGE.length]; }
 function planKlassen(){
