@@ -151,6 +151,12 @@ const CSS = `
 #praes .p-silbenknopf.an{ opacity:1; background:#fff4dc !important; box-shadow:inset 0 0 0 2px #f2a93b; }
 #praes .p-overlay{ position:absolute; inset:0; background:rgba(22,50,74,.55); display:flex; align-items:center; justify-content:center; z-index:10; animation:pFade .2s; }
 @keyframes pFade{ from{ opacity:0; } }
+#praes .p-wdh{ display:flex; flex-direction:column; gap:1.2vh; margin:1.6vh 0; width:100%; max-width:min(1150px,90vw); }
+#praes .p-wdh-satz{ font-family:"Andika","Nunito",sans-serif; font-weight:700; font-size:clamp(18px,min(2.5vw,4.1vh),40px); line-height:1.25; background:#fff7e6; border:3px solid #e8c98f; border-radius:18px; padding:.45em .9em; text-align:left; animation:pFade .35s; }
+#praes .p-wdh-satz.erledigt{ background:#eef6ea; border-color:#9cc59a; }
+#praes .p-wdh-jetzt{ font-size:clamp(18px,min(2.3vw,3.8vh),36px); font-weight:800; margin-top:1vh; }
+#praes .p-lz{ display:flex; flex-direction:column; gap:1vh; margin:1.5vh 0; }
+#praes .p-lz-zeile{ display:flex; gap:.6vw; align-items:stretch; justify-content:center; flex-wrap:wrap; }
 #praes .p-dialog{ background:white; border-radius:30px; padding:3vh 3vw; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.3); max-width:92vw; max-height:calc(100% - 16px); overflow-y:auto; box-sizing:border-box; }
 #praes .p-dialog.mit-namen .p-rad-wrap{ width:min(32vh,60vw); height:min(32vh,60vw); }
 #praes .p-dialog h2{ font-size:clamp(24px,3vw,44px); }
@@ -853,6 +859,86 @@ function merkeFuer(e){ const M = window.STUNDEN_MERKE || {}; const m = M[e.erset
 function zielSaetze(m){ return m.slice(1).filter(t => !/_{3,}/.test(t)).slice(0, 4); }
 function rueckLaden(stufe){ try { const r = JSON.parse(localStorage.getItem("lt-soz-rueck-" + stufe)); return r && r.id && Date.now() - (r.zeit || 0) < 45 * 864e5 ? r : null; } catch (x) { return null; } }
 function rueckMerken(stufe, daten){ try { localStorage.setItem("lt-soz-rueck-" + stufe, JSON.stringify(Object.assign({ zeit: Date.now() }, daten))); } catch (x) {} }
+/* ---------- Lesezeichen: „Hier haben wir aufgehört“ ---------- */
+function folienName(f){
+    if (!f) return "";
+    const u = f.u || {};
+    switch (f.typ) {
+        case "titel": return "Anfang der Stunde";
+        case "barometer": return "Gefühlsbarometer";
+        case "wiederholung": case "rueckblick": return "Wiederholung";
+        case "geschichte": return "Geschichte „" + (f.titel || "") + "“" + (f.von > 1 ? " (Teil " + f.nr + ")" : "");
+        case "fragen": return "Fragen zur Geschichte";
+        case "film": return "Film";
+        case "wasjetzt": return "Was passiert jetzt?";
+        case "uebung": return "Übung „" + (u.titel || "") + "“";
+        case "karte": case "abstimmung": return "Übung „" + (u.titel || "") + "“ – " + f.nr + " von " + f.von;
+        case "merke": return "Merksatz";
+        case "arbeitsblatt": return "Arbeitsblatt";
+        case "selbstcheck": return "Selbstcheck";
+        case "miniziel": return "Ziel für die Woche";
+        case "abschluss": return "Abschluss";
+    }
+    return u.titel || f.titel || f.typ;
+}
+const folienSig = f => (f ? f.typ : "") + "|" + folienName(f);
+function datumDe(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? m[3] + "." + m[2] + "." : ""; }
+function erledigtListe(teil){
+    const aus = [];
+    teil.forEach(f => {
+        let t = "";
+        if (f.typ === "geschichte") t = "Geschichte „" + f.titel + "“ gelesen";
+        else if (f.typ === "fragen") t = "Über die Geschichte gesprochen";
+        else if (f.typ === "film") t = "Film geschaut";
+        else if (f.typ === "wasjetzt") t = "Was passiert jetzt? – abgestimmt";
+        else if (f.typ === "uebung" && f.u) t = "Übung „" + f.u.titel + "“";
+        else if (f.typ === "merke") t = "Merksatz";
+        else if (f.typ === "arbeitsblatt") t = "Arbeitsblatt";
+        if (t && !aus.includes(t)) aus.push(t);
+    });
+    return aus;
+}
+function merkenDialog(){
+    const L = window.sozialLesezeichen; if (!L || !zustand) return;
+    const f = zustand.folien[zustand.i];
+    if (f.typ === "fortsetzung") { overlay(`<h2>🔖 Hier aufhören?</h2><p class="p-text" style="font-size:clamp(16px,1.8vw,26px)">Geh erst eine Folie weiter – dann merke ich mir die richtige Stelle.</p>`); return; }
+    const voll = zustand.voll || zustand.folien, idx = voll.indexOf(f) >= 0 ? voll.indexOf(f) : zustand.i, name = folienName(f);
+    const kl = L.klassen(zustand.stufe), wahl = kl.length ? kl : [{ id: "_", name: "Stelle merken" }];
+    const o = overlay(`<h2>🔖 Hier aufhören?</h2>
+        <p class="p-text" style="font-size:clamp(16px,1.8vw,26px)">Nächstes Mal geht es hier weiter:<br><b>${esc(name)}</b><br><span class="p-klein">Folie ${idx + 1} von ${voll.length}</span></p>
+        ${kl.length ? `<div class="p-klein" style="margin:1vh 0">Für welche Klasse?</div>` : ""}
+        <div class="p-reihe">${wahl.map(k => `<button class="p-knopf gold" data-lzkl="${esc(k.id)}">🔖 ${esc(k.name)}</button>`).join("")}</div>`);
+    o.querySelectorAll("[data-lzkl]").forEach(b => b.addEventListener("click", () => {
+        const k = wahl.find(x => x.id === b.dataset.lzkl);
+        L.setzen(k.id, { id: zustand.e.ersetzt || zustand.e.id, titel: zustand.e.titel, stufe: zustand.stufe, i: idx, von: voll.length, sig: folienSig(f), stelle: name, datum: new Date().toISOString().slice(0, 10) });
+        o.querySelector(".p-dialog").innerHTML = `<h2>✅ Gemerkt${kl.length ? " für " + esc(k.name) : ""}</h2>
+            <p class="p-text" style="font-size:clamp(16px,1.8vw,26px)">Wenn du die Stunde das nächste Mal startest, geht es hier weiter – mit einer kurzen Wiederholung vorweg.</p>
+            <div class="p-reihe"><button class="p-knopf hell" data-zu="1">Weiter präsentieren</button><button class="p-knopf" data-ende="1">Präsentation beenden</button></div>`;
+        o.querySelector("[data-ende]").addEventListener("click", praesentationBeenden);
+    }));
+}
+function fortsetzenFragen(lz){
+    const o = overlay(`<h2>🔖 Letztes Mal nicht ganz geschafft?</h2>
+        <div class="p-klein">Hier habt ihr aufgehört:</div>
+        <div class="p-lz">${lz.map((x, k) => `<div class="p-lz-zeile"><button class="p-knopf gold" data-lzweiter="${k}">▶ ${x.klasse ? esc(x.klasse) + ": " : ""}weiter bei ${esc(x.stelle || "")}${x.datum ? ` <small>(${esc(datumDe(x.datum))})</small>` : ""}</button><button class="p-knopf hell" data-lzweg="${k}" title="Lesezeichen löschen">🗑</button></div>`).join("")}</div>
+        <div class="p-reihe"><button class="p-knopf hell" data-zu="1">Von vorn beginnen</button></div>`);
+    o.querySelector(".p-dialog > .p-reihe:last-child").remove();   // „Schließen“ = „Von vorn beginnen“
+    o.querySelectorAll("[data-lzweiter]").forEach(b => b.addEventListener("click", () => { o.remove(); fortsetzen(lz[+b.dataset.lzweiter]); }));
+    o.querySelectorAll("[data-lzweg]").forEach(b => b.addEventListener("click", () => { const x = lz[+b.dataset.lzweg]; window.sozialLesezeichen.loeschen(x.kl); b.closest(".p-lz-zeile").remove(); if (!o.querySelector(".p-lz-zeile")) o.remove(); }));
+}
+function fortsetzen(x){
+    const voll = zustand.folien;
+    let k = voll.findIndex(f => folienSig(f) === x.sig);
+    if (k < 0) k = Math.max(0, Math.min((x.i || 0), voll.length - 1));
+    if (k <= 1) return;   // ganz am Anfang aufgehört: einfach von vorn
+    const vorne = voll.slice(0, k).filter(f => f.typ === "titel" || f.typ === "barometer");
+    const neu = [...vorne, { typ: "fortsetzung", x, erledigt: erledigtListe(voll.slice(0, k)), jetzt: folienName(voll[k]) }, ...voll.slice(k)];
+    const versatz = vorne.length + 1 - k;   // „Überspringen“-Sprünge an die neue Reihenfolge anpassen
+    voll.slice(k).forEach(f => { if (typeof f.weiter === "number") f.weiter += versatz; });
+    zustand.voll = voll; zustand.lzKl = x.kl;
+    zustand.folien = neu;
+    zeigen(vorne.length, false);
+}
 function folienBauen(e, stufe){
     if (LERN()) return folienBauenLern(e, stufe);
     const f = [];
@@ -860,7 +946,16 @@ function folienBauen(e, stufe){
     const SOZ = !(window.BEREICH && (window.BEREICH.key === "vertretung" || window.BEREICH.key === "lernangebot"));
     if (SOZ) f.push({ typ: "barometer" });
     const merke = SOZ ? merkeFuer(e) : null, szene = SOZ ? (window.SOZIAL_SZENEN || {})[e.ersetzt || e.id] || (window.SOZIAL_SZENEN || {})[e.id] : null;
-    if (SOZ) { const r = rueckLaden(stufe); if (r && r.id !== e.id && r.id !== e.ersetzt) f.push({ typ: "rueckblick", r }); }
+    if (SOZ) {
+        // Kurze Wiederholung der vorigen Stunde: Gehört die Stunde zu einer Reihe, kommt die Stunde davor dran,
+        // sonst die zuletzt gehaltene Stunde dieser Stufe. Die Merksätze werden Satz für Satz aufgedeckt.
+        const r = rueckLaden(stufe), eigen = id => id === e.id || id === e.ersetzt;
+        const vorher = typeof window.sozialVorher === "function" ? window.sozialVorher(e) : [];
+        const quelle = vorher[vorher.length - 1] || (r && !eigen(r.id) && typeof finde === "function" ? finde(r.id) : null);
+        const m = quelle ? (merkeFuer(quelle) || []).filter(t => !/_{3,}/.test(t)).slice(0, 4) : [];
+        if (quelle && m.length) f.push({ typ: "wiederholung", q: quelle, m, r: r && r.id === (quelle.ersetzt || quelle.id) ? r : null });
+        else if (r && !eigen(r.id)) f.push({ typ: "rueckblick", r });
+    }
     const lt = stufe === "34" ? e.lerntext34 : e.lerntext12;
     const { erz, nach } = geschichteZerlegen(lt && lt.text);
     erz.forEach((a, i) => f.push({ typ: "geschichte", titel: lt.titel, text: a, nr: i + 1, von: erz.length }));
@@ -922,6 +1017,7 @@ function praesentationStarten(e, startStufe){
             ${window.lernTafel ? `<button data-p="pausevorbei" title="Pause vorbei: alles wegräumen, wir fangen an">⏰<span class="p-wort"> Pause vorbei</span></button>` : ""}
             ${LERN() && window.lernTafel && window.lernTafel.werkzeuge && window.lernTafel.werkzeuge.duell ? `<button data-p="duell" title="Quiz-Duell: Klasse gegen Eule Ella – Thema wählen">🏆<span class="p-wort"> Duell</span></button>` : ""}
             ${window.lernTafel ? `<button data-p="leise" title="${LERN() ? "Leise-Wald" : "Leise-Meer"}: je leiser, desto mehr Tiere">${LERN() ? "🌳" : "🌊"}<span class="p-wort"> ${LERN() ? "Leise-Wald" : "Leise-Meer"}</span></button>` : ""}
+            ${!LERN() && window.sozialLesezeichen ? `<button data-p="merken" title="Hier aufhören: Stelle für nächstes Mal merken">🔖<span class="p-wort"> Hier aufhören</span></button>` : ""}
             <button data-p="schale" title="Klangschale">🔔</button>
             <button data-p="vollbild" title="Vollbild (F)">⛶</button>
         </div>`;
@@ -937,6 +1033,8 @@ function praesentationStarten(e, startStufe){
     wurzel.addEventListener("click", leistenKlick);
     document.addEventListener("keydown", tasten);
     zeigen(0);
+    const lz = !LERN() && window.sozialLesezeichen ? window.sozialLesezeichen.fuer(e).filter(x => !x.stufe || x.stufe === zustand.stufe) : [];
+    if (lz.length) fortsetzenFragen(lz);
     if (wurzel.requestFullscreen) wurzel.requestFullscreen().catch(() => {});
 }
 /* Ruhe-Signal: großes Bild + Gong. Die Wartezeit läuft sichtbar mit – weiter geht's, wenn alle leise sind. */
@@ -1010,7 +1108,7 @@ function schrittZeigen(el){
     const s = el.querySelector(".l-sch[hidden]"); if (!s) return false;
     s.hidden = false; plopp(1.1);
     const b = el.querySelector("[data-schritt]"), rest = el.querySelectorAll(".l-sch[hidden]").length, nr = el.querySelectorAll(".l-sch").length - rest + 1;
-    if (b) { if (rest) b.textContent = "▶ Schritt " + nr; else b.remove(); }
+    if (b) { if (rest) b.textContent = "▶ " + (b.dataset.wort || "Schritt") + " " + nr; else b.remove(); }
     return true;
 }
 function vollbild(){ const w = zustand.wurzel; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (w.requestFullscreen) w.requestFullscreen().catch(() => {}); }
@@ -1023,6 +1121,7 @@ function leistenKlick(ev){
     else if (a === "zurueck") zeigen(zustand.i - 1, true);
     else if (a === "vollbild") vollbild();
     else if (a === "schale") klangschale();
+    else if (a === "merken") merkenDialog();
     else if (a === "ruhe") ruheSignal();
     else if (a === "pausevorbei" && window.lernTafel) window.lernTafel.starten("pausevorbei");
     else if (a === "duell" && window.lernTafel) window.lernTafel.starten("duell", { stufe: zustand.stufe });
@@ -1046,6 +1145,7 @@ function zeigen(i, rueckwaerts){
     if (i !== z.i) { const dran = z.wurzel.querySelector(".p-dran"); if (dran) dran.remove(); }   // Glücksrad-Nummer gilt nur für diese Folie
     z.i = i;
     const f = z.folien[i];
+    if (f.typ === "abschluss" && z.lzKl && window.sozialLesezeichen) { window.sozialLesezeichen.loeschen(z.lzKl); z.lzKl = null; }
     const el = document.createElement("div");
     el.className = "p-folie" + (rueckwaerts ? " zurueck" : "");
     el.innerHTML = folieHtml(f, z.e);
@@ -1279,6 +1379,22 @@ function folieHtml(f, e){
         case "karte": { const kt = karteTeilen(f.aussage);
             return `<div class="p-klein">${esc(f.u.titel)} · ${f.nr} / ${f.von}</div><div class="p-aussage">${inline(kt.text)}</div>${loesKnopf(f.u, kt.loes)}${f.u.frage ? `<div class="p-text" style="margin-top:2vh;font-size:clamp(18px,2.2vw,34px)">${md(f.u.frage)}</div>` : ""}
                 <div class="p-reihe" style="margin-top:2vh">${anhoerenKnopf()}<button class="p-knopf hell" data-p="rad">🎡 Wer ist dran?</button></div>`; }
+        case "wiederholung": {
+            const r = f.r;
+            return `<div class="p-klein">WIEDERHOLUNG · LETZTE STUNDE: ${esc(String(f.q.titel || "").toUpperCase())}</div><h2>🔁 Was wisst ihr noch?</h2>
+                <div class="p-klein">Erst erzählen lassen – dann Satz für Satz aufdecken.</div>
+                <div class="p-wdh">${f.m.map(t => `<div class="l-sch p-wdh-satz" hidden>💡 ${inline(t)}</div>`).join("")}</div>
+                <div class="p-reihe"><button class="p-knopf" data-schritt="1" data-wort="Aufdecken: Satz">▶ Aufdecken: Satz 1</button><button class="p-knopf hell" data-p="rad">🎡 Wer erzählt?</button></div>
+                ${r && r.ziel ? `<div class="p-text" style="margin-top:1.4vh;font-size:clamp(16px,min(2vw,3.3vh),30px)">Euer Satz für die Woche: <b>„${inline(r.ziel)}“</b> – hat das geklappt?</div>
+                <div class="p-kompakt">${stimmenHtml("rueck", [{ wert: "ja", name: "hat geklappt", art: "emoji", zeichen: "👍" }, { wert: "manchmal", name: "manchmal", art: "emoji", zeichen: "🤏" }, { wert: "nein", name: "noch nicht", art: "emoji", zeichen: "👎" }])}</div>` : ""}`;
+        }
+        case "fortsetzung": {
+            return `<div class="p-klein">WEITER GEHT'S · ANGEFANGEN AM ${esc(datumDe(f.x.datum))}</div><h2>🔖 Weißt du noch, wo wir waren?</h2>
+                <div class="p-klein">Das haben wir letztes Mal schon geschafft – wer erzählt, worum es ging?</div>
+                <div class="p-wdh">${f.erledigt.map(t => `<div class="p-wdh-satz erledigt">✅ ${esc(t)}</div>`).join("") || `<div class="p-wdh-satz erledigt">✅ Der Anfang der Stunde</div>`}</div>
+                <div class="p-wdh-jetzt">Heute machen wir weiter mit: <b>${esc(f.jetzt)}</b> ▶</div>
+                <div class="p-reihe" style="margin-top:1.4vh"><button class="p-knopf hell" data-p="rad">🎡 Wer erzählt?</button></div>`;
+        }
         case "rueckblick": {
             const r = f.r;
             return `<div class="p-klein">RÜCKBLICK · LETZTE STUNDE: ${esc(String(r.titel || "").toUpperCase())}</div><h2>🔁 Weißt du noch?</h2>

@@ -1619,7 +1619,7 @@ function zeigeBibliothek(){
             if (e.kategorie !== letzte) { if (letzte !== null) html += "</div>"; html += `<div class="kat-titel">${esc(e.kategorie || "Ohne Thema")}</div><div class="karten">`; letzte = e.kategorie; }
             const geplant = planVerwendung(e);
             html += `<a class="einheit-karte" href="#stunde/${encodeURIComponent(e.id)}">
-                <div class="chips">${artChip(e)}${e.nur34 ? `<span class="chip gold">${NEUES_LERNANGEBOT ? "nur Klasse 2" : "nur Kl. 3/4"}</span>` : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span>' : ""}${geplant.length ? `<span class="chip gold"><i class="fa-solid fa-calendar-check"></i> KW ${geplant.map(kw).join(", ")}</span>` : ""}${vorherIds(e).length ? `<span class="chip" title="Baut auf diesen Stunden auf">🔗 nach ${vorherIds(e).map(id => "„" + esc(finde(id).titel) + "“").join(", ")}</span>` : ""}</div>
+                <div class="chips">${artChip(e)}${e.nur34 ? `<span class="chip gold">${NEUES_LERNANGEBOT ? "nur Klasse 2" : "nur Kl. 3/4"}</span>` : ""}${e.ohneVorbereitung ? '<span class="chip gruen"><i class="fa-solid fa-bolt"></i> ohne Vorbereitung</span>' : ""}${window.sozialLesezeichen ? window.sozialLesezeichen.fuer(e).map(x => `<span class="chip gold" title="Angefangen am ${esc(x.datum || "")} – beim Starten kannst du dort weitermachen">🔖 ${x.klasse ? esc(x.klasse) + ": " : ""}weiter bei ${esc(x.stelle || "")}</span>`).join("") : ""}${geplant.length ? `<span class="chip gold"><i class="fa-solid fa-calendar-check"></i> KW ${geplant.map(kw).join(", ")}</span>` : ""}${vorherIds(e).length ? `<span class="chip" title="Baut auf diesen Stunden auf">🔗 nach ${vorherIds(e).map(id => "„" + esc(finde(id).titel) + "“").join(", ")}</span>` : ""}</div>
                 <h3>${esc(e.titel)}</h3>
                 ${e.nur34 ? "" : `<p><strong>${esc(LABEL_12)}:</strong> ${esc(e.ziel12)}</p>`}<p><strong>${esc(LABEL_34)}:</strong> ${esc(e.ziel34)}</p></a>`;
         }
@@ -2268,6 +2268,21 @@ window.sozialGruppen = () => planKlassen();
 // Klassenstufe einer Gruppe aus der Präsentation heraus ändern („1“–„4“ oder "" = gemischt)
 window.sozialKlasseSetzen = (id, kl) => { const k = planKlassen().find(x => x.id === id); if (!k) return; if (kl) k.klasse = kl; else delete k.klasse; planSpeichern(); };
 window.sozialSenden = d => senden(d);
+/* Lesezeichen „Hier haben wir aufgehört“ – je Klasse im Jahresplan gespeichert (gilt auf allen Geräten) */
+function lzListe(){ const p = plan(); if (!p.lesezeichen || typeof p.lesezeichen !== "object" || Array.isArray(p.lesezeichen)) p.lesezeichen = {}; return p.lesezeichen; }
+window.sozialLesezeichen = {
+    klassen: stufe => planKlassen().filter(k => !stufe || k.stufe === stufe),
+    fuer: e => { const b = basisId(e), L = lzListe(); return Object.keys(L).filter(k => L[k] && L[k].id === b).map(k => Object.assign({}, L[k], { kl: k, klasse: k === "_" ? "" : ((planKlassen().find(x => x.id === k) || {}).name || k) })); },
+    setzen: (klId, d) => {
+        lzListe()[klId] = d;
+        // Steht die Stunde diese Woche für die Klasse im Plan: automatisch „◐ angefangen“ (geht nächste Woche weiter)
+        const kl = planKlassen().find(x => x.id === klId), wi = iso(montag(heuteUtc())), w = plan().wochen[wi];
+        if (kl && w && einheitFuer(w, kl) === d.id && !klasseInWoche(w, kl).status) klassenStatusSetzen(wi, klId, "angefangen");
+        planSpeichern();
+    },
+    loeschen: klId => { delete lzListe()[klId]; planSpeichern(); }
+};
+window.sozialVorher = e => vorherIds(e).map(finde).filter(Boolean);
 function naechsterStatus(st){ return STATUS_FOLGE[(STATUS_FOLGE.indexOf(st || "") + 1) % STATUS_FOLGE.length]; }
 function planKlassen(){
     const p = plan();
