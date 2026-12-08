@@ -87,6 +87,23 @@ const CSS = `
 .ew-finger span{ width:min(4.2vmin,34px); background:#f5c9a3; border:2px solid #c98b5e; border-radius:999px 999px 10px 10px; display:flex; align-items:flex-start; justify-content:center; font-weight:900; font-size:clamp(12px,1.8vmin,18px); color:#7a4b2a; padding-top:4px; }
 .ew-finger span.weg{ background:#d7dee5; border-color:#9aa8b4; color:#5b6f84; }
 .ew-finger .luecke{ width:min(3vmin,24px); border:0; background:none; }
+.ew-b{ color:#1d5fa8; } .ew-o{ color:#d9822b; }
+.ew-gruppen{ display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:1.4vmin 2.2vmin; max-width:100%; }
+.ew-gruppe{ display:flex; flex-direction:column; align-items:center; gap:.5vmin; width:clamp(86px,min(14vw,22vmin),200px); }
+.ew-gruppe svg{ width:100%; height:auto; display:block; }
+.ew-badge{ font-weight:900; border-radius:999px; padding:.05em .7em; font-size:clamp(15px,2.4vmin,28px); line-height:1.3; }
+.ew-badge.b{ background:#1d5fa8; color:white; } .ew-badge.o{ background:#f3a93c; color:#3b2a10; }
+.ew-summe{ font-weight:900; color:#7c8a96; font-size:clamp(14px,2.2vmin,26px); font-variant-numeric:tabular-nums; }
+.ew-gruppe .leer{ visibility:hidden; }
+.ew-strahl{ width:100%; max-width:1100px; height:auto; }
+.ew-strahl text{ text-anchor:middle; font-family:"Nunito",sans-serif; font-weight:900; }
+.ew-strahl .zl{ font-size:30px; fill:#2f4a1f; } .ew-strahl .zl.rot{ fill:#d1342b; }
+.ew-strahl .zk{ font-size:20px; fill:#5b6f84; } .ew-strahl .zp{ font-size:22px; }
+.ew-feld .zr{ position:relative; }
+.ew-feld .zs{ position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:.6em; font-weight:900; color:#d9822b; font-size:clamp(13px,1.9vmin,22px); white-space:nowrap; font-style:normal; }
+.ew-feld i.weg{ background:transparent; box-shadow:inset 0 0 0 2px #e2574c; opacity:.55; }
+.ew-nachbar{ display:flex; flex-direction:column; align-items:center; gap:.8vmin; background:#f6f8fa; border-radius:16px; padding:1.2vmin; }
+.ew-k:disabled{ opacity:.45; cursor:default; }
 @media (max-width:900px), (orientation:portrait){
   #ew{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .ew-haupt{ flex-direction:column; flex:none; }
@@ -95,11 +112,12 @@ const CSS = `
 }
 `;
 
-const TABS = [["tabelle", "📋 1 × 1-Tabelle"], ["verstehen", "🔵 Verstehen"], ["reihe", "⭐ Kernaufgaben & Nachbarn"], ["tricks", "💡 Tricks"], ["geteilt", "➗ Geteilt"], ["familie", "🏠 Aufgabenfamilie"], ["ueben", "⚡ Üben"], ["gross", "🔢 Das große 1 × 1"]];
+// Reihenfolge = Lernweg: vom Bild zum Punktefeld, zur Reihe, zu den Tricks – dann üben
+const TABS = [["einstieg", "🍎 Was ist mal?"], ["verstehen", "🔵 Punktefeld"], ["springen", "🐸 Reihen springen"], ["reihe", "⭐ Kernaufgaben & Nachbarn"], ["tricks", "💡 Tricks"], ["geteilt", "➗ Geteilt"], ["familie", "🏠 Aufgabenfamilie"], ["tabelle", "📋 1 × 1-Tabelle"], ["ueben", "⚡ Üben"], ["gross", "🔢 Das große 1 × 1"]];
 const KERN = [1, 2, 5, 10];
 const z = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const zufall = l => l[Math.floor(Math.random() * l.length)];
-let el, S = { tab: "verstehen", a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
+let el, S = { tab: "einstieg", ein: { modus: "bild", sz: "teller", a: 3, b: 4, mengen: null }, sp: { n: 4, k: 0, offen: 0, hopp: false }, zeigK: null, a: 3, b: 4, schritt: 0, reihe: 6, trick: "x9", bsp: null, gt: { n: 24, g: 6, art: "auf", rest: false }, fam: null, ue: { art: "mal", reihen: [2, 3, 4, 5, 6, 7, 8, 9], aufgabe: null, zeigen: false, punkte: { k: 0, e: 0 }, n: 0 }, gr: { wahl: null, verdeckt: false, schritt: 0 } };
 
 function aufbauen(){
     if (el) return;
@@ -121,8 +139,8 @@ function aufbauen(){
 
 /* ---------- Bausteine ---------- */
 // Punktefeld: a Reihen mit je b Punkten; farbe(i, j) → Klasse
-function feld(a, b, farbe, maxPx){
-    const B = el.querySelector("#ewB"), breite = Math.min(B.clientWidth || 600, 900) * 0.9, hoehe = (B.clientHeight || 400) * (maxPx || 0.62);
+function feld(a, b, farbe, maxPx, maxBreite, zeilenText){
+    const B = el.querySelector("#ewB"), breite = maxBreite || Math.min(B.clientWidth || 600, 900) * (zeilenText ? 0.72 : 0.9), hoehe = (B.clientHeight || 400) * (maxPx || 0.62);
     const gr = Math.max(7, Math.min(40, Math.floor(Math.min(breite / (b * 1.35 + (b > 5 ? 1 : 0)), hoehe / (a * 1.35 + (a > 5 ? 1 : 0))))));
     const gap = Math.max(3, Math.round(gr * .3)), luecke = Math.round(gr * .8);
     let h = `<div class="ew-feld" style="gap:${gap}px">`;
@@ -130,7 +148,7 @@ function feld(a, b, farbe, maxPx){
         if (i === 5) h += `<div style="height:${luecke - gap}px"></div>`;
         h += `<div class="zr" style="gap:${gap}px">`;
         for (let j = 0; j < b; j++) h += (j === 5 ? `<span style="width:${luecke - gap}px;flex:none"></span>` : "") + `<i class="${farbe ? farbe(i, j) : ""}" style="width:${gr}px;height:${gr}px"></i>`;
-        h += `</div>`;
+        h += (zeilenText ? `<em class="zs">${zeilenText(i)}</em>` : "") + `</div>`;
     }
     return h + `</div>`;
 }
@@ -148,15 +166,15 @@ const erg = (x, offen) => offen ? `<span class="ew-rot">${x}</span>` : `<span cl
 function verstehen(B, P){
     const { a, b } = S, s = S.schritt;
     const tausch = s >= 4;
-    B.innerHTML = `<div class="ew-mittel">${tausch ? `${b} Reihen mit je ${a} Punkten` : `${a} Reihen mit je ${b} Punkten`}</div>
-        ${tausch ? feld(b, a, (i) => "g" + ((i % 10) + 1)) : feld(a, b, (i) => s >= 1 ? "g" + ((i % 10) + 1) : "")}
-        <div class="ew-gross">${s >= 3 ? (tausch ? `${b} · ${a} = <span class="ew-rot">${a * b}</span>` : `${a} · ${b} = <span class="ew-rot">${a * b}</span>`) : s >= 2 ? `${a} · ${b} = ?` : "?"}</div>`;
+    B.innerHTML = `<div class="ew-mittel">${tausch ? `${B_(b)} Reihen mit je ${O_(a)} Punkten` : `${B_(a)} Reihen mit je ${O_(b)} Punkten`}</div>
+        ${tausch ? feld(b, a, (i) => "g" + ((i % 10) + 1)) : feld(a, b, (i) => s >= 1 ? "g" + ((i % 10) + 1) : "", null, null, s >= 2 ? (i => (i ? "→ " : "") + (i + 1) * b) : null)}
+        <div class="ew-gross">${s >= 3 ? (tausch ? `${B_(b)} · ${O_(a)} = <span class="ew-rot">${a * b}</span>` : `${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>`) : s >= 2 ? `${B_(a)} · ${O_(b)} = ?` : "?"}</div>`;
     P.innerHTML = `<div class="ew-h">Aufgabe wählen</div><div class="ew-knoepfe">${stepper("Reihen", a, 1, 10, "a")}${stepper("je", b, 1, 10, "b")}</div>
-        <div class="ew-merke"><b>Merke</b>Mal heißt: <b>gleich große Gruppen zusammenzählen</b>. ${a} · ${b} bedeutet ${a}-mal die ${b}.</div>
+        <div class="ew-merke"><b>Merke</b>Mal heißt: <b>gleich große Gruppen zusammenzählen</b>. ${B_(a)} · ${O_(b)} bedeutet ${B_(a)}-mal die ${O_(b)}: ${B_(a)} Reihen, in jeder ${O_(b)} Punkte.</div>
         ${schritte([
-            `Wie viele Punkte sind es? <small>Zähl nicht einzeln – zähl in Reihen!</small>`,
-            `Als Plusaufgabe: <span class="ew-rot">${Array(a).fill(b).join(" + ")} = ${a * b}</span>`,
-            `Als Malaufgabe: <b>${a} · ${b}</b> <small>${a}-mal die ${b}</small>`,
+            `Wie viele Punkte sind es? <small>Zähl nicht einzeln – zähl in Reihen! Jede Reihe hat eine Farbe.</small>`,
+            `Reihe für Reihe dazuzählen: <span class="ew-rot">${Array(a).fill(b).join(" + ")} = ${a * b}</span> <small>Rechts am Feld steht, wie viele es nach jeder Reihe sind.</small>`,
+            `Als Malaufgabe: <b>${B_(a)} · ${O_(b)}</b> <small>${a}-mal die ${b}</small>`,
             `Ergebnis: <b>${a} · ${b} = <span class="ew-rot">${a * b}</span></b>`,
             `Tauschaufgabe: Dreh das Feld! <b>${b} · ${a} = ${a * b}</b> <small>Gleich viele Punkte – nur anders hingestellt.</small>`,
             `Geteiltaufgaben: <b>${a * b} : ${b} = ${a}</b> und <b>${a * b} : ${a} = ${b}</b> <small>Wie viele Reihen mit je ${b}? – ${a}!</small>`,
@@ -179,10 +197,12 @@ function reihe(B, P){
         return `<div class="${h.kern ? "kern" : ""}" data-zeile="${k}"><span>${h.kern ? "⭐" : "　"} ${k} · ${n}</span><span class="weg">${offen && S.wegeZeigen ? esc(h.weg) : ""}</span><span class="erg">${offen ? k * n : `<span class="ew-zu">${k * n}</span>`}</span></div>`;
     }).join("")}</div>`;
     P.innerHTML = `<div class="ew-h">Reihe</div><div class="ew-chips">${[...Array(10).keys()].map(i => `<button class="ew-chip ${S.reihe === i + 1 ? "an" : ""}" data-reihe="${i + 1}">${i + 1}</button>`).join("")}</div>
+        <div id="ewNachbar"></div>
         <div class="ew-merke"><b>Kernaufgaben ⭐</b>1 ·, 2 ·, 5 · und 10 · sind leicht: <b>einmal</b>, <b>verdoppeln</b>, <b>Hälfte von 10 ·</b>, <b>Null anhängen</b>. Alle anderen Aufgaben sind ihre <b>Nachbarn</b>.</div>
         <div class="ew-merke" style="background:#eef4fb;border-left-color:#557428"><b style="color:#557428">Nachbaraufgaben</b>3 · = 2 · + einmal · 4 · = 2 · verdoppeln · 6 · = 5 · + einmal · 7 · = 5 · + 2 · · 8 · = 10 · − 2 · · 9 · = 10 · − einmal</div>
         <div class="ew-knoepfe"><button class="ew-k blau" data-x="kern">⭐ Kernaufgaben zeigen</button><button class="ew-k" data-x="wege">${S.wegeZeigen ? "Rechenwege aus" : "Rechenwege an"}</button><button class="ew-k" data-x="reiheAlle">Alles zeigen</button><button class="ew-k" data-x="reiheZu">Verdecken</button></div>
-        <div class="ew-info" style="text-align:left">Tippe auf eine Zeile: Die Klasse sagt zuerst, wie man von der Kernaufgabe aus rechnet – dann aufdecken.</div>`;
+        <div class="ew-info" style="text-align:left">Tippe auf eine Zeile: Die Klasse sagt zuerst, wie man von der Kernaufgabe aus rechnet – dann aufdecken. Oben im Punktefeld sieht man, warum es stimmt.</div>`;
+    if (S.zeigK && S.offen.has(S.zeigK)) P.querySelector("#ewNachbar").innerHTML = nachbarBild(S.zeigK, n);
 }
 
 /* ---------- 3 · Tricks ---------- */
@@ -327,6 +347,147 @@ function grosses(B, P){
 }
 function schrittListe(liste, n){ return `<div class="ew-schritte">${liste.map((s, i) => `<div class="ew-schritt ${i < n ? "" : "zu"}" data-gx="weiter"><span class="nr">${i + 1}</span><div class="inhalt">${s}</div></div>`).join("")}</div>`; }
 
+/* ---------- 0 · Was ist mal? Einstieg mit Bildern aus dem Alltag ---------- */
+// Farbcode für alle Reiter: erste Zahl (wie viele Gruppen) blau · zweite Zahl (wie viele in jeder Gruppe) orange
+const SZENEN = {
+    teller: { g: "Teller", g1: "Teller", d: "Äpfel", d1: "Apfel", c: "teller", i: "apfel", auf: "auf jedem Teller" },
+    korb:   { g: "Körbe", g1: "Korb", d: "Eier", d1: "Ei", c: "korb", i: "ei", auf: "in jedem Korb" },
+    dose:   { g: "Dosen", g1: "Dose", d: "Kekse", d1: "Keks", c: "dose", i: "keks", auf: "in jeder Dose" },
+    heft:   { g: "Hefte", g1: "Heft", d: "Sterne", d1: "Stern", c: "heft", i: "stern", auf: "in jedem Heft" },
+};
+const SP = { 1: 1, 2: 2, 3: 3, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5 };
+function dingSvg(art, x, y, r){
+    if (art === "apfel") return `<circle cx="${x}" cy="${y + r * .1}" r="${r}" fill="#e2574c"/><circle cx="${x - r * .35}" cy="${y - r * .2}" r="${r * .22}" fill="#f6a39c"/><path d="M${x} ${y - r * .8} q${r * .1} ${-r * .5} ${r * .35} ${-r * .6}" stroke="#6b4a2b" stroke-width="${r * .18}" fill="none" stroke-linecap="round"/><ellipse cx="${x + r * .45}" cy="${y - r * 1.05}" rx="${r * .35}" ry="${r * .17}" fill="#3f9a5a" transform="rotate(-25 ${x + r * .45} ${y - r * 1.05})"/>`;
+    if (art === "ei") return `<ellipse cx="${x}" cy="${y}" rx="${r * .78}" ry="${r}" fill="#fbf1de" stroke="#d8c3a0" stroke-width="${r * .12}"/><ellipse cx="${x - r * .25}" cy="${y - r * .35}" rx="${r * .15}" ry="${r * .25}" fill="white"/>`;
+    if (art === "keks") return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a066" stroke="#b07a3f" stroke-width="${r * .12}"/><circle cx="${x - r * .35}" cy="${y - r * .3}" r="${r * .14}" fill="#5a3a1e"/><circle cx="${x + r * .35}" cy="${y - r * .1}" r="${r * .14}" fill="#5a3a1e"/><circle cx="${x - r * .05}" cy="${y + r * .4}" r="${r * .14}" fill="#5a3a1e"/>`;
+    const p = [...Array(10).keys()].map(k => { const w = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r * 1.05; return `${(x + rr * Math.cos(w)).toFixed(1)},${(y + rr * Math.sin(w)).toFixed(1)}`; }).join(" ");
+    return `<polygon points="${p}" fill="#f2c230" stroke="#d39b12" stroke-width="${r * .1}" stroke-linejoin="round"/>`;
+}
+function behaelterSvg(art){
+    if (art === "teller") return `<ellipse cx="60" cy="54" rx="57" ry="44" fill="#eef2f6" stroke="#c9d6e3" stroke-width="3"/><ellipse cx="60" cy="54" rx="44" ry="33" fill="#f8fafc"/>`;
+    if (art === "korb") return `<path d="M6 30 h108 l-12 64 h-84 z" fill="#c8945a" stroke="#9c6b38" stroke-width="3" stroke-linejoin="round"/><path d="M10 50 h100 M13 70 h94" stroke="#9c6b38" stroke-width="2" opacity=".6"/><path d="M14 30 q46 -34 92 0" fill="none" stroke="#9c6b38" stroke-width="4"/>`;
+    if (art === "dose") return `<rect x="4" y="12" width="112" height="84" rx="16" fill="#9cc3e4" stroke="#1d5fa8" stroke-width="3"/><rect x="4" y="12" width="112" height="12" rx="6" fill="#1d5fa8"/>`;
+    return `<rect x="10" y="6" width="100" height="90" rx="6" fill="#fffdf6" stroke="#9aa8b4" stroke-width="3"/><rect x="10" y="6" width="12" height="90" rx="4" fill="#3f9a5a"/><path d="M28 30 h76 M28 52 h76 M28 74 h76" stroke="#dbe4ec" stroke-width="2"/>`;
+}
+function gruppeSvg(sz, b){
+    const sc = SZENEN[sz], c = SP[Math.min(10, Math.max(1, b))] || 3, rows = Math.ceil(b / c), oben = sc.c === "korb" ? 36 : 22, hoch = sc.c === "korb" ? 52 : 62;
+    const cw = 88 / c, ch = hoch / rows, r = Math.min(cw, ch) * .36;
+    let h = `<svg viewBox="0 0 120 100" aria-hidden="true">${behaelterSvg(sc.c)}`;
+    for (let k = 0; k < b; k++){
+        const zr = Math.floor(k / c), inRow = Math.min(c, b - zr * c), sp = k % c;
+        const x = 60 + (sp - (inRow - 1) / 2) * cw, y = oben + (zr + .5) * ch + (sc.i === "apfel" ? r * .3 : 0);
+        h += dingSvg(sc.i, x, y, r);
+    }
+    return h + `</svg>`;
+}
+function gruppenBild(sz, mengen, opt){
+    opt = opt || {};
+    let summe = 0;
+    return `<div class="ew-gruppen">${mengen.map((m, i) => { summe += m; return `<div class="ew-gruppe">
+        <span class="ew-badge b ${opt.nr ? "" : "leer"}">${i + 1}</span>${opt.leer ? `<svg viewBox="0 0 120 100" aria-hidden="true">${behaelterSvg(SZENEN[sz].c)}</svg>` : gruppeSvg(sz, m)}
+        <span class="ew-badge o ${opt.anzahl ? "" : "leer"}">${m}</span>
+        <span class="ew-summe ${opt.summe ? "" : "leer"}">${i ? "→ " : ""}${summe}</span></div>`; }).join("")}</div>`;
+}
+const B_ = x => `<span class="ew-b">${x}</span>`, O_ = x => `<span class="ew-o">${x}</span>`;
+function einstieg(B, P){
+    const e = S.ein, sc = SZENEN[e.sz], s = S.schritt, { a, b } = e;
+    const modi = `<div class="ew-h">Was machen wir?</div><div class="ew-chips"><button class="ew-chip ${e.modus === "bild" ? "an" : ""}" data-emodus="bild">1 · Bild erklären</button><button class="ew-chip ${e.modus === "maloder" ? "an" : ""}" data-emodus="maloder">2 · Mal oder nicht?</button><button class="ew-chip ${e.modus === "zeig" ? "an" : ""}" data-emodus="zeig">3 · Aufgabe → Bild</button></div>`;
+    const szenen = `<div class="ew-h">Bild</div><div class="ew-chips">${Object.entries(SZENEN).map(([k, v]) => `<button class="ew-chip ${e.sz === k ? "an" : ""}" data-szene="${k}">${v.d} ${k === "teller" ? "auf" : "in"} ${v.g === "Teller" ? "Tellern" : v.g === "Körbe" ? "Körben" : v.g === "Dosen" ? "Dosen" : "Heften"}</button>`).join("")}</div>`;
+    const farben = `<div class="ew-merke" style="background:#eef4fb;border-left-color:#1d5fa8"><b style="color:#1d5fa8">Merke</b>${B_("Die erste Zahl")} sagt: <b>wie viele Gruppen</b>.<br>${O_("Die zweite Zahl")} sagt: <b>wie viele in jeder Gruppe</b>.<br>Mal geht nur, wenn <b>in jeder Gruppe gleich viele</b> sind.</div>`;
+
+    if (e.modus === "maloder"){
+        if (!e.mengen) maloderNeu();
+        const gleich = e.mengen.every(m => m === e.mengen[0]), auf = s >= 1;
+        B.innerHTML = `<div class="ew-mittel">Ist das eine Malaufgabe?</div>${gruppenBild(e.sz, e.mengen, { anzahl: auf, nr: auf })}
+            <div class="ew-gross" style="font-size:clamp(28px,5.5vmin,72px)">${!auf ? "Gleich viele?" : gleich
+                ? `✓ Ja! ${B_(e.mengen.length)} · ${O_(e.mengen[0])} = <span class="ew-rot">${e.mengen.length * e.mengen[0]}</span>`
+                : `✗ Nein! ${e.mengen.join(" + ")} = <span class="ew-rot">${e.mengen.reduce((x, y) => x + y, 0)}</span>`}</div>`;
+        P.innerHTML = modi + szenen + `<div class="ew-merke"><b>So geht's</b>Die Kinder schauen genau: Sind ${sc.auf} <b>gleich viele</b> ${sc.d}? Erst sagen lassen – dann auflösen.</div>
+            <div class="ew-knoepfe"><button class="ew-k blau" data-x="weiter">${auf ? "✓ aufgelöst" : "Auflösen"}</button><button class="ew-k gold" data-x="neu">🎲 Neues Bild</button></div>
+            ${auf ? `<div class="ew-merke" style="background:${gleich ? "#e8f5ec" : "#fdecea"};border-left-color:${gleich ? "#2e8b57" : "#d1342b"}"><b style="color:${gleich ? "#2e8b57" : "#d1342b"}">${gleich ? "Malaufgabe" : "Keine Malaufgabe"}</b>${gleich ? `Überall ${e.mengen[0]} ${sc.d} – das sind ${e.mengen.length}-mal die ${e.mengen[0]}.` : `Die ${sc.g} haben nicht gleich viele ${sc.d}. Dann geht nur Plus.`}</div>` : ""}${farben}`;
+        return;
+    }
+    if (e.modus === "zeig"){
+        B.innerHTML = `<div class="ew-blitz" style="font-size:clamp(54px,12vmin,150px)">${B_(a)} · ${O_(b)}</div>
+            ${s >= 1 ? gruppenBild(e.sz, Array(a).fill(b), { nr: true, leer: s < 2, anzahl: s >= 2, summe: s >= 3 }) : `<div class="ew-info">Wie sieht das als Bild aus?</div>`}
+            ${s >= 3 ? `<div class="ew-gross" style="font-size:clamp(30px,6vmin,80px)">${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span></div>` : ""}`;
+        P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper("Gruppen", a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
+            `${B_(a)} heißt: <b>${a} ${a === 1 ? sc.g1 : sc.g}</b> hinstellen <small>Die erste Zahl sagt, wie viele Gruppen.</small>`,
+            `${O_(b)} heißt: <b>${b} ${b === 1 ? sc.d1 : sc.d}</b> ${sc.auf} <small>Die zweite Zahl sagt, wie viele in jeder Gruppe.</small>`,
+            `Zusammen: ${Array(a).fill(b).join(" + ")} = <span class="ew-rot">${a * b}</span>`,
+        ]) + farben;
+        return;
+    }
+    // Bild erklären
+    const reihenBild = s >= 6;
+    B.innerHTML = (reihenBild
+        ? `<div class="ew-mittel">Jede Gruppe wird eine Reihe</div>${feld(a, b, (i) => "g" + ((i % 10) + 1), .5)}`
+        : gruppenBild(e.sz, Array(a).fill(b), { nr: s >= 1, anzahl: s >= 2, summe: s >= 3 }))
+        + `<div class="ew-gross" style="font-size:clamp(28px,6vmin,84px)">${s === 0 ? "Was siehst du?" : s === 1 ? `${B_(a)} ${a === 1 ? sc.g1 : sc.g}` : s === 2 ? `${B_(a)} ${a === 1 ? sc.g1 : sc.g} mit je ${O_(b)} ${b === 1 ? sc.d1 : sc.d}` : s === 3 ? `${Array(a).fill(O_(b)).join(" + ")} = <span class="ew-rot">${a * b}</span>` : `${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span>`}</div>`;
+    P.innerHTML = modi + szenen + `<div class="ew-knoepfe">${stepper(sc.g, a, 1, 6, "ea")}${stepper("je", b, 1, 10, "eb")}</div>` + schritte([
+        `Wie viele ${sc.g}? → ${B_(a)}`,
+        `Wie viele ${sc.d} ${sc.auf}? → ${O_(b)} <small>Überall gleich viele!</small>`,
+        `Zusammenzählen: ${Array(a).fill(b).join(" + ")} = <span class="ew-rot">${a * b}</span> <small>Das ist lang …</small>`,
+        `Kürzer mit mal: ${B_(a)} · ${O_(b)} = <span class="ew-rot">${a * b}</span> <small>Sprich: „${a}-mal die ${b}“</small>`,
+        `${B_(a)} = wie viele Gruppen · ${O_(b)} = wie viele in jeder Gruppe`,
+        `Als Punktefeld: Jede Gruppe wird eine Reihe. <small>So sieht jede Malaufgabe aus.</small>`,
+    ]) + farben;
+}
+function maloderNeu(){
+    const e = S.ein, n = z(2, 5), m = z(2, 6);
+    e.mengen = Array(n).fill(m);
+    if (Math.random() < .5){ const i = z(0, n - 1); e.mengen[i] = Math.max(1, Math.min(10, m + zufall([-2, -1, 1, 2]))); }
+    e.sz = zufall(Object.keys(SZENEN)); S.schritt = 0;
+}
+
+/* ---------- 2 · Reihen springen am Zahlenstrahl ---------- */
+function springen(B, P){
+    const p = S.sp, n = p.n, k = p.k, W = 1000, X0 = 50, X1 = 950, Y = 175, max = 10 * n;
+    const pos = v => X0 + v / max * (X1 - X0);
+    const farben = ["#557428", "#e2574c", "#3f9a5a", "#e6a13a", "#8e5bc7", "#00897b", "#c0398b", "#5b6f84", "#8d6e63", "#1d5fa8"];
+    const hb = Math.min(115, (X1 - X0) / 10 * .95);
+    let svg = `<svg class="ew-strahl" viewBox="0 0 ${W} 280" aria-hidden="true"><line x1="${X0 - 20}" y1="${Y}" x2="${X1 + 25}" y2="${Y}" stroke="#2f4a1f" stroke-width="4"/><path d="M${X1 + 25} ${Y - 9} l14 9 l-14 9 z" fill="#2f4a1f"/>`;
+    if (max <= 50) for (let v = 0; v <= max; v++) if (v % n) svg += `<line x1="${pos(v)}" y1="${Y - 6}" x2="${pos(v)}" y2="${Y + 6}" stroke="#9aa8b4" stroke-width="2"/>`;
+    for (let j = 0; j <= 10; j++){
+        const x = pos(j * n);
+        svg += `<line x1="${x}" y1="${Y - 14}" x2="${x}" y2="${Y + 14}" stroke="#2f4a1f" stroke-width="4"/>`;
+        if (j === 0) svg += `<text x="${x}" y="${Y + 48}" class="zl">0</text>`;
+        else if (j <= p.offen) svg += `<text x="${x}" y="${Y + 48}" class="zl rot">${j * n}</text><text x="${x}" y="${Y + 80}" class="zk"><tspan fill="#1d5fa8">${j}</tspan> · <tspan fill="#d9822b">${n}</tspan></text>`;
+        else if (j <= k) svg += `<rect x="${x - 26}" y="${Y + 22}" width="52" height="36" rx="10" fill="#eef2f6"/><text x="${x}" y="${Y + 48}" class="zl" fill="#9aa8b4">?</text>`;
+    }
+    for (let j = 1; j <= k; j++){
+        const xa = pos((j - 1) * n), xb = pos(j * n), xm = (xa + xb) / 2, f = farben[(j - 1) % 10];
+        svg += `<path d="M${xa} ${Y - 6} Q${xm} ${Y - 6 - hb * 1.3} ${xb} ${Y - 6}" fill="none" stroke="${f}" stroke-width="5" stroke-linecap="round"/><text x="${xm}" y="${Y - 14 - hb * .65}" class="zp" fill="${f}">+${n}</text>`;
+    }
+    const xf = pos(k * n), frosch = `<ellipse cx="0" cy="0" rx="17" ry="13" fill="#3f9a5a" stroke="#2c6e3f" stroke-width="2.5"/><circle cx="-8" cy="-11" r="6" fill="white" stroke="#2c6e3f" stroke-width="2"/><circle cx="8" cy="-11" r="6" fill="white" stroke="#2c6e3f" stroke-width="2"/><circle cx="-7" cy="-11" r="2.6" fill="#1f2d36"/><circle cx="9" cy="-11" r="2.6" fill="#1f2d36"/><path d="M-8 3 q8 7 16 0" stroke="#1f2d36" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    if (p.hopp && k > 0){
+        const xa = pos((k - 1) * n);
+        svg += `<g>${frosch}<animateMotion dur="0.6s" begin="0s" fill="freeze" path="M${xa} ${Y - 20} Q${(xa + xf) / 2} ${Y - 20 - hb * 1.6} ${xf} ${Y - 20}"/></g>`;
+    } else svg += `<g transform="translate(${xf} ${Y - 20})">${frosch}</g>`;
+    p.hopp = false;
+    svg += `</svg>`;
+    const fertig = k > 0 && p.offen >= k;
+    B.innerHTML = `<div class="ew-mittel">${k === 0 ? `Der Frosch springt immer ${O_(n)} weiter.` : `${B_(k)} ${k === 1 ? "Sprung" : "Sprünge"} mit je ${O_(n)}`}</div>${svg}
+        <div class="ew-gross" style="font-size:clamp(30px,6.5vmin,90px)">${k === 0 ? "Wo landet er?" : `${B_(k)} · ${O_(n)} = ${fertig ? `<span class="ew-rot">${k * n}</span>` : "?"}`}</div>`;
+    const knopf = p.offen < k ? "Zahl aufdecken" : k < 10 ? "🐸 Springen" : "Ziel erreicht ✓";
+    P.innerHTML = `<div class="ew-h">Welche Reihe?</div><div class="ew-chips">${[...Array(10).keys()].map(i => `<button class="ew-chip ${n === i + 1 ? "an" : ""}" data-spr="${i + 1}">${i + 1}</button>`).join("")}</div>
+        <div class="ew-merke"><b>Merke</b>Die ${n}er-Reihe heißt: <b>immer ${n} weiter</b>. Jeder Sprung ist einmal die ${n} mehr.<br>${B_("Wie viele Sprünge")} · ${O_("wie weit")} = wo der Frosch landet.</div>
+        <div class="ew-knoepfe"><button class="ew-k blau" data-x="spWeiter" ${k >= 10 && p.offen >= k ? "disabled" : ""}>${knopf}</button><button class="ew-k" data-x="spAlle">Alle Sprünge</button><button class="ew-k" data-x="spVorn">↺ von vorn</button></div>
+        <div class="ew-info" style="text-align:left">Vor jedem Aufdecken sagt die Klasse, wo der Frosch landet. Tipp: Erst mit der 2er-, 5er- und 10er-Reihe springen – die kennen viele schon vom Zählen.</div>
+        ${k >= 1 ? `<div class="ew-merke" style="background:#eef4fb;border-left-color:#557428"><b style="color:#557428">Die Reihe bis jetzt</b>${[...Array(Math.min(k, p.offen)).keys()].map(i => (i + 1) * n).join(", ") || "–"}</div>` : ""}`;
+}
+
+/* Nachbaraufgabe als Punktefeld: Kern-Teil grün, dazu (rot) oder weg (durchgestrichen) */
+function nachbarBild(k, n){
+    const plan = { 3: [2, 1], 4: [2, 2], 6: [5, 1], 7: [5, 2], 8: [10, -2], 9: [10, -1] }[k];
+    const P = el.querySelector("#ewP"), w = (P && P.clientWidth || 400) - 50;
+    if (!plan) return `<div class="ew-nachbar"><div class="ew-mittel" style="font-size:clamp(18px,2.8vmin,32px)">⭐ ${B_(k)} · ${O_(n)} = <span class="ew-rot">${k * n}</span> <small style="font-size:.6em;color:#7c8a96">Kernaufgabe</small></div>${feld(k, n, () => "g3", .3, w)}</div>`;
+    const [basis, plus] = plan, reihen = plus > 0 ? basis + plus : basis;
+    const text = plus > 0 ? `${B_(k)} · ${O_(n)} = <span style="color:#557428">${basis} · ${n}</span> + <span style="color:#e2574c">${plus} · ${n}</span> = ${basis * n} + ${plus * n} = <span class="ew-rot">${k * n}</span>`
+        : `${B_(k)} · ${O_(n)} = <span style="color:#557428">10 · ${n}</span> − <span style="color:#e2574c">${-plus} · ${n}</span> = ${10 * n} − ${-plus * n} = <span class="ew-rot">${k * n}</span>`;
+    return `<div class="ew-nachbar"><div class="ew-mittel" style="font-size:clamp(17px,2.6vmin,30px)">${text}</div>${feld(reihen, n, (i) => i < (plus > 0 ? basis : k) ? "g1" : plus > 0 ? "g2" : "weg", .32, w)}<div class="ew-info">${plus > 0 ? `grün: Kernaufgabe ${basis} · ${n} · rot: ${plus} ${plus === 1 ? "Reihe" : "Reihen"} dazu` : `10 Reihen – die ${-plus === 1 ? "letzte Reihe ist" : "letzten 2 Reihen sind"} weg`}</div></div>`;
+}
+
 /* ---------- Steuerung ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function tabsHtml(){ return TABS.map(([k, n]) => `<button class="ew-tab ${k === S.tab ? "an" : ""}" data-tab="${k}">${n}</button>`).join(""); }
@@ -338,9 +499,10 @@ function zeichnen(){
     if (window.tbSeiten){ const [sa, sb] = window.tbSeiten(); el.querySelector("#ewNa").textContent = sa; el.querySelector("#ewNb").textContent = sb; }
     el.querySelector("#ewPk").textContent = S.ue.punkte.k; el.querySelector("#ewPe").textContent = S.ue.punkte.e;
     const B = el.querySelector("#ewB"), P = el.querySelector("#ewP");
-    ({ verstehen, reihe, tricks, geteilt, familie, ueben, gross: grosses })[S.tab](B, P);
+    ({ einstieg, springen, verstehen, reihe, tricks, geteilt, familie, ueben, gross: grosses })[S.tab](B, P);
 }
 function maxSchritte(){
+    if (S.tab === "einstieg") return S.ein.modus === "bild" ? 6 : S.ein.modus === "zeig" ? 3 : 1;
     if (S.tab === "verstehen") return 6;
     if (S.tab === "tricks") return S.bsp ? S.bsp.s.length : 0;
     if (S.tab === "geteilt") return 4;
@@ -348,13 +510,18 @@ function maxSchritte(){
     return 0;
 }
 function klick(e){
-    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx]");
+    const t = e.target.closest("[data-gegner],[data-x],[data-tab],[data-st],[data-schritt],[data-reihe],[data-zeile],[data-trick],[data-gtart],[data-gtrest],[data-ue],[data-ueart],[data-uereihe],[data-uealle],[data-gr],[data-gx],[data-szene],[data-emodus],[data-spr]");
     if (!t) return;
     const d = t.dataset;
     if (d.gegner){ window.tbGegner(d.gegner); return zeichnen(); }
     if (d.tab){ S.tab = d.tab; S.schritt = 0; history.replaceState(null, "", location.pathname + location.search + "#1x1-" + S.tab); return zeichnen(); }
+    if (d.szene){ S.ein.sz = d.szene; if (S.ein.modus !== "maloder") S.schritt = 0; return zeichnen(); }
+    if (d.emodus){ S.ein.modus = d.emodus; S.schritt = 0; if (d.emodus === "maloder") maloderNeu(); return zeichnen(); }
+    if (d.spr){ S.sp = { n: +d.spr, k: 0, offen: 0, hopp: false }; return zeichnen(); }
     if (d.st){
         const k = d.st, x = +d.d;
+        if (k === "ea") S.ein.a = Math.max(1, Math.min(6, S.ein.a + x));
+        if (k === "eb") S.ein.b = Math.max(1, Math.min(10, S.ein.b + x));
         if (k === "a") S.a = Math.max(1, Math.min(10, S.a + x));
         if (k === "b") S.b = Math.max(1, Math.min(10, S.b + x));
         if (k === "n") S.gt.n = Math.max(2, Math.min(100, S.gt.n + x));
@@ -364,8 +531,8 @@ function klick(e){
         S.schritt = 0; return zeichnen();
     }
     if (d.schritt !== undefined){ const i = +d.schritt; S.schritt = i < S.schritt ? i : i + 1; return zeichnen(); }
-    if (d.reihe){ S.reihe = +d.reihe; S.offen = new Set(); S.kernOffen = false; return zeichnen(); }
-    if (d.zeile){ const k = +d.zeile; S.offen = S.offen || new Set(); S.offen.has(k) ? S.offen.delete(k) : S.offen.add(k); return zeichnen(); }
+    if (d.reihe){ S.reihe = +d.reihe; S.offen = new Set(); S.kernOffen = false; S.zeigK = null; return zeichnen(); }
+    if (d.zeile){ const k = +d.zeile; S.offen = S.offen || new Set(); if (S.offen.has(k)){ S.offen.delete(k); if (S.zeigK === k) S.zeigK = null; } else { S.offen.add(k); S.zeigK = k; } return zeichnen(); }
     if (d.trick){ S.trick = d.trick; S.bsp = null; S.schritt = 0; return zeichnen(); }
     if (d.gtart){ S.gt.art = d.gtart; S.schritt = 0; return zeichnen(); }
     if (d.gtrest){ S.gt.rest = !S.gt.rest; geteiltNeu(); S.schritt = 0; return zeichnen(); }
@@ -395,15 +562,19 @@ function klick(e){
     if (x === "neu"){
         S.schritt = 0;
         if (S.tab === "verstehen"){ S.a = z(2, 9); S.b = z(2, 9); }
+        if (S.tab === "einstieg"){ if (S.ein.modus === "maloder") maloderNeu(); else { S.ein.a = z(2, 5); S.ein.b = z(2, 6); } }
         if (S.tab === "tricks") S.bsp = null;
         if (S.tab === "geteilt") geteiltNeu();
         if (S.tab === "familie") famNeu();
         return zeichnen();
     }
+    if (x === "spWeiter"){ const p = S.sp; if (p.offen < p.k) p.offen++; else if (p.k < 10){ p.k++; p.hopp = true; } return zeichnen(); }
+    if (x === "spAlle"){ S.sp.k = 10; S.sp.offen = 10; return zeichnen(); }
+    if (x === "spVorn"){ S.sp.k = 0; S.sp.offen = 0; return zeichnen(); }
     if (x === "kern"){ S.kernOffen = true; return zeichnen(); }
     if (x === "wege"){ S.wegeZeigen = !S.wegeZeigen; return zeichnen(); }
     if (x === "reiheAlle"){ S.offen = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); return zeichnen(); }
-    if (x === "reiheZu"){ S.offen = new Set(); S.kernOffen = false; return zeichnen(); }
+    if (x === "reiheZu"){ S.offen = new Set(); S.kernOffen = false; S.zeigK = null; return zeichnen(); }
 }
 function oeffnen(tab){
     aufbauen();

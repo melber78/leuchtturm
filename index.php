@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Einmaleins: damit es jedes Kind versteht", "Neuer Einstieg „Was ist mal?“ mit Äpfeln, Eiern, Keksen und Sternen (Bild erklären, Mal oder nicht?, Aufgabe → Bild), „Reihen springen“ mit dem Frosch am Zahlenstrahl, Farbcode blau = wie viele Gruppen / orange = wie viele in jeder Gruppe, mitzählen Reihe für Reihe im Punktefeld und Nachbaraufgaben als Punktefeld. Reiter jetzt in Lernweg-Reihenfolge.", "tafelbilder.php#1x1-einstieg"],
     ["2026-12-07", "Kurzlinks für Werkstatt & Galerie", "Statt langer Adressen: …/w für die Werkstatt und …/g für die Klassen-Galerie – danach geben die Schüler einfach den Code ein. Im QR-Code steckt der Code schon drin.", "informatik.php"],
     ["2026-12-07", "Code-Werkstatt nur mit Werkstatt-Code", "Schüler öffnen die Werkstatt nur noch mit dem Code, der unter Informatik steht. Code an die Tafel schreiben, nach der Stunde „Neuer Code“ – dann kommt niemand mehr hinein. Du selbst brauchst angemeldet keinen Code.", "informatik.php"],
     ["2026-12-07", "Code-Werkstatt: Handouts für zu Hause", "4 Handouts zum Drucken (je eine A4-Seite): Zu Hause weiterbauen mit dem Texteditor, HTML-Spickzettel, CSS-Spickzettel mit Farbcodes und eine fertige Beispielseite. Neu in der Werkstatt: „Öffnen“ lädt die gespeicherte Seite wieder.", "informatik-handouts.php"],
@@ -299,7 +300,7 @@ $BEREICHE = [
             ["tafelbilder.php#boot", "fa-sailboat", "Bootsfahrt zum Leuchtturm", "Lernspiel Mathe & Deutsch, Kl. 1–4"],
             ["tafelbilder.php#uhr", "fa-clock", "Uhr & Zeit", "Lernuhr und Zeitspannen"],
             ["tafelbilder.php#stellen", "fa-table-columns", "Stellenwerttafel", "Darstellen, Bündeln, Kommazahlen"],
-            ["tafelbilder.php#1x1-tabelle", "fa-table-cells-large", "Das Einmaleins", "Tabelle, Verstehen, Tricks, Geteilt, Üben, großes 1 × 1"],
+            ["tafelbilder.php#1x1-einstieg", "fa-table-cells-large", "Das Einmaleins", "Was ist mal?, Reihen springen, Tabelle, Tricks, Üben"],
             ["tafelbilder.php#buchstabenkurs", "fa-pen-fancy", "Buchstabenkurs", "Nachspuren und schreiben in der Lineatur"],
             ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Im Dunkeln leuchten und lesen – auch Wort suchen"],
         ]],
