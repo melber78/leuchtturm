@@ -453,10 +453,12 @@ const legespiel = ET.neu({ id: "legespiel", titel: "Legespiel", unter: "Klasse 1
    6) Memory
    ===================================================================== */
 const MEM_WB = [["Hund", "🐕"], ["Maus", "🐁"], ["Haus", "🏠"], ["Ball", "⚽"], ["Baum", "🌳"], ["Mond", "🌙"], ["Fisch", "🐟"], ["Auto", "🚗"], ["Eis", "🍦"], ["Hase", "🐇"], ["Sonne", "☀️"], ["Apfel", "🍎"], ["Uhr", "🕐"], ["Kuh", "🐄"]];
-const MemS = { kap: "spiel", art: "menge", paare: "6", spiel: null };
+const MEM_BILD = ["🐕", "🐁", "🐄", "🐇", "🐟", "🐸", "🦋", "🐞", "🍎", "🍓", "🍌", "🥕", "⚽", "🚗", "🏠", "🌳", "☀️", "🌙", "⭐", "🎈"];
+const MemS = { kap: "spiel", art: "bild", paare: "6", spiel: null };
 function memNeu(){
     const n = +MemS.paare, karten = [];
-    if (MemS.art === "menge"){ misch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, n).forEach((z, i) => { karten.push({ p: i, h: `${z}` }, { p: i, h: `<span class="pkt">${"<i></i>".repeat(z)}</span>` }); }); }
+    if (MemS.art === "bild"){ misch(MEM_BILD).slice(0, n).forEach((b, i) => { karten.push({ p: i, h: b }, { p: i, h: b }); }); }
+    else if (MemS.art === "menge"){ misch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, n).forEach((z, i) => { karten.push({ p: i, h: `${z}` }, { p: i, h: `<span class="pkt">${"<i></i>".repeat(z)}</span>` }); }); }
     else if (MemS.art === "wort"){ misch(MEM_WB).slice(0, n).forEach(([w, b], i) => { karten.push({ p: i, h: `<span class="wb">${w}</span>` }, { p: i, h: b }); }); }
     else { const erg = new Set(); let i = 0; while (i < n){ const a = zuf(1, 9), b = zuf(1, 10 - a), e = a + b; if (erg.has(e)) continue; erg.add(e); karten.push({ p: i, h: `${a} + ${b}` }, { p: i, h: `${e}` }); i++; } }
     MemS.spiel = { karten: misch(karten), auf: [], weg: [], dran: 0, punkte: [0, 0], sperre: false };
@@ -472,7 +474,7 @@ MemK.spiel = () => {
             <div class="mem" style="grid-template-columns:repeat(${sp},1fr)">${s.karten.map((k, i) => s.weg.includes(i) ? `<button class="weg">${k.h}</button>` : s.auf.includes(i) ? `<button class="auf">${k.h}</button>` : `<button data-x="k:${i}">?</button>`).join("")}</div>
             ${fertig ? rueck({ ok: true, text: s.punkte[0] === s.punkte[1] ? "Unentschieden!" : `${s.punkte[0] > s.punkte[1] ? seiten[0] : seiten[1]} gewinnt!` }) : ""}</div>`,
         merke: `<b>Merke</b>Gut aufpassen, wo welche Karte liegt – auch wenn die anderen dran sind!`,
-        regler: wahl("art", [["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"]], MemS.paare), schritte: [] };
+        regler: wahl("art", [["bild", "Gleiche Bilder"], ["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"]], MemS.paare), schritte: [] };
 };
 MemK.spiel.x = (x, t, api) => {
     const s = MemS.spiel, i = +x.slice(2);
@@ -485,7 +487,7 @@ MemK.spiel.x = (x, t, api) => {
     }
 };
 MemK.spiel.neu = () => memNeu();
-MemK.spiel.set = () => memNeu();
+MemK.spiel.set = (k, v) => { MemS[k] = v; memNeu(); };
 const memory = ET.neu({ id: "memory", titel: "Memory", unter: "Klasse 1/2", hash: "memory", speicher: "lt-memory",
     kapitel: [["spiel", "Paare finden"]], K: MemK, S: MemS, aufgebaut: css });
 
@@ -523,6 +525,7 @@ AK.aquarium.knopf = (a, t, api) => {
     else return;
     api.zeichnen();
 };
+AK.aquarium.set = (k, v) => { AS[k] = v; };
 const aquarium = ET.neu({ id: "aquarium", titel: "Klassen-Aquarium", unter: "Belohnung · Kl. 1–4", hash: "aquarium", speicher: "lt-aquarium-tafel", ohneSilben: false,
     kapitel: [["aquarium", "Aquarium"]], K: AK, S: AS, aufgebaut: css });
 

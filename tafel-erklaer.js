@@ -246,7 +246,7 @@ function neu(cfg){
         if (t.dataset.kap){ S.kap = t.dataset.kap; S.fehler = ""; merken(); return zeichnen(); }
         if (t.dataset.hg){ S.hg = t.dataset.hg; merken(); return zeichnen(); }
         if (t.dataset.st){ K[S.kap].st(t.dataset.st, +t.dataset.d); S.fehler = ""; return zeichnen(); }
-        if (t.dataset.set){ const [k, v] = t.dataset.set.split("="); S[S.kap][k] = v; if (K[S.kap].set) K[S.kap].set(k, v); S.fehler = ""; return zeichnen(); }
+        if (t.dataset.set){ const [k, v] = t.dataset.set.split("="); const z = S[S.kap]; if (z && typeof z === "object" && !(k in S && !(k in z))) z[k] = v; else S[k] = v; if (K[S.kap].set) K[S.kap].set(k, v); S.fehler = ""; return zeichnen(); }
         const a = t.dataset.a;
         if (a === "zu") return schliessen();
         if (a === "voll") return window.vollbild ? window.vollbild() : null;
