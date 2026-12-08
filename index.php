@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-08", "Piratenschlacht", "Neues Quiz-Spiel für die Tafel: Zwei Piratenschiffe kämpfen – richtige Antwort trifft das gegnerische Schiff, falsche das eigene. Deutsch und Mathe für Kl. 1/2, 3/4, 5/6 und 7–9; Klasse gegen Piraten oder Team Rot gegen Team Blau.", "tafelbilder.php#piraten"],
     ["2026-12-08", "Leise-Wald: Drachen, Pinguine, Garten & Ampel", "Neu in der Leise-Wald-Auswahl: Sammel-Welten – bei Stille schlüpfen Drachen, Pinguine rutschen den Eisberg hinunter, Blumen blühen auf; bei Lärm geht es zurück. Dazu eine große Lautstärke-Ampel für alle Klassen.", "tafelbilder.php#leise"],
     ["2026-12-08", "Tafelbilder mit Kolleginnen teilen", "In jedem Erklär- und Lernspiel-Tafelbild oben auf das Teilen-Symbol tippen: Am Handy öffnet sich direkt WhatsApp & Co., am Computer wird der Link kopiert. Die Kollegin kann genau dieses Tafelbild ohne Login ausprobieren – sonst nichts aus dem Leuchtturm.", "tafelbilder.php"],
     ["2026-12-08", "Spielerisch lesen & schreiben", "Neues Tafelbild für Kl. 1/2: Geheimschrift (lesen und selbst schreiben), Silbenzug, Wortregen zum Buchstabenfangen, Rätsel-Schatzsuche und Reimpaare – richtige Antworten füllen auch das Klassen-Aquarium.", "tafelbilder.php#lesespiele"],
@@ -312,6 +313,7 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#piraten", "fa-skull-crossbones", "Piratenschlacht", "Quiz-Duell Deutsch & Mathe, Kl. 1–9"],
             ["tafelbilder.php#lesespiele", "fa-train", "Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen, Schatzsuche"],
             ["tafelbilder.php#rechengeschichten", "fa-book-open", "Rechengeschichten", "Welche Rechnung passt?"],
             ["tafelbilder.php#zahlenmauer", "fa-cubes", "Zahlenmauern", "Steine ausrechnen"],
