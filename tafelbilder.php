@@ -984,7 +984,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
         <button class="kachel" type="button" onclick="tafelPiraten.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#8fc8ec,#1f74a8);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🏴‍☠️ 💥 ⚓</div></div>
-            <div class="k-text"><h2>Piratenschlacht</h2><p>Quiz-Duell mit Kanonen: Richtige Antwort trifft das gegnerische Schiff, falsche das eigene. Welches Schiff geht zuerst unter? Deutsch und Mathe, Kl. 1/2 bis 7–9, Klasse gegen Piraten oder Team gegen Team.</p><div class="k-tags"><span>Spiel</span><span>Deutsch</span><span>Mathe</span><span>Kl. 1–9</span></div></div>
+            <div class="k-text"><h2>Piratenschlacht</h2><p>Quiz-Duell mit Kanonen: Richtige Antwort trifft das gegnerische Schiff, falsche das eigene. Welches Schiff geht zuerst unter? Mathe, Deutsch, Sachunterricht/Bio &amp; Erdkunde, Englisch, Allgemeinwissen und Medien, Kl. 1/2 bis 7–9, Klasse gegen Piraten oder Team gegen Team.</p><div class="k-tags"><span>Spiel</span><span>Deutsch</span><span>Mathe</span><span>Kl. 1–9</span></div></div>
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?>

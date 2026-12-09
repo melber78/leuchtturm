@@ -1,5 +1,5 @@
 /* ===============================================================
-   Piratenschlacht – Quiz-Duell für die Tafel (Deutsch & Mathe)
+   Piratenschlacht – Quiz-Duell für die Tafel (Mathe, Deutsch, Sachunterricht/Bio & Erdkunde, Englisch, Allgemeinwissen, Medien)
    Richtige Antwort: Kanonenkugel auf das gegnerische Schiff.
    Falsche Antwort: Treffer am eigenen Schiff. Wer geht zuerst unter?
    Klasse 1/2 · 3/4 · 5/6 · 7–9 · Klasse gegen Piraten oder Team gegen Team
@@ -137,6 +137,250 @@ const DEUTSCH = {
 };
 const ziehD = {}; Object.keys(DEUTSCH).forEach(k => ziehD[k] = zieher(DEUTSCH[k]));
 const ziehM = {}; Object.keys(MATHE).forEach(k => ziehM[k] = zieher(MATHE[k]));
+
+/* ------------------------------------------------------------------
+   Weitere Fächer: Sachunterricht/Bio & Erdkunde, Englisch,
+   Allgemeinwissen, Medien & Informatik – je Klassenstufe
+   ------------------------------------------------------------------ */
+const W = {};
+W.sach = {
+  "12": [
+    D("Wie viele Beine hat eine Spinne?", "8", "6", "10"), D("Wie viele Beine hat ein Käfer?", "6", "8", "4"),
+    D("Welches Tier hält Winterschlaf?", "Igel", "Fuchs", "Reh"), D("Wie heißt ein junger Frosch?", "Kaulquappe", "Raupe", "Made"),
+    D("Aus einer Raupe wird ein …", "Schmetterling", "Käfer", "Marienkäfer"), D("Welche Jahreszeit kommt nach dem Winter?", "Frühling", "Sommer", "Herbst"),
+    D("Wann fallen die Blätter von den Bäumen?", "im Herbst", "im Frühling", "im Sommer"), D("Welches Tier legt Eier?", "Huhn", "Kuh", "Schaf"),
+    D("Wie heißt das Junge vom Pferd?", "Fohlen", "Kalb", "Lamm"), D("Wie heißt das Junge von der Kuh?", "Kalb", "Fohlen", "Ferkel"),
+    D("Wie heißt das Junge vom Schaf?", "Lamm", "Kalb", "Küken"), D("Womit riechst du?", "mit der Nase", "mit der Zunge", "mit den Ohren"),
+    D("Womit schmeckst du?", "mit der Zunge", "mit der Nase", "mit den Augen"), D("Was wird aus Wasser, wenn es sehr kalt ist?", "Eis", "Dampf", "Nebel"),
+    D("Wohin gehört eine Bananenschale?", "Biotonne", "Gelbe Tonne", "Papiertonne"), D("Wohin gehört ein Joghurtbecher?", "Gelbe Tonne", "Biotonne", "Papiertonne"),
+    D("Wohin gehört eine alte Zeitung?", "Papiertonne", "Gelbe Tonne", "Biotonne"), D("Welcher Vogel kann nicht fliegen?", "Pinguin", "Amsel", "Spatz"),
+    D("Wo geht die Sonne auf?", "im Osten", "im Westen", "im Norden"), D("Welche Nummer rufst du, wenn es brennt?", "112", "110", "111"),
+    D("Wo wächst die Kartoffel?", "in der Erde", "am Baum", "am Strauch"), D("Womit klopft der Specht?", "mit dem Schnabel", "mit den Füßen", "mit den Flügeln"),
+    D("Welches Tier hat einen Rüssel?", "Elefant", "Nashorn", "Nilpferd"), D("Bei welcher Ampelfarbe darfst du gehen?", "Grün", "Gelb", "Rot"),
+    D("Was frisst eine Kuh?", "Gras", "Fleisch", "Fisch"), D("Welches Tier lebt im Wald?", "Reh", "Kamel", "Pinguin"),
+    D("Wo baut die Biene ihre Waben?", "im Bienenstock", "im Nest am Boden", "in der Höhle"), D("Was brauchen Pflanzen zum Wachsen?", "Licht und Wasser", "Sand und Steine", "Dunkelheit und Kälte"),
+    D("Wo hält der Bär seine Winterruhe?", "in einer Höhle", "in einem Nest", "im Wasser"), D("Welches Tier sammelt im Herbst Nüsse?", "Eichhörnchen", "Igel", "Maulwurf")
+  ],
+  "34": [
+    D("Wie heißt die Hauptstadt von Deutschland?", "Berlin", "Hamburg", "München"), D("Wie heißt die Landeshauptstadt von Sachsen-Anhalt?", "Magdeburg", "Halle", "Dessau"),
+    D("Welcher Fluss fließt durch Weißenfels?", "Saale", "Elbe", "Mulde"), D("Wie viele Bundesländer hat Deutschland?", "16", "12", "18"),
+    D("Bei wie viel Grad gefriert Wasser?", "0 °C", "10 °C", "−10 °C"), D("Bei wie viel Grad kocht Wasser?", "100 °C", "50 °C", "200 °C"),
+    D("Was braucht ein Feuer zum Brennen?", "Sauerstoff", "Kohlendioxid", "Wasserdampf"), D("Welches Tier ist ein Allesfresser?", "Wildschwein", "Reh", "Hase"),
+    D("Wasser in der Pfütze verschwindet in der Sonne. Es …", "verdunstet", "schmilzt", "gefriert"), D("Welches Organ pumpt das Blut?", "Herz", "Lunge", "Leber"),
+    D("Mit welchem Organ atmen wir?", "Lunge", "Magen", "Niere"), D("Wohin zeigt die Kompassnadel?", "nach Norden", "nach Süden", "nach Osten"),
+    D("Was zeigt ein Thermometer an?", "Temperatur", "Luftdruck", "Windstärke"), D("Welcher Baum hat Nadeln?", "Fichte", "Buche", "Eiche"),
+    D("Welche Früchte trägt die Eiche?", "Eicheln", "Bucheckern", "Kastanien"), D("Um welchen Stern kreist die Erde?", "Sonne", "Polarstern", "Mond"),
+    D("Wie lange braucht die Erde für eine Runde um die Sonne?", "ein Jahr", "einen Tag", "einen Monat"), D("Wie lange braucht die Erde, um sich einmal zu drehen?", "einen Tag", "eine Woche", "ein Jahr"),
+    D("Was zieht ein Magnet an?", "Eisen", "Kupfer", "Aluminium"), D("Welcher Stoff leitet Strom gut?", "Kupfer", "Holz", "Gummi"),
+    D("Welches Tier ist kein Insekt?", "Spinne", "Ameise", "Biene"), D("Wie viele Beine hat ein Insekt?", "6", "8", "4"),
+    D("Welches Tier ist ein Säugetier?", "Wal", "Hai", "Pinguin"), D("Was ist eine Fledermaus?", "Säugetier", "Vogel", "Insekt"),
+    D("Was entsteht aus einer Blüte?", "Frucht", "Wurzel", "Blatt"), D("Auf welchem Kontinent liegt Deutschland?", "Europa", "Asien", "Afrika"),
+    D("Welches Meer grenzt an Deutschland?", "Nordsee", "Mittelmeer", "Schwarzes Meer"), D("Wie heißt der höchste Berg Deutschlands?", "Zugspitze", "Brocken", "Feldberg"),
+    D("Wie heißt der höchste Berg in Sachsen-Anhalt?", "Brocken", "Zugspitze", "Fichtelberg"), D("Welche Form hat das Stoppschild?", "achteckig", "rund", "dreieckig"),
+    D("Welcher Fluss fließt durch Magdeburg?", "Elbe", "Saale", "Havel"), D("Wo wird das Essen zuerst zerkleinert?", "im Mund", "im Magen", "im Darm")
+  ],
+  "56": [
+    D("Woraus bestehen alle Lebewesen?", "aus Zellen", "aus Fasern", "aus Kristallen"), D("Was stellen Pflanzen bei der Fotosynthese her?", "Zucker", "Salz", "Kalk"),
+    D("Welches Gas geben Pflanzen bei Licht ab?", "Sauerstoff", "Kohlenstoffdioxid", "Stickstoff"), D("Wie viele Kammern hat das menschliche Herz?", "4", "2", "3"),
+    D("Zu welcher Tierklasse gehört der Frosch?", "Amphibien", "Reptilien", "Fische"), D("Zu welcher Tierklasse gehört die Eidechse?", "Reptilien", "Amphibien", "Säugetiere"),
+    D("Womit atmet ein Wal?", "mit der Lunge", "mit Kiemen", "über die Haut"), D("Welches Tier ist wechselwarm?", "Eidechse", "Hund", "Amsel"),
+    D("Was tragen Insekten von Blüte zu Blüte?", "Pollen", "Samen", "Wurzeln"), D("Welche Blutzellen transportieren Sauerstoff?", "rote Blutkörperchen", "weiße Blutkörperchen", "Blutplättchen"),
+    D("Wofür sind weiße Blutkörperchen da?", "Abwehr von Erregern", "Sauerstofftransport", "Wundverschluss"), D("Wo gelangen die Nährstoffe vor allem ins Blut?", "im Dünndarm", "im Magen", "in der Speiseröhre"),
+    D("Welches ist das größte Organ des Menschen?", "Haut", "Leber", "Lunge"), D("Welches ist der größte Kontinent?", "Asien", "Afrika", "Nordamerika"),
+    D("Welches ist der größte Ozean?", "Pazifik", "Atlantik", "Indischer Ozean"), D("Welche Linie teilt die Erde in Nord- und Südhalbkugel?", "Äquator", "Nullmeridian", "Wendekreis"),
+    D("Durch welche Stadt verläuft der Nullmeridian?", "London", "Paris", "Berlin"), D("Wie heißt die Hauptstadt von Frankreich?", "Paris", "Lyon", "Marseille"),
+    D("Wie heißt die Hauptstadt von Polen?", "Warschau", "Krakau", "Danzig"), D("Wie heißt die Hauptstadt von Österreich?", "Wien", "Salzburg", "Graz"),
+    D("Wie heißt die Hauptstadt von Italien?", "Rom", "Mailand", "Venedig"), D("Wie heißt der höchste Berg der Alpen?", "Montblanc", "Matterhorn", "Zugspitze"),
+    D("Maßstab 1 : 100 000 – 1 cm auf der Karte sind …", "1 km", "100 m", "10 km"), D("Auf welchem Kontinent liegt die Sahara?", "Afrika", "Asien", "Australien"),
+    D("Welches Gebirge liegt in Sachsen-Anhalt?", "Harz", "Erzgebirge", "Schwarzwald"), D("Welcher Fluss fließt durch Köln?", "Rhein", "Main", "Elbe"),
+    D("Wie nennt man Tiere mit Wirbelsäule?", "Wirbeltiere", "Weichtiere", "Gliederfüßer"), D("Wozu gehört die Schnecke?", "Weichtiere", "Insekten", "Würmer"),
+    D("Wie viele Zähne hat ein Erwachsener (mit Weisheitszähnen)?", "32", "28", "24"), D("In welchem Teil der Pflanze wird Wasser aufgenommen?", "Wurzel", "Blatt", "Blüte")
+  ],
+  "79": [
+    D("Wo ist die Erbinformation gespeichert?", "in der DNA", "im ATP", "im Hämoglobin"), D("Wie heißen die „Kraftwerke“ der Zelle?", "Mitochondrien", "Ribosomen", "Vakuolen"),
+    D("Was haben Pflanzenzellen, Tierzellen aber nicht?", "Zellwand", "Zellmembran", "Zellkern"), D("Welches Hormon senkt den Blutzucker?", "Insulin", "Adrenalin", "Melatonin"),
+    D("Welches Organ bildet Insulin?", "Bauchspeicheldrüse", "Leber", "Milz"), D("Welches Hormon wird bei Stress ausgeschüttet?", "Adrenalin", "Insulin", "Melatonin"),
+    D("Was steht am Anfang jeder Nahrungskette?", "Produzenten", "Konsumenten", "Destruenten"), D("Wer zersetzt tote Lebewesen?", "Destruenten", "Produzenten", "Konsumenten"),
+    D("Was erforschte Gregor Mendel?", "Vererbung", "Evolution", "Impfungen"), D("Wer begründete die Evolutionstheorie?", "Charles Darwin", "Gregor Mendel", "Robert Koch"),
+    D("Wogegen wirken Antibiotika?", "gegen Bakterien", "gegen Viren", "gegen Allergien"), D("Wie heißt eine Nervenzelle?", "Neuron", "Nephron", "Alveole"),
+    D("Wie heißen die Lungenbläschen?", "Alveolen", "Zotten", "Nephrone"), D("Welche Blutgruppe ist Universalspender?", "0 negativ", "AB positiv", "A negativ"),
+    D("Welches Treibhausgas setzt der Mensch am meisten frei?", "Kohlenstoffdioxid", "Sauerstoff", "Stickstoff"), D("Wo entstehen die meisten Erdbeben?", "an Plattengrenzen", "an Flussmündungen", "in Wüsten"),
+    D("Was sorgt für das milde Klima in Westeuropa?", "Golfstrom", "Monsun", "Passat"), D("Wie nennt man das Wetter im Durchschnitt über 30 Jahre?", "Klima", "Witterung", "Wetterlage"),
+    D("In welcher Klimazone liegt Deutschland?", "gemäßigte Zone", "Tropen", "Subtropen"), D("Wie viele Einwohner hat Deutschland ungefähr?", "84 Millionen", "50 Millionen", "120 Millionen"),
+    D("Welches Land hat die meisten Einwohner?", "Indien", "China", "USA"), D("Wie viele Mitgliedsstaaten hat die EU?", "27", "25", "30"),
+    D("Wie heißt die Hauptstadt von Spanien?", "Madrid", "Barcelona", "Sevilla"), D("Wie heißt die Hauptstadt von Tschechien?", "Prag", "Brünn", "Pilsen"),
+    D("Wie heißt die Hauptstadt der USA?", "Washington", "New York", "Los Angeles"), D("Wie heißt die Hauptstadt von Japan?", "Tokio", "Osaka", "Kyoto"),
+    D("Was bewirkt eine Impfung?", "Sie trainiert die Abwehr", "Sie tötet alle Bakterien", "Sie ersetzt Blut"), D("Wie heißt die äußerste Schicht der Erde?", "Erdkruste", "Erdmantel", "Erdkern"),
+    D("Welcher Teil des Auges stellt scharf?", "Linse", "Netzhaut", "Iris"), D("Wo liegt das Gleichgewichtsorgan?", "im Innenohr", "im Mittelohr", "in der Nase")
+  ]
+};
+W.englisch = {
+  "12": [
+    ...[["dog", "Hund", "Katze", "Pferd"], ["cat", "Katze", "Hund", "Vogel"], ["bird", "Vogel", "Fisch", "Hase"], ["horse", "Pferd", "Kuh", "Schwein"],
+        ["cow", "Kuh", "Pferd", "Schaf"], ["pig", "Schwein", "Kuh", "Hund"], ["red", "rot", "blau", "gelb"], ["blue", "blau", "grün", "rot"],
+        ["green", "grün", "gelb", "blau"], ["yellow", "gelb", "grün", "rot"], ["black", "schwarz", "weiß", "braun"], ["white", "weiß", "schwarz", "grau"],
+        ["brown", "braun", "schwarz", "grau"], ["one", "eins", "zwei", "drei"], ["two", "zwei", "zehn", "drei"], ["three", "drei", "acht", "zwei"],
+        ["four", "vier", "fünf", "sechs"], ["five", "fünf", "vier", "neun"], ["six", "sechs", "sieben", "acht"], ["ten", "zehn", "zwei", "elf"],
+        ["tree", "Baum", "Blume", "Haus"], ["car", "Auto", "Bus", "Fahrrad"], ["chair", "Stuhl", "Tisch", "Bett"], ["table", "Tisch", "Stuhl", "Schrank"],
+        ["door", "Tür", "Fenster", "Dach"], ["window", "Fenster", "Tür", "Wand"], ["thank you", "danke", "bitte", "hallo"], ["please", "bitte", "danke", "tschüss"],
+        ["goodbye", "tschüss", "hallo", "danke"], ["eyes", "Augen", "Ohren", "Haare"], ["ear", "Ohr", "Auge", "Mund"], ["juice", "Saft", "Milch", "Tee"]]
+      .map(([e, r, a, b]) => D(`Was heißt „${e}“?`, r, a, b))
+  ],
+  "34": [
+    D("Wie fragst du: Wie geht es dir?", "How are you?", "Who are you?", "Where are you?"), D("Wie fragst du: Wie alt bist du?", "How old are you?", "How are you old?", "What old are you?"),
+    D("Was heißt „Donnerstag“?", "Thursday", "Tuesday", "Wednesday"), D("Was heißt „Mittwoch“?", "Wednesday", "Thursday", "Tuesday"),
+    D("Was heißt „Dienstag“?", "Tuesday", "Thursday", "Sunday"), D("Was heißt „Weihnachten“?", "Christmas", "Easter", "Halloween"),
+    D("Was heißt „Ostern“?", "Easter", "Christmas", "Birthday"), D("Was heißt „Herbst“?", "autumn", "spring", "summer"),
+    D("Was heißt „Frühling“?", "spring", "summer", "autumn"), D("Was heißt „Küche“?", "kitchen", "bathroom", "bedroom"),
+    D("Was heißt „Badezimmer“?", "bathroom", "bedroom", "kitchen"), D("Was heißt „Hose“?", "trousers", "shirt", "socks"),
+    D("Was heißt „zwölf“?", "twelve", "twenty", "eleven"), D("Was heißt „zwanzig“?", "twenty", "twelve", "thirty"),
+    D("Was heißt „elf“?", "eleven", "seven", "twelve"), D("Was heißt „Tante“?", "aunt", "uncle", "cousin"),
+    D("Was heißt „Onkel“?", "uncle", "aunt", "grandpa"), D("„I like pizza.“ heißt …", "Ich mag Pizza.", "Ich esse Pizza.", "Ich koche Pizza."),
+    D("„Can I go to the toilet, please?“ heißt …", "Darf ich bitte zur Toilette?", "Wo ist die Toilette?", "Ist die Toilette frei?"), D("„What's the time?“ heißt …", "Wie spät ist es?", "Was ist das?", "Wie heißt du?"),
+    D("„Open your books.“ heißt …", "Öffnet eure Bücher.", "Schließt eure Bücher.", "Lest eure Bücher."), D("„Be quiet, please.“ heißt …", "Seid bitte leise.", "Steht bitte auf.", "Hört bitte zu."),
+    D("He … a dog.", "has", "have", "is"), D("I … ten years old.", "am", "is", "are"), D("They … my friends.", "are", "is", "am"),
+    D("Mehrzahl von „child“?", "children", "childs", "childes"), D("Gegenteil von „big“?", "small", "long", "tall"),
+    D("Was heißt „hungry“?", "hungrig", "müde", "durstig"), D("Was heißt „tired“?", "müde", "hungrig", "traurig"), D("Was heißt „thirsty“?", "durstig", "hungrig", "müde")
+  ],
+  "56": [
+    D("Vergangenheit von „go“?", "went", "goed", "gone"), D("Vergangenheit von „see“?", "saw", "seed", "seen"),
+    D("Vergangenheit von „buy“?", "bought", "buyed", "brought"), D("Vergangenheit von „have“?", "had", "haved", "has"),
+    D("She … to school every day.", "goes", "go", "going"), D("Yesterday I … football.", "played", "play", "plays"),
+    D("Look! It …", "is raining", "rains", "rain"), D("Mehrzahl von „mouse“?", "mice", "mouses", "mices"),
+    D("Mehrzahl von „foot“?", "feet", "foots", "feets"), D("Mehrzahl von „woman“?", "women", "womans", "womens"),
+    D("good – … – best", "better", "gooder", "more good"), D("bad – worse – …", "the worst", "the baddest", "the worse"),
+    D("big – … – biggest", "bigger", "more big", "biger"), D("„Do you like pizza?“ – Kurze Antwort:", "Yes, I do.", "Yes, I like.", "Yes, I am."),
+    D("… do you live?", "Where", "What", "Who"), D("… is your birthday?", "When", "Where", "Who"),
+    D("How … apples have you got?", "many", "much", "more"), D("Does he … tennis?", "play", "plays", "played"),
+    D("„Ich habe Hunger.“ heißt …", "I'm hungry.", "I have hunger.", "I'm hunger."), D("„Ich bin zwölf.“ heißt …", "I'm twelve.", "I have twelve years.", "I'm twelve years."),
+    D("„Viertel nach drei“ heißt …", "quarter past three", "quarter to three", "half past three"), D("„halb vier“ (3:30) heißt …", "half past three", "half past four", "quarter to four"),
+    D("Was heißt „become“?", "werden", "bekommen", "bequem"), D("Was heißt „gift“?", "Geschenk", "Gift", "Feier"),
+    D("Was heißt „chef“?", "Koch", "Chef", "Kellner"), D("„Handy“ auf britischem Englisch?", "mobile phone", "handy", "phone box"),
+    D("There … two cats in the garden.", "are", "is", "be"), D("I … my homework now.", "am doing", "do", "does"),
+    D("We didn't … the film.", "like", "liked", "likes"), D("Was heißt „library“?", "Bücherei", "Buchhandlung", "Labor")
+  ],
+  "79": [
+    D("I have never … to London.", "been", "went", "go"), D("I've lived here … 2020.", "since", "for", "ago"),
+    D("I've lived here … three years.", "for", "since", "ago"), D("If I … rich, I would travel.", "were", "am", "will be"),
+    D("If it rains, we … at home.", "will stay", "would stay", "stayed"), D("The cake … by my mum yesterday.", "was made", "made", "is make"),
+    D("The boy … lives next door is nice.", "who", "which", "whose"), D("The book … I'm reading is great.", "which", "who", "whose"),
+    D("She sings …", "beautifully", "beautiful", "more beautiful"), D("He drives very …", "carefully", "careful", "care"),
+    D("I enjoy …", "reading", "to read", "read"), D("„You mustn't do that.“ heißt …", "Du darfst das nicht.", "Du musst das nicht.", "Du solltest das."),
+    D("„You needn't do that.“ heißt …", "Du musst das nicht.", "Du darfst das nicht.", "Du kannst das nicht."), D("Was heißt „eventually“?", "schließlich", "eventuell", "ewig"),
+    D("Was heißt „actually“?", "eigentlich", "aktuell", "sofort"), D("Was heißt „sensible“?", "vernünftig", "sensibel", "empfindlich"),
+    D("Was heißt „to borrow“?", "sich ausleihen", "verleihen", "besorgen"), D("It's cold, …?", "isn't it", "is it", "doesn't it"),
+    D("You like pizza, …?", "don't you", "do you", "aren't you"), D("Look at those clouds! It … rain.", "is going to", "will to", "goes to"),
+    D("Every morning she … coffee.", "drinks", "is drinking", "drink"), D("„Ich freue mich auf die Ferien.“", "I'm looking forward to the holidays.", "I'm happy on the holidays.", "I'm glad for the holidays."),
+    D("„Ich habe recht.“", "I'm right.", "I have right.", "I have the right."), D("She said that she … tired.", "was", "were", "be"),
+    D("I wish I … more time.", "had", "have", "will have"), D("He asked me where I …", "lived", "do live", "did live"),
+    D("Was heißt „to apply for a job“?", "sich bewerben", "einen Job anwenden", "einen Job applaudieren"), D("Was heißt „brave“?", "mutig", "brav", "bravourös")
+  ]
+};
+W.allgemein = {
+  "12": [
+    D("Wie viele Tage hat eine Woche?", "7", "6", "8"), D("Wann ist Nikolaus?", "6. Dezember", "24. Dezember", "1. Dezember"),
+    D("Wann ist Heiligabend?", "24. Dezember", "25. Dezember", "6. Dezember"), D("Welche Farben hat die deutsche Flagge?", "Schwarz-Rot-Gold", "Schwarz-Weiß-Rot", "Blau-Weiß-Rot"),
+    D("Was macht eine Bäckerin?", "Brot backen", "Autos reparieren", "Häuser bauen"), D("Wie viele Minuten hat eine Stunde?", "60", "100", "30"),
+    D("Wie viele Stunden hat ein Tag?", "24", "12", "20"), D("Welches Instrument hat Tasten?", "Klavier", "Gitarre", "Trommel"),
+    D("Welcher Monat ist der erste im Jahr?", "Januar", "Dezember", "März"), D("Wer schläft im Märchen 100 Jahre?", "Dornröschen", "Schneewittchen", "Rotkäppchen"),
+    D("Wen trifft Rotkäppchen im Wald?", "den Wolf", "den Bären", "den Fuchs"), D("Wie viele Zwerge hat Schneewittchen?", "7", "5", "9"),
+    D("Woraus ist das Haus der Hexe bei Hänsel und Gretel?", "aus Lebkuchen", "aus Stroh", "aus Glas"), D("Welches Fahrzeug fährt auf Schienen?", "Zug", "Bus", "Lastwagen"),
+    D("Welches Tier ruft „Kikeriki“?", "Hahn", "Ente", "Gans"), D("In welcher Jahreszeit ist Weihnachten?", "im Winter", "im Herbst", "im Frühling"),
+    D("Was macht eine Tierärztin?", "kranke Tiere behandeln", "Tiere verkaufen", "Tiere füttern"), D("Wie viele Monate hat ein Jahr?", "12", "10", "14"),
+    D("Welcher Tag kommt nach Freitag?", "Samstag", "Donnerstag", "Sonntag"), D("Welcher Tag kommt vor Mittwoch?", "Dienstag", "Donnerstag", "Montag"),
+    D("Wie heißt der Monat nach April?", "Mai", "März", "Juni"), D("Was zeigt eine Uhr?", "die Zeit", "das Wetter", "den Weg"),
+    D("Wo landen Flugzeuge?", "am Flughafen", "am Bahnhof", "am Hafen"), D("Wer bringt die Briefe?", "die Post", "die Müllabfuhr", "die Feuerwehr")
+  ],
+  "34": [
+    D("Wie viele Spieler einer Fußballmannschaft sind auf dem Feld?", "11", "10", "12"), D("Wie viele Ringe hat die olympische Flagge?", "5", "4", "6"),
+    D("Wer sammelte „Hänsel und Gretel“?", "die Brüder Grimm", "Hans Christian Andersen", "Wilhelm Busch"), D("Wer erfand den Buchdruck mit beweglichen Buchstaben?", "Johannes Gutenberg", "Martin Luther", "Albert Einstein"),
+    D("Was übersetzte Martin Luther ins Deutsche?", "die Bibel", "das Grundgesetz", "Märchen"), D("Wie viele Saiten hat eine Gitarre meistens?", "6", "4", "8"),
+    D("Wie viele Tage hat ein Schaltjahr?", "366", "365", "364"), D("Welche Farbe entsteht aus Blau und Gelb?", "Grün", "Lila", "Orange"),
+    D("Welche Farbe entsteht aus Rot und Gelb?", "Orange", "Grün", "Braun"), D("Welcher Feiertag ist am 31. Oktober in Sachsen-Anhalt?", "Reformationstag", "Tag der Deutschen Einheit", "Pfingsten"),
+    D("Wann ist der Tag der Deutschen Einheit?", "3. Oktober", "9. November", "1. Mai"), D("Wie lange dauert ein Fußballspiel ohne Nachspielzeit?", "90 Minuten", "60 Minuten", "120 Minuten"),
+    D("Welches Tier ist im Bundeswappen?", "Adler", "Löwe", "Bär"), D("Welches Landtier ist am schnellsten?", "Gepard", "Löwe", "Pferd"),
+    D("Welches ist das größte Tier der Welt?", "Blauwal", "Elefant", "Pottwal"), D("In welcher Stadt steht das Brandenburger Tor?", "Berlin", "Potsdam", "Brandenburg"),
+    D("Was misst man mit einer Waage?", "Gewicht", "Länge", "Zeit"), D("Wie viele Buchstaben hat das Alphabet?", "26", "24", "28"),
+    D("Wer betrat als erster Mensch den Mond?", "Neil Armstrong", "Juri Gagarin", "Sigmund Jähn"), D("Welcher Planet ist der Sonne am nächsten?", "Merkur", "Venus", "Mars"),
+    D("Welcher Planet ist der größte?", "Jupiter", "Saturn", "Neptun"), D("Wie heißt unser Nachbarland im Süden mit Bergen und Käse?", "Schweiz", "Belgien", "Dänemark"),
+    D("Wie viele Sekunden hat eine Minute?", "60", "100", "30"), D("Welche Stadt heißt „Lutherstadt“?", "Wittenberg", "Weißenfels", "Naumburg")
+  ],
+  "56": [
+    D("In welchem Jahr fiel die Berliner Mauer?", "1989", "1990", "1961"), D("In welchem Jahr wurde die Mauer gebaut?", "1961", "1949", "1989"),
+    D("In welchem Jahr war die Wiedervereinigung?", "1990", "1989", "1991"), D("Wer komponierte „Für Elise“?", "Beethoven", "Mozart", "Bach"),
+    D("In welcher Stadt wurde Georg Friedrich Händel geboren?", "Halle (Saale)", "Leipzig", "Magdeburg"), D("Wo war Johann Sebastian Bach Thomaskantor?", "Leipzig", "Dresden", "Halle"),
+    D("Welcher Planet heißt „Roter Planet“?", "Mars", "Venus", "Jupiter"), D("Wie viele Planeten hat unser Sonnensystem?", "8", "9", "7"),
+    D("Welche Währung hat Großbritannien?", "Pfund", "Euro", "Dollar"), D("Seit wann gibt es Euro-Bargeld?", "2002", "1999", "2010"),
+    D("Wie viele Spieler einer Handballmannschaft sind auf dem Feld?", "7", "6", "11"), D("Wie oft finden Olympische Sommerspiele statt?", "alle 4 Jahre", "alle 2 Jahre", "alle 5 Jahre"),
+    D("Wer malte die Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Raffael"), D("Was schützt uns vor zu viel UV-Strahlung?", "Ozonschicht", "Wolkendecke", "Magnetfeld"),
+    D("Welches Bundesland hat die meisten Einwohner?", "Nordrhein-Westfalen", "Bayern", "Baden-Württemberg"), D("Welches Bundesland ist am größten?", "Bayern", "Niedersachsen", "Brandenburg"),
+    D("Wer war der erste Bundeskanzler?", "Konrad Adenauer", "Willy Brandt", "Helmut Kohl"), D("Wie heißt das deutsche Parlament?", "Bundestag", "Bundesrat", "Landtag"),
+    D("Wie heißt die Verfassung Deutschlands?", "Grundgesetz", "Strafgesetzbuch", "Bürgerliches Gesetzbuch"), D("Ab welchem Alter darf man den Bundestag wählen?", "18", "16", "21"),
+    D("Ab welchem Alter ist man in Deutschland strafmündig?", "14", "12", "16"), D("Wie heißt der Fluss, der durch Hamburg fließt?", "Elbe", "Weser", "Oder"),
+    D("Welches Tier ist das Wappentier von Berlin?", "Bär", "Adler", "Löwe"), D("Wie heißt die längste Nacht des Jahres?", "Wintersonnenwende", "Tagundnachtgleiche", "Sommersonnenwende")
+  ],
+  "79": [
+    D("Wann begann der Erste Weltkrieg?", "1914", "1918", "1939"), D("Wann begann der Zweite Weltkrieg?", "1939", "1933", "1945"),
+    D("Wann endete der Zweite Weltkrieg in Europa?", "1945", "1944", "1949"), D("Wann wurden BRD und DDR gegründet?", "1949", "1945", "1961"),
+    D("Wer entwickelte die Relativitätstheorie?", "Albert Einstein", "Isaac Newton", "Max Planck"), D("Wer entdeckte die Röntgenstrahlen?", "Wilhelm Conrad Röntgen", "Robert Koch", "Marie Curie"),
+    D("Was ist die Legislative?", "Gesetzgebung", "Rechtsprechung", "Ausführung"), D("Was ist die Judikative?", "Rechtsprechung", "Gesetzgebung", "Verwaltung"),
+    D("Wer wählt den Bundeskanzler?", "der Bundestag", "der Bundesrat", "das Volk direkt"), D("Wer ist Staatsoberhaupt in Deutschland?", "Bundespräsident", "Bundeskanzler", "Bundestagspräsident"),
+    D("Wie viele Stimmen hat man bei der Bundestagswahl?", "2", "1", "3"), D("Wo haben die Vereinten Nationen ihren Hauptsitz?", "New York", "Genf", "Brüssel"),
+    D("Wo hat die NATO ihren Hauptsitz?", "Brüssel", "Genf", "Washington"), D("Chemische Formel von Wasser?", "H₂O", "CO₂", "O₂"),
+    D("Chemisches Zeichen für Gold?", "Au", "Go", "Ag"), D("Wie schnell ist Licht ungefähr?", "300 000 km/s", "300 km/s", "3 000 km/s"),
+    D("Einheit der Kraft?", "Newton", "Watt", "Joule"), D("Einheit der Stromstärke?", "Ampere", "Volt", "Ohm"),
+    D("Wer schrieb „Faust“?", "Goethe", "Schiller", "Lessing"), D("Wer schrieb „Wilhelm Tell“?", "Schiller", "Goethe", "Lessing"),
+    D("Was bedeutet Inflation?", "Preise steigen allgemein", "Preise sinken allgemein", "Löhne werden gesenkt"), D("Was bleibt vom Lohn nach Steuern und Abgaben?", "Netto", "Brutto", "Rente"),
+    D("Wann begann die Reformation?", "1517", "1492", "1618"), D("Wann erreichte Kolumbus Amerika?", "1492", "1517", "1789"),
+    D("Wann begann die Französische Revolution?", "1789", "1848", "1492"), D("Wann wurde das Wahlrecht für Frauen in Deutschland eingeführt?", "1918", "1949", "1871")
+  ]
+};
+W.medien = {
+  "12": [
+    D("Womit tippst du Buchstaben am Computer?", "Tastatur", "Maus", "Bildschirm"), D("Womit bewegst du den Zeiger?", "Maus", "Tastatur", "Lautsprecher"),
+    D("Was bringt Text aufs Papier?", "Drucker", "Bildschirm", "Tastatur"), D("Woraus kommt der Ton?", "Lautsprecher", "Mikrofon", "Kamera"),
+    D("Womit nimmst du deine Stimme auf?", "Mikrofon", "Lautsprecher", "Drucker"), D("Womit machst du ein Foto?", "Kamera", "Mikrofon", "Tastatur"),
+    D("Welche Taste macht große Buchstaben?", "Umschalttaste", "Leertaste", "Entertaste"), D("Welche Taste macht Platz zwischen Wörtern?", "Leertaste", "Entertaste", "Umschalttaste"),
+    D("Welche Taste löscht den letzten Buchstaben?", "Rücktaste", "Leertaste", "Umschalttaste"), D("Was darfst du im Internet nicht verraten?", "deine Adresse", "dein Lieblingstier", "deine Lieblingsfarbe"),
+    D("Im Internet macht dir etwas Angst. Was tust du?", "Erwachsenen Bescheid sagen", "Weiterklicken", "Es geheim halten"), D("Ein Fremder im Spiel will dich treffen. Was tust du?", "Eltern Bescheid sagen", "Treffpunkt ausmachen", "Foto schicken"),
+    D("Wer darf dein Passwort kennen?", "nur du und deine Eltern", "alle Freunde", "die ganze Klasse"), D("Was brauchst du, um im Internet zu surfen?", "Internetverbindung", "Drucker", "Kopfhörer")
+  ],
+  "34": [
+    D("Welches Passwort ist am sichersten?", "Mond!Rad7#Kiste", "123456", "deinName2015"), D("Wie heißt das weltweite Netz aus Computern?", "Internet", "Intranet", "Kabelnetz"),
+    D("Darfst du Fotos von anderen einfach ins Netz stellen?", "Nur wenn sie es erlauben", "Ja, immer", "Ja, wenn das Foto schön ist"), D("Was ist ein Browser?", "Programm für Internetseiten", "ein Computervirus", "ein Drucker"),
+    D("Welche Suchmaschine ist extra für Kinder?", "fragFINN", "Wikipedia", "Instagram"), D("Was tust du mit einem Kettenbrief?", "Löschen, nicht weiterschicken", "An 10 Freunde schicken", "Ausdrucken"),
+    D("Was ist Cybermobbing?", "Jemanden im Internet fertigmachen", "Computer reparieren", "Online lernen"), D("Womit gehst du ohne Kabel ins Internet?", "WLAN", "USB", "HDMI"),
+    D("Was macht Strg + C?", "kopieren", "einfügen", "löschen"), D("Was macht Strg + V?", "einfügen", "kopieren", "ausschneiden"),
+    D("Was macht Strg + Z?", "rückgängig", "speichern", "drucken"), D("Was macht Strg + S?", "speichern", "suchen", "schließen"),
+    D("Du nimmst ein Bild aus dem Internet fürs Referat. Was gibst du an?", "die Quelle", "dein Alter", "die Uhrzeit"), D("Wo speichert der Computer Dateien dauerhaft?", "Festplatte", "Bildschirm", "Tastatur"),
+    D("Woran erkennst du Werbung oft?", "am Hinweis „Anzeige“", "an der Uhrzeit", "an der Schriftfarbe"), D("Ein Gewinnspiel will deine Adresse. Was tust du?", "Nichts eingeben, Eltern fragen", "Schnell ausfüllen", "Adresse der Freundin eingeben")
+  ],
+  "56": [
+    D("Was ist Phishing?", "Betrug mit gefälschten Nachrichten", "Ein Online-Angelspiel", "Besonders schnelles Internet"), D("Was ist Zwei-Faktor-Anmeldung?", "Passwort plus zweiter Nachweis", "Zwei Passwörter auf einem Zettel", "Zwei Konten pro Person"),
+    D("Wofür steht KI?", "Künstliche Intelligenz", "Kluge Information", "Kommunikations-Internet"), D("Was sind Fake News?", "Falschnachrichten", "Eilmeldungen", "Sportnachrichten"),
+    D("Woran erkennst du eine verschlüsselte Webseite?", "https und Schloss-Symbol", "viele bunte Bilder", "ein großes Logo"), D("Was bedeutet das Recht am eigenen Bild?", "Ich bestimme über Fotos von mir", "Ich darf alle Fotos nutzen", "Fotos gehören dem Fotografen"),
+    D("Was ist ein Algorithmus?", "eine genaue Schrittfolge", "ein Computervirus", "eine Rechenmaschine"), D("Welche Ziffern nutzt der Binärcode?", "0 und 1", "1 und 2", "0 bis 9"),
+    D("Wie viele Bit hat ein Byte?", "8", "10", "2"), D("Was ist das „Gehirn“ des Computers?", "Prozessor", "Netzteil", "Festplatte"),
+    D("Was ist ein Cookie im Internet?", "kleine Datei, die Webseiten speichern", "ein Werbebanner", "ein Passwort"), D("Was ist Clickbait?", "Überschrift, die nur Klicks will", "ein Mausfehler", "ein Lernspiel"),
+    D("Welche Endung hat oft ein Foto?", ".jpg", ".mp3", ".docx"), D("Welche Endung hat oft ein Musikstück?", ".mp3", ".jpg", ".pdf"),
+    D("Wem gehört ein Song im Internet?", "dem, der ihn gemacht hat", "allen im Internet", "der Plattform"), D("Womit verdienen Influencer meist Geld?", "Werbung für Firmen", "Steuern", "Spenden vom Staat")
+  ],
+  "79": [
+    D("Wofür steht DSGVO?", "Datenschutz-Grundverordnung", "Digitale Sicherheitsverordnung", "Daten-Speicher-Gesetz"), D("Was macht ein VPN?", "verschlüsselte Verbindung", "schnelleres WLAN", "Virensuche"),
+    D("Was ist Malware?", "Schadsoftware", "ein Werbefilter", "ein Update"), D("Was macht Ransomware?", "Daten verschlüsseln und Geld fordern", "Werbung anzeigen", "Spam sortieren"),
+    D("Was ist ein Deepfake?", "mit KI gefälschtes Video oder Bild", "ein unscharfes Foto", "ein geheimer Chat"), D("Was ist ein Bot?", "ein automatisches Programm", "ein echter Mensch", "ein Computerteil"),
+    D("Was ist eine IP-Adresse?", "Adresse eines Geräts im Netz", "deine Wohnadresse", "deine E-Mail-Adresse"), D("Wofür ist HTML?", "Inhalt und Aufbau einer Webseite", "Gestaltung mit Farben", "Bilder bearbeiten"),
+    D("Wofür ist CSS?", "Gestaltung einer Webseite", "Inhalt einer Webseite", "Datenbanken"), D("Wofür steht WWW?", "World Wide Web", "World Wide Wireless", "Web World Wide"),
+    D("Was ist eine Filterblase?", "Man sieht nur Passendes zur eigenen Meinung", "ein Spamordner", "ein Werbeblocker"), D("Ab welchem Alter darf man nach DSGVO in Deutschland selbst in Datennutzung einwilligen?", "16", "13", "18"),
+    D("Was ist ein Prompt?", "Eingabe an eine KI", "ein Computerfehler", "ein Dateityp"), D("Eine KI „halluziniert“. Was heißt das?", "Sie erfindet falsche Infos", "Sie wird langsam", "Sie stürzt ab"),
+    D("Was ist Spam?", "unerwünschte Massen-Nachrichten", "ein Computervirus", "wichtige Mails"), D("Was bedeutet Open Source?", "Quellcode ist offen einsehbar", "Software kostet Geld", "Software läuft ohne Internet"),
+    D("Was ist eine Cloud?", "Speicher auf Servern im Internet", "eine Wetter-App", "ein USB-Stick")
+  ]
+};
+const ziehW = {}; Object.keys(W).forEach(f => { ziehW[f] = {}; Object.keys(W[f]).forEach(k => ziehW[f][k] = zieher(W[f][k])); });
+const FACHNAME = st => ({ mathe: "Mathe", deutsch: "Deutsch", sach: st === "56" || st === "79" ? "Bio & Erdkunde" : "Sachunterricht", englisch: "Englisch", allgemein: "Allgemeinwissen", medien: "Medien & Informatik" });
+const ALLE_FAECHER = ["mathe", "deutsch", "sach", "englisch", "allgemein", "medien"];
+let faecherTopf = [];
 
 /* ------------------------------------------------------------------
    Zeichnungen
@@ -299,8 +543,11 @@ const NAMEN = () => E.modus === "klasse" ? ["Klasse", "Piraten"] : ["Team Rot", 
 const ARTEN = () => E.modus === "klasse" ? ["blau", "pirat"] : ["rot", "blau"];
 
 function frageHolen(){
-    const fach = E.fach === "beides" ? (wechsel++ % 2 ? "deutsch" : "mathe") : E.fach;
-    const q = fach === "mathe" ? ziehM[E.stufe]()() : ziehD[E.stufe]();
+    let fach = E.fach;
+    if (fach === "beides") fach = wechsel++ % 2 ? "deutsch" : "mathe";
+    else if (fach === "alles"){ if (!faecherTopf.length) faecherTopf = misch(ALLE_FAECHER); fach = faecherTopf.pop(); }
+    else if (!ALLE_FAECHER.includes(fach)) fach = "mathe";
+    const q = fach === "mathe" ? ziehM[E.stufe]()() : fach === "deutsch" ? ziehD[E.stufe]() : ziehW[fach][E.stufe]();
     return { f: q.f, r: q.r, opts: misch([q.r, ...q.falsch]), fach };
 }
 
@@ -385,7 +632,7 @@ function einstellungen(erster){
     const chips = (key, liste) => `<div class="pk-chips">${liste.map(([v, t]) => `<button data-e="${key}" data-v="${v}" class="${String(E[key]) === String(v) ? "an" : ""}">${t}</button>`).join("")}</div>`;
     k.firstElementChild.innerHTML = `<div class="pk-pokal">🏴‍☠️</div><h2>Piratenschlacht</h2>
         <p>Richtige Antwort: Die Kanone feuert auf das gegnerische Schiff. Falsche Antwort: Treffer am eigenen Schiff. Welches Schiff geht zuerst unter?</p>
-        <h4>Fach</h4>${chips("fach", [["mathe", "Mathe"], ["deutsch", "Deutsch"], ["beides", "Beides im Wechsel"]])}
+        <h4>Fach</h4>${chips("fach", [...ALLE_FAECHER.map(f => [f, FACHNAME(E.stufe)[f]]), ["beides", "Mathe & Deutsch im Wechsel"], ["alles", "Alles gemischt"]])}
         <h4>Klasse</h4>${chips("stufe", [["12", "1/2"], ["34", "3/4"], ["56", "5/6"], ["79", "7–9"]])}
         <h4>Wer spielt?</h4>${chips("modus", [["klasse", "Klasse gegen Piraten"], ["teams", "Team Rot gegen Team Blau"]])}
         <h4>Treffer bis zum Untergang</h4>${chips("leben", [[3, "3 – kurz"], [5, "5"], [7, "7 – lang"]])}
@@ -401,7 +648,7 @@ function naechste(){
     Z.q = frageHolen(); Z.gesperrt = false;
     const N = NAMEN();
     const dran = el.querySelector(".pk-dran");
-    dran.innerHTML = E.modus === "teams" ? `<b style="background:${FARBEN[ARTEN()[Z.dran]][0]}"></b>${N[Z.dran]} ist dran` : (Z.q.fach === "mathe" ? "Mathe" : "Deutsch");
+    dran.innerHTML = E.modus === "teams" ? `<b style="background:${FARBEN[ARTEN()[Z.dran]][0]}"></b>${N[Z.dran]} ist dran` : FACHNAME(E.stufe)[Z.q.fach];
     el.querySelectorAll(".pk-leben").forEach((l, i) => l.classList.toggle("dran", E.modus === "teams" && i === Z.dran));
     el.querySelector(".pk-frage").textContent = Z.q.f;
     el.querySelector(".pk-antw").innerHTML = Z.q.opts.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("");
@@ -513,7 +760,7 @@ function anpassen(){
 function klick(e){
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.o !== undefined && t.closest(".pk-antw")) return antwort(t);
-    if (t.dataset.e){ E[t.dataset.e] = t.dataset.e === "leben" ? +t.dataset.v : t.dataset.v; sichern(); t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("an", b === t)); return; }
+    if (t.dataset.e){ E[t.dataset.e] = t.dataset.e === "leben" ? +t.dataset.v : t.dataset.v; sichern(); t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("an", b === t)); if (t.dataset.e === "stufe"){ const sb = el.querySelector('[data-e="fach"][data-v="sach"]'); if (sb) sb.textContent = FACHNAME(E.stufe).sach; } return; }
     const a = t.dataset.a;
     if (a === "los" || a === "nochmal"){ neuesSpiel(); return; }
     if (a === "einst"){ einstellungen(false); return; }
