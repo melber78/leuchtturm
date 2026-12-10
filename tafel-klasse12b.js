@@ -72,8 +72,8 @@ const CSS = `
 .lg-teile button.weg{ opacity:.2; cursor:default; }
 .lg-teile svg{ width:100%; height:100%; }
 /* Memory */
-.mem{ display:grid; gap:10px; width:min(100%,860px); }
-.mem button{ aspect-ratio:1.1; border:0; border-radius:16px; cursor:pointer; background:linear-gradient(135deg,#2f4a1f,#557428); color:#fff; font:900 clamp(22px,4.4vmin,52px) "Nunito",sans-serif; display:flex; align-items:center; justify-content:center; padding:4px; line-height:1.05; text-align:center; }
+.mem{ display:grid; gap:10px; width:min(100%,860px); max-width:860px; }
+.mem button{ aspect-ratio:1.1; border:0; border-radius:16px; cursor:pointer; background:linear-gradient(135deg,#2f4a1f,#557428); color:#fff; font:900 var(--memF, clamp(22px,4.4vmin,52px)) "Nunito",sans-serif; display:flex; align-items:center; justify-content:center; padding:4px; line-height:1.05; text-align:center; }
 .mem button.auf{ background:#fff; color:#2f4a1f; box-shadow:inset 0 0 0 3px #c9d6e3; }
 .mem button.weg{ background:#e8f5ec; color:#2e8b57; box-shadow:inset 0 0 0 3px #2e8b57; cursor:default; }
 .mem button .pkt{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; max-width:80%; }
@@ -458,23 +458,25 @@ const MemS = { kap: "spiel", art: "bild", paare: "6", spiel: null };
 function memNeu(){
     const n = +MemS.paare, karten = [];
     if (MemS.art === "bild"){ misch(MEM_BILD).slice(0, n).forEach((b, i) => { karten.push({ p: i, h: b }, { p: i, h: b }); }); }
-    else if (MemS.art === "menge"){ misch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, n).forEach((z, i) => { karten.push({ p: i, h: `${z}` }, { p: i, h: `<span class="pkt">${"<i></i>".repeat(z)}</span>` }); }); }
+    else if (MemS.art === "menge"){ misch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, n).forEach((z, i) => { karten.push({ p: i, h: `${z}` }, { p: i, h: `<span class="pkt">${"<i></i>".repeat(z)}</span>` }); }); }
     else if (MemS.art === "wort"){ misch(MEM_WB).slice(0, n).forEach(([w, b], i) => { karten.push({ p: i, h: `<span class="wb">${w}</span>` }, { p: i, h: b }); }); }
-    else { const erg = new Set(); let i = 0; while (i < n){ const a = zuf(1, 9), b = zuf(1, 10 - a), e = a + b; if (erg.has(e)) continue; erg.add(e); karten.push({ p: i, h: `${a} + ${b}` }, { p: i, h: `${e}` }); i++; } }
+    else { const erg = new Set(), max = n > 8 ? 20 : 10; let i = 0; while (i < n){ const a = zuf(1, max - 1), b = zuf(1, max - a), e = a + b; if (erg.has(e)) continue; erg.add(e); karten.push({ p: i, h: `${a} + ${b}` }, { p: i, h: `${e}` }); i++; } }
     MemS.spiel = { karten: misch(karten), auf: [], weg: [], dran: 0, punkte: [0, 0], sperre: false };
 }
 const MemK = {};
 MemK.spiel = () => {
     if (!MemS.spiel) memNeu();
-    const s = MemS.spiel, n = s.karten.length, sp = n <= 12 ? 4 : n <= 16 ? 4 : 5;
+    const s = MemS.spiel, n = s.karten.length, sp = n <= 16 ? 4 : 6, zeilen = Math.ceil(n / sp);
+    // Karten so groß, dass alle Reihen ohne Scrollen auf die Tafel passen (Kartenformat 1,1 : 1)
+    const breite = `min(100%, calc(54vh * ${(sp * 1.1 / zeilen).toFixed(3)}))`, schrift = n > 16 ? "clamp(16px,3.2vmin,38px)" : n > 12 ? "clamp(18px,3.8vmin,46px)" : "";
     const seiten = window.tbSeiten ? window.tbSeiten() : ["Klasse", "🦉 Ella"];
     const fertig = s.weg.length === n;
     return { frage: "Memory: Deckt abwechselnd zwei Karten auf. Ein Paar? Dann gibt es einen Punkt und ihr dürft noch einmal.",
         bild: `<div class="kb"><div class="mem-stand"><span class="${s.dran === 0 ? "dran" : ""}">${seiten[0]} ${s.punkte[0]}</span><span class="${s.dran === 1 ? "dran" : ""}">${seiten[1]} ${s.punkte[1]}</span></div>
-            <div class="mem" style="grid-template-columns:repeat(${sp},1fr)">${s.karten.map((k, i) => s.weg.includes(i) ? `<button class="weg">${k.h}</button>` : s.auf.includes(i) ? `<button class="auf">${k.h}</button>` : `<button data-x="k:${i}">?</button>`).join("")}</div>
+            <div class="mem" style="grid-template-columns:repeat(${sp},1fr); width:${breite};${n > 12 ? " gap:8px;" : ""}${schrift ? ` --memF:${schrift};` : ""}">${s.karten.map((k, i) => s.weg.includes(i) ? `<button class="weg">${k.h}</button>` : s.auf.includes(i) ? `<button class="auf">${k.h}</button>` : `<button data-x="k:${i}">?</button>`).join("")}</div>
             ${fertig ? rueck({ ok: true, text: s.punkte[0] === s.punkte[1] ? "Unentschieden!" : `${s.punkte[0] > s.punkte[1] ? seiten[0] : seiten[1]} gewinnt!` }) : ""}</div>`,
         merke: `<b>Merke</b>Gut aufpassen, wo welche Karte liegt – auch wenn die anderen dran sind!`,
-        regler: wahl("art", [["bild", "Gleiche Bilder"], ["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"]], MemS.paare), schritte: [] };
+        regler: wahl("art", [["bild", "Gleiche Bilder"], ["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"], ["12", "12 Paare"]], MemS.paare), schritte: [] };
 };
 MemK.spiel.x = (x, t, api) => {
     const s = MemS.spiel, i = +x.slice(2);
