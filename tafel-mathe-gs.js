@@ -43,6 +43,7 @@ const CSS = `
 .hf100 div.z5{ border-right:2px solid #2f4a1f; } .hf100 div.r5{ border-bottom:2px solid #2f4a1f; }
 .hf100 div.ok{ background:#2e8b57; color:white; } .hf100 div.nein{ background:#fdecea; color:#d1342b; }
 .hf100 div.zeile{ background:#fff4d6; }
+.hf100 div.auf{ background:#e8f5ec; color:#22693a; font-weight:900; } .hf100 div.mk.gelb{ background:#ffd54a; } .hf100 div.mk.blau{ background:#7fb3e6; } .hf100 div.mk.rot{ background:#f28b82; }
 .ek.kreide .hf100 div{ background:#2c4a43; color:#fdfaf1; }
 .mg-nachbar{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; align-items:center; font-weight:900; font-size:clamp(24px,5vmin,60px); font-variant-numeric:tabular-nums; }
 .mg-nachbar .k{ background:#f4f7fa; border-radius:14px; padding:.1em .4em; min-width:1.8em; text-align:center; }
@@ -173,8 +174,27 @@ const zehner = ET.neu({ id: "zehner", titel: "Zehnerübergang", unter: "Klasse 1
 /* =====================================================================
    2) Hunderterfeld & Zahlenstrahl bis 100
    ===================================================================== */
-const HS = { kap: "finden", finden: { ziel: 47, tipp: null, zahlen: "0" }, nachbar: { n: 47 }, strahl: { n: 63, fein: "1" } };
+const HS = { kap: "frei", frei: { an: {}, art: "zahl", zahlen: "0" }, finden: { ziel: 47, tipp: null, zahlen: "0" }, nachbar: { n: 47 }, strahl: { n: 63, fein: "1" } };
 const HK = {};
+// Leeres Hunderterfeld ohne vorgegebene Zahl: Felder antippen → Zahl aufdecken oder farbig markieren
+HK.frei = () => {
+    const s = HS.frei, zeigen = s.zahlen === "1";
+    let h = `<div class="hf100">`;
+    for (let i = 1; i <= 100; i++){
+        const m = s.an[i], k = (i % 10 === 5 ? "z5 " : "") + (i > 40 && i <= 50 ? "r5 " : "") + (m === "zahl" ? "auf" : m ? "mk " + m : "");
+        h += `<div class="${k}" data-x="f:${i}">${zeigen || m === "zahl" ? i : ""}</div>`;
+    }
+    h += `</div>`;
+    const anz = Object.keys(s.an).length;
+    return { frage: "", aufgabe: "",
+        bild: `<div class="mg-spalte">${h}${anz ? `<button class="mg-pruef" data-a="leeren">🧽 Alles wegwischen</button>` : ""}</div>`,
+        merke: `<b>So geht's</b>Ein leeres Hunderterfeld zum freien Arbeiten: Sag eine Zahl an, ein Kind tippt das Feld an – die Zahl erscheint. Noch einmal antippen = wieder leer. Mit „Farbe“ markierst du Felder ohne Zahl (z. B. alle Zehnerzahlen, eine Reihe oder Muster).`,
+        regler: wahl("art", [["zahl", "Antippen: Zahl aufdecken"], ["gelb", "Farbe gelb"], ["blau", "Farbe blau"], ["rot", "Farbe rot"]], s.art) + wahl("zahlen", [["0", "Zahlen verdeckt"], ["1", "Zahlen zeigen"]], s.zahlen),
+        schritte: [] };
+};
+HK.frei.x = (x, t, api) => { const s = HS.frei, i = +x.slice(2); if (s.an[i] === s.art) delete s.an[i]; else s.an[i] = s.art; api.zeichnen(); };
+HK.frei.knopf = (a, t, api) => { if (a === "leeren"){ HS.frei.an = {}; api.zeichnen(); } };
+
 HK.finden = () => {
     const s = HS.finden, zeigen = s.zahlen === "1", z = Math.ceil(s.ziel / 10), sp = (s.ziel - 1) % 10 + 1;
     let h = `<div class="hf100">`;
@@ -229,7 +249,7 @@ HK.strahl = () => {
 HK.strahl.neu = () => { let n; do n = zuf(3, 97); while (n % 10 === 0 || n === HS.strahl.n); HS.strahl.n = n; };
 
 const hunderter = ET.neu({ id: "hunderter", titel: "Hunderterfeld & Zahlenstrahl", unter: "Klasse 1/2", hash: "hunderter", speicher: "lt-hunderter",
-    kapitel: [["finden", "Zahl finden"], ["nachbar", "Nachbarn & Runden"], ["strahl", "Zahlenstrahl bis 100"]], K: HK, S: HS, aufgebaut: css });
+    kapitel: [["frei", "Leeres Feld"], ["finden", "Zahl finden"], ["nachbar", "Nachbarn & Runden"], ["strahl", "Zahlenstrahl bis 100"]], K: HK, S: HS, aufgebaut: css });
 
 /* =====================================================================
    3) Rechnen mit Geld
