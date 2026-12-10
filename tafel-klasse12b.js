@@ -79,7 +79,7 @@ const CSS = `
 .mem button .pkt{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; max-width:80%; }
 .mem button .pkt i{ width:.38em; height:.38em; border-radius:50%; background:#d1342b; display:block; }
 .mem button .wb{ font-family:"Andika","Nunito",sans-serif; font-size:.7em; }
-.mem-stand{ display:flex; gap:10px; font:900 clamp(16px,2.4vmin,24px) "Nunito",sans-serif; }
+.mem-stand{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; font:900 clamp(16px,2.4vmin,24px) "Nunito",sans-serif; }
 .mem-stand span{ background:#fff; border-radius:999px; padding:6px 16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
 .mem-stand span.dran{ background:#2f4a1f; color:#fff; }
 /* Aquarium */
@@ -454,14 +454,16 @@ const legespiel = ET.neu({ id: "legespiel", titel: "Legespiel", unter: "Klasse 1
    ===================================================================== */
 const MEM_WB = [["Hund", "🐕"], ["Maus", "🐁"], ["Haus", "🏠"], ["Ball", "⚽"], ["Baum", "🌳"], ["Mond", "🌙"], ["Fisch", "🐟"], ["Auto", "🚗"], ["Eis", "🍦"], ["Hase", "🐇"], ["Sonne", "☀️"], ["Apfel", "🍎"], ["Uhr", "🕐"], ["Kuh", "🐄"]];
 const MEM_BILD = ["🐕", "🐁", "🐄", "🐇", "🐟", "🐸", "🦋", "🐞", "🍎", "🍓", "🍌", "🥕", "⚽", "🚗", "🏠", "🌳", "☀️", "🌙", "⭐", "🎈"];
-const MemS = { kap: "spiel", art: "bild", paare: "6", spiel: null };
+const MemS = { kap: "spiel", art: "bild", paare: "6", teams: "2", spiel: null };
+const MEM_TEAMS = ["🔴 Team Rot", "🔵 Team Blau", "🟢 Team Grün", "🟡 Team Gelb"];
+function memSeiten(){ const t = +MemS.teams || 2; return t > 2 ? MEM_TEAMS.slice(0, t) : (window.tbSeiten ? window.tbSeiten() : ["Klasse", "🦉 Ella"]); }
 function memNeu(){
     const n = +MemS.paare, karten = [];
     if (MemS.art === "bild"){ misch(MEM_BILD).slice(0, n).forEach((b, i) => { karten.push({ p: i, h: b }, { p: i, h: b }); }); }
     else if (MemS.art === "menge"){ misch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, n).forEach((z, i) => { karten.push({ p: i, h: `${z}` }, { p: i, h: `<span class="pkt">${"<i></i>".repeat(z)}</span>` }); }); }
     else if (MemS.art === "wort"){ misch(MEM_WB).slice(0, n).forEach(([w, b], i) => { karten.push({ p: i, h: `<span class="wb">${w}</span>` }, { p: i, h: b }); }); }
     else { const erg = new Set(), max = n > 8 ? 20 : 10; let i = 0; while (i < n){ const a = zuf(1, max - 1), b = zuf(1, max - a), e = a + b; if (erg.has(e)) continue; erg.add(e); karten.push({ p: i, h: `${a} + ${b}` }, { p: i, h: `${e}` }); i++; } }
-    MemS.spiel = { karten: misch(karten), auf: [], weg: [], dran: 0, punkte: [0, 0], sperre: false };
+    MemS.spiel = { karten: misch(karten), auf: [], weg: [], dran: 0, punkte: memSeiten().map(() => 0), sperre: false };
 }
 const MemK = {};
 MemK.spiel = () => {
@@ -469,14 +471,14 @@ MemK.spiel = () => {
     const s = MemS.spiel, n = s.karten.length, sp = n <= 16 ? 4 : 6, zeilen = Math.ceil(n / sp);
     // Karten so groß, dass alle Reihen ohne Scrollen auf die Tafel passen (Kartenformat 1,1 : 1)
     const breite = `min(100%, calc(54vh * ${(sp * 1.1 / zeilen).toFixed(3)}))`, schrift = n > 16 ? "clamp(16px,3.2vmin,38px)" : n > 12 ? "clamp(18px,3.8vmin,46px)" : "";
-    const seiten = window.tbSeiten ? window.tbSeiten() : ["Klasse", "🦉 Ella"];
-    const fertig = s.weg.length === n;
+    const seiten = memSeiten();
+    const fertig = s.weg.length === n, best = Math.max(...s.punkte), sieger = seiten.filter((x, i) => s.punkte[i] === best);
     return { frage: "Memory: Deckt abwechselnd zwei Karten auf. Ein Paar? Dann gibt es einen Punkt und ihr dürft noch einmal.",
-        bild: `<div class="kb"><div class="mem-stand"><span class="${s.dran === 0 ? "dran" : ""}">${seiten[0]} ${s.punkte[0]}</span><span class="${s.dran === 1 ? "dran" : ""}">${seiten[1]} ${s.punkte[1]}</span></div>
+        bild: `<div class="kb"><div class="mem-stand">${seiten.map((x, i) => `<span class="${s.dran === i ? "dran" : ""}">${x} ${s.punkte[i] || 0}</span>`).join("")}</div>
             <div class="mem" style="grid-template-columns:repeat(${sp},1fr); width:${breite};${n > 12 ? " gap:8px;" : ""}${schrift ? ` --memF:${schrift};` : ""}">${s.karten.map((k, i) => s.weg.includes(i) ? `<button class="weg">${k.h}</button>` : s.auf.includes(i) ? `<button class="auf">${k.h}</button>` : `<button data-x="k:${i}">?</button>`).join("")}</div>
-            ${fertig ? rueck({ ok: true, text: s.punkte[0] === s.punkte[1] ? "Unentschieden!" : `${s.punkte[0] > s.punkte[1] ? seiten[0] : seiten[1]} gewinnt!` }) : ""}</div>`,
+            ${fertig ? rueck({ ok: true, text: sieger.length > 1 ? "Unentschieden: " + sieger.join(" & ") + "!" : `${sieger[0]} gewinnt!` }) : ""}</div>`,
         merke: `<b>Merke</b>Gut aufpassen, wo welche Karte liegt – auch wenn die anderen dran sind!`,
-        regler: wahl("art", [["bild", "Gleiche Bilder"], ["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"], ["12", "12 Paare"]], MemS.paare), schritte: [] };
+        regler: wahl("art", [["bild", "Gleiche Bilder"], ["menge", "Zahl ↔ Menge"], ["wort", "Wort ↔ Bild"], ["rechnung", "Aufgabe ↔ Ergebnis"]], MemS.art) + wahl("paare", [["6", "6 Paare"], ["8", "8 Paare"], ["12", "12 Paare"]], MemS.paare) + wahl("teams", [["2", "2 Seiten"], ["3", "3 Teams"], ["4", "4 Teams"]], MemS.teams), schritte: [] };
 };
 MemK.spiel.x = (x, t, api) => {
     const s = MemS.spiel, i = +x.slice(2);
@@ -485,7 +487,7 @@ MemK.spiel.x = (x, t, api) => {
     if (s.auf.length === 2){
         const [a, b] = s.auf, paar = s.karten[a].p === s.karten[b].p;
         s.sperre = true;
-        setTimeout(() => { if (paar){ s.weg.push(a, b); s.punkte[s.dran]++; if (s.dran === 0) richtig(); } else s.dran = 1 - s.dran; s.auf = []; s.sperre = false; api.zeichnen(); }, paar ? 700 : 1500);
+        setTimeout(() => { if (paar){ s.weg.push(a, b); s.punkte[s.dran]++; if (s.dran === 0 || s.punkte.length > 2) richtig(); } else s.dran = (s.dran + 1) % s.punkte.length; s.auf = []; s.sperre = false; api.zeichnen(); }, paar ? 700 : 1500);
     }
 };
 MemK.spiel.neu = () => memNeu();
