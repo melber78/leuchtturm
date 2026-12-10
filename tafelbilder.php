@@ -60,6 +60,11 @@ body{ background:#f6f2ea; }
 .tb-inst-code{ background:#fff8e1; border:2px dashed #e0b84d; border-radius:14px; padding:12px 16px; margin-top:12px; display:flex; flex-direction:column; gap:6px; font-weight:700; }
 .tb-inst-code b{ display:block; } .tb-inst-code .adr{ font-size:20px; color:#1d5fa8; user-select:all; } .tb-inst-code .code{ font:900 34px monospace; letter-spacing:.12em; user-select:all; }
 #tbInstListe h3{ margin:16px 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:#7c8a85; }
+.tb-inst-wahl{ margin:4px 0 12px; } .tb-inst-wahl summary{ cursor:pointer; font-weight:800; color:#2f4a1f; padding:4px 0; }
+.tb-inst-checks{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:4px 12px; margin:6px 0 10px; }
+.tb-inst-checks label{ display:flex; gap:8px; align-items:center; font-weight:700; font-size:15px; padding:4px 0; }
+.tb-inst-checks input{ width:20px; height:20px; flex:none; }
+.tb-inst-speichern{ font:900 15px "Nunito",sans-serif; border:0; border-radius:12px; padding:9px 16px; background:#2f4a1f; color:#fff; cursor:pointer; }
 .tb-inst-z{ display:flex; justify-content:space-between; align-items:center; background:#f6f8fa; border-radius:12px; padding:8px 12px; margin-bottom:6px; }
 .tb-banner .kreide{ display:none; } .kacheln{ grid-template-columns:1fr; } }
 .tb-banner .kreide{ position:absolute; right:30px; bottom:18px; font:400 34px "Patrick Hand","Andika",sans-serif; opacity:.25; transform:rotate(-4deg); }
@@ -591,27 +596,47 @@ body{ background:#f6f2ea; }
     <ol class="tb-inst-schritte">
       <li>Hier einen <b>Tafel-Code</b> erstellen (einmal pro Tafel).</li>
       <li>Auf der Tafel im Browser <b id="tbInstAdr">…/tafel</b> öffnen und den Code eingeben.</li>
-      <li>Auf der Tafel erscheint die Liste aller Tafelbilder: eins antippen → unten links <b>„📲 Installieren“</b>. Für jedes Tafelbild, das auf die Tafel soll, wiederholen.</li>
+      <li>Auf der Tafel erscheinen nur die Tafelbilder, die du hier ankreuzt: eins antippen → unten links <b>„📲 Installieren“</b>. Für jedes Tafelbild, das auf die Tafel soll, wiederholen.</li>
     </ol>
     <div class="tb-inst-neu"><input id="tbInstName" placeholder="Name der Tafel, z. B. Raum 204" maxlength="40"><button type="button" onclick="tafelCodeNeu()">Tafel-Code erstellen</button></div>
+    <details class="tb-inst-wahl" id="tbInstNeuWahl" open><summary>Welche Tafelbilder darf diese Tafel?</summary><div class="tb-inst-checks" data-wahl="neu"></div></details>
     <div id="tbInstAus"></div>
     <div id="tbInstListe"></div>
   </div>
 </div>
 <script>
+<?php require_once __DIR__ . "/tafel/bausteine.php"; ?>
+const TB_BAUSTEINE = <?= json_encode(array_map(fn($x) => $x[0], LT_BAUSTEINE), JSON_UNESCAPED_UNICODE) ?>;
+function tbChecks(an){ return Object.entries(TB_BAUSTEINE).sort((a, b) => a[1].localeCompare(b[1], "de")).map(([k, n]) => `<label><input type="checkbox" value="${tbEsc(k)}" ${an.includes(k) ? "checked" : ""}> ${tbEsc(n)}</label>`).join(""); }
+function tbGewaehlt(el){ return [...el.querySelectorAll("input:checked")].map(i => i.value); }
+async function tafelBausteine(id){
+    const el = document.querySelector(`[data-wahl="${CSS.escape(id)}"]`), j = await tafelApi({ aktion: "bausteine", id, bausteine: tbGewaehlt(el) });
+    if (!j.ok) return alert(j.fehler || "Nicht möglich.");
+    tafelListe(j.liste); const s = document.querySelector(`[data-gespeichert="${CSS.escape(id)}"]`); if (s) { s.textContent = "✓ gespeichert"; setTimeout(() => s.textContent = "", 2000); }
+}
 async function tafelApi(d){ const r = await fetch("morgen/zugang.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRF": window.TAFEL_CSRF || "" }, body: JSON.stringify(Object.assign({ ziel: "tafel" }, d)) }); return r.json(); }
 const tbEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function tafelListe(l){
-    document.getElementById("tbInstListe").innerHTML = (l || []).length ? `<h3>Freigeschaltete Tafeln</h3>` + l.map(t => `<div class="tb-inst-z"><span>📺 <b>${tbEsc(t.name)}</b> <small>seit ${tbEsc(new Date(t.erstellt + "T12:00:00").toLocaleDateString("de-DE"))}</small></span><button type="button" onclick="tafelSperren('${tbEsc(t.id)}')">sperren</button></div>`).join("") : "";
+    const offen = new Set([...document.querySelectorAll("#tbInstListe details[open]")].map(d => d.dataset.id));
+    document.getElementById("tbInstListe").innerHTML = (l || []).length ? `<h3>Freigeschaltete Tafeln</h3>` + l.map(t => {
+        const alle = !Array.isArray(t.bausteine), an = alle ? Object.keys(TB_BAUSTEINE) : t.bausteine;
+        const info = alle ? "alle Tafelbilder – bitte auswählen" : an.length ? an.length + " Tafelbild" + (an.length === 1 ? "" : "er") : "noch keine Tafelbilder";
+        return `<div class="tb-inst-z"><span>📺 <b>${tbEsc(t.name)}</b> <small>seit ${tbEsc(new Date(t.erstellt + "T12:00:00").toLocaleDateString("de-DE"))} · <span style="${alle ? "color:#a3261c;font-weight:800" : ""}">${info}</span></small></span><button type="button" onclick="tafelSperren('${tbEsc(t.id)}')">sperren</button></div>
+        <details class="tb-inst-wahl" data-id="${tbEsc(t.id)}" ${offen.has(t.id) || alle ? "open" : ""}><summary>Tafelbilder für ${tbEsc(t.name)} ändern</summary><div class="tb-inst-checks" data-wahl="${tbEsc(t.id)}">${tbChecks(alle ? [] : an)}</div>
+        <button type="button" class="tb-inst-speichern" onclick="tafelBausteine('${tbEsc(t.id)}')">Freigabe speichern</button> <small data-gespeichert="${tbEsc(t.id)}" style="color:#2e8b57;font-weight:800"></small></details>`;
+    }).join("") : "";
 }
 async function tafelnVerwalten(){
     document.getElementById("tbInst").classList.add("an");
     document.getElementById("tbInstAdr").textContent = location.host + location.pathname.replace(/[^\/]*$/, "") + "tafel";
+    const neuWahl = document.querySelector('[data-wahl="neu"]'); if (!neuWahl.innerHTML) neuWahl.innerHTML = tbChecks([]);
     try { const j = await tafelApi({ aktion: "liste" }); if (j.ok) tafelListe(j.liste); } catch (x) {}
 }
 async function tafelCodeNeu(){
     const name = document.getElementById("tbInstName").value.trim() || "Tafel";
-    try { const j = await tafelApi({ aktion: "neu", name }); if (!j.ok) return alert(j.fehler || "Nicht möglich.");
+    const bausteine = tbGewaehlt(document.querySelector('[data-wahl="neu"]'));
+    if (!bausteine.length) return alert("Bitte mindestens ein Tafelbild ankreuzen, das auf dieser Tafel erscheinen soll.");
+    try { const j = await tafelApi({ aktion: "neu", name, bausteine }); if (!j.ok) return alert(j.fehler || "Nicht möglich.");
         tafelListe(j.liste);
         document.getElementById("tbInstAus").innerHTML = `<div class="tb-inst-code"><div>Auf der Tafel öffnen:<b class="adr">${tbEsc(j.adresse.replace(/\/$/, ""))}</b></div><div>Tafel-Code:<b class="code">${tbEsc(j.code)}</b></div></div>`;
     } catch (x) { alert("Keine Verbindung zum Leuchtturm."); }

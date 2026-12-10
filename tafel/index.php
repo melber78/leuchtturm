@@ -49,7 +49,10 @@ if ($gast) { $_SESSION["leuchtturm_gast"] = $gast["id"]; $keks("lt_tafel_gast", 
 elseif (!empty($_COOKIE["lt_tafel_gast"])) { $keks("lt_tafel_gast", "", -1); unset($_SESSION["leuchtturm_gast"]); }
 if ($gast) $tafel = null;
 if ($gast && $b && !lt_gastDarfBaustein($gast, $b)) $b = "";
-$liste = $gast ? array_filter(LT_BAUSTEINE, fn($k) => lt_gastDarfBaustein($gast, $k), ARRAY_FILTER_USE_KEY) : LT_BAUSTEINE;
+// Tafel-Code: nur die Tafelbilder, die Melanie für diese Tafel angekreuzt hat (ältere Codes ohne Auswahl: alle)
+$tafelDarf = fn($k) => !$tafel || !isset($tafel["bausteine"]) || in_array($k, (array)$tafel["bausteine"], true);
+if ($tafel && $b && !$tafelDarf($b)) $b = "";
+$liste = $gast ? array_filter(LT_BAUSTEINE, fn($k) => lt_gastDarfBaustein($gast, $k), ARRAY_FILTER_USE_KEY) : array_filter(LT_BAUSTEINE, $tafelDarf, ARRAY_FILTER_USE_KEY);
 $frei = $tafel || $gast || !empty($_SESSION["leuchtturm_eingeloggt"]);
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 
@@ -80,6 +83,7 @@ button{margin-top:14px;width:100%;font:900 20px system-ui,sans-serif;padding:14p
 <?php if (isset($_GET["weg"])): ?><script>try { localStorage.removeItem("lt_code_gast"); } catch (x) {}</script><?php endif; ?>
 <?php if ($gast): ?><p style="background:#eef6fb;border-radius:14px;padding:10px 14px">👋 Angemeldet<?= ($gast["name"] ?? "") !== "" ? " als <b>" . $h($gast["name"]) . "</b>" : "" ?> – das sind deine freigegebenen Tafelbilder. <a href="./?abmelden=1" style="color:#a3261c;font-weight:800">Von dieser Tafel abmelden</a></p><?php endif; ?>
 <p>Tippe ein Tafelbild an. Es öffnet sich – dann <b>„📲 Installieren“</b> (unten links) antippen. So bekommt jedes Tafelbild sein <b>eigenes Symbol</b> auf der Tafel. Für jedes gewünschte Tafelbild einmal wiederholen.</p>
+<?php if (!$liste): ?><p class="rot">Für diese Tafel sind noch keine Tafelbilder freigegeben.</p><?php endif; ?>
 <div class="liste"><?php foreach ($liste as $k => $x): ?><a href="./?b=<?= $h($k) ?>"><img src="icons/<?= $h($k) ?>-192.png" alt=""><span><b><?= $h($x[0]) ?></b><small><?= $h($x[1]) ?></small></span></a><?php endforeach; ?></div>
 <?php endif; ?>
 </div></body></html>
