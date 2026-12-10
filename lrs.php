@@ -7458,8 +7458,8 @@ function au_bildcode(ctx){
 function au_zaehlen(ctx){
     if (!bild_da()) return au_kein("Bilder zählen");
     const n = au_niveau(ctx);
-    const typen = au_w(n, [3, 4, 4, 5, 5, 6, 6]), maxJe = au_w(n, [7, 9, 11, 12, 13, 14, 15]);
-    const SP = au_w(n, [9, 9, 10, 10, 11, 11, 11]), ZE = au_w(n, [10, 11, 11, 12, 12, 13, 13]);   // Raster über die ganze Fläche
+    const typen = au_w(n, [3, 4, 4, 5, 5, 6, 6]), maxJe = au_w(n, [9, 11, 13, 14, 15, 16, 17]);
+    const SP = au_w(n, [11, 12, 12, 13, 13, 14, 14]), ZE = au_w(n, [12, 13, 14, 14, 15, 16, 16]);   // Raster über die ganze Fläche
     const einzig = mische(bilder_alle()).filter((k, i, a) => a.findIndex(x => bild_haupt(x) === bild_haupt(k)) === i);
     const arten = einzig.slice(0, typen);
     const stoer = einzig.slice(typen, typen + au_w(n, [3, 4, 5, 6, 7, 8, 8]));   // werden nicht gezählt
@@ -7467,10 +7467,10 @@ function au_zaehlen(ctx){
     const zellen = SP * ZE, gezaehlt = anzahl.reduce((a, b) => a + b, 0);
     const liste = [];
     arten.forEach((k, a) => { for (let j = 0; j < anzahl[a]; j++) liste.push(k); });
-    const frei = Math.max(0, Math.round(zellen * au_w(n, [0.85, 0.88, 0.9, 0.92, 0.94, 0.96, 0.96])) - gezaehlt);
+    const frei = Math.max(0, Math.round(zellen * au_w(n, [0.96, 0.97, 0.98, 0.98, 0.99, 1, 1])) - gezaehlt);
     for (let j = 0; j < frei && stoer.length; j++) liste.push(stoer[j % stoer.length]);
     const felder = mische([...Array(zellen).keys()]).slice(0, liste.length);
-    const gr = Math.round(au_w(n, [46, 46, 44, 42, 40, 38, 37]));
+    const gr = Math.round(au_w(n, [40, 38, 36, 35, 33, 31, 30]));
     let html = "";
     mische(liste).forEach((k, i) => {
         const f = felder[i];
@@ -7483,7 +7483,7 @@ function au_zaehlen(ctx){
     const tabelle = arten.map((k, a) => `<div class="au-zaehlfeld">${bild(k, 38)}<span class="fs-zaehl">${L(anzahl[a])}</span></div>`).join("");
     return { titel: "Wie viele sind es?", html: `
         ${ws_aufgabe(1, "Zähle nur die Bilder, die unten stehen – alle anderen Bilder zählen nicht. Tipp: Streiche jedes gezählte Bild mit einem kleinen Strich ab. Schreibe die Anzahl ins Kästchen.")}
-        <div class="au-wimmel" style="flex:1; min-height:${Math.round(ZE * gr * 0.85)}px;">${html}</div>
+        <div class="au-wimmel" style="flex:1; min-height:${Math.round(ZE * gr * 0.8)}px;">${html}</div>
         <div class="au-zaehltabelle" style="padding-bottom:4px;">${tabelle}</div>` };
 }
 
