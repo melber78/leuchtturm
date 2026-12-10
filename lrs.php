@@ -7454,30 +7454,37 @@ function au_bildcode(ctx){
         <div class="fs-reihen fs-fuell"></div>` };
 }
 
-/* 10 · Wimmelbild zählen */
+/* 10 · Wimmelbild zählen – die ganze Fläche dicht und durcheinander gefüllt, mit Störbildern, die nicht gezählt werden */
 function au_zaehlen(ctx){
     if (!bild_da()) return au_kein("Bilder zählen");
     const n = au_niveau(ctx);
-    const typen = au_w(n, [3, 4, 4, 5, 5, 6, 6]), maxJe = au_w(n, [5, 7, 9, 10, 11, 12, 13]);
-    const arten = mische(bilder_alle()).filter((k, i, a) => a.findIndex(x => bild_haupt(x) === bild_haupt(k)) === i).slice(0, typen);
-    const anzahl = arten.map(() => zufallsZahl(Math.max(2, maxJe - 5), maxJe));
-    const SP = 10, ZE = Math.ceil(anzahl.reduce((a, b) => a + b, 0) / SP) + 2;
-    const felder = mische([...Array(SP * ZE).keys()]);
-    let p = 0, html = "";
-    const gr = au_w(n, [44, 42, 40, 38, 36, 34, 34]);
-    arten.forEach((k, a) => {
-        for (let j = 0; j < anzahl[a]; j++){
-            const f = felder[p++];
-            const x = (f % SP + 0.5) / SP * 100 + (Math.random() - 0.5) * 4, y = (Math.floor(f / SP) + 0.5) / ZE * 100 + (Math.random() - 0.5) * 3;
-            const art = n >= 2 ? (Math.random() < 0.3 ? "dreh" + zufallsZahl(-35, 35) : (n >= 4 && Math.random() < 0.3 && BILD_SPIEGELBAR.includes(k) ? "spiegel" : "")) : "";
-            html += `<span style="position:absolute; left:${x.toFixed(1)}%; top:${y.toFixed(1)}%; transform:translate(-50%,-50%);">${bild(k, gr, art)}</span>`;
-        }
+    const typen = au_w(n, [3, 4, 4, 5, 5, 6, 6]), maxJe = au_w(n, [7, 9, 11, 12, 13, 14, 15]);
+    const SP = au_w(n, [9, 9, 10, 10, 11, 11, 11]), ZE = au_w(n, [10, 11, 11, 12, 12, 13, 13]);   // Raster über die ganze Fläche
+    const einzig = mische(bilder_alle()).filter((k, i, a) => a.findIndex(x => bild_haupt(x) === bild_haupt(k)) === i);
+    const arten = einzig.slice(0, typen);
+    const stoer = einzig.slice(typen, typen + au_w(n, [3, 4, 5, 6, 7, 8, 8]));   // werden nicht gezählt
+    const anzahl = arten.map(() => zufallsZahl(Math.max(3, maxJe - 5), maxJe));
+    const zellen = SP * ZE, gezaehlt = anzahl.reduce((a, b) => a + b, 0);
+    const liste = [];
+    arten.forEach((k, a) => { for (let j = 0; j < anzahl[a]; j++) liste.push(k); });
+    const frei = Math.max(0, Math.round(zellen * au_w(n, [0.85, 0.88, 0.9, 0.92, 0.94, 0.96, 0.96])) - gezaehlt);
+    for (let j = 0; j < frei && stoer.length; j++) liste.push(stoer[j % stoer.length]);
+    const felder = mische([...Array(zellen).keys()]).slice(0, liste.length);
+    const gr = Math.round(au_w(n, [46, 46, 44, 42, 40, 38, 37]));
+    let html = "";
+    mische(liste).forEach((k, i) => {
+        const f = felder[i];
+        // in der Zelle kräftig verrückt, damit keine Reihen entstehen
+        const x = (f % SP + 0.5 + (Math.random() - 0.5) * 0.55) / SP * 100, y = (Math.floor(f / SP) + 0.5 + (Math.random() - 0.5) * 0.55) / ZE * 100;
+        const g = Math.round(gr * (0.85 + Math.random() * 0.3));
+        const r = Math.random(), art = r < (n >= 2 ? 0.45 : 0.25) ? "dreh" + zufallsZahl(-40, 40) : (n >= 4 && r < 0.6 && BILD_SPIEGELBAR.includes(k) ? "spiegel" : "");
+        html += `<span style="position:absolute; left:${Math.min(97, Math.max(3, x)).toFixed(1)}%; top:${Math.min(97, Math.max(3, y)).toFixed(1)}%; transform:translate(-50%,-50%);">${bild(k, g, art)}</span>`;
     });
     const tabelle = arten.map((k, a) => `<div class="au-zaehlfeld">${bild(k, 38)}<span class="fs-zaehl">${L(anzahl[a])}</span></div>`).join("");
     return { titel: "Wie viele sind es?", html: `
-        ${ws_aufgabe(1, "Zähle jede Bildsorte. Tipp: Streiche jedes gezählte Bild mit einem kleinen Strich ab. Schreibe die Anzahl ins Kästchen.")}
-        <div class="au-wimmel" style="flex:1; min-height:${ZE * 52}px;">${html}</div>
-        <div class="au-zaehltabelle">${tabelle}</div>` };
+        ${ws_aufgabe(1, "Zähle nur die Bilder, die unten stehen – alle anderen Bilder zählen nicht. Tipp: Streiche jedes gezählte Bild mit einem kleinen Strich ab. Schreibe die Anzahl ins Kästchen.")}
+        <div class="au-wimmel" style="flex:1; min-height:${Math.round(ZE * gr * 0.85)}px;">${html}</div>
+        <div class="au-zaehltabelle" style="padding-bottom:4px;">${tabelle}</div>` };
 }
 
 /* 11 · Spiegel-Detektiv */
