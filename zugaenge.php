@@ -65,8 +65,8 @@ function bereichAuswahl($an, $name = ""){
     return $html . '<p class="hilfe" style="margin-top:4px"><i class="fa-solid fa-lock"></i> In jedem Bereich arbeitet ' . $wer . ' mit eigenen, leeren Daten – deine Kinder-Akten, Materialien, Stundenpläne usw. sind für ' . $wer . ' nicht sichtbar.</p>';
 }
 // Freigaben inkl. älterer Zugänge (Lernangebot schloss die Tafelbilder ein)
-function lt_gastBereiche($g){ $b = $g["bereiche"] ?? []; if (empty($g["v2"]) && in_array("lernangebot", $b, true)) $b = array_values(array_unique(array_merge($b, ["morgen", "buchstabenkurs", "leise"]))); return $b; }
-function bereichNamen($g){ return implode(", ", array_map(fn($b) => preg_replace('/ \(.*\)$/', "", LT_GAST_BEREICHE[$b] ?? $b), lt_gastBereiche($g))); }
+function lt_gastBereiche($g){ $b = $g["bereiche"] ?? []; if (empty($g["v2"]) && in_array("lernangebot", $b, true)) $b = array_values(array_unique(array_merge($b, ["morgen", "buchstabenkurs", "leise"]))); if (in_array("mathe", $b, true)) $b = array_values(array_unique(array_merge(array_diff($b, ["mathe"]), LT_MATHE_TEILE))); return $b; }
+function bereichNamen($g){ return implode(", ", array_map(fn($b) => preg_replace('/ \(.*\)$|: .*$/', "", LT_GAST_BEREICHE[$b] ?? $b), lt_gastBereiche($g))); }
 function status($g){
     if (!empty($g["gesperrt"])) return ["gesperrt", "rot"];
     if (!empty($g["bis"]) && strtotime($g["bis"] . " 23:59:59") < time()) return ["abgelaufen", "rot"];

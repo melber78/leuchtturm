@@ -699,61 +699,61 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Brüche</h2><p>Erklär-Tafel mit Bild und Rechenweg zum Aufdecken: Was ist ein Bruch, gemischte Zahlen, Erweitern &amp; Kürzen, Vergleichen, Zahlenstrahl, Plus/Minus, Mal/Geteilt.</p><div class="k-tags"><span>Mathe</span><span>Kl. 5/6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.prozent.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dcefee,#a9d8d3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">¾ = 75 %</div></div>
             <div class="k-text"><h2>Prozent & Dezimalzahlen</h2><p>Hunderterfeld, Bruch → Dezimalzahl → Prozent, Prozent von … am Prozentstreifen und „Wie viel Prozent?“.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6–8</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.groessen.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e8e0f5,#c9b8ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">km → m</div></div>
             <div class="k-text"><h2>Größen umrechnen</h2><p>Einheitentreppe für Längen, Gewichte, Hohlmaße, Geld und Zeit – mit ganzen Zahlen oder Kommazahlen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 4–8</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.schriftlich.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dbe9f4,#b9d3ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">4738<br>+2595</div></div>
             <div class="k-text"><h2>Schriftlich rechnen</h2><p>Plus, Minus (Ergänzen oder Abziehen), Mal und Geteilt – Stelle für Stelle mit Übertrag zum Aufdecken, eigene Aufgaben eintippen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheGS.symmetrie.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">◧ ◨</div></div>
             <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln und prüfen, ob eine Figur symmetrisch ist.</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.gleichung.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#efe5fa,#cdb6ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">2<i>x</i> + 3 = 11</div></div>
             <div class="k-text"><h2>Gleichungen mit der Waage</h2><p>Waage-Regel zum Ausprobieren: auf beiden Seiten wegnehmen oder teilen – und sehen, wie die Waage kippt, wenn man es nur auf einer Seite macht. Drei Stufen bis x auf beiden Seiten.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6–9</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.negativ.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#a9c8ec);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">−3 °C + 5</div></div>
             <div class="k-text"><h2>Negative Zahlen</h2><p>Thermometer, Rechnen am Zahlenstrahl (über die 0, mit Klammern und Vorzeichenregeln) und Vergleichen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6/7</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.koord.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">P(3 | 5)</div></div>
             <div class="k-text"><h2>Koordinatensystem</h2><p>Punkte ablesen und selbst setzen (antippen) – im 1. Quadranten oder von −5 bis 5. Erkennt, wenn x und y vertauscht wurden.</p><div class="k-tags"><span>Mathe</span><span>Kl. 5–8</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.dreisatz.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fde9d9,#f6c7a3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">: 4 · 6</div></div>
             <div class="k-text"><h2>Dreisatz & Zuordnungen</h2><p>Proportional und antiproportional über die 1 – Tabelle mit Pfeilen zum Aufdecken – und „Welche Zuordnung ist das?“.</p><div class="k-tags"><span>Mathe</span><span>Kl. 6–8</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.winkel.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">∠ 60°</div></div>
             <div class="k-text"><h2>Winkel</h2><p>Winkel mit dem Finger aufziehen und Winkelarten erkennen, schätzen und mit dem Geodreieck messen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 5–7</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-sek")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.flaeche.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dcefee,#a9d8d3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A = a · b</div></div>
             <div class="k-text"><h2>Fläche & Umfang</h2><p>Rechteck mit Kästchen: Rand zählen, Kästchen zählen, Formel. Zusammengesetzte Flächen und „Gleiche Fläche – anderer Umfang?“.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–7</span></div></div>
@@ -865,91 +865,91 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "einmaleins")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe"))): ?>
         <div class="tb-gruppe klein">Mathe</div>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-34")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.uhr.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3f1e0,#b9dcae);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🕗 8:15</div></div>
             <div class="k-text"><h2>Uhr & Zeit</h2><p>Lernuhr mit Zeiger zum Drehen, digital und gesprochen („Viertel nach acht“ oder „viertel neun“), Zeitspannen am Zeitstrahl.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1–4</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelMatheGS.zehner.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fde2df,#f5b3ab);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">8 + 5 = 13</div></div>
             <div class="k-text"><h2>Zehnerübergang</h2><p>Plättchen im Zwanzigerfeld selbst legen und wegstreichen – erst bis zur 10, dann weiter. Dazu Zahlenstrahl-Sprünge und Blitzblick (Kraft der 5).</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12.zahlen20.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">⚃ ⚁ = 6</div></div>
             <div class="k-text"><h2>Zahlen bis 20</h2><p>Wie viele? (Würfelbild, Fünferreihen, Strichliste, durcheinander), Schüttelbox zum Zerlegen, Vergleichen mit &lt; = &gt;, Verdoppeln und Halbieren mit dem Spiegel.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12b.rechengeschichten.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3f6ff,#a9d6f0);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🐦🐦🐦 + 🐦🐦</div></div>
             <div class="k-text"><h2>Rechengeschichten</h2><p>Kurze Geschichte mit Bild lesen – welche Rechnung passt? Plus oder minus, bis 10 oder 20, mit Antwortsatz.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12b.zahlenmauer.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#f6d7c3,#e8b08f);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">▦ 9 ▦</div></div>
             <div class="k-text"><h2>Zahlenmauern</h2><p>Steine antippen und ausrechnen – 3 oder 4 Reihen, bis 10, 20 oder 100, auch als Knobel-Mauer.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1–3</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12b.legespiel.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">▲■▲</div></div>
             <div class="k-text"><h2>Legespiel</h2><p>Formen antippen, drehen und in die Umriss-Figur legen: Haus, Boot, Rakete, Fisch.</p><div class="k-tags"><span>Mathe</span><span>Raumlage</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12b.memory.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🂠 ? 5</div></div>
             <div class="k-text"><h2>Memory</h2><p>Paare finden an der Tafel: Zahl ↔ Menge, Wort ↔ Bild oder Aufgabe ↔ Ergebnis – Klasse gegen Ella oder Team A gegen Team B.</p><div class="k-tags"><span>Spiel</span><span>Mathe</span><span>Deutsch</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12b.aquarium.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#8fd3f4,#2b7bb9);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🐠🐟🐡</div></div>
             <div class="k-text"><h2>Klassen-Aquarium</h2><p>Belohnung: Für jede richtige Antwort in den Lernspielen schwimmt ein Fisch ins Aquarium – ist es voll, gibt es den Pokal. Auch selbst Fische dazugeben.</p><div class="k-tags"><span>Belohnung</span><span>Kl. 1–4</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12.kalender.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e6f2e1,#bfdcb2);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">Mo Di Mi</div></div>
             <div class="k-text"><h2>Wochentage & Monate</h2><p>Welcher Tag kommt nach …? Monate und Jahreszeiten, gestern – heute – morgen mit dem echten Datum.</p><div class="k-tags"><span>Mathe</span><span>Zeit</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelK12.formen.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">▲ ★ ▲ ?</div></div>
             <div class="k-text"><h2>Formen, Muster & Lage</h2><p>Muster fortsetzen, Formen erkennen und Ecken zählen, links – rechts – über – unter im Raster.</p><div class="k-tags"><span>Mathe</span><span>Raumlage</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelMatheGS.hunderter.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3f1e0,#b9dcae);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">47 ▦</div></div>
             <div class="k-text"><h2>Hunderterfeld & Zahlenstrahl</h2><p>Zahlen im Hunderterfeld finden, Vorgänger, Nachfolger, Nachbarzehner und Runden, Zahlen am Zahlenstrahl bis 100 ablesen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-12")): ?>
         <button class="kachel" type="button" onclick="tafelMatheGS.geld.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fff1c9,#f2d27a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">3,40 €</div></div>
             <div class="k-text"><h2>Rechnen mit Geld</h2><p>Passend bezahlen mit Münzen und Scheinen zum Antippen (mit Prüfen und „Geht es mit weniger Münzen?“) und Rückgeld durch Ergänzen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–4</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-34")): ?>
         <button class="kachel" type="button" onclick="tafelMatheGS.symmetrie.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#e3eefb,#b9d0ef);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">◧ ◨</div></div>
             <div class="k-text"><h2>Symmetrie</h2><p>Figuren an der Achse spiegeln (senkrecht oder waagerecht) und prüfen: Ist die Figur symmetrisch?</p><div class="k-tags"><span>Mathe</span><span>Kl. 2–6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-34")): ?>
         <button class="kachel" type="button" onclick="tafelMatheSek.flaeche.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dcefee,#a9d8d3);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">A = a · b</div></div>
             <div class="k-text"><h2>Fläche & Umfang</h2><p>Rand zählen, Kästchen zählen, Formel – mit Rechtecken zum Verstellen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–7</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-34")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.stellen.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#fde7c8,#f7c98a);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">H&nbsp;Z&nbsp;E</div></div>
             <div class="k-text"><h2>Stellenwerttafel</h2><p>Zahlen mit Plättchen darstellen, Zahlwort, Bündeln & Entbündeln, Kommazahlen mit Zehnteln und Hundertsteln.</p><div class="k-tags"><span>Mathe</span><span>Kl. 1–6</span></div></div>
@@ -961,7 +961,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Das Einmaleins</h2><p>Alles in einer Tafel – als Lernweg: Was ist mal? (Bilder aus dem Alltag), Punktefeld, Reihen springen am Zahlenstrahl, Was ist geteilt? (verteilen, aufteilen, Frosch springt zurück), 1×1-Tabelle zum Antippen, Kernaufgaben &amp; Nachbarn, Tricks, Geteilt, Aufgabenfamilie, Üben mit Punkten und das große 1 × 1.</p><div class="k-tags"><span>interaktiv</span><span>Kl. 2–6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe-34")): ?>
         <button class="kachel" type="button" onclick="tafelMathe.schriftlich.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#dbe9f4,#b9d3ea);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 34px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">4738<br>+2595</div></div>
             <div class="k-text"><h2>Schriftlich rechnen</h2><p>Plus, Minus (Ergänzen oder Abziehen), Mal und Geteilt – Stelle für Stelle mit Übertrag zum Aufdecken, eigene Aufgaben eintippen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–6</span></div></div>
@@ -1006,7 +1006,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Spielerisch lesen & schreiben</h2><p>Geheimschrift mit Anlautbildern lesen und selbst schreiben, Silbenzug (fährt ab, wenn alles stimmt), Wortregen (Buchstaben fangen), Rätsel-Schatzsuche und Reimpaare.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
-<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "piraten")): ?>
         <button class="kachel" type="button" onclick="tafelPiraten.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#8fc8ec,#1f74a8);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🏴‍☠️ 💥 ⚓</div></div>
             <div class="k-text"><h2>Piratenschlacht</h2><p>Quiz-Duell mit Kanonen: Richtige Antwort trifft das gegnerische Schiff, falsche das eigene. Welches Schiff geht zuerst unter? Mathe, Deutsch, Sachunterricht/Bio &amp; Erdkunde, Englisch, Allgemeinwissen und Medien, Kl. 1/2 bis 7–9, Klasse gegen Piraten oder Team gegen Team.</p><div class="k-tags"><span>Spiel</span><span>Deutsch</span><span>Mathe</span><span>Kl. 1–9</span></div></div>
