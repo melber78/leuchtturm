@@ -8,7 +8,7 @@
    ============================================================ */
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 require_once __DIR__ . "/../gast-zugang-pruefen.php";
-require __DIR__ . "/bausteine.php";
+require_once __DIR__ . "/bausteine.php";
 
 $pfad = rtrim(dirname(dirname($_SERVER["SCRIPT_NAME"])), "/\\") . "/";
 $b = (string)($_GET["b"] ?? "");

@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . "/bausteine.php";
+require_once __DIR__ . "/bausteine.php";
 require_once __DIR__ . "/../gast-zugang-pruefen.php";
 header("Content-Type: application/manifest+json; charset=utf-8");
 $b = (string)($_GET["b"] ?? "");

@@ -4,13 +4,17 @@
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 
 // Alle Bereiche, die einzeln für Gäste freigegeben werden können (Gruppe => [Schlüssel => Name])
-const LT_GAST_GRUPPEN = [
+require_once __DIR__ . "/tafel/bausteine.php";
+// Tafelbilder: jedes einzeln (Schlüssel „tb-<Tafelbild>“), alphabetisch
+$__tb = []; foreach (LT_BAUSTEINE as $__k => $__x) $__tb["tb-" . $__k] = $__x[0]; uasort($__tb, fn($a, $b) => strcoll($a, $b)); 
+define("LT_GAST_GRUPPEN", [
     "Grundschule" => ["sozial" => "Sozialtraining", "lernangebot-neu" => "Lernangebote 1/2", "lernangebot" => "Bisherige Lernangebote", "quiz" => "Ella-Quiz (Üben nach Klasse & Fach)", "vertretung" => "Vertretungsstunden"],
-    "Tafelbilder" => ["gluecksrad" => "Glücksrad (Wer ist dran?)", "morgen" => "Guten Morgen! (Tagesstart)", "buchstabenkurs" => "Buchstabenkurs", "leise" => "Leise-Wald, Ruhige Arbeitszeit, Runterkommen & Bewegungspause", "einmaleins" => "Einmaleins: kleines & großes 1×1, Werkstatt", "brueche" => "Brüche (Kl. 5/6)", "taschenlampe" => "Taschenlampen-Lesen", "mathe-12" => "Mathe Kl. 1/2: Zahlen bis 20, Zehnerübergang, Hunderterfeld, Geld, Zahlenmauern, Rechengeschichten, Formen, Wochentage, Legespiel, Memory, Aquarium", "mathe-34" => "Mathe Kl. 3/4: Uhr, Stellenwerttafel, Schriftlich rechnen, Symmetrie, Fläche & Umfang", "mathe-sek" => "Mathe Kl. 5–9: Prozent, Größen, Schriftlich, Gleichungen, Negative Zahlen, Koordinaten, Dreisatz, Winkel, Symmetrie, Fläche", "piraten" => "Piratenschlacht (Quiz-Duell)", "wortarten" => "Wortarten & Satzglieder", "boot" => "Bootsfahrt zum Leuchtturm (Lernspiel)"],
+    "Tafelbilder" => $__tb,
     "Informatik" => ["informatik" => "Informatik: Sicher & schlau am Computer (Kl. 7)", "code-werkstatt" => "Code-Werkstatt: HTML & CSS (Kl. 6–9)"],
     "LRS-Förderung" => ["lrs" => "Material-Generator", "akten" => "Kinder-Akten", "gutachten" => "Gutachten", "anamnese" => "Anamnesebogen", "materialien" => "Materialien", "timer" => "Stunden-Timer", "stundenplan" => "Stundenplan"],
     "Planung" => ["tagesplan" => "Mein Tag (eigener Stundenplan & Tagesplan)"],
-];
+]);
+unset($__tb, $__k, $__x);
 define("LT_GAST_BEREICHE", array_merge(...array_values(LT_GAST_GRUPPEN)));
 
 function lt_gaesteDatei(){ return __DIR__ . "/material-daten/gaeste/zugaenge.json"; }
@@ -48,15 +52,24 @@ function lt_dateienUrl(){ $g = lt_aktuellerGast(); return $g ? "material-dateien
 function lt_dateienOrdner(){ $o = __DIR__ . "/" . lt_dateienUrl(); if (!is_dir($o)) @mkdir($o, 0775, true); return $o; }
 // Für JSON-Schnittstellen: eingeloggt oder Gast mit einem der Bereiche?
 function lt_apiErlaubt($bereiche){ return !empty($_SESSION["leuchtturm_eingeloggt"]) || lt_gastDarfEinen(lt_gast(), $bereiche); }
-// „mathe“ ist aufgeteilt (Kl. 1/2, 3/4, 5–9, Piratenschlacht): alte Freigabe „mathe“ gilt für alle Teile,
-// und gefragt nach „mathe“ (z. B. zum Laden der Mathe-Skripte) reicht einer der Teile
-const LT_MATHE_TEILE = ["mathe-12", "mathe-34", "mathe-sek", "piraten"];
+// Tafelbilder sind einzeln freigegeben („tb-winkel“). Ältere Freigaben (Gruppen wie „mathe“, „leise“) gelten für alle
+// Tafelbilder ihrer Gruppe. Fragt eine Seite nach einer Gruppe (z. B. um Skripte zu laden), reicht ein Tafelbild daraus.
+function lt_gastTafelbilder($g){
+    $b = $g["bereiche"] ?? []; $erg = [];
+    foreach (LT_BAUSTEIN_BEREICH as $k => $gr) {
+        $gr = (array)$gr;
+        if (in_array("tb-" . $k, $b, true) || array_intersect($gr, $b) || (in_array("mathe", $b, true) && preg_grep('/^(mathe-|piraten)/', $gr))) $erg[] = $k;
+    }
+    return $erg;
+}
 function lt_gastDarf($g, $bereich){
     if (!$g) return false;
-    $b = $g["bereiche"] ?? [];
-    if (in_array($bereich, $b, true)) return true;
-    if (in_array($bereich, LT_MATHE_TEILE, true) && in_array("mathe", $b, true)) return true;
-    if ($bereich === "mathe") return (bool)array_intersect(LT_MATHE_TEILE, $b);
+    if (in_array($bereich, $g["bereiche"] ?? [], true)) return true;
+    if (strpos($bereich, "tb-") === 0) return in_array(substr($bereich, 3), lt_gastTafelbilder($g), true);
+    foreach (lt_gastTafelbilder($g) as $k) {
+        $gr = (array)LT_BAUSTEIN_BEREICH[$k];
+        if (in_array($bereich, $gr, true) || ($bereich === "mathe" && preg_grep('/^(mathe-|piraten)/', $gr))) return true;
+    }
     return false;
 }
 // Eigener Datenordner des Gasts
@@ -142,7 +155,9 @@ const LT_BAUSTEIN_BEREICH = ["morgen" => "morgen", "morgen-sek" => "morgen", "st
     "schriftlich" => ["mathe-34", "mathe-sek"], "stellen" => ["mathe-34", "mathe-sek"], "uhr" => "mathe-34", "groessen" => "mathe-sek", "prozent" => "mathe-sek",
     "symmetrie" => ["mathe-34", "mathe-sek"], "gleichung" => "mathe-sek", "negativ" => "mathe-sek", "koord" => "mathe-sek", "dreisatz" => "mathe-sek", "winkel" => "mathe-sek",
     "zehner" => "mathe-12", "hunderter" => "mathe-12", "geld" => "mathe-12", "zahlen20" => "mathe-12", "kalender" => "mathe-12", "formen" => "mathe-12",
-    "rechengeschichten" => "mathe-12", "zahlenmauer" => "mathe-12", "legespiel" => "mathe-12", "memory" => "mathe-12", "aquarium" => "mathe-12", "piraten" => "piraten", "wortarten" => "wortarten", "boot" => "boot", "runter" => "leise", "bewegung" => "leise"];
+    "rechengeschichten" => "mathe-12", "zahlenmauer" => "mathe-12", "legespiel" => "mathe-12", "memory" => "mathe-12", "aquarium" => "mathe-12", "piraten" => "piraten", "wortarten" => "wortarten", "boot" => "boot", "runter" => "leise", "bewegung" => "leise",
+    "flaeche" => ["mathe-34", "mathe-sek"], "silben" => "wortarten", "detektiv" => "wortarten", "satzzeichen" => "wortarten", "woerterbuch" => "wortarten",
+    "anlaute" => "wortarten", "lesemaler" => "wortarten", "wortwerkstatt" => "wortarten", "lesespiele" => "wortarten"];
 // Gültiger Gast zu einem Code (oder null)
 function lt_gastPerCode($code){
     $code = (string)$code;
@@ -157,9 +172,9 @@ function lt_gastPerCode($code){
     return null;
 }
 // Darf dieser Gast das Tafelbild (Schlüssel aus tafel/bausteine.php) öffnen?
-function lt_gastDarfBaustein($g, $b){ return isset(LT_BAUSTEIN_BEREICH[$b]) && lt_gastDarfEinen($g, LT_BAUSTEIN_BEREICH[$b]); }
+function lt_gastDarfBaustein($g, $b){ return $g && in_array($b, lt_gastTafelbilder($g), true); }
 // Hat der Gast überhaupt ein Tafelbild freigegeben?
-function lt_gastHatTafelbild($g){ foreach (array_keys(LT_BAUSTEIN_BEREICH) as $b) if (lt_gastDarfBaustein($g, $b)) return true; return false; }
+function lt_gastHatTafelbild($g){ return $g && (bool)lt_gastTafelbilder($g); }
 
 // Schutz gegen Durchprobieren: höchstens 8 falsche Codes in 15 Minuten pro Netzwerk
 function lt_tafelVersuche($falsch = false){

@@ -6,6 +6,18 @@ $tbDatei = ($LT_GAST ? lt_gastOrdner($LT_GAST) : __DIR__ . "/material-daten") . 
 $tbDaten = file_exists($tbDatei) ? json_decode((string)file_get_contents($tbDatei)) : null;
 if (!is_object($tbDaten)) $tbDaten = new stdClass();
 $JSON = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
+// Gäste: nur die einzeln freigegebenen Tafelbilder als Kacheln zeigen (Kachel ↔ Tafelbild über ihren onclick)
+if ($LT_GAST && !defined("LT_TAFEL_APP")) {
+    $tbErlaubt = lt_gastTafelbilder($LT_GAST);
+    ob_start(function ($html) use ($tbErlaubt) {
+        return preg_replace_callback('#<button class="kachel"[^>]*onclick="([^"]*)"[^>]*>.*?</button>#s', function ($m) use ($tbErlaubt) {
+            $on = html_entity_decode($m[1], ENT_QUOTES);
+            if (strpos($on, "tafelWerkstatt.") !== false) $on = "tafel1x1.oeffnen(";   // Einmaleins-Werkstatt gehört zum Einmaleins
+            foreach (LT_BAUSTEINE as $k => $x) if (strpos($on, $x[3]) !== false) return in_array($k, $tbErlaubt, true) ? $m[0] : "";
+            return $m[0];   // keine Tafelbild-Kachel (z. B. Informatik) – eigene Freigabe
+        }, $html);
+    });
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -1664,5 +1676,12 @@ window.addEventListener("hashchange", () => { if (location.hash === "#buchstaben
 })();
 </script>
 <?php endif; ?>
+<?php if ($LT_GAST): ?><script>/* Überschriften ohne freigegebene Kachel ausblenden */
+document.querySelectorAll(".kacheln").forEach(k => { const el = [...k.children]; el.forEach((e, i) => {
+    if (!e.classList.contains("tb-gruppe")) return;
+    const gross = !e.classList.contains("klein"); let hat = false;
+    for (let n = i + 1; n < el.length; n++) { const x = el[n]; if (x.classList.contains("tb-gruppe") && (!gross || !x.classList.contains("klein"))) break; if (x.classList.contains("kachel") || x.tagName === "A") { hat = true; break; } }
+    if (!hat) e.style.display = "none"; }); });
+</script><?php endif; ?>
 </body>
 </html>

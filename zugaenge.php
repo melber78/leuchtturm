@@ -57,7 +57,7 @@ $basisUrl = (( !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "http
 function bereichAuswahl($an, $name = ""){
     $html = "";
     foreach (LT_GAST_GRUPPEN as $gruppe => $liste) {
-        $html .= '<div class="gruppe"><b>' . h($gruppe) . '</b><div class="checks">';
+        $html .= '<div class="gruppe"><b>' . h($gruppe) . (count($liste) > 6 ? ' <button type="button" class="alle-knopf" onclick="const c=[...this.closest(\'.gruppe\').querySelectorAll(\'input\')];const an=c.some(x=>!x.checked);c.forEach(x=>x.checked=an)">alle an/aus</button>' : '') . '</b><div class="checks">';
         foreach ($liste as $k => $n) $html .= '<label><input type="checkbox" name="bereiche[]" value="' . h($k) . '"' . (in_array($k, $an, true) ? " checked" : "") . '> ' . h($n) . '</label>';
         $html .= '</div></div>';
     }
@@ -65,8 +65,15 @@ function bereichAuswahl($an, $name = ""){
     return $html . '<p class="hilfe" style="margin-top:4px"><i class="fa-solid fa-lock"></i> In jedem Bereich arbeitet ' . $wer . ' mit eigenen, leeren Daten – deine Kinder-Akten, Materialien, Stundenpläne usw. sind für ' . $wer . ' nicht sichtbar.</p>';
 }
 // Freigaben inkl. älterer Zugänge (Lernangebot schloss die Tafelbilder ein)
-function lt_gastBereiche($g){ $b = $g["bereiche"] ?? []; if (empty($g["v2"]) && in_array("lernangebot", $b, true)) $b = array_values(array_unique(array_merge($b, ["morgen", "buchstabenkurs", "leise"]))); if (in_array("mathe", $b, true)) $b = array_values(array_unique(array_merge(array_diff($b, ["mathe"]), LT_MATHE_TEILE))); return $b; }
-function bereichNamen($g){ return implode(", ", array_map(fn($b) => preg_replace('/ \(.*\)$|: .*$/', "", LT_GAST_BEREICHE[$b] ?? $b), lt_gastBereiche($g))); }
+function lt_gastBereiche($g){ $b = $g["bereiche"] ?? []; if (empty($g["v2"]) && in_array("lernangebot", $b, true)) $b = array_values(array_unique(array_merge($b, ["morgen", "buchstabenkurs", "leise"]))); $alle = $b; $b = array_values(array_filter($b, fn($x) => isset(LT_GAST_BEREICHE[$x]) && strpos($x, "tb-") !== 0));   // alte Tafelbild-Gruppen raus …
+    foreach (lt_gastTafelbilder(["bereiche" => $alle]) as $k) $b[] = "tb-" . $k;   // … und als einzelne Tafelbilder wieder rein
+    return $b; }
+function bereichNamen($g){
+    $b = lt_gastBereiche($g); $tb = array_values(array_filter($b, fn($x) => strpos($x, "tb-") === 0));
+    $namen = array_map(fn($x) => preg_replace('/ \(.*\)$|: .*$/', "", LT_GAST_BEREICHE[$x] ?? $x), array_values(array_diff($b, $tb)));
+    if ($tb) $namen[] = count($tb) <= 3 ? implode(", ", array_map(fn($x) => LT_GAST_BEREICHE[$x] ?? $x, $tb)) : count($tb) . " Tafelbilder";
+    return implode(", ", $namen);
+}
 function status($g){
     if (!empty($g["gesperrt"])) return ["gesperrt", "rot"];
     if (!empty($g["bis"]) && strtotime($g["bis"] . " 23:59:59") < time()) return ["abgelaufen", "rot"];
@@ -112,6 +119,7 @@ details.aendern{ margin:-6px 0 10px; padding:0 0 10px; } details.aendern summary
 .btn{ font:900 15px "Nunito",sans-serif; background:var(--nacht); color:white; border:0; border-radius:12px; padding:10px 18px; cursor:pointer; display:inline-flex; gap:8px; align-items:center; }
 .btn.klein{ font-size:13px; padding:7px 12px; background:#e9eef2; color:var(--nacht); }
 .btn.rot{ background:#fdecea; color:#a3261c; }
+.alle-knopf{ margin-left:10px; font:800 13px "Nunito",sans-serif; border:0; border-radius:10px; padding:4px 10px; background:#eef2ea; color:#2f4a1f; cursor:pointer; text-transform:none; letter-spacing:0; }
 .btn.gruen{ background:#e8f5ec; color:#22693a; }
 a.btn{ text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
 .neu{ border:3px solid var(--gold); }

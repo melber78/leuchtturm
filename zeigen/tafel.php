@@ -7,7 +7,7 @@ $ERLAUBT = ["stellen", "uhr", "schriftlich", "groessen", "prozent", "wortarten",
 $t = preg_replace('/[^a-z0-9]/', '', strtolower($_GET["t"] ?? ""));
 if (!in_array($t, $ERLAUBT, true)) { http_response_code(404); echo "Dieses Tafelbild gibt es hier nicht."; exit; }
 $titel = "Tafelbild";
-if (is_file(__DIR__ . "/../tafel/bausteine.php")) { require __DIR__ . "/../tafel/bausteine.php"; if (defined("LT_BAUSTEINE") && isset(LT_BAUSTEINE[$t])) $titel = LT_BAUSTEINE[$t][0]; }
+if (is_file(__DIR__ . "/../tafel/bausteine.php")) { require_once __DIR__ . "/../tafel/bausteine.php"; if (defined("LT_BAUSTEINE") && isset(LT_BAUSTEINE[$t])) $titel = LT_BAUSTEINE[$t][0]; }
 $v = function($f){ return @filemtime(__DIR__ . "/../" . $f) ?: 1; };
 $dateien = ["marke/stimme.js", "marke/silbenfarben.js", "tafel-erklaer.js", "tafel-mathe.js", "tafel-deutsch.js", "tafel-rechtschreibung.js", "tafel-mathe-gs.js", "tafel-mathe-sek.js", "tafel-klasse12.js", "tafel-klasse12b.js", "tafel-lesespiele.js"];
 header("X-Robots-Tag: noindex");
