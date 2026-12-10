@@ -13,27 +13,6 @@ if (empty($_SESSION["zugang_csrf"])) $_SESSION["zugang_csrf"] = bin2hex(random_b
 $CSRF = $_SESSION["zugang_csrf"];
 
 $liste = lt_gaesteLesen();
-/* Code verschlüsselt mitspeichern, damit die Nachricht später noch einmal verschickt werden kann.
-   Der Schlüssel liegt nur auf dem Server (material-daten/gaeste/, aus dem Web gesperrt). */
-function codeSchluessel(){
-    $f = dirname(lt_gaesteDatei()) . "/code-schluessel.key";
-    if (!is_dir(dirname($f))) @mkdir(dirname($f), 0775, true);
-    $k = @file_get_contents($f);
-    if (!is_string($k) || strlen($k) !== 32) { $k = random_bytes(32); @file_put_contents($f, $k); @chmod($f, 0600); }
-    return $k;
-}
-function codeVerschluesseln($code){
-    if (!function_exists("openssl_encrypt")) return "";
-    $iv = random_bytes(12); $tag = "";
-    $c = openssl_encrypt($code, "aes-256-gcm", codeSchluessel(), OPENSSL_RAW_DATA, $iv, $tag);
-    return $c === false ? "" : base64_encode($iv . $tag . $c);
-}
-function codeEntschluesseln($enc){
-    if (!$enc || !function_exists("openssl_decrypt")) return "";
-    $r = base64_decode($enc, true); if ($r === false || strlen($r) < 29) return "";
-    $c = openssl_decrypt(substr($r, 28), "aes-256-gcm", codeSchluessel(), OPENSSL_RAW_DATA, substr($r, 0, 12), substr($r, 12, 16));
-    return $c === false ? "" : $c;
-}
 $neu = null; $meldung = "";
 function ordnerLoeschen($dir){
     if (!is_dir($dir)) return;
@@ -62,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             elseif ($aktion === "nachricht") {
                 $code = codeEntschluesseln($liste[$idx]["codeEnc"] ?? "");
                 if ($code !== "" && hash_equals((string)($liste[$idx]["codeHash"] ?? ""), lt_codeHash($code))) $neu = ["g" => $liste[$idx], "code" => $code, "erneut" => true];
-                else $meldung = "Der Code von " . ($liste[$idx]["name"] ?: "diesem Gast") . " wurde vor dem Update erstellt und ist nur verschlüsselt gespeichert – er lässt sich nicht mehr anzeigen. Einmal „Neuer Code“ drücken (der alte gilt dann nicht mehr), ab dann kannst du die Nachricht jederzeit erneut schicken.";
+                else $meldung = "Der Code von " . ($liste[$idx]["name"] ?: "diesem Gast") . " wurde vor dem Update erstellt. Sobald sich die Lehrkraft (oder eine Tafel mit diesem Code) das nächste Mal anmeldet, merkt sich der Leuchtturm den Code – dann klappt „Nachricht erneut“. Brauchst du die Nachricht sofort, hilft nur „Neuer Code“ (dann muss sie sich auf Tafeln neu anmelden).";
             }
             elseif ($aktion === "dauerhaft") { $liste[$idx]["bis"] = ""; $liste[$idx]["gesperrt"] = false; $meldung = "Zugang gilt jetzt unbefristet."; }
             elseif ($aktion === "verlaengern") { $basis = max(time(), strtotime(($liste[$idx]["bis"] ?: date("Y-m-d")) . " 12:00")); $liste[$idx]["bis"] = date("Y-m-d", strtotime("+30 days", $basis)); $liste[$idx]["gesperrt"] = false; $meldung = "Verlängert bis " . date("d.m.Y", strtotime($liste[$idx]["bis"])) . "."; }

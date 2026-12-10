@@ -66,6 +66,39 @@ function lt_neuerCode(){
 }
 function lt_codeHash($code){ return hash("sha256", "leuchtturm-gast|" . strtoupper(preg_replace('/[^A-Za-z0-9]/', "", (string)$code))); }
 
+/* Code verschlüsselt mitspeichern, damit die Nachricht später noch einmal verschickt werden kann.
+   Der Schlüssel liegt nur auf dem Server (material-daten/gaeste/, aus dem Web gesperrt). */
+function codeSchluessel(){
+    $f = dirname(lt_gaesteDatei()) . "/code-schluessel.key";
+    if (!is_dir(dirname($f))) @mkdir(dirname($f), 0775, true);
+    $k = @file_get_contents($f);
+    if (!is_string($k) || strlen($k) !== 32) { $k = random_bytes(32); @file_put_contents($f, $k); @chmod($f, 0600); }
+    return $k;
+}
+function codeVerschluesseln($code){
+    if (!function_exists("openssl_encrypt")) return "";
+    $iv = random_bytes(12); $tag = "";
+    $c = openssl_encrypt($code, "aes-256-gcm", codeSchluessel(), OPENSSL_RAW_DATA, $iv, $tag);
+    return $c === false ? "" : base64_encode($iv . $tag . $c);
+}
+function codeEntschluesseln($enc){
+    if (!$enc || !function_exists("openssl_decrypt")) return "";
+    $r = base64_decode($enc, true); if ($r === false || strlen($r) < 29) return "";
+    $c = openssl_decrypt(substr($r, 28), "aes-256-gcm", codeSchluessel(), OPENSSL_RAW_DATA, substr($r, 0, 12), substr($r, 12, 16));
+    return $c === false ? "" : $c;
+}
+// Alter Zugang ohne gespeicherten Code: beim nächsten Anmelden (Gast-Seite oder Tafel) den Code nachtragen,
+// damit Melanie die Nachricht erneut schicken kann – ohne neuen Code
+function lt_codeSchoen($code){ $c = strtoupper(preg_replace('/[^A-Za-z0-9]/', "", (string)$code)); return strlen($c) === 8 ? substr($c, 0, 4) . "-" . substr($c, 4) : $c; }
+function lt_codeNachtragen($id, $code){
+    $code = lt_codeSchoen($code);
+    if (!function_exists("openssl_encrypt")) return;
+    $liste = lt_gaesteLesen(); $ok = false;
+    foreach ($liste as &$x) if (($x["id"] ?? "") === $id && empty($x["codeEnc"]) && hash_equals((string)($x["codeHash"] ?? ""), lt_codeHash($code))) { $x["codeEnc"] = codeVerschluesseln($code); $ok = true; }
+    unset($x);
+    if ($ok) lt_gaesteSchreiben($liste);
+}
+
 /* ---------- Tafel-Zugang: eine digitale Tafel darf NUR die Guten-Morgen-Tafel öffnen ----------
    Melanie erstellt im Leuchtturm einen Tafel-Link (morgen/?k=…). Die Tafel bekommt damit
    ein langlebiges Cookie und sieht ausschließlich die Morgentafel (mit Melanies Daten). */
@@ -103,6 +136,7 @@ function lt_gastPerCode($code){
     if (!preg_match('/^[A-Za-z0-9]{8}$/', preg_replace('/[^A-Za-z0-9]/', "", $code))) return null;
     foreach (lt_gaesteLesen() as $g) {
         if (!hash_equals($g["codeHash"] ?? "", lt_codeHash($code))) continue;
+        if (empty($g["codeEnc"])) lt_codeNachtragen((string)($g["id"] ?? ""), $code);
         if (!empty($g["gesperrt"]) || (!empty($g["bis"]) && strtotime($g["bis"] . " 23:59:59") < time())) return null;
         if (empty($g["v2"]) && in_array("lernangebot", $g["bereiche"] ?? [], true)) $g["bereiche"] = array_values(array_unique(array_merge($g["bereiche"], ["morgen", "buchstabenkurs", "leise"])));
         return $g;

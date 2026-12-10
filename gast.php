@@ -26,6 +26,7 @@ if ($code !== "") {
                 session_regenerate_id(true);
                 $_SESSION["leuchtturm_gast"] = $g["id"]; $_SESSION["gast_versuche"] = 0;
                 $liste[$treffer]["zuletzt"] = date("Y-m-d H:i");
+                if (empty($liste[$treffer]["codeEnc"])) $liste[$treffer]["codeEnc"] = codeVerschluesseln(lt_codeSchoen($code));   // für „Nachricht erneut“
                 lt_gaesteSchreiben($liste);
                 header("Location: gast.php"); exit;
             }
