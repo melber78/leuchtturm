@@ -89,6 +89,45 @@ if ($aktion === "lrs_kinder") {
 
 // Mein Tag: Sozialtraining/Lernangebot fällt aus (Vertretung statt der Stunde) → im Jahresplan dieser Klasse
 // „✗ ausgefallen“ setzen. Beim nächsten Öffnen des Bereichs rückt die Stunde automatisch in die nächste Woche.
+// Jahresplan: eine Stunde einer Klasse nach hinten schieben (wie „Verschieben“ im Sozialtraining-Bereich)
+function jp_stufenThema($w, $st){ return (is_array($w["einheiten"] ?? null) && array_key_exists($st, $w["einheiten"])) ? (string)($w["einheiten"][$st] ?? "") : (string)($w["einheit"] ?? ""); }
+function jp_klasse($w, $kid){ $x = (is_array($w["klassen"] ?? null) && is_array($w["klassen"][$kid] ?? null)) ? $w["klassen"][$kid] : []; return ["status" => (string)($x["status"] ?? ((!empty($w["erledigt"]) && !isset($w["klassen"])) ? "gehalten" : "")), "einheit" => (string)($x["einheit"] ?? ""), "fortsetzung" => (string)($x["fortsetzung"] ?? "")]; }
+function jp_einheit($p, $w, $kl){ $x = jp_klasse($w, $kl["id"]); return $x["einheit"] !== "" ? $x["einheit"] : (!empty($p["jeKlasse"]) ? "" : jp_stufenThema($w, (string)($kl["stufe"] ?? ""))); }
+function jp_kw($d){ return (int)date("W", strtotime($d)); }
+function jp_verschieben(&$p, $mo, $kl){
+    $start = strtotime((string)($p["start"] ?? "")); $ende = strtotime((string)($p["ende"] ?? ""));
+    if (!$start || !$ende) return null;
+    $wochen = []; $t = strtotime("monday this week", $start);
+    while ($t <= $ende && count($wochen) < 60) { $wochen[] = date("Y-m-d", $t); $t = strtotime("+7 days", $t); }
+    $kid = $kl["id"]; $wo = &$p["wochen"];
+    $id0 = jp_einheit($p, $wo[$mo] ?? [], $kl);
+    if ($id0 === "") return null;
+    $folge = array_values(array_filter($wochen, fn($d) => $d > $mo && empty($wo[$d]["frei"])));
+    if (!$folge) return null;
+    $kwNeu = jp_kw($folge[0]);
+    if (jp_einheit($p, $wo[$folge[0]] ?? [], $kl) !== $id0) {
+        $ziele = array_values(array_filter($folge, fn($d) => jp_klasse($wo[$d] ?? [], $kid)["status"] === ""));
+        if (!$ziele) return null;
+        $kwNeu = jp_kw($ziele[0]);
+        $neu = [["id" => $id0, "fort" => ""]];
+        foreach ($ziele as $d) $neu[] = ["id" => jp_einheit($p, $wo[$d] ?? [], $kl), "fort" => jp_klasse($wo[$d] ?? [], $kid)["fortsetzung"]];
+        array_pop($neu);
+        foreach ($ziele as $i => $d) {
+            if ($neu[$i]["id"] === "" && !isset($wo[$d]["klassen"][$kid])) continue;
+            if (!is_array($wo[$d] ?? null)) $wo[$d] = [];
+            if (!is_array($wo[$d]["klassen"] ?? null)) $wo[$d]["klassen"] = [];
+            $x = is_array($wo[$d]["klassen"][$kid] ?? null) ? $wo[$d]["klassen"][$kid] : [];
+            $planId = !empty($p["jeKlasse"]) ? "" : jp_stufenThema($wo[$d], (string)($kl["stufe"] ?? ""));
+            if ($neu[$i]["id"] !== "" && $neu[$i]["id"] !== $planId) $x["einheit"] = $neu[$i]["id"]; else unset($x["einheit"]);
+            if (preg_match('/^Fortsetzung von KW/', (string)($x["notiz"] ?? ""))) unset($x["notiz"]);
+            unset($x["fortsetzung"]);
+            if ($neu[$i]["fort"] !== "" && $i > 0) { $x["fortsetzung"] = $ziele[$i - 1]; if (empty($x["notiz"])) $x["notiz"] = "Fortsetzung von KW " . jp_kw($ziele[$i - 1]); }
+            $wo[$d]["klassen"][$kid] = $x ?: new stdClass();
+        }
+    }
+    return ["id" => $id0, "kw" => $kwNeu];
+}
+
 if ($aktion === "plan_ausfall") {
     $DAT = ["sozial" => "sozialtraining.json", "lernangebot" => "lernangebot.json", "lernangebot-neu" => "lernangebot-neu.json"];
     $b = (string)($anfrage->bereich ?? ""); $kl = (string)($anfrage->klasse ?? ""); $datum = (string)($anfrage->datum ?? "");
@@ -98,21 +137,34 @@ if ($aktion === "plan_ausfall") {
     if (!file_exists($f)) antwort(true, ["geaendert" => false]);
     $fp = fopen($f, "c+"); flock($fp, LOCK_EX);
     $d = json_decode(stream_get_contents($fp), true);
-    $geaendert = false;
+    $geaendert = false; $erg = null;
     if (is_array($d) && is_array($d["jahresplan"] ?? null) && isset($d["jahresplan"]["wochen"]) && is_array($d["jahresplan"]["wochen"])) {
-        $w = &$d["jahresplan"]["wochen"][$mo];
-        if (!is_array($w)) $w = [];
-        if (empty($w["frei"])) {
-            if (!isset($w["klassen"]) || !is_array($w["klassen"])) $w["klassen"] = [];
-            $x = &$w["klassen"][$kl]; if (!is_array($x)) $x = [];
-            if (empty($x["status"])) { $x["status"] = "ausgefallen"; $x["notiz"] = trim(($x["notiz"] ?? "") . " Vertretung am " . date("d.m.", strtotime($datum))); $geaendert = true; }
-            unset($x);
+        $p = &$d["jahresplan"];
+        $klassen = (is_array($p["klassen"] ?? null) && $p["klassen"]) ? $p["klassen"] : ($b === "lernangebot-neu"
+            ? [["id" => "klasse1", "stufe" => "12"], ["id" => "klasse2", "stufe" => "34"]]
+            : [["id" => "gs1", "stufe" => "12"], ["id" => "gs2", "stufe" => "12"], ["id" => "gs3", "stufe" => "34"], ["id" => "gs4", "stufe" => "34"]]);
+        $klObj = null; foreach ($klassen as $k) if (is_array($k) && ($k["id"] ?? "") === $kl) $klObj = $k;
+        $w = is_array($p["wochen"][$mo] ?? null) ? $p["wochen"][$mo] : [];
+        $roh = is_array($w["klassen"][$kl] ?? null) ? $w["klassen"][$kl] : [];
+        $st = $klObj ? jp_klasse($w, $kl)["status"] : "x";
+        if ($klObj && empty($w["frei"]) && ($st === "" || $st === "ausgefallen")) {
+            $notiz = "Vertretung am " . date("d.m.", strtotime($datum));
+            // gleich in die nächste Woche schieben, die folgenden Stunden der Klasse rücken nach
+            $erg = empty($roh["nichtSchieben"]) ? jp_verschieben($p, $mo, $klObj) : null;
+            if (!is_array($p["wochen"][$mo] ?? null)) $p["wochen"][$mo] = [];
+            if (!is_array($p["wochen"][$mo]["klassen"] ?? null)) $p["wochen"][$mo]["klassen"] = [];
+            $x = is_array($p["wochen"][$mo]["klassen"][$kl] ?? null) ? $p["wochen"][$mo]["klassen"][$kl] : [];
+            $x["status"] = $erg ? "verschoben" : "ausgefallen";
+            if (strpos((string)($x["notiz"] ?? ""), $notiz) === false) $x["notiz"] = trim(($x["notiz"] ?? "") . " " . $notiz);
+            if ($erg && strpos($x["notiz"], "verschoben auf") === false) $x["notiz"] .= " – verschoben auf KW " . $erg["kw"];
+            $p["wochen"][$mo]["klassen"][$kl] = $x;
+            $geaendert = true;
         }
-        unset($w);
+        unset($p);
     }
     if ($geaendert) { ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); fflush($fp); }
     flock($fp, LOCK_UN); fclose($fp);
-    antwort(true, ["geaendert" => $geaendert]);
+    antwort(true, ["geaendert" => $geaendert, "verschoben" => $erg, "jahresplan" => $geaendert ? $d["jahresplan"] : null]);
 }
 
 if ($aktion === "tag_speichern") {

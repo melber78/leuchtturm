@@ -487,8 +487,11 @@ function tagSpeichern(datum){
    - LRS: die geplanten Stunden dieses Tages rücken sofort eine Woche weiter (gleicher Wochentag, Ferien übersprungen),
      spätere geplante Stunden des Kindes rücken mit. Bleibt noch eine LRS-Stunde am Tag, wandern nur die Kinder,
      die fest in der ausgefallenen Stunde sind.
-   - Sozialtraining/Lernangebot: im Jahresplan „✗ ausgefallen“ – beim Öffnen des Bereichs rückt die Stunde in die nächste Woche. */
+   - Sozialtraining/Lernangebot: die Stunde rückt im Jahresplan sofort in die nächste Woche, die folgenden Stunden der Klasse
+     rücken nach. Eine in die Stunde eingefügte Sozialtraining-/Lernangebot-Stunde wird aus der Vertretung herausgenommen
+     (eine andere als laut Plan bleibt unter „Geplant, aber nicht gehalten“ zum Hierherholen). */
 const ausfallLaeuft = new Set();
+async function wocheAusfallPruefen(d){ const mo = montag(d); if (mo < montag(heute())) return; for (let i = 0; i < 5; i++) await ausfallPruefen(plusTage(mo, i)); }
 async function ausfallPruefen(datum){
     if (!gueltig(datum) || ausfallLaeuft.has(datum)) return;
     const zeilen = sp().zeiten.filter(z => z.typ !== "pause").map(z => ({ z, i: slotInfo(datum, z.id, true) }));
@@ -505,11 +508,24 @@ async function ausfallPruefen(datum){
             weg = offen.filter(x => gr.has(x.g || x.id));
         }
     }
-    const plan = zeilen.filter(x => ersetzt(x, ["sozial", "lernangebot", "lernangebot-neu"])).map(x => {
+    const ersetztPlan = zeilen.filter(x => ersetzt(x, ["sozial", "lernangebot", "lernangebot-neu"]));
+    // Eingefügte Stunde des ursprünglichen Bereichs (z. B. Sozialtraining) aus der Vertretung herausnehmen –
+    // außer sie wurde bewusst in die geänderte Stunde eingefügt
+    let rausgenommen = false;
+    ersetztPlan.forEach(x => {
+        const o = x.i.ov, ei = o.einheit;
+        if (!ei || !ei.id || !["sozial", "lernangebot", "lernangebot-neu"].includes(ei.b) || x.i.art === x.i.def.art || (ei.art && ei.art === x.i.art)) return;
+        const kl = ab(x.i) === "B" ? (x.i.def.klasseB || "") : (x.i.def.klasse || ""), e = kl ? planEintrag(ei.b, datum, kl) : null;
+        if (!e || e.id !== ei.id) o.ausgefallen = { b: ei.b, id: ei.id, titel: ei.titel || "", klasse: kl };
+        delete o.einheit; delete o.gedruckt;
+        rausgenommen = true;
+    });
+    if (rausgenommen) spaeterSpeichern("tag" + datum, () => senden({ aktion: "tag_speichern", datum, tag: tagLeer(DATEN.tage[datum]) ? null : DATEN.tage[datum] }));
+    const plan = ersetztPlan.map(x => {
         const kl = ab(x.i) === "B" ? (x.i.def.klasseB || "") : (x.i.def.klasse || ""), e = kl ? planEintrag(x.i.def.art, datum, kl) : null;
-        return e && e.id && !e.status && !e.frei ? { b: x.i.def.art, kl, e } : null;
+        return e && e.id && (!e.status || e.status === "ausgefallen") && !e.frei ? { b: x.i.def.art, kl, e } : null;
     }).filter(Boolean);
-    if (!weg.length && !plan.length) return;
+    if (!weg.length && !plan.length) { if (rausgenommen) neuZeichnen(); return; }
     ausfallLaeuft.add(datum);
     const meldung = [];
     try {
@@ -527,13 +543,14 @@ async function ausfallPruefen(datum){
         for (const p of plan) {
             const j = await senden({ aktion: "plan_ausfall", bereich: p.b, klasse: p.kl, datum });
             if (j.geaendert) {
-                const w = PLAENE[p.b].jahresplan.wochen[montag(datum)]; w.klassen = (w.klassen && !Array.isArray(w.klassen)) ? w.klassen : {};
-                (w.klassen[p.kl] = w.klassen[p.kl] || {}).status = "ausgefallen";
-                meldung.push((ARTEN[p.b] ? ARTEN[p.b].name : p.b) + " " + p.kl.toUpperCase() + " → nächste Woche");
+                if (j.jahresplan && typeof j.jahresplan === "object") PLAENE[p.b].jahresplan = j.jahresplan;
+                const e = j.verschoben ? einheitFinden(p.b, j.verschoben.id) : null;
+                meldung.push((ARTEN[p.b] ? ARTEN[p.b].name : p.b) + " " + klasseName(p.b, p.kl) + (e ? " „" + e.titel + "“" : "") + " → " + (j.verschoben ? "KW " + j.verschoben.kw : "nachholen"));
             }
         }
         Object.keys(lrsCache).forEach(x => delete lrsCache[x]);
-        if (meldung.length) { toast("⏭ Ausgefallen, schon verschoben: " + meldung.join(" · ")); neuZeichnen(); }
+        if (meldung.length) toast("⏭ Ausgefallen, schon verschoben: " + meldung.join(" · "));
+        if (meldung.length || rausgenommen) neuZeichnen();
     } catch (err) { toast(err.message, true); }
     finally { ausfallLaeuft.delete(datum); }
 }
@@ -639,6 +656,8 @@ function verpassteStunden(b, klasse, bis){
         if (tag < ab || tag > bis || !t || !t.slots || Array.isArray(t.slots)) return;
         Object.entries(t.slots).forEach(([zid, o]) => {
             if (!o || typeof o !== "object") return;
+            const a = o.ausgefallen;
+            if (a && a.id && a.b === b && a.klasse === klasse && tag < bis) kand.push({ id: a.id, d: tag, status: "ausgefallen" });
             const i = slotInfo(tag, zid, true);
             if (i.art !== b || i.klasse !== klasse || !i.einheit || !i.einheit.id) return;
             if (o.gedruckt) gedruckt.add(i.einheit.id);
@@ -812,7 +831,7 @@ let ansicht = { name: "tag", datum: heute(), spTag: 1 };
 function route(){
     const [n, d] = decodeURIComponent(location.hash.slice(1)).split("/");
     if (n === "stundenplan") { ansicht.name = "stundenplan"; return zeigeStundenplan(); }
-    if (n === "woche") { ansicht.name = "woche"; ansicht.datum = gueltig(d) ? d : (ansicht.datum || heute()); ausfallPruefen(heute()); return zeigeWoche(); }
+    if (n === "woche") { ansicht.name = "woche"; ansicht.datum = gueltig(d) ? d : (ansicht.datum || heute()); wocheAusfallPruefen(ansicht.datum); return zeigeWoche(); }
     ansicht.name = "tag"; ansicht.datum = gueltig(d) ? d : heute();
     zeigeTag();
     ausfallPruefen(ansicht.datum);   // z. B. übers Handy-Widget geändert
@@ -1053,7 +1072,7 @@ function auswahl(d, zid){
     const nehmen = (e, dr) => {
         const o = slotDaten(d, zid);
         if (!o.einheit || o.einheit.id !== e.id) { if (dr) o.gedruckt = true; else delete o.gedruckt; }
-        o.einheit = { b: e.b, id: e.id, titel: e.titel };
+        o.einheit = { b: e.b, id: e.id, titel: e.titel, art: slotInfo(d, zid, true).art };
         delete o.ohnePlan;
         tagSpeichern(d); zu(); neuZeichnen();
         toast("„" + e.titel + "“ eingefügt");
