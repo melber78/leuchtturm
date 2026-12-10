@@ -46,6 +46,7 @@ const LT_BAUSTEINE = [
     "legespiel"      => ["Legespiel", "Formen legen", "#legespiel", "tafelK12b.legespiel.oeffnen()", "#e6a13a"],
     "memory"         => ["Memory", "Paare finden", "#memory", "tafelK12b.memory.oeffnen()", "#3aa15a"],
     "aquarium"       => ["Klassen-Aquarium", "Belohnung", "#aquarium", "tafelK12b.aquarium.oeffnen()", "#1d5a8a"],
+    "ballons"        => ["Ballon-Jagd", "Mathespiel Kl. 1/2 und 3/4", "#ballons", "tafelBallons.oeffnen()", "#e5484d"],
     "piraten"        => ["Piratenschlacht", "Quiz-Duell: Mathe, Deutsch, Sachkunde, Englisch, Wissen, Medien", "#piraten", "tafelPiraten.oeffnen()", "#1f74a8"],
     "lesespiele"     => ["Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen", "#lesespiele", "tafelLesespiele.oeffnen()", "#7a5a9e"],
     "flaeche"        => ["Fläche & Umfang", "Kästchen zählen, Formel", "#flaeche", "tafelMatheSek.flaeche.oeffnen()", "#16a085"],

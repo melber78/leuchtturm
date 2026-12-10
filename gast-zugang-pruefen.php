@@ -155,7 +155,7 @@ const LT_BAUSTEIN_BEREICH = ["morgen" => "morgen", "morgen-sek" => "morgen", "st
     "schriftlich" => ["mathe-34", "mathe-sek"], "stellen" => ["mathe-34", "mathe-sek"], "uhr" => "mathe-34", "groessen" => "mathe-sek", "prozent" => "mathe-sek",
     "symmetrie" => ["mathe-34", "mathe-sek"], "gleichung" => "mathe-sek", "negativ" => "mathe-sek", "koord" => "mathe-sek", "dreisatz" => "mathe-sek", "winkel" => "mathe-sek",
     "zehner" => "mathe-12", "hunderter" => "mathe-12", "geld" => "mathe-12", "zahlen20" => "mathe-12", "kalender" => "mathe-12", "formen" => "mathe-12",
-    "rechengeschichten" => "mathe-12", "zahlenmauer" => "mathe-12", "legespiel" => "mathe-12", "memory" => "mathe-12", "aquarium" => "mathe-12", "piraten" => "piraten", "wortarten" => "wortarten", "boot" => "boot", "runter" => "leise", "bewegung" => "leise",
+    "rechengeschichten" => "mathe-12", "zahlenmauer" => "mathe-12", "legespiel" => "mathe-12", "memory" => "mathe-12", "aquarium" => "mathe-12", "piraten" => "piraten", "ballons" => ["mathe-12", "mathe-34"], "wortarten" => "wortarten", "boot" => "boot", "runter" => "leise", "bewegung" => "leise",
     "flaeche" => ["mathe-34", "mathe-sek"], "silben" => "wortarten", "detektiv" => "wortarten", "satzzeichen" => "wortarten", "woerterbuch" => "wortarten",
     "anlaute" => "wortarten", "lesemaler" => "wortarten", "wortwerkstatt" => "wortarten", "lesespiele" => "wortarten"];
 // Gültiger Gast zu einem Code (oder null)

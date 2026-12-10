@@ -148,6 +148,8 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-10", "Ballon-Jagd", "Neues Mathespiel für die Tafel, Kl. 1/2 und 3/4: Ballons mit Zahlen steigen auf – das Kind tippt den mit der richtigen Lösung an, bevor er davonfliegt. Mit Goldrunden, Klasse gegen Eule Ella oder Team gegen Team.", "tafelbilder.php#ballons"],
+    ["2026-12-10", "Hunderterfeld: leeres Feld", "Im Hunderterfeld gibt es jetzt das Kapitel „Leeres Feld“ – ohne vorgegebene Zahl. Antippen deckt die Zahl auf oder markiert das Feld farbig.", "tafelbilder.php#hunderter"],
     ["2026-12-09", "Piratenschlacht: 4 neue Fächer", "Jetzt auch Sachunterricht (ab Kl. 5 Bio & Erdkunde), Englisch, Allgemeinwissen und Medien & Informatik – je Klassenstufe eigene Fragen, dazu „Alles gemischt“.", "tafelbilder.php#piraten"],
     ["2026-12-08", "Piratenschlacht", "Neues Quiz-Spiel für die Tafel: Zwei Piratenschiffe kämpfen – richtige Antwort trifft das gegnerische Schiff, falsche das eigene. Deutsch und Mathe für Kl. 1/2, 3/4, 5/6 und 7–9; Klasse gegen Piraten oder Team Rot gegen Team Blau.", "tafelbilder.php#piraten"],
     ["2026-12-08", "Leise-Wald: Drachen, Pinguine, Garten & Ampel", "Neu in der Leise-Wald-Auswahl: Sammel-Welten – bei Stille schlüpfen Drachen, Pinguine rutschen den Eisberg hinunter, Blumen blühen auf; bei Lärm geht es zurück. Dazu eine große Lautstärke-Ampel für alle Klassen.", "tafelbilder.php#leise"],
@@ -314,6 +316,7 @@ $BEREICHE = [
             ["tafelbilder.php#ruhig", "fa-headphones", "Ruhige Arbeitszeit", "Bild und leiser Klang nebenbei – Kl. 1–9"],
         ]],
         ["Grundschule: Mathe, Deutsch &amp; Spiel", [
+            ["tafelbilder.php#ballons", "fa-wind", "Ballon-Jagd", "Mathespiel mit aufsteigenden Ballons, Kl. 1–4"],
             ["tafelbilder.php#piraten", "fa-skull-crossbones", "Piratenschlacht", "Quiz-Duell in 6 Fächern, Kl. 1–9"],
             ["tafelbilder.php#lesespiele", "fa-train", "Spielerisch lesen & schreiben", "Geheimschrift, Silbenzug, Wortregen, Schatzsuche"],
             ["tafelbilder.php#rechengeschichten", "fa-book-open", "Rechengeschichten", "Welche Rechnung passt?"],

@@ -1018,6 +1018,12 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Spielerisch lesen & schreiben</h2><p>Geheimschrift mit Anlautbildern lesen und selbst schreiben, Silbenzug (fährt ab, wenn alles stimmt), Wortregen (Buchstaben fangen), Rätsel-Schatzsuche und Reimpaare.</p><div class="k-tags"><span>Deutsch</span><span>LRS</span><span>Kl. 1/2</span></div></div>
         </button>
 <?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "tb-ballons")): ?>
+        <button class="kachel" type="button" onclick="tafelBallons.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(180deg,#5fb3ea,#cdeefe);display:flex;align-items:center;justify-content:center;"><img src="tafel/icons/ballons-192.png" alt="" style="width:118px;height:118px;border-radius:24px;box-shadow:0 8px 22px rgba(10,40,70,.25)"></div>
+            <div class="k-text"><h2>Ballon-Jagd</h2><p>Von unten steigen Ballons mit Zahlen auf – wer tippt den mit der richtigen Lösung an, bevor er davonfliegt? Plus, Minus, Einmaleins, Ergänzen, Verdoppeln. Jede 4. Aufgabe ist eine Goldrunde. Klasse gegen Eule Ella oder Team gegen Team.</p><div class="k-tags"><span>Spiel</span><span>Mathe</span><span>Kl. 1/2</span><span>Kl. 3/4</span></div></div>
+        </button>
+<?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "piraten")): ?>
         <button class="kachel" type="button" onclick="tafelPiraten.oeffnen()">
             <div class="k-buehne" style="background:linear-gradient(135deg,#8fc8ec,#1f74a8);display:flex;align-items:center;justify-content:center;"><div style="background:#fff;color:#2f4a1f;border-radius:18px;padding:10px 18px;font:900 30px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.15)">🏴‍☠️ 💥 ⚓</div></div>
@@ -1210,6 +1216,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe") || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-erklaer.js?v=<?= @filemtime(__DIR__ . "/tafel-erklaer.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-mathe.js?v=<?= @filemtime(__DIR__ . "/tafel-mathe.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-deutsch.js?v=<?= @filemtime(__DIR__ . "/tafel-deutsch.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "tb-ballons")): ?><script src="tafel-ballons.js?v=<?= @filemtime(__DIR__ . "/tafel-ballons.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-piraten.js?v=<?= @filemtime(__DIR__ . "/tafel-piraten.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")): ?><script src="tafel-lesespiele.js?v=<?= @filemtime(__DIR__ . "/tafel-lesespiele.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten") || lt_gastDarf($LT_GAST, "mathe")): ?><script src="tafel-klasse12b.js?v=<?= @filemtime(__DIR__ . "/tafel-klasse12b.js") ?: 1 ?>"></script><?php endif; ?>
