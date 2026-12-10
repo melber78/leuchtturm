@@ -9637,6 +9637,10 @@ function rl_stelleHtml(sp, w){
     if (!st) return ws_esc(w);
     return `${ws_esc(st.vor)}<b style="color:#B23A2E; background:#FFF4D6; border-radius:4px; padding:0 2px;">${ws_esc(st.ziel === "" ? "" : st.ziel)}</b>${ws_esc(st.nach)}`;
 }
+// Mitsprechen: Beispiel Silbe für Silbe (blau/rot im Wechsel, mit Silbenbogen) – zeigt, wie man das Wort langsam spricht
+function rl_silbenBeispiel(w){
+    return silben_trennen(w).map((t, i) => `<span style="color:${i % 2 ? "#C0392B" : "#1D5FA8"}; display:inline-block; position:relative; padding:0 2px 10px;">${ws_esc(t)}<span style="position:absolute; left:3px; right:3px; bottom:0; height:12px; border:2.5px solid; border-color:transparent transparent currentColor transparent; border-radius:0 0 50% 50% / 0 0 100% 100%;"></span></span>`).join("");
+}
 function rlB_lerne(ctx){
     const sp = ctx.rs;
     if (sp.gws){
@@ -9659,15 +9663,16 @@ function rlB_lerne(ctx){
         return `<div class="fs-karte"><span class="rs-wort" style="min-width:160px;">${ws_esc(w)}</span><span class="rs-linie" style="flex:1;">${L(ws_esc(silben_trennen(w).join("-")), "font-size:16px;")}</span></div>`;
     };
     const kindRegel = sp.lehrgang && !sp.lehrgang.rs ? sp.regel : sp.str.t;
+    const mitspr = !!(sp.lehrgang && sp.lehrgang.st === "sprechen") && !sp.saetze;
     return { titel: "Das lerne ich: " + (sp.lehrgang ? sp.lehrgang.kurz : sp.name), zeile, schritt: sp.saetze ? 0 : 2, max: sp.saetze ? 0 : 16, html: `
         <div style="display:flex; gap:14px; align-items:center; background:#e8efdd; border-radius:16px; padding:12px 16px;">
             <span style="font-size:52px; line-height:1;">${sp.str.s}</span>
             <div style="font-size:18px; line-height:1.4;"><b style="font-size:20px;">Meine Strategie: ${ws_esc(sp.str.n)}</b><br>${kindRegel}</div>
         </div>
         <div class="rs-merksatz">💡 ${ws_esc(sp.merke)}</div>
-        <div><b style="font-size:16px;">So sieht es aus:</b><div class="rs-wortbank" style="justify-content:space-around; font-size:24px; margin-top:6px;">${sp.saetze ? sp.treffer.slice(0, 3).map(s => `<span style="font-size:18px;">${ws_esc(rs_wort(s))}</span>`).join("") : bsp.map(w => `<span>${rl_stelleHtml(sp, w)}</span>`).join("")}</div></div>
+        <div><b style="font-size:16px;">So sieht es aus:</b><div class="rs-wortbank" style="justify-content:space-around; font-size:24px; margin-top:6px;">${sp.saetze ? sp.treffer.slice(0, 3).map(s => `<span style="font-size:18px;">${ws_esc(rs_wort(s))}</span>`).join("") : bsp.map(w => `<span>${mitspr ? rl_silbenBeispiel(w) : rl_stelleHtml(sp, w)}</span>`).join("")}</div>${mitspr ? `<div style="font-size:15px; color:#555; margin-top:4px; text-align:center;">Ich spreche jede Silbe langsam und schreibe dabei jeden Laut, den ich höre: Ra – ke – te → R-a-k-e-t-e</div>` : ""}</div>
         ${sp.saetze ? ws_aufgabe(1, "Lies die Beispiele laut. Unterstreiche das wichtige Wort und erkläre deinem Partner die Regel mit deinen Worten.") + `<div style="${LT_LINIENFELD}"></div>`
-            : ws_aufgabe(1, "Lies jedes Wort, sprich es in Silben und kreise die wichtige Stelle ein. Schreibe es dann in Silben auf die Linie: Ro-se.") + `<div class="fs-zweispaltig fs-fuell"></div>`}` };
+            : ws_aufgabe(1, mitspr ? "Lies jedes Wort langsam und sprich es Silbe für Silbe. Zeichne unter jede Silbe einen Bogen. Schreibe das Wort dann in Silben auf die Linie: Ra-ke-te." : "Lies jedes Wort, sprich es in Silben und kreise die wichtige Stelle ein. Schreibe es dann in Silben auf die Linie: Ro-se.") + `<div class="fs-zweispaltig fs-fuell"></div>`}` };
 }
 
 function rlB_raetsel(ctx){
