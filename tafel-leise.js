@@ -51,6 +51,11 @@ const CSS = `
 .w-pinguine .s3-strike{ position:absolute; left:50%; top:30%; z-index:17; transform:translateX(-50%); text-align:center; pointer-events:none; font:900 clamp(44px,11vmin,120px) "Nunito",sans-serif; color:#fff; letter-spacing:.04em; text-shadow:0 6px 0 #2f78d0, 0 10px 30px rgba(0,0,0,.35); animation:s3Strike 2.6s cubic-bezier(.3,1.4,.5,1) forwards; white-space:nowrap; }
 .w-pinguine .s3-strike small{ display:block; font-size:.28em; letter-spacing:.02em; text-shadow:0 2px 8px rgba(0,0,0,.4); }
 @keyframes s3Strike{ 0%{ transform:translateX(-50%) scale(.2) rotate(-12deg); opacity:0; } 18%{ transform:translateX(-50%) scale(1.12) rotate(3deg); opacity:1; } 28%{ transform:translateX(-50%) scale(1) rotate(0); } 80%{ opacity:1; } 100%{ transform:translateX(-50%) scale(1.05); opacity:0; } }
+.w-pinguine .auge-zu, .w-pinguine .fl-ohr{ opacity:0; transition:opacity .15s; }
+.w-pinguine .fl, .w-pinguine .auge{ transition:opacity .15s; }
+.w-pinguine.laut .pg-ebene .fl, .w-pinguine.laut .pg-ebene .auge{ opacity:0; }
+.w-pinguine.laut .pg-ebene .fl-ohr, .w-pinguine.laut .pg-ebene .auge-zu{ opacity:1; }
+.w-pinguine.laut .pg-ebene .s3-atmen{ animation:s3Zittern .22s linear infinite; }
 .w-pinguine .scholle{ animation:s3Wiegen 6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%; }
 
 /* Garten */
@@ -204,6 +209,7 @@ W.drachen = { titel: "Drachen-Eier", emoji: "🐉", art: "sammeln", stueck: "Dra
     let warte = 0, neuEi = false;
     return {
       schritt(p, laut, dt){
+        sz.classList.toggle("laut", laut && warte <= 0);
         if (warte > 0){
           warte -= dt;
           if (warte < 1.2 && !neuEi){ neuEi = true; schlupf.setAttribute("opacity", 0); ganz.style.display = ""; neuAnimieren(ganz, "s3-plopp"); }
@@ -255,15 +261,17 @@ function pinguin(i, atmen = true){
       <ellipse cx="-12" cy="0" rx="13" ry="6" fill="url(#pgO)"/><ellipse cx="14" cy="0" rx="13" ry="6" fill="url(#pgO)"/>
       <path d="M0 -130 C-38 -130 -48 -80 -46 -50 C-44 -16 -26 -2 0 -2 C26 -2 46 -16 46 -50 C48 -80 38 -130 0 -130Z" fill="url(#pgK)"/>
       <path d="M4 -96 C-20 -96 -30 -62 -28 -44 C-26 -18 -12 -8 6 -8 C26 -8 36 -22 36 -46 C36 -70 26 -96 4 -96Z" fill="url(#pgB)"/>
-      <path d="M-40 -78 C-62 -62 -64 -40 -56 -26 C-50 -40 -44 -54 -36 -62Z" fill="url(#pgK)"/>
-      <path d="M38 -78 C58 -64 62 -46 58 -34 C50 -46 44 -56 34 -62Z" fill="url(#pgK)"/>
+      <g class="fl"><path d="M-40 -78 C-62 -62 -64 -40 -56 -26 C-50 -40 -44 -54 -36 -62Z" fill="url(#pgK)"/>
+      <path d="M38 -78 C58 -64 62 -46 58 -34 C50 -46 44 -56 34 -62Z" fill="url(#pgK)"/></g>
       <path d="M-30 -92 C-10 -80 20 -80 36 -92 L38 -80 C18 -68 -10 -68 -32 -80Z" fill="url(#pgS${s})"/>
       <path d="M-24 -82 L-34 -48 L-20 -48 L-14 -78Z" fill="url(#pgS${s})"/><path d="M-32 -60 h12 M-33 -54 h12" stroke="#fff" stroke-width="2" opacity=".7"/>
-      <ellipse cx="10" cy="-110" rx="9" ry="10" fill="#fff"/><ellipse cx="26" cy="-110" rx="8" ry="9.5" fill="#fff"/>
-      <circle cx="12" cy="-109" r="5" fill="#0b0f18"/><circle cx="27" cy="-109" r="4.6" fill="#0b0f18"/><circle cx="14" cy="-111" r="1.8" fill="#fff"/><circle cx="29" cy="-111" r="1.6" fill="#fff"/>
+      <g class="auge"><ellipse cx="10" cy="-110" rx="9" ry="10" fill="#fff"/><ellipse cx="26" cy="-110" rx="8" ry="9.5" fill="#fff"/>
+      <circle cx="12" cy="-109" r="5" fill="#0b0f18"/><circle cx="27" cy="-109" r="4.6" fill="#0b0f18"/><circle cx="14" cy="-111" r="1.8" fill="#fff"/><circle cx="29" cy="-111" r="1.6" fill="#fff"/></g>
+      <g class="auge-zu" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 -114 L11 -109 L3 -105"/><path d="M33 -114 L25 -109 L33 -105"/></g>
       <path d="M18 -100 L44 -96 L18 -90Z" fill="url(#pgO)"/>
       <ellipse cx="4" cy="-94" rx="5" ry="3" fill="#ff8fa3" opacity=".55" filter="url(#pgW)"/><ellipse cx="36" cy="-90" rx="4" ry="2.6" fill="#ff8fa3" opacity=".55" filter="url(#pgW)"/>
       <path d="M-26 -118 Q-12 -128 2 -124" stroke="#fff" stroke-width="3.5" opacity=".25" fill="none" stroke-linecap="round"/>
+      <g class="fl-ohr" fill="url(#pgK)"><path d="M-38 -78 C-56 -92 -54 -118 -40 -126 C-34 -114 -34 -98 -28 -86Z"/><path d="M36 -80 C56 -94 58 -118 46 -128 C40 -114 38 -100 30 -88Z"/></g>
       </g>`;
 }
 const PG_PLAETZE = [[1070, 790, .66], [1130, 782, .64], [1190, 790, .66], [1010, 826, .74], [1100, 824, .74], [1170, 830, .76], [1040, 860, .82], [1130, 862, .84], [960, 858, .8], [1200, 866, .84], [1080, 892, .9], [990, 892, .88]];
@@ -356,6 +364,7 @@ W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: 
     const setze = (pt, winkel, sk) => { aktiv.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${(pt.y + 4).toFixed(1)})`); dreh.setAttribute("transform", `rotate(${winkel.toFixed(1)}) scale(${sk.toFixed(3)})`); };
     return {
       schritt(p, laut, dt){
+        sz.classList.toggle("laut", laut && kegel < 0 && rutsch < 0);
         if (kegel >= 0){ kegeln(dt); return; }
         if (rutsch >= 0){
           rutsch += dt;
@@ -461,6 +470,7 @@ W.garten = { titel: "Blumengarten", emoji: "🌷", art: "sammeln", stueck: "Blum
     const sanft = x => Math.max(0, Math.min(1, x)), ease = t => 1 - Math.pow(1 - t, 3);
     return {
       schritt(p, laut, dt){
+        sz.classList.toggle("laut", laut && wachsTimer <= 0);
         if (wachsTimer > 0){ wachsTimer -= dt; if (wachsTimer <= 0){ nr++; neueBlume(); } else return; }
         if (!teile) return;
         const s = ease(sanft(p / .45)), b1 = ease(sanft((p - .2) / .25)), b2 = ease(sanft((p - .35) / .25)), kn = ease(sanft((p - .45) / .25)), auf = ease(sanft((p - .72) / .28));
