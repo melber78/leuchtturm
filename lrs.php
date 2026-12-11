@@ -1259,6 +1259,51 @@ html:not(.lt-sek):not(.lt-druckschrift) .ws-seite.ws-info.ws-kindblatt{ --ws-sch
 .le-protokoll .ws-linie2, .le-tab .ws-linie2, .std-tabelle .ws-linie2{ display:inline-block; width:60px; border-bottom:2px solid #1E2A36; }
 .le-bild{ display:inline-flex; padding:3px; }
 .le-silbenkarte{ display:inline-block; border:2px solid #C9D6E3; background:#F4F7FA; border-radius:10px; padding:0 10px; }
+/* Silbenwerkstatt */
+.le-vb{ display:grid; grid-template-columns:repeat(var(--sp), minmax(0, 1fr)); column-gap:clamp(26px, 7%, 70px); width:100%; }
+.le-vb-karte > span{ max-width:100%; padding:0 10px; overflow:hidden; white-space:nowrap; }
+.le-vb-rahmen{ display:block; padding:14px 18px; }
+.le-vb-spalte{ display:flex; flex-direction:column; gap:12px; }
+.le-vb-karte{ position:relative; height:62px; border:2px solid #C9D6E3; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--ws-schrift); font-size:28px; }
+.le-vb-karte.bild{ background:#FBFCFD; justify-content:flex-start; padding-left:10px; }
+.le-vb[style*="--sp:2"]{ grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); column-gap:26px; }
+.le-vb-p{ position:absolute; top:50%; width:11px; height:11px; margin-top:-5.5px; border-radius:50%; background:var(--moos, #557428); }
+.le-vb-p.l{ left:-7px; } .le-vb-p.r{ right:-7px; }
+.le-vb-spalte.erste .le-vb-p.l, .le-vb-spalte:last-child .le-vb-p.r{ display:none; }
+.le-stolper{ display:inline-block; border:2px solid #C9D6E3; border-radius:10px; padding:0 10px; background:#FBFCFD; margin:0 2px; }
+.le-st-block{ display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:12px 16px; }
+.le-st-paar{ display:flex; gap:12px; align-items:center; border-bottom:1.5px dashed #dfe6d4; padding-bottom:10px; } .le-st-zeile{ line-height:1.45; }
+.le-st-zeile{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:2px 0; }
+.le-st-b b{ display:inline-flex; width:32px; height:32px; align-items:center; justify-content:center; border:2px solid #C9D6E3; border-radius:8px; font-family:var(--ws-schrift); font-weight:400; }
+.le-st-loesung{ display:flex; align-items:flex-end; gap:10px; margin-top:4px; }
+.le-st-feld{ display:inline-flex; width:40px; height:40px; border-bottom:2.5px solid #1E2A36; align-items:flex-end; justify-content:center; }
+.le-sw-f{ display:flex; align-items:center; flex:none; line-height:1; font-family:var(--ws-schrift); }
+.le-sw-svg{ display:block; flex:none; }
+.le-sw-spalte{ display:flex; flex-direction:column; justify-content:center; }
+.le-sw-spalte > div{ display:flex; align-items:center; }
+.le-sw-spalte.li > div{ justify-content:flex-end; } .le-sw-spalte.re > div{ justify-content:flex-start; }
+.le-sw-mit{ font-size:1.25em; color:var(--moos, #557428); font-weight:400; }
+.le-sw-karte{ justify-content:space-between; padding:6px 12px; gap:16px; } .le-sw-karte .fs-kaestchen-klein{ width:26px !important; height:26px !important; } .le-sw-karte .le-sw-f{ flex:1; justify-content:center; }
+.le-sw-kreuz{ padding:6px 12px; gap:8px; } .le-sw-kreuz .le-sw-f{ flex:1; justify-content:center; }
+.le-sw-wahl{ display:inline-flex; align-items:center; gap:12px; } .le-sw-wahl > span:first-child{ min-width:22px; }
+.le-sw-erste{ padding:8px 14px; } .le-sw-erste .fs-chips{ justify-content:space-around; }
+.le-sw-silbe{ font-family:var(--ws-schrift); font-size:30px; padding:2px 10px; }
+.le-sw-ende{ display:inline-block; background:var(--salbeih, #edf2e3); border:2px solid var(--salbei, #b3c69a); border-radius:12px; padding:4px 12px; }
+.le-sw-bau{ align-items:center; gap:16px; padding:10px 14px; }
+.le-sw-bau .le-sw-spalte.li > div{ min-width:64px; }
+.le-sw-loes{ position:absolute; left:14px; top:12px; font-size:32px; line-height:40px; }
+.le-sw-haus{ display:flex; gap:18px; align-items:center; }
+.le-sw-tab{ border-collapse:separate; border-spacing:0; flex:1; font-family:var(--ws-schrift); border:2.5px solid var(--moos, #557428); border-radius:16px; overflow:hidden; }
+.le-sw-tab th, .le-sw-tab td{ border-right:1.5px solid #c9d6bb; border-bottom:1.5px solid #c9d6bb; text-align:center; height:60px; font-weight:400; }
+.le-sw-tab tr > *:last-child{ border-right:0; } .le-sw-tab tr:last-child > *{ border-bottom:0; }
+.le-sw-tab th{ background:var(--salbeih, #edf2e3); color:var(--moos, #557428); font-size:26px; width:52px; }
+.le-sw-tab td{ position:relative; font-size:28px; } .le-sw-tab .fs-lfill{ position:absolute; inset:0; } .le-sw-tab td b{ position:relative; font-weight:400; }
+.le-sw-tab th.le-sw-ecke{ background:#fff; }
+.le-sw-steine{ display:flex; flex-direction:column; gap:8px; flex:none; }
+.le-sw-stein{ display:flex; align-items:center; gap:10px; border:2px solid var(--sf); background:#fff; border-radius:999px; padding:3px 14px 3px 4px; }
+.le-sw-stein i{ width:30px; height:30px; border-radius:50%; background:var(--sh); border:2.5px solid var(--sf); flex:none; }
+.le-sw-stein b{ font-family:var(--ws-schrift); font-weight:400; font-size:26px; min-width:52px; }
+.le-sw-stein small{ font-size:12px; color:#7c8a94; font-weight:700; }
 .le-malfeld{ border:2px dashed #C9D6E3; border-radius:12px; min-height:130px; flex:1; }
 .le-treppe{ display:flex; flex-direction:column; gap:6px; flex:1; }
 .le-treppe > div{ display:flex; align-items:center; }
@@ -13367,7 +13412,7 @@ function lt_init(){
    =============================================================== */
 const LE_STUFEN = {
     buchstaben: { nr: 1, name: "Buchstaben", unter: "Laut – Buchstabe, Anlaut, groß/klein", ziel: "Buchstaben sicher erkennen und dem richtigen Laut zuordnen" },
-    silben:     { nr: 2, name: "Silben", unter: "Laute verbinden, Silbenteppich, Silben zum Wort", ziel: "Laute zu Silben zusammenziehen und Silben flüssig lesen" },
+    silben:     { nr: 2, name: "Silben", unter: "Laute verbinden, Silbenteppich, Silbenhaus, Silben hören und bauen", ziel: "Laute zu Silben zusammenziehen und Silben flüssig lesen" },
     woerter:    { nr: 3, name: "Wörter", unter: "Wort und Bild, Blitzlesen, Quatschwörter", ziel: "Wörter silbenweise erlesen und ihre Bedeutung erfassen" },
     saetze:     { nr: 4, name: "Sätze", unter: "Satz und Bild, ja/nein, lesen & malen, Satztreppe", ziel: "Sätze genau lesen und ihren Inhalt verstehen" },
     texte:      { nr: 5, name: "Texte", unter: "Kurze Texte mit Fragen, richtig/falsch, Lautlesen", ziel: "kurze Texte flüssig lesen und Fragen dazu beantworten" },
@@ -13604,6 +13649,264 @@ function leS_fehlt(ctx){
     return { titel: "Welche Silbe fehlt?", zeile, schritt: 2, html: `
         ${ws_aufgabe(1, "Schau das Bild an und sprich das Wort in Silben. Welche Silbe fehlt? Kreise sie ein und schreibe sie in das Kästchen.")}
         <div class="fs-zweispaltig fs-fuell"></div>` };
+}
+
+/* ---------- ② Silben: Silbenwerkstatt (Silben bilden, finden, hören, bauen) ---------- */
+const LE_SW_SPERRE = /^(fik|fic|sex|nazi|pis|kak|arsch|fot|sau|nut|hur|tit|pim|wix|schei|kack|pup)/i;
+const LE_SW_KURZ = ["a", "e", "i", "o", "u"];
+// Wörter, die anders gesprochen als geschrieben werden (Handy → „Händi“) – nicht zum Abhören
+const LE_SW_NICHT = new Set(["handy", "laptop", "ufo", "taxi", "jojo", "burger", "donut", "muffin", "popcorn", "pommes", "baseball", "bowling", "volleyball", "tennis", "skateboard", "joystick", "hotdog", "croissant"]);
+// geschwungene Bahn vom Buchstaben zum Selbstlaut (eigene Zeichnung: Band + Mittellinie)
+function le_swBahn(x1, y1, x2, y2){
+    const mx = (x1 + x2) / 2, d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+    return `<path d="${d}" fill="none" stroke="#dfe8cf" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7d9a4f" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>`;
+}
+// Fächer: links und rechts je eine Spalte (eine Seite hat genau 1 Eintrag), dazwischen geschwungene Bahnen
+function le_swFaecher(links, rechts, opt = {}){
+    const zeile = opt.zeile || 46, w = opt.bahn || 120, n = Math.max(links.length, rechts.length), h = n * zeile;
+    const y = (k, m) => (h - m * zeile) / 2 + zeile / 2 + k * zeile;
+    let s = "";
+    links.forEach((_, a) => rechts.forEach((_, b) => { s += le_swBahn(6, y(a, links.length), w - 6, y(b, rechts.length)); }));
+    const spalte = (liste, cls) => `<div class="le-sw-spalte ${cls}" style="height:${h}px;">${liste.map(x => `<div style="height:${zeile}px;">${x}</div>`).join("")}</div>`;
+    return `<div class="le-sw-f" style="font-size:${opt.gr || 34}px;">${spalte(links, "li")}<svg class="le-sw-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>${spalte(rechts, "re")}</div>`;
+}
+const le_swT = (t, cls) => `<span${cls ? ` class="${cls}"` : ""}>${ws_esc(t)}</span>`;
+
+// ⓐ Lies und zeige: Mitlaut rutscht zu den Selbstlauten
+function leS_schwung(ctx){
+    const st = fs_stufe(ctx), K = le_konsonanten(ctx).filter(k => k.length <= 3), V = le_vokale(ctx);
+    const kurz = V.filter(v => v.length === 1), lang = V.filter(v => v.length > 1);
+    const karten = [];
+    mische(K).forEach(k => {
+        const varianten = st === 0 ? [bs_gross(k)] : [bs_gross(k), k];
+        varianten.forEach(z => {
+            const pool = st === 2 ? mische([...kurz, ...lang]) : mische(kurz.length >= 2 ? kurz : LE_SW_KURZ);
+            const ziele = pool.slice(0, st === 0 ? 2 : 3).filter(v => !LE_SW_SPERRE.test(z + v));
+            if (ziele.length >= 2) karten.push({ z, ziele });
+        });
+    });
+    const reihe = mische(karten);
+    const zeile = i => {
+        const x = reihe[i % Math.max(reihe.length, 1)];
+        if (!x || i >= Math.max(reihe.length, 12)) return "";
+        return `<div class="fs-karte le-sw-karte">${le_swFaecher([`<b class="le-sw-mit">${ws_esc(x.z)}</b>`], x.ziele.map(v => ws_esc(v)), { bahn: 110, zeile: x.ziele.length === 2 ? 52 : 42, gr: 34 })}${LE_KAESTCHEN(2)}</div>`;
+    };
+    return { titel: "Lies und zeige", zeile, schritt: 2, html: `
+        <div class="fs-ziel" style="font-size:24px;"><b style="color:var(--moos);">M</b> <span style="color:#7c8a94;">〰</span> <b>a</b> = <b>Ma</b> <span style="font-size:16px; color:#4A5866;">Finger auf den Buchstaben, Laut lang ziehen (mmmm) und auf der Bahn bis zum Selbstlaut rutschen: Mmmma.</span></div>
+        ${ws_aufgabe(1, "Fahre mit dem Finger jede Bahn entlang und lies die Silbe laut. Dann zeigt jemand auf eine Silbe – du liest sie. Für jedes Mal ein Kästchen ankreuzen.")}
+        <div class="fs-zweispaltig fs-fuell"></div>` };
+}
+
+// ⓑ Finde die Silben: Silbenhaus mit farbigen Suchsteinen
+const LE_SW_FARBEN = [["#1D5FA8", "#cfe0f3", "blau"], ["#C0392B", "#f6d3cf", "rot"], ["#D9A23F", "#fbecc8", "gelb"], ["#557428", "#dce8cb", "grün"], ["#8e5ba8", "#eadcf1", "lila"], ["#d9772b", "#fbe0c9", "orange"]];
+function leS_finden(ctx){
+    const st = fs_stufe(ctx), le = le_ctx(ctx);
+    const K = le_konsonanten(ctx).filter(k => k.length <= 3), V = le_vokale(ctx);
+    const spalten = (st === 0 ? V.filter(v => v.length === 1) : V).slice(0, st === 2 ? 7 : 5);
+    const vok = spalten.length >= 3 ? spalten : LE_SW_KURZ;
+    const nRe = [3, 4, 5][st], nZiel = [3, 4, 6][st];
+    const folge = mische(K);
+    const haus = i => {
+        if (i >= 2) return "";
+        const reihen = [];
+        for (let r = 0; r < nRe; r++) reihen.push(folge[(i * nRe + r) % folge.length]);
+        const zeilen = [...new Set(reihen)];
+        const felder = zeilen.flatMap(k => vok.map(v => bs_gross(k) + v)).filter(s => !LE_SW_SPERRE.test(s));
+        const ziele = mische(felder).slice(0, Math.min(nZiel, felder.length));
+        const farbe = s => { const j = ziele.indexOf(s); return j < 0 ? null : LE_SW_FARBEN[j]; };
+        const kopf = `<tr><th class="le-sw-ecke"></th>${vok.map(v => `<th>${ws_esc(v)}</th>`).join("")}</tr>`;
+        const koerper = zeilen.map(k => `<tr><th>${ws_esc(bs_gross(k))}</th>${vok.map(v => { const s = bs_gross(k) + v, f = farbe(s);
+            return `<td><span class="fs-lfill" style="--lf:${f ? f[1] : "transparent"};"></span><b>${LE_SW_SPERRE.test(s) ? "" : ws_esc(s)}</b></td>`; }).join("")}</tr>`).join("");
+        const steine = ziele.map((s, j) => { const f = LE_SW_FARBEN[j];
+            return `<span class="le-sw-stein" style="--sf:${f[0]}; --sh:${f[1]};"><i></i><b>${ws_esc(s)}</b><small>${f[2]}</small></span>`; }).join("");
+        return `<div class="le-sw-haus"><table class="le-sw-tab${le.farbig ? "" : " ohne"}">${kopf}${koerper}</table><div class="le-sw-steine">${steine}</div></div>`;
+    };
+    return { titel: "Finde die Silben", zeile: haus, html: `
+        ${ws_aufgabe(1, "Lies die Silbe im Farbstein. Suche sie im Silbenhaus und male das Feld in der <b>gleichen Farbe</b> an. Danach liest du jede Reihe des Hauses laut – von links nach rechts.")}
+        <div class="fs-reihen fs-fuell" style="gap:18px;"></div>` };
+}
+
+// ⓒ Welchen Selbstlaut hörst du? (Bild sprechen, Selbstlaut nach dem Anlaut ankreuzen)
+function leS_selbstlaut(ctx){
+    if (!bild_da()) return le_ohneBilder("Welchen Selbstlaut hörst du?");
+    const st = fs_stufe(ctx);
+    const erlaubt = st === 2 ? [...LE_SW_KURZ, "ä", "ö", "ü"] : LE_SW_KURZ;
+    const pool = le_bildPool(ctx, x => !LE_SW_NICHT.has(x.k) && x.l.length >= 2 && !le_istVokal(x.l[0]) && x.l[0].length === 1 && erlaubt.includes(x.l[1]) && !["c", "q", "x", "y", "v"].includes(x.l[0]));
+    const zeile = i => {
+        const x = pool[i % Math.max(pool.length, 1)];
+        if (!x || i >= Math.max(pool.length, 16)) return "";
+        const r = x.l[1], wahl = mische([r, ...mische(LE_SW_KURZ.filter(v => v !== r)).slice(0, st === 0 ? 1 : 2)]);
+        return `<div class="fs-karte le-sw-kreuz">${bild(x.k, 58)}${le_swFaecher([`<b class="le-sw-mit">${ws_esc(bs_gross(x.l[0]))}</b>`], wahl.map(v => `<span class="le-sw-wahl"><span>${ws_esc(v)}</span>${fs_kreuzBox(v === r, "width:28px; height:28px; border-width:2.5px;")}</span>`), { bahn: 90, zeile: wahl.length === 2 ? 46 : 38, gr: 30 })}</div>`;
+    };
+    return { titel: "Welchen Selbstlaut hörst du?", zeile, schritt: 2, html: `
+        ${ws_aufgabe(1, "Sprich das Bild langsam: <b>Ttt-iii-ger</b>. Welchen Selbstlaut hörst du nach dem ersten Buchstaben? Kreuze ihn an.")}
+        <div class="fs-zweispaltig fs-fuell"></div>` };
+}
+
+// ⓓ Sprich und kreise ein: die erste Silbe des Bildwortes finden
+function leS_ersteSilbe(ctx){
+    if (!bild_da()) return le_ohneBilder("Sprich und kreise ein");
+    const st = fs_stufe(ctx), le = le_ctx(ctx), n = [3, 4, 5][st];
+    const muster = /^([^aeiouäöü]+)([aeiou])([^aeiouäöü]*)$/i;
+    const pool = le_bildPool(ctx, x => !LE_SW_NICHT.has(x.k) && x.s.length >= 2 && muster.test(x.s[0]) && (st > 0 || !muster.exec(x.s[0])[3]));
+    const zeile = i => {
+        const x = pool[i % Math.max(pool.length, 1)];
+        if (!x || i >= Math.max(pool.length, 14)) return "";
+        const [, a, v, e] = muster.exec(x.s[0]), richtig = x.s[0];
+        const andere = mische(LE_SW_KURZ.filter(o => o !== v.toLowerCase())).map(o => a + o + e).filter(s => !LE_SW_SPERRE.test(s));
+        const wahl = mische([richtig, ...andere.slice(0, n - 1)]);
+        return `<div class="fs-karte le-sw-erste">${bild(x.k, 58)}<div class="fs-chips">${wahl.map(s => { const t = `<span class="le-sw-silbe${le.farbig ? " ws-t1" : ""}">${ws_esc(s)}</span>`; return s === richtig ? LM(t) : t; }).join("")}</div></div>`;
+    };
+    return { titel: "Sprich und kreise ein", zeile, html: `
+        ${ws_aufgabe(1, "Sprich das Bild in Silben und schwinge dazu: <b>Ha – se</b>. Lies dann alle Silben in der Reihe. Kreise die <b>erste Silbe</b> des Wortes ein.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+// ⓔ Silben zusammenbauen: Anfangssilben + gleiche Endsilbe → schreiben und markieren
+const LE_SW_FAMILIEN = [
+    // [Endsilbe, Stufe, Anfangssilben]
+    ["se", 0, ["Ho", "Ro", "Do", "Na", "Ha", "Va"]], ["del", 0, ["Nu", "Pu", "Na", "Ru"]], ["ter", 0, ["Va", "Ka", "Mut", "But", "Wet", "Git"]],
+    ["me", 0, ["Da", "Na", "Blu", "Sa"]], ["fel", 0, ["Ta", "Ap", "Löf", "Waf", "Wür", "Gip"]], ["be", 0, ["Ra", "Far", "Wa"]],
+    ["sen", 0, ["Na", "Ra", "Ho", "Do", "Ha"]], ["ge", 0, ["Sä", "Zie", "Wie", "Lie"]], ["gel", 0, ["Na", "I", "Vo", "Se", "Ke"]],
+    ["ne", 1, ["Tan", "Kan", "Wan", "Son", "Sah", "Fah", "Kro"]], ["te", 1, ["Rat", "Mat", "Wat", "Lat"]], ["ze", 1, ["Kat", "Müt", "Tat", "Hit"]],
+    ["mel", 1, ["Him", "Hum", "Sem"]], ["ler", 1, ["Tel", "Kel", "Rol"]], ["der", 1, ["Bil", "Fe", "Lie", "Rä", "Kin"]], ["sel", 1, ["E", "Pin", "Am", "In"]],
+    ["ser", 1, ["Mes", "Was", "Kai"]], ["chen", 2, ["Ku", "Kno", "Dra"]], ["ke", 2, ["Pau", "Har", "Gur", "Tor"]], ["ken", 2, ["Wol", "Ha", "Ra", "Ba"]],
+];
+function leS_bauen(ctx){
+    const st = fs_stufe(ctx), le = le_ctx(ctx);
+    const passt = (f, w) => le_passt(w, le);
+    let fam = LE_SW_FAMILIEN.filter(f => f[1] <= st).map(f => ({ ende: f[0], anf: f[2].filter(a => passt(f, a + f[0])) })).filter(f => f.anf.length >= 3);
+    if (fam.length < 3) fam = LE_SW_FAMILIEN.filter(f => f[1] <= st).map(f => ({ ende: f[0], anf: f[2] }));
+    fam = mische(fam);
+    const t = (s, k) => le.farbig ? le_swT(s, k ? "ws-t2" : "ws-t1") : le_swT(s);
+    const block = i => {
+        const f = fam[i];
+        if (!f || i >= 6) return "";
+        const anf = mische(f.anf).slice(0, 3);
+        const svg = le_swFaecher(anf.map(a => t(a, 0)), [`<span class="le-sw-ende">${t(f.ende, 1)}</span>`], { bahn: 96, zeile: 66, gr: 32 });
+        const linien = anf.map((a, k) => `<div class="ws-lineatur">${k === 0 && st === 0 ? `<div class="ws-spur">${ws_esc(a + f.ende)}</div>` : `<span class="fs-loes le-sw-loes">${ws_esc(a + f.ende)}</span>`}<div class="ws-l-o"></div><div class="ws-l-m"></div><div class="ws-l-g"></div></div>`).join("");
+        return `<div class="fs-karte le-sw-bau">${svg}<div class="ws-lineatur-liste" style="flex:1; padding-top:5px;">${linien}</div></div>`;
+    };
+    return { titel: "Silben zusammenbauen", zeile: block, html: `
+        ${ws_aufgabe(1, "Lies jede Anfangssilbe mit der Endsilbe zusammen. Schreibe das Wort auf eine Linie. Markiere dann in jedem Wort die gleiche Endsilbe mit einem Farbstift.")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+
+/* ---------- Verbinden (Bild – Silben, Bild – Wort) ---------- */
+// Spalten mit Punkten zum Verbinden; erste Spalte bleibt in Reihenfolge, die anderen sind gemischt
+function le_verbindenBlock(spalten, opt = {}){
+    const n = spalten[0].length;
+    const sp = spalten.map((s, k) => `<div class="le-vb-spalte${k ? "" : " erste"}">${s.map(x => `<div class="le-vb-karte${k ? "" : " bild"}"><i class="le-vb-p l"></i>${x}<i class="le-vb-p r"></i></div>`).join("")}</div>`).join("");
+    return `<div class="le-vb" style="--sp:${spalten.length}; --n:${n};">${sp}</div>`;
+}
+function le_vbMischen(liste){
+    if (liste.length < 2) return liste.slice();
+    for (let v = 0; v < 12; v++){ const m = mische(liste); if (m.every((x, i) => x !== liste[i])) return m; }
+    return [...liste.slice(1), liste[0]];
+}
+function leS_verbinden(ctx){
+    if (!bild_da()) return le_ohneBilder("Verbinde die Silben");
+    const st = fs_stufe(ctx), le = le_ctx(ctx), nS = st === 2 ? 3 : 2;
+    const pool = le_bildPool(ctx, x => !LE_SW_NICHT.has(x.k) && x.s.length === nS && new Set(x.s.map(s => s.toLowerCase())).size === nS);
+    const zahl = st === 0 ? 4 : 5;
+    const block = i => {
+        const teil = pool.slice(i * zahl, i * zahl + zahl);
+        if (i >= 2 || teil.length < 3) return "";
+        const t = (s, k) => `<span class="${le.farbig ? (k % 2 ? "ws-t2" : "ws-t1") : ""}">${ws_esc(k ? s.toLowerCase() : s)}</span>`;
+        const spalten = [teil.map(x => `${bild(x.k, 50)}${L(ws_esc(x.w), "font-size:15px; position:absolute; left:68px; top:50%; transform:translateY(-50%);")}`)];
+        for (let k = 0; k < nS; k++) spalten.push(le_vbMischen(teil.map(x => x.s[k])).map(s => t(s, k)));
+        return `<div class="fs-karte le-vb-rahmen">${le_verbindenBlock(spalten)}</div>`;
+    };
+    return { titel: "Verbinde die Silben", zeile: block, html: `
+        ${ws_aufgabe(1, `Sprich das Bild in Silben. Verbinde das Bild mit der ${nS === 3 ? "1. Silbe, dann mit der 2. und der 3. Silbe" : "1. Silbe und dann mit der 2. Silbe"}. Lies das ganze Wort laut.`)}
+        <div class="fs-reihen fs-fuell" style="gap:18px;"></div>` };
+}
+function leW_verbinden(ctx){
+    if (!bild_da()) return le_ohneBilder("Verbinde Wort und Bild");
+    const st = fs_stufe(ctx), le = le_ctx(ctx);
+    const pool = le_bildPool(ctx, x => !LE_SW_NICHT.has(x.k));
+    const zahl = 4;
+    const block = i => {
+        const teil = pool.slice(i * zahl, i * zahl + zahl);
+        if (i >= 4 || teil.length < 3) return "";
+        // ähnliche Wörter zusammen: bei „mittel/schwer“ dürfen die Wörter gleich anfangen
+        const woerter = teil.map(x => `<span style="font-size:${x.w.length > 7 ? 19 : x.w.length > 5 ? 22 : 25}px;">${le_wort(x.w, le)}</span>`);
+        const bilder = le_vbMischen(teil.map(x => x.k));
+        return `<div class="fs-karte le-vb-rahmen">${le_verbindenBlock([woerter, bilder.map(k => bild(k, 50))])}</div>`;
+    };
+    return { titel: "Verbinde Wort und Bild", zeile: block, html: `
+        ${ws_aufgabe(1, "Lies jedes Wort Silbe für Silbe. Verbinde das Wort mit dem passenden Bild.")}
+        <div class="fs-zweispaltig fs-fuell" style="gap:16px;"></div>`, schritt: 2 };
+}
+
+/* ---------- Sätze: Stolperwörter und „Welcher Satz stimmt?“ ---------- */
+// [vorne, richtig, falsch, hinten]
+const LE_STOLPER = [
+    [["Der", "Vogel", "Vater", "fliegt."], ["Das", "Auto", "Auge", "fährt."], ["Die", "Katze", "Kanne", "frisst."], ["Die", "Sonne", "Socke", "scheint."], ["Der", "Hund", "Mund", "bellt."],
+     ["Die", "Biene", "Bohne", "summt."], ["Die", "Maus", "Laus", "piept."], ["Der", "Hase", "Nase", "hoppelt."], ["Die", "Ente", "Rente", "schwimmt."], ["Der", "Wal", "Saal", "taucht."],
+     ["Die", "Kuh", "Ruh", "muht."], ["Das", "Kind", "Rind", "lacht."], ["Die", "Rose", "Hose", "blüht."], ["Der", "Ball", "Bus", "rollt."], ["Die", "Uhr", "Ohr", "tickt."]],
+    [["Die Fahne", "weht", "wohnt", "im Wind."], ["Der Koch", "kocht", "klopft", "die Suppe."], ["Mama", "liest", "lässt", "ein Buch."], ["Der Frosch", "springt", "singt", "in den Teich."],
+     ["Die", "Fliege", "Fahne", "summt laut."], ["Opa", "malt", "melkt", "ein Bild."], ["Die", "Blume", "Blase", "riecht gut."], ["Der Hahn", "kräht", "dreht", "am Morgen."],
+     ["Ich", "trinke", "tanke", "Milch."], ["Der", "Regen", "Rasen", "fällt vom Himmel."], ["Wir", "backen", "packen", "einen Kuchen."], ["Das Schaf", "frisst", "fliegt", "Gras."],
+     ["Der", "Bäcker", "Becher", "backt Brot."], ["Die", "Tasche", "Tasse", "ist voll Tee."], ["Im", "Winter", "Wunder", "schneit es."]],
+    [["Der Förster geht durch den", "Wald", "Wal", "."], ["Im Herbst fallen die", "Blätter", "Bretter", "von den Bäumen."], ["Der Bauer fährt mit dem", "Traktor", "Trichter", "aufs Feld."],
+     ["Die Kinder bauen im Schnee einen", "Schneemann", "Schlafmann", "."], ["Nach dem Essen putze ich meine", "Zähne", "Zehen", "."], ["Der Pilot fliegt das", "Flugzeug", "Fahrzeug", "sicher nach Hause."],
+     ["Im Zoo füttert der Pfleger die", "Robben", "Raben", "mit Fisch."], ["Am Abend geht die", "Sonne", "Sahne", "unter."], ["Die Feuerwehr", "löscht", "lockt", "das Feuer."],
+     ["Lena schreibt einen", "Brief", "Brei", "an ihre Oma."], ["Der Ritter wohnt in einer", "Burg", "Berg", "."], ["Die Eule jagt in der", "Nacht", "Nadel", "."],
+     ["Im Sommer baden wir im", "See", "Schnee", "."], ["Der Maler streicht die", "Wand", "Hand", "blau an."], ["Die Spinne baut ein", "Netz", "Nest", "."]],
+];
+function le_stolperSatz(s, le, art){
+    const [vorne, r, f, hinten] = s, oben = Math.random() < 0.5;
+    const paar = oben ? [r, f] : [f, r];
+    const p = w => art === "kreuz" ? w : (w === f ? `<span class="fs-ls">${le_satz(w, le)}</span>` : le_satz(w, le));
+    const mitte = `<span class="le-stolper">${p(paar[0])} / ${p(paar[1])}</span>`;
+    return `${le_satz(vorne, le)} ${mitte}${hinten === "." ? "." : " " + le_satz(hinten, le)}`;
+}
+function leZ_stolper(ctx){
+    const st = fs_stufe(ctx), le = le_ctx(ctx), liste = mische(LE_STOLPER[st]);
+    const zeile = i => {
+        const s = liste[i];
+        if (!s) return "";
+        return `<div class="fs-karte"><div class="fs-reihe-nr">${i + 1}</div><span class="fs-satz" style="font-size:${[28, 24, 22][st]}px; line-height:1.6;">${le_stolperSatz(s, le)}</span></div>`;
+    };
+    return { titel: "Stolperwörter", zeile, html: `
+        ${ws_aufgabe(1, "In jedem Satz stehen zwei Wörter zur Wahl. Lies den Satz mit beiden Wörtern. Welches passt nicht? <b>Streiche es durch.</b>")}
+        <div class="fs-reihen fs-fuell"></div>` };
+}
+// [Satzanfang, richtiges Ende, falsches Ende]
+const LE_STIMMT = [
+    [["Ein Hund hat", "Fell.", "Federn."], ["Eine Ente kann", "schwimmen.", "lesen."], ["Ein Fisch lebt im", "Wasser.", "Bett."], ["Eine Kuh gibt", "Milch.", "Saft."], ["Ein Baum hat", "Blätter.", "Beine."],
+     ["Eine Uhr hat", "Zeiger.", "Ohren."], ["Ein Buch hat", "Seiten.", "Sohlen."], ["Eine Rose hat", "Dornen.", "Daumen."], ["Ein Vogel hat", "Federn.", "Fenster."], ["Ein Auto hat", "Räder.", "Rüssel."],
+     ["Ein Tisch hat", "Beine.", "Bohnen."], ["Eine Biene hat", "Flügel.", "Flossen."], ["Ein Hase hat", "lange Ohren.", "lange Arme."], ["Im Winter ist es", "kalt.", "heiß."]],
+    [["Ein Käfer hat", "Fühler.", "Flüsse."], ["Eine Krone hat", "Zacken.", "Zebras."], ["Eine Hand hat", "Finger.", "Fische."], ["Ein Engel hat", "Flügel.", "Frösche."], ["Eine Schere kann", "schneiden.", "schreiben."],
+     ["Eine Gitarre hat", "Saiten.", "Seifen."], ["Ein Igel hat", "Stacheln.", "Stifte."], ["Eine Lampe macht", "Licht.", "Lärm."], ["Ein Bäcker backt", "Brötchen.", "Bretter."], ["Ein Schiff fährt auf dem", "Meer.", "Mehl."],
+     ["Eine Katze fängt", "Mäuse.", "Mützen."], ["Ein Elefant hat einen", "Rüssel.", "Schlüssel."], ["Eine Schnecke hat ein", "Haus.", "Hemd."], ["Der Mond scheint in der", "Nacht.", "Nadel."]],
+    [["Wenn es regnet, nehme ich einen", "Schirm mit.", "Schal mit."], ["Ein Pinguin kann nicht fliegen, aber gut", "schwimmen.", "schreiben."], ["Im Herbst werden die Blätter", "bunt.", "blau."],
+     ["Ein Zahnarzt kümmert sich um", "Zähne.", "Zehen."], ["Wer Durst hat, braucht etwas zu", "trinken.", "tragen."], ["Eine Raupe wird später zum", "Schmetterling.", "Schneemann."],
+     ["Bei Grün darf man über die", "Straße gehen.", "Straße schwimmen."], ["Ein Thermometer zeigt die", "Temperatur.", "Uhrzeit."], ["Wer ein Buch ausleihen will, geht in die", "Bücherei.", "Bäckerei."],
+     ["Eis schmilzt in der", "Sonne.", "Kühltruhe."], ["Ein Kalender zeigt die", "Tage.", "Tassen."], ["Ein Fahrrad hat zwei", "Räder.", "Reiter."]],
+];
+const LE_LOESUNGSWOERTER = ["SONNE", "BLUME", "IGEL", "NEBEL", "TOMATE", "ROSE", "MOND", "LAMPE", "SOFA", "KERZE", "WOLKE", "INSEL", "HONIG", "APFEL", "GABEL", "NUDEL", "PALME", "BIRNE", "TULPE", "MELONE", "BANANE", "ZEBRA", "GLOCKE"];
+function leZ_stimmt(ctx){
+    const st = fs_stufe(ctx), le = le_ctx(ctx);
+    const n = st === 0 ? 4 : st === 1 ? 5 : 6;
+    const woerter = LE_LOESUNGSWOERTER.filter(w => w.length === n || (n === 6 && w.length >= 6));
+    const block = i => {
+        if (i >= 2) return "";
+        const wort = zufallsElement(woerter.length ? woerter : LE_LOESUNGSWOERTER), saetze = mische(LE_STIMMT[st]).slice(0, wort.length);
+        const ABC = "ABDEFGHKLMNOPRSTUW";
+        const reihen = saetze.map((s, k) => {
+            const richtigOben = Math.random() < 0.5, falschB = zufallsElement([...ABC].filter(b => b !== wort[k]));
+            const z = (ende, ok) => `<div class="le-st-zeile"><span class="fs-satz">${le_satz(s[0] + " " + ende, le)}</span><span class="le-st-b">${ok ? LM(`<b>${wort[k]}</b>`) : `<b>${falschB}</b>`}</span></div>`;
+            const paar = richtigOben ? [z(s[1], true), z(s[2], false)] : [z(s[2], false), z(s[1], true)];
+            return `<div class="le-st-paar"><div class="fs-reihe-nr">${k + 1}</div><div style="flex:1;">${paar.join("")}</div></div>`;
+        }).join("");
+        const linien = [...wort].map(b => `<span class="le-st-feld">${L(b)}</span>`).join("");
+        return `<div class="fs-karte le-st-block" style="font-size:${[27, 25, 22][st]}px;">${reihen}<div class="le-st-loesung"><b>Lösungswort:</b> ${linien}</div></div>`;
+    };
+    return { titel: "Welcher Satz stimmt?", zeile: block, html: `
+        ${ws_aufgabe(1, "Lies immer beide Sätze genau. Welcher Satz stimmt? Kreise seinen Buchstaben ein. Schreibe die Buchstaben der Reihe nach unten auf – so entsteht das Lösungswort.")}
+        <div class="fs-reihen fs-fuell" style="gap:16px;"></div>` };
 }
 
 /* ---------- ③ Wörter ---------- */
@@ -13894,18 +14197,27 @@ const LE_BLAETTER = {
         { kurz: "Silben-Blitz", name: "Silben-Blitz", bau: leS_blitz },
         { kurz: "Silben zum Wort", name: "Silben zum Wort", bau: leS_zumWort },
         { kurz: "Silbe fehlt", name: "Welche Silbe fehlt?", bau: leS_fehlt },
+        { kurz: "Lies und zeige", name: "Lies und zeige (Laut rutscht zum Selbstlaut)", bau: leS_schwung },
+        { kurz: "Finde die Silben", name: "Finde die Silben (Silbenhaus)", bau: leS_finden },
+        { kurz: "Selbstlaut hören", name: "Welchen Selbstlaut hörst du?", bau: leS_selbstlaut },
+        { kurz: "Erste Silbe", name: "Sprich und kreise ein (erste Silbe)", bau: leS_ersteSilbe },
+        { kurz: "Silben bauen", name: "Silben zusammenbauen und schreiben", bau: leS_bauen },
+        { kurz: "Silben verbinden", name: "Verbinde die Silben (Bild – 1. – 2. Silbe)", bau: leS_verbinden },
     ],
     woerter: [
         { kurz: "Wort → Bild", name: "Welches Bild passt zum Wort?", bau: leW_wortBild },
         { kurz: "Bild → Wort", name: "Welches Wort passt zum Bild?", bau: leW_bildWort },
         { kurz: "Wörter-Blitz", name: "Wörter-Blitz", bau: leW_blitz },
         { kurz: "Quatschwörter", name: "Echtes Wort oder Quatschwort?", bau: leW_quatsch },
+        { kurz: "Wort verbinden", name: "Verbinde Wort und Bild", bau: leW_verbinden },
     ],
     saetze: [
         { kurz: "Satz → Bild", name: "Welches Bild passt zum Satz?", bau: leZ_satzBild },
         { kurz: "Stimmt das?", name: "Stimmt das? (ja/nein)", bau: leZ_janein },
         { kurz: "Lies und male", name: "Lies und male", bau: leZ_malen },
         { kurz: "Satztreppe", name: "Satztreppe", bau: leZ_treppe },
+        { kurz: "Stolperwörter", name: "Stolperwörter (streiche durch)", bau: leZ_stolper },
+        { kurz: "Satz stimmt?", name: "Welcher Satz stimmt? (mit Lösungswort)", bau: leZ_stimmt },
     ],
     texte: [
         { kurz: "Text + Fragen", name: "Lesen und verstehen", bau: leT_fragen },
