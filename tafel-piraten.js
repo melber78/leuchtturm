@@ -135,6 +135,205 @@ const DEUTSCH = {
     D("Ein anderes Wort für „rasch“?", "schnell", "leise", "sorgfältig"), D("Gegenteil von „großzügig“?", "geizig", "klein", "freundlich")
   ]
 };
+/* ------------------------------------------------------------------
+   Mehr Abwechslung: viele weitere Aufgabenarten für Mathe und Deutsch
+   (Deutsch wird aus großen Wortlisten erzeugt – jedes Mal andere Wörter)
+   ------------------------------------------------------------------ */
+const KINDER = ["Lena", "Tim", "Paul", "Emma", "Max", "Mia", "Ben", "Lea", "Jonas", "Anna", "Finn", "Lisa", "Tom", "Marie", "Felix", "Sophie", "Lukas", "Hanna"];
+const nachbar = (r, d = [1, 2, 10]) => d.flatMap(x => [r + x, r - x]).filter(x => x >= 0);
+const vergl = (a, b) => a < b ? "<" : a > b ? ">" : "=";
+MATHE["12"].push(
+    () => { const a = zuf(2, 9), b = zuf(2, 9), r = a + b; return aufgabe(`? − ${b} = ${a}`, r, [a - b > 0 ? a - b : r + 2, r + 1, r - 1]); },
+    () => { const a = zuf(5, 20), b = zuf(5, 20); return aufgabe(`${a} ☐ ${b}   Welches Zeichen passt?`, vergl(a, b), ["<", ">", "="].filter(x => x !== vergl(a, b))); },
+    () => { const s = zuf(1, 12), d = wahlAus([2, 2, 3, 5, 10]), r = s + 3 * d; return aufgabe(`Wie geht es weiter? ${s}, ${s + d}, ${s + 2 * d}, …`, r, [r + 1, r - 1, r + d]); },
+    () => { const s = zuf(14, 20), d = wahlAus([1, 2, 3]), r = s - 3 * d; return aufgabe(`Wie geht es weiter? ${s}, ${s - d}, ${s - 2 * d}, …`, r, [r + 2 * d, r - 1, r + 1]); },
+    () => { const a = zuf(2, 18); return aufgabe(`Welche Zahl liegt zwischen ${a} und ${a + 2}?`, a + 1, [a + 3, a - 1, a + 2]); },
+    () => { const a = zuf(2, 10), r = a * 2; return aufgabe(`Die Hälfte von ${r} ist …`, a, [r, a + 1, a - 1]); },
+    () => { const n = wahlAus(KINDER), a = zuf(3, 9), b = zuf(2, 8), r = a + b; return aufgabe(`${n} hat ${a} Murmeln und bekommt ${b} dazu. Wie viele sind es jetzt?`, r, [r - 1, r + 1, a > b ? a - b : b - a]); },
+    () => { const n = wahlAus(KINDER), a = zuf(9, 18), b = zuf(2, 8), r = a - b; return aufgabe(`${n} hat ${a} Bonbons und verschenkt ${b}. Wie viele bleiben übrig?`, r, [a + b, r + 1, r - 1]); },
+    () => { const a = zuf(2, 5), b = wahlAus([2, 5, 10]), r = a * b; return aufgabe(`${a} · ${b} = ?`, r, [r + b, a + b, r - b]); },
+    () => { const e = wahlAus([[3, "Dreieck"], [4, "Viereck"], [5, "Fünfeck"], [6, "Sechseck"]]); return aufgabe(`Wie viele Ecken hat ein ${e[1]}?`, e[0], [e[0] + 1, e[0] - 1, e[0] + 2]); },
+    () => { const a = zuf(1, 9), b = zuf(1, 9), c = a + b <= 20 ? zuf(1, Math.min(9, 20 - a - b)) : 1, r = a + b + c; return aufgabe(`${a} + ${b} + ${c} = ?`, r, [r + 1, r - 1, r + 10]); },
+    () => { const e = zuf(2, 9) * 10, c = zuf(1, 9), r = e + c; return aufgabe(`Wie viel Geld? ${e / 10} Zehn-Cent-Münzen und ${c} Ein-Cent-Münzen`, r + " ct", [(e / 10 + c) + " ct", (r + 10) + " ct", (c * 10 + e / 10) + " ct"]); },
+    () => { const a = zuf(3, 9) * 10, b = zuf(1, 9 - a / 10) * 10 || 10, r = a + b; return aufgabe(`${a} + ${b} = ?`, r, [r + 10, r - 10, r + 1]); },
+    () => { const h = zuf(1, 12); return aufgabe(`Der kleine Zeiger steht auf ${h}, der große auf 12. Wie spät ist es?`, `${h} Uhr`, [`${h % 12 + 1} Uhr`, `12 Uhr`, `halb ${h}`].filter(x => x !== `${h} Uhr`)); },
+    () => { const a = zuf(11, 19), r = a - 10; return aufgabe(`${a} − 10 = ?`, r, [r + 1, a + 10, r + 10]); },
+    () => { const a = zuf(6, 9), r = zuf(11, 17), b = r - a; return aufgabe(`${a} + ☐ = ${r}`, b, [b + 1, b - 1, r]); }
+);
+MATHE["34"].push(
+    () => { const a = zuf(3, 9), b = zuf(3, 9), c = a * b; return aufgabe(`${a} · ☐ = ${c}`, b, [b + 1, b - 1, c - a]); },
+    () => { const a = zuf(120, 980); const r = Math.round(a / 10) * 10; return aufgabe(`Runde ${a} auf Zehner.`, r, [r + 10, r - 10, Math.round(a / 100) * 100 === r ? r + 100 : Math.round(a / 100) * 100]); },
+    () => { const a = zuf(1100, 9800); const r = Math.round(a / 100) * 100; return aufgabe(`Runde ${a} auf Hunderter.`, r, [r + 100, r - 100, Math.round(a / 10) * 10]); },
+    () => { const h = zuf(1, 9), z = zuf(0, 9), e = zuf(1, 9), r = h * 100 + z * 10 + e; return aufgabe(`${h} H  ${z} Z  ${e} E = ?`, r, [h * 100 + e * 10 + z, e * 100 + z * 10 + h, r + 100]); },
+    () => { const a = zuf(200, 999), b = zuf(200, 999); return a === b ? MATHE["34"][0]() : aufgabe(`${a} ☐ ${b}   Welches Zeichen passt?`, vergl(a, b), ["<", ">", "="].filter(x => x !== vergl(a, b))); },
+    () => { const s = zuf(2, 9) * 25, d = wahlAus([25, 50, 100, 250]), r = s + 3 * d; return aufgabe(`Wie geht es weiter? ${s}, ${s + d}, ${s + 2 * d}, …`, r, [r + 25, r - d, r + d]); },
+    () => { const n = wahlAus(KINDER), p = zuf(3, 9), s = wahlAus([4, 5, 6]), r = p * s; return aufgabe(`${n} kauft ${s} Hefte zu je ${p} €. Wie viel kostet das?`, r + " €", [(p + s) + " €", (r + p) + " €", (r - s) + " €"]); },
+    () => { const k = zuf(3, 8), t = k * zuf(3, 9); return aufgabe(`${t} Kinder werden in Gruppen zu je ${k} geteilt. Wie viele Gruppen gibt es?`, t / k, [t / k + 1, t - k, t / k - 1]); },
+    () => { const e = zuf(2, 9), c = wahlAus([5, 10, 20, 50]), r = e * 100 + c; return aufgabe(`${e} € ${c} ct sind wie viel Cent?`, r + " ct", [(e * 10 + c) + " ct", (e + c) + " ct", (r + 100) + " ct"]); },
+    () => { const kg = zuf(2, 9), r = kg * 1000; return aufgabe(`Wie viel Gramm sind ${kg} kg?`, r + " g", [kg * 100 + " g", kg * 10 + " g", kg * 10000 + " g"]); },
+    () => { const s = zuf(7, 15), d = wahlAus([15, 30, 45]), m = zuf(0, 3) * 15; const ende = s * 60 + m + d, h = Math.floor(ende / 60), mi = ende % 60;
+            const t = (H, M) => `${H}:${String(M).padStart(2, "0")} Uhr`; return aufgabe(`Es ist ${t(s, m)}. In ${d} Minuten ist es …`, t(h, mi), [t(h, (mi + 15) % 60), t(s + 1, m), t(h, Math.abs(mi - 15))]); },
+    () => { const b = zuf(2, 7), a = zuf(b + 1, 12), r = (a + b) * 2; return aufgabe(`Ein Rechteck: ${a} cm lang, ${b} cm breit. Umfang?`, r + " cm", [a * b + " cm", (a + b) + " cm", (r + 2) + " cm"]); },
+    () => { const a = zuf(3, 9), b = zuf(2, 9), r = a * b; return aufgabe(`Ein Rechteck aus Kästchen: ${a} Reihen mit je ${b} Kästchen. Wie viele Kästchen?`, r, [a + b, r + a, r - b]); },
+    () => { const a = zuf(4, 9) * 100, b = zuf(1, 9) * 10, r = a - b; return aufgabe(`${a} − ${b} = ?`, r, [r + 20, a - b * 10, r - 100]); },
+    () => { const a = zuf(12, 48), r = a * 2; return aufgabe(`Das Doppelte von ${a} ist …`, r, [r + 2, r - 10, a + 2]); },
+    () => { const t = zuf(2, 9), r = t * 7; return aufgabe(`Wie viele Tage haben ${t} Wochen?`, r, [t * 5, r + 7, r - 1]); },
+    () => { const a = zuf(31, 59), r = 100 - a; return aufgabe(`Wie viel fehlt von ${a} bis 100?`, r, [r + 10, r - 1, 100 - r === a ? r + 1 : 100 - r]); },
+    () => { const a = zuf(6, 9), b = zuf(6, 9), r = a * b; return aufgabe(`${a} · ${b} = ?`, r, [r - a, r + b, (a + 1) * (b - 1)]); },
+    () => { const z = zuf(2, 9), r = z * 1000; return aufgabe(`Wie viele Meter sind ${z} km?`, r + " m", [z * 100 + " m", z * 10 + " m", (r + 100) + " m"]); }
+);
+MATHE["56"].push(
+    () => { const a = zuf(12, 99), b = zuf(11, 19), r = a * b; return aufgabe(`${a} · ${b} = ?`, r, [r + a, r - b * 10, r + 10]); },
+    () => { const d = zuf(3, 9), r = zuf(12, 99), a = d * r; return aufgabe(`${a} : ${d} = ?`, r, [r + 1, r - 10, r + 10]); },
+    () => { const n = wahlAus([4, 5, 8, 10]), z = zuf(1, n - 1); const r = zahl(z / n); return aufgabe(`Schreibe ${z}/${n} als Dezimalzahl.`, r, [zahl(z / 10), zahl(n / 100 + z / 10), zahl(z / n + .1)]); },
+    () => { const [z1, n1, z2, n2] = wahlAus([[1, 2, 2, 4], [3, 4, 6, 8], [2, 3, 4, 6], [1, 3, 3, 9], [3, 5, 6, 10], [1, 4, 2, 8], [2, 5, 4, 10]]); return aufgabe(`Welcher Bruch ist gleich groß wie ${z1}/${n1}?`, `${z2}/${n2}`, [`${z1 + 1}/${n1 + 1}`, `${z1}/${n2}`, `${z2}/${n1}`]); },
+    () => { const a = zuf(2, 9) / 10 + zuf(1, 9), b = zuf(2, 9) / 10, r = a - b; return aufgabe(`${zahl(a)} − ${zahl(b)} = ?`, zahl(r), [zahl(r + 1), zahl(r - .1), zahl(a - b * 10)]); },
+    () => { const b = zuf(2, 7), a = zuf(b + 1, 12), r = a * b; return aufgabe(`Ein Rechteck ist ${a} m lang und ${b} m breit. Flächeninhalt?`, r + " m²", [2 * (a + b) + " m²", (a + b) + " m²", (r + a) + " m²"]); },
+    () => { const a = zuf(2, 5), r = a * a * a; return aufgabe(`Ein Würfel hat die Kantenlänge ${a} cm. Volumen?`, r + " cm³", [a * a + " cm³", a * 3 + " cm³", a * 6 + " cm³"]); },
+    () => { const z = wahlAus([12, 18, 24, 30, 36, 20]), tl = [...Array(z).keys()].map(i => i + 1).filter(i => z % i === 0 && i > 1 && i < z), r = wahlAus(tl);
+            const nicht = [5, 7, 8, 9, 11].filter(x => z % x !== 0); return aufgabe(`Welche Zahl ist ein Teiler von ${z}?`, r, misch(nicht)); },
+    () => { const a = wahlAus([4, 6, 8, 9, 10, 12]), b = wahlAus([6, 8, 9, 12, 15]); const kgv = (x, y) => { let m = Math.max(x, y); while (m % x || m % y) m++; return m; }; const r = kgv(a, b); return a === b ? MATHE["56"][1]() : aufgabe(`Kleinstes gemeinsames Vielfaches von ${a} und ${b}?`, r, [a * b === r ? r * 2 : a * b, r + a, r / 2 % 1 === 0 && r / 2 >= Math.max(a, b) ? r + b : r - 1]); },
+    () => { const p = wahlAus([2, 3, 5, 7, 11, 13, 17, 19, 23, 29]), n = misch([4, 6, 9, 15, 21, 27, 25, 33]).slice(0, 2); return aufgabe("Welche Zahl ist eine Primzahl?", p, n); },
+    () => { const v = zuf(40, 90) / 10, r = Math.round(v); return Number.isInteger(v) ? MATHE["56"][1]() : aufgabe(`Runde ${zahl(v)} auf Ganze.`, r, [Math.floor(v) === r ? r + 1 : r - 1, zahl(v * 10), r + 10]); },
+    () => { const a = zuf(2, 9), b = zuf(10, 20), r = b - a * 2; return aufgabe(`${b} − 2 · ${a} = ?`, r, [(b - 2) * a, b - a + 2, r + 2]); },
+    () => { const w = wahlAus([[90, "rechter"], [45, "spitzer"], [120, "stumpfer"], [180, "gestreckter"]]); return aufgabe(`Ein Winkel mit ${w[0]}° ist ein …`, w[1] + " Winkel", ["rechter", "spitzer", "stumpfer", "gestreckter"].filter(x => x !== w[1]).map(x => x + " Winkel")); },
+    () => { const n = wahlAus(KINDER), s = zuf(3, 6), z = misch([zuf(2, 5), zuf(2, 5), zuf(2, 5), zuf(2, 5)]).slice(0, s > 4 ? 4 : s); const sum = z.reduce((x, y) => x + y, 0); if (sum % z.length) return MATHE["56"][3]();
+            return aufgabe(`${n} hat Noten: ${z.join(", ")}. Wie ist der Durchschnitt?`, sum / z.length, [sum, sum / z.length + 1, z.length]); },
+    () => { const a = zuf(3, 12), r = -a; return aufgabe(`${zuf(0, 0) || 2} − ${a + 2} = ?`, r, [a, r - 1, r + 2]); }
+);
+MATHE["79"].push(
+    () => { const x = zuf(2, 9), a = zuf(2, 5), b = zuf(2, 9), c = a * x - b; return aufgabe(`${a}x − ${b} = ${c}   x = ?`, x, [x + 1, (c - b) / a % 1 === 0 ? (c - b) / a : x - 1, c + b]); },
+    () => { const a = wahlAus([3, 5, 6, 8, 9, 12]), b = wahlAus([4, 12, 8, 15, 40]); const r = Math.sqrt(a * a + b * b); return Number.isInteger(r) ? aufgabe(`Rechtwinkliges Dreieck: Katheten ${a} cm und ${b} cm. Hypotenuse?`, r + " cm", [(a + b) + " cm", (r + 1) + " cm", (r - 2) + " cm"]) : aufgabe("Rechtwinkliges Dreieck: Katheten 3 cm und 4 cm. Hypotenuse?", "5 cm", ["7 cm", "6 cm"]); },
+    () => { const r = zuf(2, 9); return aufgabe(`Kreis mit Radius ${r} cm. Wie groß ist der Durchmesser?`, 2 * r + " cm", [r * r + " cm", zahl(r * 3.14) + " cm", (r + 2) + " cm"]); },
+    () => { const k = zuf(2, 9) * 100, p = wahlAus([2, 3, 4, 5]), r = k * p / 100; return aufgabe(`${k} € werden ein Jahr mit ${p} % verzinst. Wie viel Zinsen gibt es?`, zahl(r) + " €", [zahl(r * 10) + " €", zahl(k + r) + " €", zahl(p) + " €"]); },
+    () => { const alt = zuf(4, 9) * 10, p = wahlAus([10, 20, 25, 50]), r = alt * (100 - p) / 100; return aufgabe(`Ein Pullover kostet ${alt} €. Er wird um ${p} % billiger. Neuer Preis?`, zahl(r) + " €", [zahl(alt - p) + " €", zahl(alt * p / 100) + " €", zahl(r + 5) + " €"]); },
+    () => { const a = zuf(2, 7), b = zuf(2, 9); return aufgabe(`Vereinfache: ${a}x + ${b}x`, `${a + b}x`, [`${a * b}x`, `${a + b}x²`, `${a}x${b}`]); },
+    () => { const a = zuf(2, 6), b = zuf(2, 9); return aufgabe(`Multipliziere aus: ${a}(x + ${b})`, `${a}x + ${a * b}`, [`${a}x + ${b}`, `x + ${a * b}`, `${a + b}x`]); },
+    () => { const m = zuf(2, 5), b = zuf(1, 9), x = zuf(1, 4), r = m * x + b; return aufgabe(`f(x) = ${m}x + ${b}. Was ist f(${x})?`, r, [m + x + b, m * (x + b), r + m]); },
+    () => { const [a, b] = wahlAus([[2, 3], [3, 4], [5, 2], [4, 5], [2, 5]]); return aufgabe(`Wahrscheinlichkeit: Aus ${a} roten und ${b} blauen Kugeln wird eine gezogen. P(rot) = ?`, `${a}/${a + b}`, [`${a}/${b}`, `${b}/${a + b}`, `1/${a}`]); },
+    () => { const s = zuf(40, 90), t = wahlAus([2, 3]), r = s * t; return aufgabe(`Ein Zug fährt ${s} km/h. Wie weit kommt er in ${t} Stunden?`, r + " km", [(s + t) + " km", (r + s) + " km", Math.round(s / t) + " km"]); },
+    () => { const z = wahlAus([[0.5, "50 %"], [0.25, "25 %"], [0.75, "75 %"], [0.1, "10 %"], [0.2, "20 %"], [0.05, "5 %"]]); return aufgabe(`${zahl(z[0])} sind wie viel Prozent?`, z[1], [zahl(z[0]) + " %", (z[0] * 1000) + " %", (100 - z[0] * 100) + " %"]); },
+    () => { const e = wahlAus([[3, 1000], [4, 10000], [5, 100000], [6, 1000000]]); return aufgabe(`10${["", "", "²", "³", "⁴", "⁵", "⁶"][e[0]]} = ?`, e[1].toLocaleString("de-DE"), [(e[1] / 10).toLocaleString("de-DE"), (e[0] * 10).toLocaleString("de-DE"), (e[1] * 10).toLocaleString("de-DE")]); },
+    () => { const a = zuf(2, 9), b = zuf(2, 9); return aufgabe(`(${a} + ${b})² = ?`, (a + b) ** 2, [a * a + b * b, 2 * (a + b), (a + b) ** 2 + 1]); },
+    () => { const z = zuf(3, 8), w = zuf(2, 4) * z; return aufgabe(`${w} Schüler, Verhältnis Mädchen : Jungen = 1 : ${w / z - 1}. Wie viele Mädchen?`, z, [w / z, w - z, z + 1]); }
+);
+
+/* Deutsch: Aufgaben aus Wortlisten (jede Frage zieht neue Wörter) */
+const WL = {
+    der: ["Hund", "Baum", "Tisch", "Ball", "Apfel", "Stuhl", "Mond", "Vogel", "Hut", "Schuh", "Fisch", "Igel", "Bär", "Löffel", "Zug", "Schrank", "Teller", "Garten", "Käse", "Regen", "Wald", "Frosch", "Turm", "Brief", "Kuchen", "Schlüssel", "Rucksack", "Pinsel", "Hase", "Esel"],
+    die: ["Katze", "Sonne", "Blume", "Maus", "Tasse", "Lampe", "Tür", "Uhr", "Banane", "Gabel", "Kerze", "Hose", "Brille", "Schule", "Ente", "Wolke", "Biene", "Schere", "Tasche", "Nase", "Puppe", "Tomate", "Gurke", "Ziege", "Krone", "Flasche", "Mütze", "Feder", "Leiter", "Schnecke"],
+    das: ["Haus", "Auto", "Bett", "Buch", "Pferd", "Schaf", "Ei", "Fenster", "Brot", "Glas", "Heft", "Schiff", "Zelt", "Messer", "Kissen", "Rad", "Bild", "Kind", "Tor", "Seil", "Nest", "Lineal", "Sofa", "Krokodil", "Eis", "Boot", "Huhn", "Herz", "Spiel", "Flugzeug"],
+    silben: [["Ball", 1], ["Hund", 1], ["Maus", 1], ["Zug", 1], ["Hase", 2], ["Sonne", 2], ["Tasche", 2], ["Kerze", 2], ["Fenster", 2], ["Banane", 3], ["Tomate", 3], ["Giraffe", 3], ["Elefant", 3], ["Kartoffel", 3], ["Schokolade", 4], ["Marmelade", 4], ["Fahrradhelm", 3], ["Lokomotive", 5], ["Krokodil", 3], ["Erdbeere", 3], ["Kindergarten", 4], ["Schmetterling", 3], ["Schneemann", 2], ["Regenbogen", 4], ["Igel", 2], ["Ameise", 3], ["Badewanne", 4], ["Wasser", 2], ["Pinguin", 3], ["Zitrone", 3]],
+    reim: [["Haus", "Maus"], ["Hund", "Mund"], ["Tasche", "Flasche"], ["Baum", "Traum"], ["Nase", "Hase"], ["Kanne", "Tanne"], ["Hose", "Rose"], ["Schuh", "Kuh"], ["Stein", "Bein"], ["Fisch", "Tisch"], ["Wal", "Schal"], ["Katze", "Tatze"], ["Ziege", "Fliege"], ["Glocke", "Socke"], ["Kopf", "Topf"], ["Sand", "Hand"], ["Bett", "Brett"], ["Eis", "Kreis"], ["Kerze", "Herz"], ["Stern", "Kern"], ["Buch", "Tuch"], ["Igel", "Spiegel"], ["Wand", "Strand"], ["Zelt", "Geld"]],
+    gegenteil: [["groß", "klein"], ["laut", "leise"], ["hell", "dunkel"], ["warm", "kalt"], ["schnell", "langsam"], ["alt", "neu"], ["voll", "leer"], ["dick", "dünn"], ["nass", "trocken"], ["hoch", "tief"], ["stark", "schwach"], ["früh", "spät"], ["lang", "kurz"], ["oben", "unten"], ["hart", "weich"], ["fröhlich", "traurig"], ["mutig", "ängstlich"], ["schwer", "leicht"], ["sauber", "schmutzig"], ["fleißig", "faul"], ["süß", "sauer"], ["innen", "außen"], ["teuer", "billig"], ["breit", "schmal"]],
+    ober: [["Obst", ["Apfel", "Birne", "Kirsche", "Banane", "Pflaume"]], ["Gemüse", ["Gurke", "Möhre", "Erbse", "Paprika", "Lauch"]], ["Tiere", ["Hund", "Katze", "Pferd", "Igel", "Fuchs"]], ["Möbel", ["Tisch", "Stuhl", "Schrank", "Bett", "Sofa"]],
+           ["Kleidung", ["Hose", "Jacke", "Mütze", "Rock", "Pullover"]], ["Fahrzeuge", ["Auto", "Bus", "Zug", "Fahrrad", "Roller"]], ["Blumen", ["Rose", "Tulpe", "Nelke", "Veilchen", "Lilie"]], ["Werkzeug", ["Hammer", "Säge", "Zange", "Bohrer", "Feile"]]],
+    verben: ["laufen", "springen", "malen", "lesen", "schreiben", "singen", "lachen", "spielen", "tanzen", "rufen", "bauen", "essen", "trinken", "schwimmen", "klettern", "rechnen", "kochen", "werfen", "fangen", "schlafen", "träumen", "helfen", "denken", "fahren"],
+    adjektive: ["rot", "groß", "lustig", "leise", "schnell", "müde", "hungrig", "warm", "bunt", "freundlich", "mutig", "nass", "weich", "klug", "frech", "ehrlich", "glücklich", "langsam", "stark", "dunkel"],
+    nomen: ["Tisch", "Freund", "Schule", "Garten", "Sonne", "Hund", "Mut", "Pause", "Lehrerin", "Fahrrad", "Wolke", "Ferien", "Angst", "Zimmer", "Stadt", "Brot", "Spiel", "Wald", "Glück", "Fenster"],
+    mehrzahl: [["Baum", "Bäume", "Baume"], ["Maus", "Mäuse", "Mause"], ["Buch", "Bücher", "Buchs"], ["Apfel", "Äpfel", "Apfeln"], ["Haus", "Häuser", "Hause"], ["Kind", "Kinder", "Kinds"], ["Hand", "Hände", "Hands"], ["Fuß", "Füße", "Fußen"], ["Ei", "Eier", "Eis"], ["Blatt", "Blätter", "Blatte"], ["Zahn", "Zähne", "Zahns"], ["Glas", "Gläser", "Glase"], ["Vogel", "Vögel", "Vogels"], ["Wurm", "Würmer", "Wurme"], ["Rad", "Räder", "Rads"], ["Nuss", "Nüsse", "Nussen"], ["Stuhl", "Stühle", "Stuhls"], ["Gans", "Gänse", "Ganse"], ["Dorf", "Dörfer", "Dorfe"], ["Topf", "Töpfe", "Topfs"], ["Frau", "Frauen", "Fraue"], ["Tag", "Tage", "Täge"], ["Hemd", "Hemden", "Hemde"], ["Zug", "Züge", "Zuge"]],
+    praet: [["gehen", "ging", "gehte"], ["laufen", "lief", "laufte"], ["singen", "sang", "singte"], ["schreiben", "schrieb", "schreibte"], ["bringen", "brachte", "bringte"], ["trinken", "trank", "trinkte"], ["essen", "aß", "esste"], ["sehen", "sah", "sehte"], ["fahren", "fuhr", "fahrte"], ["kommen", "kam", "kommte"], ["finden", "fand", "findete"], ["schwimmen", "schwamm", "schwimmte"], ["springen", "sprang", "springte"], ["lesen", "las", "leste"], ["geben", "gab", "gebte"], ["nehmen", "nahm", "nehmte"], ["denken", "dachte", "denkte"], ["fliegen", "flog", "fliegte"], ["rufen", "rief", "rufte"], ["sitzen", "saß", "sitzte"], ["stehen", "stand", "stehte"], ["schlafen", "schlief", "schlafte"], ["werfen", "warf", "werfte"], ["helfen", "half", "helfte"]],
+    schreib12: [["Mama", "Mamma"], ["Sofa", "Sohfa"], ["Hose", "Hohse"], ["Nase", "Nahse"], ["Limo", "Lihmo"], ["Igel", "Iegel"], ["Rose", "Rohse"], ["Tomate", "Tommate"], ["Esel", "Ehsel"], ["Lama", "Lamma"], ["Dose", "Dohse"], ["Tafel", "Taffel"], ["Name", "Nahme"], ["Wolke", "Wolcke"], ["Sonne", "Sone"], ["Puppe", "Pupe"], ["Mond", "Mont"], ["Hund", "Hunt"], ["Bus", "Buss"], ["Ofen", "Ofn"]],
+    schreib34: [["Fahrrad", "Farrad"], ["Vogel", "Fogel"], ["Fenster", "Fänster"], ["Schiff", "Schif"], ["Ziege", "Zige"], ["Stuhl", "Stul"], ["Spiegel", "Schpiegel"], ["Wald", "Walt"], ["Käfer", "Kefer"], ["Bäume", "Beume"], ["Sommer", "Somer"], ["Kiste", "Kieste"], ["Biene", "Bine"], ["Hexe", "Hechse"], ["Zahn", "Zan"], ["Glück", "Glük"], ["Katze", "Kaze"], ["Pferd", "Pfert"], ["Mädchen", "Medchen"], ["König", "Könich"], ["Straße", "Strase"], ["Brücke", "Brüke"], ["Tier", "Tir"], ["Hand", "Hant"], ["fliegen", "fligen"], ["Gras", "Graß"], ["Sturm", "Schturm"], ["Wiese", "Wise"], ["Häuser", "Heuser"], ["Uhr", "Ur"]],
+    auslaut: [["Hund", "d", "Hunde"], ["Wald", "d", "Wälder"], ["Kind", "d", "Kinder"], ["Bild", "d", "Bilder"], ["Zwerg", "g", "Zwerge"], ["Berg", "g", "Berge"], ["Korb", "b", "Körbe"], ["Dieb", "b", "Diebe"], ["Zug", "g", "Züge"], ["Rad", "d", "Räder"], ["Pferd", "d", "Pferde"], ["Brot", "t", "Brote"], ["Blatt", "t", "Blätter"], ["Stab", "b", "Stäbe"], ["Weg", "g", "Wege"], ["Mund", "d", "Münder"], ["Hut", "t", "Hüte"], ["Sieb", "b", "Siebe"]],
+    eae: [["Bäume", "Baum"], ["Hände", "Hand"], ["Äpfel", "Apfel"], ["Gläser", "Glas"], ["Räder", "Rad"], ["Wälder", "Wald"], ["Häuser", "Haus"], ["Bäcker", "backen"], ["Läufer", "laufen"], ["Träume", "Traum"], ["Mäuse", "Maus"], ["Kälte", "kalt"], ["länger", "lang"], ["Blätter", "Blatt"]],
+    zusammen: [["Haus", "Tür", "Haustür"], ["Schnee", "Mann", "Schneemann"], ["Sonne", "Blume", "Sonnenblume"], ["Fuß", "Ball", "Fußball"], ["Apfel", "Baum", "Apfelbaum"], ["Schul", "Tasche", "Schultasche"], ["Regen", "Schirm", "Regenschirm"], ["Zahn", "Bürste", "Zahnbürste"], ["Spiel", "Platz", "Spielplatz"], ["Hand", "Schuh", "Handschuh"], ["Feuer", "Wehr", "Feuerwehr"], ["Kinder", "Garten", "Kindergarten"], ["Vogel", "Nest", "Vogelnest"], ["Bett", "Decke", "Bettdecke"]],
+    steig: [["klein", "kleiner", "am kleinsten"], ["schnell", "schneller", "am schnellsten"], ["alt", "älter", "am ältesten"], ["warm", "wärmer", "am wärmsten"], ["hoch", "höher", "am höchsten"], ["lang", "länger", "am längsten"], ["jung", "jünger", "am jüngsten"], ["stark", "stärker", "am stärksten"], ["nah", "näher", "am nächsten"], ["gern", "lieber", "am liebsten"], ["kurz", "kürzer", "am kürzesten"], ["dick", "dicker", "am dicksten"]],
+    fremd: [["Biografie", "Lebensbeschreibung", "Zeitungsartikel", "Gedicht"], ["Experiment", "Versuch", "Erfindung", "Vortrag"], ["Prognose", "Vorhersage", "Rückblick", "Meinung"], ["Kompromiss", "Einigung", "Streit", "Befehl"], ["Initiative", "eigener Anstoß", "Pause", "Zufall"], ["Konsequenz", "Folge", "Ursache", "Frage"], ["Kritik", "Beurteilung", "Lob", "Frage"], ["Ignorieren", "nicht beachten", "loben", "ärgern"], ["Respekt", "Achtung", "Angst", "Neid"], ["Fazit", "Ergebnis", "Anfang", "Beispiel"], ["Hypothese", "Vermutung", "Beweis", "Regel"], ["Perspektive", "Sichtweise", "Ziel", "Grund"], ["Information", "Auskunft", "Meinung", "Gerücht"], ["Diskussion", "Gespräch", "Streit", "Vortrag"]],
+    synonym: [["schnell", "rasch", "laut", "spät"], ["schön", "hübsch", "teuer", "nett"], ["sprechen", "reden", "hören", "rennen"], ["beginnen", "anfangen", "aufhören", "warten"], ["schauen", "gucken", "hören", "fühlen"], ["froh", "glücklich", "müde", "mutig"], ["klug", "schlau", "stark", "groß"], ["Pferd", "Ross", "Rind", "Reh"], ["rennen", "laufen", "liegen", "lesen"], ["leise", "still", "langsam", "hell"], ["Furcht", "Angst", "Wut", "Freude"], ["einkaufen", "besorgen", "verkaufen", "verlieren"]],
+};
+const abc = w => w.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+const artikelVon = w => ["der", "die", "das"].find(a => WL[a].includes(w));
+const DGEN = {
+  "12": [
+    () => { const a = wahlAus(["der", "die", "das"]), w = wahlAus(WL[a]); return D(`Welcher Artikel passt? … ${w}`, a, ...["der", "die", "das"].filter(x => x !== a)); },
+    () => { const [w, n] = wahlAus(WL.silben.filter(x => x[1] <= 3)); return D(`Wie viele Silben hat „${w}“?`, String(n), String(n + 1), String(n === 1 ? 3 : n - 1)); },
+    () => { const [a, b] = wahlAus(WL.reim), andere = misch(WL.reim.filter(x => x[0] !== a)).slice(0, 2).map(x => x[1]); return D(`Was reimt sich auf „${a}“?`, b, ...andere); },
+    () => { const w = wahlAus([...WL.der, ...WL.die, ...WL.das].filter(x => /^[A-ZÄÖÜ][a-zäöüß]+$/.test(x) && !/^(Sch|Ch|Pf|Qu|Ei|Au|Eu|St|Sp)/.test(x)));
+            const k = { B: ["P", "D"], P: ["B", "T"], D: ["T", "B"], T: ["D", "K"], G: ["K", "J"], K: ["G", "C"], F: ["V", "W"], V: ["F", "W"], W: ["V", "F"], M: ["N", "W"], N: ["M", "H"], E: ["Ä", "I"], I: ["E", "J"], Ä: ["E", "A"], S: ["Z", "C"], Z: ["S", "C"], L: ["I", "R"], R: ["L", "N"], H: ["N", "K"], A: ["E", "O"], O: ["U", "A"], U: ["O", "Ü"], Ü: ["U", "I"], Ö: ["O", "E"], J: ["G", "I"] }[w[0]] || ["P", "T"];
+            return D(`Mit welchem Buchstaben beginnt „${w}“?`, w[0], ...k); },
+    () => { const w = wahlAus([...WL.der, ...WL.die, ...WL.das].filter(x => x.length <= 6)); const e = w[w.length - 1].toUpperCase();
+            const f = misch(["E", "N", "T", "L", "R", "S", "D"].filter(x => x !== e)).slice(0, 2); return D(`Mit welchem Buchstaben endet „${w}“?`, e, ...f); },
+    () => { const n = wahlAus(WL.nomen.slice(0, 12)), v = wahlAus(WL.verben), a = wahlAus(WL.adjektive); return D("Welches Wort ist ein Nomen (Namenwort)?", n, v, a); },
+    () => { const n = wahlAus(WL.nomen.slice(0, 12)), v = wahlAus(WL.verben), a = wahlAus(WL.adjektive); return D("Welches Wort schreibt man groß?", n, v, a); },
+    () => { const v = wahlAus(WL.verben), n = wahlAus(WL.nomen), a = wahlAus(WL.adjektive); return D("Welches Wort ist ein Tuwort (Verb)?", v, n, a); },
+    () => { const [r, f] = wahlAus(WL.schreib12); const f2 = r.length > 3 ? r.slice(0, -1) + r.slice(-1).toUpperCase() === r ? r + "e" : r.toLowerCase() : r + "e"; return D("Welches Wort ist richtig geschrieben?", r, f, f2 === r ? r + "h" : f2); },
+    () => { const [a, b] = wahlAus(WL.gegenteil.slice(0, 16)), f = misch(WL.gegenteil.filter(x => x[0] !== a)).slice(0, 2).map(x => x[1]); return D(`Was ist das Gegenteil von „${a}“?`, b, ...f); },
+    () => { const w = misch([...WL.der, ...WL.die].filter(x => x.length <= 6)).slice(0, 3), s = w.slice().sort((x, y) => abc(x) < abc(y) ? -1 : 1); return D(`Welches Wort steht im ABC ganz vorne: ${w.join(", ")}?`, s[0], s[1], s[2]); },
+    () => { const w = wahlAus([...WL.der, ...WL.die, ...WL.das].filter(x => x.length >= 3 && x.length <= 7 && !/(sch|ch|ei|au|eu|ie|ck|pf)/i.test(x))); return D(`Wie viele Buchstaben hat „${w}“?`, String(w.length), String(w.length + 1), String(w.length - 1)); },
+    () => { const [o, l] = wahlAus(WL.ober.slice(0, 6)), [, fremd] = wahlAus(WL.ober.filter(x => x[0] !== o)); const drin = misch(l).slice(0, 2); return D(`Was passt NICHT zu: ${o}?`, wahlAus(fremd), ...drin); },
+    () => { const s = wahlAus(["Lena spielt im Garten", "Tim hat einen Hund", "Wie heißt du", "Die Sonne scheint", "Wo ist mein Ball", "Hast du Hunger", "Ich male ein Bild", "Kommst du mit"]); const r = /^(Wie|Wo|Hast|Kommst)/.test(s) ? "?" : "."; return D(`Welches Zeichen kommt ans Ende? „${s}_“`, r, r === "?" ? "." : "?", ","); }
+  ],
+  "34": [
+    () => { const pool = [["Nomen", WL.nomen], ["Verb", WL.verben], ["Adjektiv", WL.adjektive]], [r, l] = wahlAus(pool); return D(`Welche Wortart ist „${wahlAus(l)}“?`, r, ...["Nomen", "Verb", "Adjektiv"].filter(x => x !== r)); },
+    () => { const [e, m, f] = wahlAus(WL.mehrzahl), f2 = m.endsWith("er") ? m.slice(0, -2) + "en" : m + "n"; return D(`Was ist die Mehrzahl von „${e}“?`, m, f, f2 === m ? m + "s" : f2); },
+    () => { const [inf, p, f] = wahlAus(WL.praet), n = wahlAus(KINDER); const f2 = p.endsWith("te") ? p.slice(0, -2) : p + "te"; return D(`Heute will ${n} ${inf}. Gestern … ${n}.`, p, f, f2); },
+    () => { const [r, f] = wahlAus(WL.schreib34), f2 = r.replace(/([aeiouäöü])/i, "$1h"); return D("Welches Wort ist richtig geschrieben?", r, f, f2 === r || f2 === f ? r + "e" : f2); },
+    () => { const [w, b, v] = wahlAus(WL.auslaut), f = { d: "t", t: "d", g: "k", b: "p" }[b]; return D(`${w.slice(0, -1)}_ – Was gehört in die Lücke? (Tipp: verlängere!)`, b, f, wahlAus(["d", "t", "g", "k", "b", "p"].filter(x => x !== b && x !== f))); },
+    () => { const [w, s] = wahlAus(WL.eae), luecke = w.replace(/[äÄ]/, "_"); return D(`${luecke} – ä oder e?`, "ä", "e", "ö"); },
+    () => { const [a, b, r] = wahlAus(WL.zusammen); return D(`${a} + ${b} = ?`, r, a + " " + b, (a + b).toLowerCase() === r.toLowerCase() ? b + a.toLowerCase() : a + b.toLowerCase()); },
+    () => { const [g, k, s] = wahlAus(WL.steig); return Math.random() < .5 ? D(`${g} – ${k} – …`, s, "am " + k, "am meisten " + g) : D(`${g} – … – ${s}`, k, "mehr " + g, k + "er"); },
+    () => { const [a, b] = wahlAus(WL.gegenteil), f = misch(WL.gegenteil.filter(x => x[0] !== a && x[1] !== b)).slice(0, 2).map(x => x[1]); return D(`Gegenteil von „${a}“?`, b, ...f); },
+    () => { const [w, r, f1, f2] = wahlAus(WL.synonym); return D(`Welches Wort bedeutet fast dasselbe wie „${w}“?`, r, f1, f2); },
+    () => { const w = misch([...WL.der, ...WL.die, ...WL.das]).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i).slice(0, 4), s = w.slice().sort((x, y) => abc(x) < abc(y) ? -1 : 1);
+            return D(`Welches Wort kommt im ABC zuletzt: ${w.join(", ")}?`, s[3], s[0], s[1]); },
+    () => { const w = misch(WL.der.concat(WL.die)).filter(x => x.length > 3).slice(0, 3), s = w.slice().sort((x, y) => abc(x) < abc(y) ? -1 : 1); return w[0][0] === w[1][0] || w[1][0] === w[2][0] ? D(`Welches Wort steht im Wörterbuch zuerst: ${w.join(", ")}?`, s[0], s[1], s[2]) : D(`Welches Wort steht im Wörterbuch zuerst: ${w.join(", ")}?`, s[0], s[1], s[2]); },
+    () => { const [o, l] = wahlAus(WL.ober), drin = misch(l).slice(0, 3), andere = WL.ober.filter(x => x[0] !== o).map(x => x[0]); return D(`Oberbegriff für ${drin.join(", ")}?`, o, ...misch(andere).slice(0, 2)); },
+    () => { const n = wahlAus(KINDER), s = wahlAus([["sagt", "Komm mit!"], ["ruft", "Pass auf!"], ["fragt", "Kommst du mit?"], ["flüstert", "Ich habe ein Geheimnis."]]); return D(`Wo stehen die Redezeichen richtig?`, `${n} ${s[0]}: „${s[1]}“`, `${n} „${s[0]}: ${s[1]}“`, `„${n} ${s[0]}“: ${s[1]}`); },
+    () => { const [v, p, f] = wahlAus([["laufen", "läuft", "lauft"], ["fahren", "fährt", "fahrt"], ["schlafen", "schläft", "schlaft"], ["essen", "isst", "esst"], ["lesen", "liest", "lest"], ["helfen", "hilft", "helft"], ["werfen", "wirft", "werft"], ["fangen", "fängt", "fangt"], ["sehen", "sieht", "seht"], ["geben", "gibt", "gebt"], ["nehmen", "nimmt", "nehmt"], ["tragen", "trägt", "tragt"]]); const n = wahlAus(KINDER);
+            return D(`Heute … ${n} gern. (${v})`, p, f, v); }
+  ],
+  "56": [
+    () => { const [inf, p] = wahlAus(WL.praet), n = wahlAus(KINDER), z = wahlAus([[`${n} ${p}.`, "Präteritum"], [`${n} wird ${inf}.`, "Futur I"]]); return D(`„${z[0]}“ Welche Zeitform?`, z[1], ...["Präsens", "Perfekt", "Präteritum", "Futur I"].filter(x => x !== z[1]).slice(0, 2)); },
+    () => { const s = wahlAus([["Ich glaube, … du recht hast.", "dass"], ["Das Spiel, … wir spielen, ist neu.", "das"], ["Es ist schön, … du da bist.", "dass"], ["Siehst du das Haus, … dort steht?", "das"], ["Ich weiß, … er kommt.", "dass"], ["Das Pferd, … dort grast, ist alt.", "das"], ["Sie hofft, … es klappt.", "dass"], ["Das Lied, … sie singt, kenne ich.", "das"]]); return D(s[0], s[1], s[1] === "das" ? "dass" : "das", "was"); },
+    () => { const [inf] = wahlAus(WL.praet), n = wahlAus(KINDER), w = wahlAus(["Präsens", "Präteritum", "Perfekt", "Futur I"]); const f = { Präsens: "Präteritum", Präteritum: "Perfekt", Perfekt: "Präsens", "Futur I": "Perfekt" }; return D(`Welche Zeitform beschreibt, was in der Zukunft passiert?`, "Futur I", "Perfekt", "Präteritum"); },
+    () => { const s = wahlAus([["Der Hund", "Der Hund jagt die Katze."], ["Die Kinder", "Die Kinder spielen im Hof."], ["Mein Bruder", "Mein Bruder kauft ein Buch."], ["Lena", "Gestern hat Lena gewonnen."], ["Der Bus", "Um acht Uhr kommt der Bus."]]); const t = s[1].replace(/\.$/, "").split(" "); const f = misch(t.filter(x => !s[0].split(" ").includes(x) && !/^(der|die|das|ein|im|um)$/i.test(x))).slice(0, 2);
+            return D(`„${s[1]}“ Was ist das Subjekt?`, s[0], ...f); },
+    () => { const s = wahlAus([["Ich helfe dem Mann.", "dem Mann", "Dativ"], ["Ich sehe den Mann.", "den Mann", "Akkusativ"], ["Das Auto des Mannes ist rot.", "des Mannes", "Genitiv"], ["Wir danken der Lehrerin.", "der Lehrerin", "Dativ"], ["Ich suche meinen Schlüssel.", "meinen Schlüssel", "Akkusativ"], ["Er gibt dem Kind ein Eis.", "dem Kind", "Dativ"], ["Sie liest einen Krimi.", "einen Krimi", "Akkusativ"]]);
+            return D(`„${s[0]}“ – In welchem Fall steht „${s[1]}“?`, s[2], ...["Nominativ", "Genitiv", "Dativ", "Akkusativ"].filter(x => x !== s[2]).slice(0, 2)); },
+    () => { const p = wahlAus([["Fuß", "Fuss"], ["Straße", "Strasse"], ["Wasser", "Waßer"], ["Klasse", "Klaße"], ["gießen", "giesen"], ["Schloss", "Schloß"], ["groß", "gross"], ["Fluss", "Fluß"], ["Kuss", "Kuß"], ["heißen", "heissen"], ["Gruß", "Gruss"], ["müssen", "müßen"], ["Spaß", "Spass"], ["Biss", "Biß"]]); const k = [p[0].replace(/ß|ss/, "s"), p[0].replace(/ie/, "i"), p[0].replace(/([aeiouäöü])/, "$1h")].find(x => x !== p[0] && x !== p[1]); return D("Welches Wort ist richtig geschrieben?", p[0], p[1], k); },
+    () => { const w = wahlAus([["unter", "Präposition"], ["weil", "Konjunktion"], ["wir", "Pronomen"], ["neben", "Präposition"], ["aber", "Konjunktion"], ["ihr", "Pronomen"], ["hinter", "Präposition"], ["obwohl", "Konjunktion"], ["sie", "Pronomen"], ["zwischen", "Präposition"], ["und", "Konjunktion"], ["mich", "Pronomen"]]); return D(`Welche Wortart ist „${w[0]}“?`, w[1], ...["Präposition", "Konjunktion", "Pronomen", "Adverb"].filter(x => x !== w[1]).slice(0, 2)); },
+    () => { const [w, r, f1, f2] = wahlAus(WL.synonym); return D(`Synonym für „${w}“?`, r, f1, f2); },
+    () => { const [w, r, f1, f2] = wahlAus(WL.fremd.slice(0, 8)); return D(`Was bedeutet „${w}“?`, r, f1, f2); },
+    () => { const [a, b, r] = wahlAus(WL.zusammen); return D(`Was ist das Grundwort von „${r}“? (Es bestimmt den Artikel.)`, b, a, wahlAus(WL.zusammen.filter(x => x[1] !== b && x[0] !== a))[1]); },
+    () => { const s = wahlAus([["Wörtliche Rede", "Er sagt: „Ich komme.“"], ["Aufforderung", "Komm sofort her!"], ["Fragesatz", "Kommst du heute?"], ["Aussagesatz", "Ich komme heute."]]); return D(`„${s[1]}“ – Was ist das?`, s[0], ...["Wörtliche Rede", "Aufforderung", "Fragesatz", "Aussagesatz"].filter(x => x !== s[0]).slice(0, 2)); },
+    () => { const w = wahlAus([["das Laufen", "Nomen"], ["beim Spielen", "Nomen"], ["zum Lesen", "Nomen"], ["wir laufen", "Verb"], ["sie spielen", "Verb"], ["ihr lest", "Verb"]]); return D(`„${w[0]}“ – Ist das unterstrichene Wort hier Nomen oder Verb?`, w[1], w[1] === "Nomen" ? "Verb" : "Nomen", "Adjektiv"); }
+  ],
+  "79": [
+    () => { const s = wahlAus([["Ich komme mit", "wenn du willst", "wenn"], ["Er lernt", "damit er die Prüfung schafft", "damit"], ["Wir gehen raus", "obwohl es regnet", "obwohl"], ["Sie lacht", "weil der Witz gut ist", "weil"], ["Ich weiß nicht", "ob er kommt", "ob"], ["Er rennt", "als ob es brennt", "als"]]); return D(`Wo fehlt das Komma? „${s[0]} ${s[1]}.“`, `vor „${s[2]}“`, `nach „${s[2]}“`, `am Satzende`); },
+    () => { const [w, r, f1, f2] = wahlAus(WL.fremd); return D(`Was bedeutet „${w}“?`, r, f1, f2); },
+    () => { const s = wahlAus([["Der Brief wird geschrieben.", "Passiv"], ["Das Haus wurde gebaut.", "Passiv"], ["Die Tür wird geöffnet.", "Passiv"], ["Paul schreibt den Brief.", "Aktiv"], ["Die Firma baut das Haus.", "Aktiv"], ["Der Hund wurde gefüttert.", "Passiv"]]); return D(`„${s[0]}“ – Aktiv oder Passiv?`, s[1], s[1] === "Aktiv" ? "Passiv" : "Aktiv", "Konjunktiv"); },
+    () => { const s = wahlAus([["Er sagt, er … müde.", "sei", "ist"], ["Sie meint, sie … keine Zeit.", "habe", "hat"], ["Er behauptet, er … das nicht.", "wisse", "weiß"], ["Sie sagt, sie … morgen.", "komme", "kommt"], ["Er erklärt, er … gern.", "lese", "liest"]]); return D(`Indirekte Rede (Konjunktiv I): ${s[0]}`, s[1], s[2], s[1] + "n"); },
+    () => { const p = wahlAus([["Rhythmus", "Rythmus"], ["Standard", "Standart"], ["endgültig", "entgültig"], ["nämlich", "nähmlich"], ["wahrscheinlich", "warscheinlich"], ["Reparatur", "Reperatur"], ["Maschine", "Maschiene"], ["seit Montag", "seid Montag"], ["Ihr seid toll.", "Ihr seit toll."], ["interessant", "interresant"], ["Gebühr", "Gebür"], ["tolerant", "tollerant"], ["Kandidat", "Kanditat"], ["Atmosphäre", "Athmosphäre"], ["Lizenz", "Lizens"]]);
+            return D("Was ist richtig geschrieben?", p[0], p[1], p[0].replace(/[aeiou]/, m => m + m)); },
+    () => { const s = wahlAus([["beim Lesen", "beim lesen"], ["etwas Schönes", "etwas schönes"], ["am Montagabend", "am Montag Abend"], ["Rad fahren", "radfahren"], ["das Beste", "das beste"], ["heute Morgen", "heute morgen"], ["zum Schwimmen", "zum schwimmen"], ["nichts Neues", "nichts neues"], ["im Allgemeinen", "im allgemeinen"]]); const k = [s[0][0].toUpperCase() + s[0].slice(1).toLowerCase(), s[0].toLowerCase(), s[0].replace(" ", "")].find(x => x !== s[0] && x !== s[1]); return D("Welche Schreibung ist richtig?", s[0], s[1], k); },
+    () => { const s = wahlAus([["Metapher", "Er hat ein Herz aus Stein.", "Er ist so stark wie ein Bär."], ["Vergleich", "Sie ist schnell wie der Wind.", "Sie ist eine Rakete."], ["Personifikation", "Der Wind flüstert.", "Der Wind ist kalt."], ["Alliteration", "Milch macht müde Männer munter.", "Der Tag war lang."]]);
+            return D(`Welches Stilmittel? „${s[1]}“`, s[0], ...["Metapher", "Vergleich", "Personifikation", "Alliteration"].filter(x => x !== s[0]).slice(0, 2)); },
+    () => { const s = wahlAus([["Ich schenke meiner Mutter Blumen.", "Blumen", "meiner Mutter", "Akkusativobjekt"], ["Er gibt dem Hund einen Knochen.", "einen Knochen", "dem Hund", "Akkusativobjekt"], ["Sie hilft ihrem Bruder.", "ihrem Bruder", "sie", "Dativobjekt"], ["Wir zeigen den Gästen den Garten.", "den Gästen", "den Garten", "Dativobjekt"]]);
+            return D(`„${s[0]}“ – Was ist das ${s[3]}?`, s[1], s[2], s[0].split(" ")[0]); },
+    () => { const w = wahlAus([["Präambel", "Einleitung", "Schluss"], ["Resümee", "Zusammenfassung", "Einleitung"], ["These", "Behauptung", "Beleg"], ["Beleg", "Beweis für eine These", "Gegenargument"], ["Appell", "Aufforderung", "Bericht"]]); return D(`Was ist ein(e) „${w[0]}“?`, w[1], w[2], "Überschrift"); },
+    () => { const [g, k, s] = wahlAus(WL.steig), n = wahlAus(KINDER); return D(`${n} ist … als sein Bruder.`, k, "mehr " + g, s.replace("am ", "")); }
+  ]
+};
+Object.keys(DGEN).forEach(st => DEUTSCH[st].push(...DGEN[st]));
+
+/* Nichts doppelt: zuletzt gestellte Fragen (auch über mehrere Spiele) werden übersprungen */
+const ZULETZT_KEY = "lt-piraten-zuletzt";
+let zuletzt = []; try { zuletzt = JSON.parse(localStorage.getItem(ZULETZT_KEY) || "[]"); } catch (x) {}
+function neuGenug(q){
+    if (zuletzt.includes(q.f + "|" + q.r)) return false;
+    zuletzt.push(q.f + "|" + q.r); if (zuletzt.length > 150) zuletzt = zuletzt.slice(-150);
+    try { localStorage.setItem(ZULETZT_KEY, JSON.stringify(zuletzt)); } catch (x) {}
+    return true;
+}
+const VERRAET = /(Nomen|Namenwort|Wortart|groß|Tuwort|Verb)/;
+const LABELS = /^(Nomen|Verb|Adjektiv|Präposition|Konjunktion|Pronomen|Adverb|Artikel)$/;
+function neutral(q){
+    if (!VERRAET.test(q.f) || /Grundwort|Subjekt|Zeitform/.test(q.f)) return q;
+    const k = x => LABELS.test(x) || /\s/.test(x) ? x : x.toLowerCase();
+    return { f: q.f.replace(/„([^“]+)“/g, (m, w) => LABELS.test(w) ? m : "„" + w.toLowerCase() + "“"), r: k(q.r), falsch: q.falsch.map(k) };
+}
+const holeD = st => { const x = ziehD[st](); return neutral(typeof x === "function" ? x() : x); };
 const ziehD = {}; Object.keys(DEUTSCH).forEach(k => ziehD[k] = zieher(DEUTSCH[k]));
 const ziehM = {}; Object.keys(MATHE).forEach(k => ziehM[k] = zieher(MATHE[k]));
 
@@ -547,7 +746,9 @@ function frageHolen(){
     if (fach === "beides") fach = wechsel++ % 2 ? "deutsch" : "mathe";
     else if (fach === "alles"){ if (!faecherTopf.length) faecherTopf = misch(ALLE_FAECHER); fach = faecherTopf.pop(); }
     else if (!ALLE_FAECHER.includes(fach)) fach = "mathe";
-    const q = fach === "mathe" ? ziehM[E.stufe]()() : fach === "deutsch" ? ziehD[E.stufe]() : ziehW[fach][E.stufe]();
+    const hole = () => fach === "mathe" ? ziehM[E.stufe]()() : fach === "deutsch" ? holeD(E.stufe) : ziehW[fach][E.stufe]();
+    let q = hole();
+    for (let v = 0; v < 25 && !neuGenug(q); v++) q = hole();
     return { f: q.f, r: q.r, opts: misch([q.r, ...q.falsch]), fach };
 }
 
