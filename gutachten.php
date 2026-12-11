@@ -81,6 +81,10 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 @media (max-width:600px){ .afs-tab{ grid-template-columns:1fr; } }
 .afs-warnung{ margin-top:8px; background:#fff8e6; border:2px solid #f0dfb8; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:700; color:#6b5427; }
 select.afs-knapp{ outline:3px solid #e8b923; }
+.bb-vorschau{ background:#fff; border:1px solid #dfe6d4; border-radius:10px; padding:16px 20px; margin-top:6px; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+.bb-kopf{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; border-bottom:2px solid #557428; padding-bottom:8px; }
+.bb-kopf img{ height:56px; } .bb-kopf > div{ text-align:right; display:flex; flex-direction:column; font-size:11px; color:#4a5a40; line-height:1.35; }
+.bb-kopf b{ font-size:15px; color:#2f4a1f; } .bb-fuss{ margin-top:40px; border-top:1px solid #b3c69a; padding-top:5px; text-align:center; font-size:10px; color:#7c8a72; }
 </style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
@@ -125,6 +129,12 @@ Läuft komplett im Browser — nichts wird gespeichert oder irgendwohin geschick
         <div>
             <label>Datum der Testung</label>
             <input type="date" id="test-datum">
+        </div>
+    </div>
+    <div class="zeile drei" style="margin-top:6px;">
+        <div>
+            <label>Klassenstufe</label>
+            <select id="kind-klasse" onchange="afsEinordnungZeigen()"><option value="">– bitte wählen –</option><option value="1">Klasse 1</option><option value="2">Klasse 2</option><option value="3">Klasse 3</option><option value="4">Klasse 4</option><option value="5">Klasse 5</option><option value="6">Klasse 6</option><option value="7">Klasse 7</option><option value="8">Klasse 8</option><option value="9">Klasse 9</option></select>
         </div>
     </div>
 </div>
@@ -346,6 +356,28 @@ Ein enger Austausch zwischen Fördertraining, Elternhaus und Schule ist Teil des
     <input type="file" id="afs-pdf-upload" accept="application/pdf">
     <div class="klein-hinweis">Dein Foto oben links wird beim Erstellen automatisch aus der PDF entfernt; die bereinigte Datei wird zusammen mit den Word-Dateien heruntergeladen. Ohne Upload wird einfach keine PDF mit erzeugt.</div>
 
+    <h2 style="margin-top:20px;"><i class="fa-solid fa-envelope-open-text"></i> Briefbogen</h2>
+    <div class="checkliste" style="grid-template-columns:1fr;">
+        <label><input type="radio" name="briefbogen" value="schule" checked onchange="bbSpeichern()"> Schule – Briefkopf der Christophorusschule (wie bisher)</label>
+        <label><input type="radio" name="briefbogen" value="eigen" onchange="bbSpeichern()"> Eigener Briefbogen – für Kinder, die nicht an meiner Schule sind</label>
+    </div>
+    <div id="bb-eigen" style="display:none;">
+        <div class="zeile zwei">
+            <div><label>Name</label><input type="text" id="bb-name" value="Melanie Bernshausen" oninput="bbSpeichern()"></div>
+            <div><label>Adresse</label><input type="text" id="bb-adresse" value="Hohenmölsener Straße 20 · 06686 Lützen" oninput="bbSpeichern()"></div>
+        </div>
+        <div class="zeile zwei">
+            <div><label>Titel</label><input type="text" id="bb-titel" value="Diplomierte Legasthenietrainerin (EÖDL)" oninput="bbSpeichern()"></div>
+            <div><label>2. Titel (optional)</label><input type="text" id="bb-titel2" value="Diplomierte Mediendidaktikerin (EÖDL)" oninput="bbSpeichern()"></div>
+        </div>
+        <div class="zeile zwei">
+            <div><label>Telefon / E-Mail (optional)</label><input type="text" id="bb-kontakt" placeholder="z. B. Tel. 0123 456789 · mail@beispiel.de" oninput="bbSpeichern()"></div>
+            <div><label style="display:flex; gap:8px; align-items:center; margin-top:28px; text-transform:none;"><input type="checkbox" id="bb-logo" checked onchange="bbSpeichern()" style="width:auto;"> MeWe-Logo im Kopf</label></div>
+        </div>
+        <div class="klein-hinweis">Vorschau (Kopf- und Fußzeile in allen drei Word-Dateien). Deine Angaben werden nur auf diesem Gerät gemerkt.</div>
+        <div id="bb-vorschau" class="bb-vorschau"></div>
+    </div>
+
     <h2 style="margin-top:20px;"><i class="fa-solid fa-signature"></i> Unterschrift</h2>
     <div class="zeile zwei">
         <div>
@@ -432,6 +464,7 @@ const STUFEN_LABEL = {
     nicht: "Training nicht erforderlich",
 };
 
+document.addEventListener("DOMContentLoaded", () => { try { bbLaden(); } catch (x) {} });
 (function afsBaukastenAufbauen(){
     const container = document.getElementById("afs-baukasten-felder");
     let html = '<div class="checkliste" style="grid-template-columns:1fr 1fr;">';
@@ -601,7 +634,8 @@ function afsKopfdaten(text){
     oben.forEach(t => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t.s.trim()); if (m) daten.push({ iso: `${m[3]}-${m[2]}-${m[1]}`, y: t.y }); });
     daten.sort((a, b) => a.y - b.y);
     const name = oben.filter(t => t.x > 0.5 && /^[A-ZÄÖÜ][a-zäöüß]+(\s[A-ZÄÖÜa-zäöüß-]+)+$/.test(t.s.trim())).sort((a, b) => a.y - b.y)[0];
-    return { name: name ? name.s.trim() : "", test: daten[0] ? daten[0].iso : "", geburt: daten.length > 1 ? daten[daten.length - 1].iso : "" };
+    const stufe = oben.find(t => t.x > 0.5 && /^[1-9](\/.*)?$/.test(t.s.trim()));
+    return { name: name ? name.s.trim() : "", test: daten[0] ? daten[0].iso : "", geburt: daten.length > 1 ? daten[daten.length - 1].iso : "", klasse: stufe ? stufe.s.trim()[0] : "" };
 }
 const AFS_STUFE_TEXT = { erforderlich: "Training erforderlich", ratsam: "Training ratsam", nicht: "Training nicht erforderlich", keiner: "kein Balken", unbekannt: "nicht erkannt" };
 async function afsAuswertungEinlesen(input){
@@ -613,15 +647,13 @@ async function afsAuswertungEinlesen(input){
         const e = afsAuswerten(bild), k = afsKopfdaten(text);
         // Kopfdaten nur eintragen, wenn die Felder noch leer sind
         const setzen = (id, w) => { const el = document.getElementById(id); if (el && w && !el.value) el.value = w; };
-        setzen("kind-name", k.name); setzen("kind-geburtsdatum", k.geburt); setzen("test-datum", k.test);
+        setzen("kind-name", k.name); setzen("kind-geburtsdatum", k.geburt); setzen("test-datum", k.test); setzen("kind-klasse", k.klasse);
         // Funktionstest in den Baukasten
         e.funktion.forEach(f => { const s = document.getElementById(`afs-stufe-${f.id}`); if (s){ s.value = f.stufe; s.classList.toggle("afs-knapp", f.knapp); } });
         // dieselbe Datei auch als Beilage (Foto wird beim Erstellen entfernt)
         try { const dt = new DataTransfer(); dt.items.add(datei); document.getElementById("afs-pdf-upload").files = dt.files; } catch (x) {}
         window.AFS_EINGELESEN = e;
         const aufmAuffaellig = e.aufmerksamkeit.filter(a => !a.voll);
-        const funktionDifferent = e.funktion.filter(f => f.stufe !== "nicht");
-        const symptomDifferent = ["erforderlich", "ratsam"].includes(e.symptom.stufe);
         const knapp = e.funktion.filter(f => f.knapp).map(f => AFS_BEREICHE.find(b => b.id === f.id).label);
         if (e.symptom.knapp) knapp.push("Symptomtest Lesen/Schreiben");
         const farbe = s => s === "erforderlich" ? "#f6c9d6" : s === "ratsam" ? "#fff6b0" : s === "nicht" ? "#d6e8fb" : "#eee";
@@ -635,14 +667,62 @@ async function afsAuswertungEinlesen(input){
                 </div>
                 <div style="margin-top:8px; font-size:13px;"><b>Aufmerksamkeit</b> (jeder Balken muss die volle Höhe erreichen): ${e.aufmerksamkeit.map(a => `${a.name} ${a.werte.map(w => w + " %").join(" · ")}${a.voll ? " ✓" : ""}`).join(" &nbsp;|&nbsp; ")}<br>
                     → ${aufmAuffaellig.length ? `<b>zeitweise Unaufmerksamkeit</b> bei ${aufmAuffaellig.map(a => a.name).join(", ")}` : "volle Höhe in allen Balken – unauffällig"}</div>
-                <div style="margin-top:8px; font-size:13px;"><b>Kriterien laut AFS-Handbuch</b> (Aufmerksamkeit + mind. ein Wahrnehmungsbereich + Symptomtest different): ${aufmAuffaellig.length && funktionDifferent.length && symptomDifferent ? "<b>erfüllt</b> – von einer Legasthenie ist auszugehen." : "nicht alle erfüllt – bitte genau prüfen."}</div>
+                <div id="afs-einordnung"></div>
                 ${knapp.length ? `<div class="afs-warnung">⚠ Knapp an einer Zonengrenze: ${knapp.join(", ")}. Bitte auf dem Bogen nachsehen und die Einstufung im Baukasten ggf. ändern.</div>` : ""}
                 <div class="klein-hinweis" style="margin-top:6px;">Die Einstufung steht jetzt im Baukasten (gelb umrandet = knapp). Bitte einmal mit dem Bogen vergleichen – dann die Texte einfügen.</div>
-                <button class="btn" style="padding:9px 18px; font-size:13px; margin-top:8px;" onclick="afsTexteAusEinlesen()"><i class="fa-solid fa-pen"></i> Texte ins Gutachten einfügen (Funktion, Symptom, Aufmerksamkeit)</button>
+                <button class="btn" style="padding:9px 18px; font-size:13px; margin-top:8px;" onclick="afsTexteAusEinlesen()"><i class="fa-solid fa-pen"></i> Texte ins Gutachten einfügen (Funktion, Symptom, Aufmerksamkeit, Einordnung)</button>
             </div>`;
+        afsEinordnungZeigen();
     } catch (err){
         box.innerHTML = `<div class="afs-warnung">${String(err.message || err).replace(/</g, "&lt;")} Bitte die Einstufung wie gewohnt von Hand vornehmen.</div>`;
     }
+}
+// Einordnung des Befundes – bewusst zurückhaltend und abhängig von der Klassenstufe:
+// Eine Legasthenie wird nur vorgeschlagen, wenn das Bild breit und deutlich ist. Einzelne schwächere
+// Bereiche ergeben „förderrelevante Schwierigkeiten“ mit Verlaufskontrolle. In Klasse 1 keine Einordnung.
+function afsEinordnung(){
+    const e = window.AFS_EINGELESEN; if (!e) return null;
+    const st = afsEinstufungLesen(), E = st.filter(b => b.stufe === "erforderlich"), R = st.filter(b => b.stufe === "ratsam");
+    const klasse = parseInt(document.getElementById("kind-klasse").value, 10) || 0;
+    const aufm = e.aufmerksamkeit.filter(a => !a.voll).length, aufmTief = e.aufmerksamkeit.some(a => a.werte.some(w => w < 60));
+    const sym = e.symptom.stufe;
+    const breit = E.length >= 3 || (E.length >= 2 && E.length + R.length >= 5);
+    const deutlich = breit && sym === "erforderlich" && aufm > 0;
+    let art, grund;
+    if (!klasse) return { art: "offen", titel: "Bitte zuerst die Klassenstufe wählen", grund: "Die Einordnung hängt von der Klassenstufe ab." };
+    if (sym === "keiner" || sym === "nicht"){
+        if (E.length + R.length <= 1){ art = "unauffaellig"; grund = "Symptomtest unauffällig und höchstens ein Wahrnehmungsbereich leicht abweichend."; }
+        else { art = "teil"; grund = "Abweichungen auf Funktionsebene, aber kein auffälliger Symptomtest."; }
+    } else if (klasse === 1){
+        art = "anfang"; grund = "Klasse 1: Der Schriftspracherwerb ist noch im Aufbau – eine abschließende Einordnung ist noch nicht angezeigt.";
+    } else if (deutlich && (klasse >= 3 || E.length >= 4 || (E.length >= 3 && aufmTief))){
+        art = "legasthenie"; grund = `Breites Bild: ${E.length} Bereiche mit deutlichem und ${R.length} mit leichtem Förderbedarf, Symptomtest deutlich auffällig, zeitweise Unaufmerksamkeit.`;
+    } else {
+        art = "lrs"; grund = E.length + R.length <= 2
+            ? `Nur ${E.length + R.length === 1 ? "ein Bereich" : "zwei Bereiche"} auf Funktionsebene betroffen – eine Legasthenie wäre hier überzogen.`
+            : klasse === 2 && deutlich ? "Klasse 2: Das Bild ist deutlich, aber noch nicht breit genug für eine sichere Einordnung so früh im Schriftspracherwerb." : "Das Bild ist nicht breit bzw. nicht deutlich genug für eine Legasthenie.";
+    }
+    const TITEL = { legasthenie: "Legasthenie (Primärlegasthenie) naheliegend", lrs: "Förderrelevante Lese-Rechtschreibschwierigkeiten – Legasthenie derzeit nicht gesichert", anfang: "Hinweis auf Förderbedarf – noch keine Einordnung (Klasse 1)", teil: "Einzelne Teilleistungsschwächen – keine Lese-Rechtschreibstörung", unauffaellig: "Unauffällig / altersgemäß" };
+    return { art, titel: TITEL[art], grund, E, R, aufm, sym, klasse };
+}
+function afsEinordnungZeigen(){
+    const box = document.getElementById("afs-einordnung"), x = afsEinordnung();
+    if (!box || !x) return;
+    const farbe = { legasthenie: "#f6c9d6", lrs: "#fff6b0", anfang: "#fff6b0", teil: "#d6e8fb", unauffaellig: "#d6e8fb", offen: "#eee" }[x.art];
+    box.innerHTML = `<div style="margin-top:8px; background:${farbe}; border-radius:10px; padding:8px 10px; font-size:13px;"><b>Einordnung (Vorschlag): ${x.titel}</b><br>${x.grund}<br><span style="color:#56664a;">Ändert sich automatisch, wenn du die Einstufung oder die Klasse anpasst. Die Entscheidung triffst du.</span></div>`;
+}
+document.addEventListener("change", ev => { if (ev.target && ev.target.id && ev.target.id.startsWith("afs-stufe-")) afsEinordnungZeigen(); });
+function afsEinordnungText(){
+    const x = afsEinordnung(); if (!x || x.art === "offen") return "";
+    const name = (document.getElementById("kind-name").value.trim().split(/\s+/)[0]) || "Das Kind";
+    const liste = b => b.map(y => y.label).join(", ").replace(/, ([^,]*)$/, " und $1");
+    const bereiche = liste([...x.E, ...x.R]);
+    const start = "In der Gesamtschau der Befunde aus Aufmerksamkeits-, Funktions- und Symptomtest ergibt sich im Rahmen der pädagogisch-didaktischen Förderdiagnostik nach dem AFS-Modell";
+    if (x.art === "legasthenie") return `${start} das Bild einer Legasthenie (Primärlegasthenie). Neben einer zeitweisen Unaufmerksamkeit im Umgang mit Schriftsprache zeigen sich Abweichungen in mehreren Sinneswahrnehmungsbereichen (${bereiche}) sowie deutliche Auffälligkeiten im Symptombereich Lesen/Schreiben. ${name} benötigt eine gezielte, individuelle und längerfristige Förderung auf Funktions- und Symptomebene.`;
+    if (x.art === "lrs") return `${start} das Bild förderrelevanter Schwierigkeiten im Lesen und Schreiben. Auf Funktionsebene beschränken sich die Abweichungen auf ${x.E.length + x.R.length === 1 ? "den Bereich" : "die Bereiche"} ${bereiche}. Eine Legasthenie im Sinne einer umfassenden Teilleistungsschwäche lässt sich auf Grundlage der vorliegenden Befunde derzeit nicht sicher feststellen. Empfohlen wird eine gezielte Förderung der genannten Bereiche sowie des Lesens und Schreibens mit einer Überprüfung des Entwicklungsverlaufs nach etwa sechs Monaten.`;
+    if (x.art === "anfang") return `${name} besucht die erste Klasse und befindet sich damit noch am Beginn des Schriftspracherwerbs. Die festgestellten Abweichungen${bereiche ? " (" + bereiche + ")" : ""} sind daher als Hinweis auf einen Förderbedarf zu verstehen; eine abschließende Einordnung ist zum jetzigen Zeitpunkt nicht angezeigt. Empfohlen wird eine gezielte Förderung der betroffenen Bereiche sowie eine erneute Überprüfung im Verlauf der zweiten Klasse.`;
+    if (x.art === "teil") return `${start} kein Hinweis auf eine Lese-Rechtschreibproblematik: Der Symptombereich Lesen/Schreiben ist unauffällig. Abweichungen zeigen sich lediglich auf Funktionsebene (${bereiche}); hier wird ein begleitendes Training empfohlen, um die Wahrnehmungsleistungen weiter zu festigen.`;
+    return `${start} ein unauffälliges, altersgemäßes Bild. Eine Legasthenie bzw. Lese-Rechtschreibproblematik liegt nicht vor.`;
 }
 function afsTexteAusEinlesen(){
     const e = window.AFS_EINGELESEN; if (!e) return;
@@ -656,6 +736,8 @@ function afsTexteAusEinlesen(){
             ? "Der Symptomtest Lesen/Schreiben erbrachte ein leicht unterdurchschnittliches Ergebnis; auch auf symptomatischer Ebene zeigen sich förderrelevante Abweichungen, die die Befunde auf Funktionsebene stützen."
             : "Der Symptomtest Lesen/Schreiben erbrachte ein unauffälliges, altersgemäßes Ergebnis.";
     }
+    const ein = afsEinordnungText();
+    if (ein && !feld("gesamtschau").value.trim()) feld("gesamtschau").value = ein;
     const auff = e.aufmerksamkeit.filter(a => !a.voll);
     if (!feld("foerder-aufmerksamkeit").value.trim()){
         const namen = { Bilder: "Bildern", Halbsymbole: "Halbsymbolen", Symbole: "Buchstabensymbolen" };
@@ -663,6 +745,90 @@ function afsTexteAusEinlesen(){
             ? `Im Aufmerksamkeitstest wurde ${auff.length === 3 ? "in allen drei Teilbereichen" : "im Umgang mit " + auff.map(a => namen[a.name]).join(" und ")} nicht durchgehend die volle Aufmerksamkeitsleistung erreicht. Es zeigt sich eine zeitweise Unaufmerksamkeit, wie sie im Zusammenhang mit dem Schreiben und Lesen typisch ist. Empfohlen werden regelmäßige Übungen zur Aufmerksamkeitslenkung, Aufmerksamkeitsfokussierung und -stabilisierung, insbesondere im Zusammenhang mit dem Lesen und Schreiben.`
             : "Im Aufmerksamkeitstest wurde in allen Teilbereichen die volle Aufmerksamkeitsleistung erreicht. Übungen zur Aufmerksamkeitsfokussierung werden begleitend zum Lesen und Schreiben empfohlen.";
     }
+}
+
+// ---------------------------
+// Briefbogen: Schule (Briefkopf aus den Word-Vorlagen) oder eigener Briefbogen (für Kinder anderer Schulen)
+// Beim eigenen Briefbogen werden Kopf- und Fußzeile der fertigen Word-Datei ersetzt.
+// ---------------------------
+const BB_KEY = "lt-gutachten-briefbogen";
+const BB_FELDER = ["bb-name", "bb-titel", "bb-titel2", "bb-adresse", "bb-kontakt"];
+function bbLaden(){
+    let d = {}; try { d = JSON.parse(localStorage.getItem(BB_KEY) || "{}"); } catch (x) {}
+    BB_FELDER.forEach(id => { const el = document.getElementById(id); if (el && d[id] != null) el.value = d[id]; });
+    if (d.art) { const r = document.querySelector(`input[name="briefbogen"][value="${d.art}"]`); if (r) r.checked = true; }
+    if (d.logo != null) document.getElementById("bb-logo").checked = !!d.logo;
+    bbAnzeigen();
+}
+function bbSpeichern(){
+    const d = { art: bbArt(), logo: document.getElementById("bb-logo").checked };
+    BB_FELDER.forEach(id => d[id] = document.getElementById(id).value);
+    try { localStorage.setItem(BB_KEY, JSON.stringify(d)); } catch (x) {}
+    bbAnzeigen();
+}
+const bbArt = () => (document.querySelector('input[name="briefbogen"]:checked') || {}).value || "schule";
+function bbAnzeigen(){
+    const eigen = bbArt() === "eigen";
+    document.getElementById("bb-eigen").style.display = eigen ? "" : "none";
+    const w = id => document.getElementById(id).value.trim();
+    document.getElementById("bb-vorschau").innerHTML = `
+        <div class="bb-kopf">${document.getElementById("bb-logo").checked ? '<img src="marke/mewe-logo.png" alt="">' : "<span></span>"}
+            <div><b>${bbEsc(w("bb-name"))}</b><span>${bbEsc(w("bb-titel"))}</span>${w("bb-titel2") ? `<span>${bbEsc(w("bb-titel2"))}</span>` : ""}<span>${bbEsc(w("bb-adresse"))}</span>${w("bb-kontakt") ? `<span>${bbEsc(w("bb-kontakt"))}</span>` : ""}</div></div>
+        <div class="bb-fuss">${bbEsc([w("bb-name"), w("bb-adresse")].filter(Boolean).join(" · "))} &nbsp; · &nbsp; Seite 1 von 3</div>`;
+}
+const bbEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const bbXml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+const BB_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+function bbLauf(text, opt = {}){
+    return `<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>${opt.b ? "<w:b/>" : ""}<w:color w:val="${opt.farbe || "4A5A40"}"/><w:sz w:val="${opt.gr || 18}"/></w:rPr><w:t xml:space="preserve">${bbXml(text)}</w:t></w:r>`;
+}
+function bbAbsatz(inhalt, opt = {}){
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>${opt.jc ? `<w:jc w:val="${opt.jc}"/>` : ""}${opt.rand ? '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="557428"/></w:pBdr>' : ""}${opt.oben ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="B3C69A"/></w:pBdr>' : ""}</w:pPr>${inhalt}</w:p>`;
+}
+function bbKopfXml(d){
+    const logo = d.logo ? `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1404000" cy="767500"/><wp:docPr id="9001" name="MeWe-Logo"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="9001" name="mewe-logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdBbLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1404000" cy="767500"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>` : "";
+    const zeilen = [[d.name, { b: true, gr: 24, farbe: "2F4A1F" }], [d.titel, {}], [d.titel2, {}], [d.adresse, {}], [d.kontakt, {}]].filter(z => z[0]);
+    const rechts = zeilen.map(([t, o]) => bbAbsatz(bbLauf(t, o), { jc: "right" })).join("");
+    const zelle = (inhalt, breite, va) => `<w:tc><w:tcPr><w:tcW w:w="${breite}" w:type="dxa"/><w:vAlign w:val="${va}"/></w:tcPr>${inhalt}</w:tc>`;
+    const tabelle = `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="557428"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="6638"/></w:tblGrid>
+        <w:tr>${zelle(bbAbsatz(logo), 3000, "bottom")}${zelle(rechts, 6638, "bottom")}</w:tr></w:tbl>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${BB_NS}>${tabelle}${bbAbsatz("")}</w:hdr>`;
+}
+function bbFussXml(d){
+    const feld = code => `<w:r><w:rPr><w:sz w:val="16"/><w:color w:val="7C8A72"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="16"/><w:color w:val="7C8A72"/></w:rPr><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r><w:r><w:rPr><w:sz w:val="16"/><w:color w:val="7C8A72"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="16"/><w:color w:val="7C8A72"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="16"/><w:color w:val="7C8A72"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;
+    const t = s => bbLauf(s, { gr: 16, farbe: "7C8A72" });
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${BB_NS}>${bbAbsatz(t([d.name, d.adresse].filter(Boolean).join(" · ") + "   ·   Seite ") + feld("PAGE") + t(" von ") + feld("NUMPAGES"), { jc: "center", oben: true })}</w:ftr>`;
+}
+let bbLogoDaten = null;
+async function bbAnwenden(zip){
+    if (bbArt() !== "eigen") return;
+    const w = id => document.getElementById(id).value.trim();
+    const d = { name: w("bb-name"), titel: w("bb-titel"), titel2: w("bb-titel2"), adresse: w("bb-adresse"), kontakt: w("bb-kontakt"), logo: document.getElementById("bb-logo").checked };
+    if (d.logo && !bbLogoDaten){
+        try { bbLogoDaten = new Uint8Array(await (await fetch("marke/mewe-logo.png")).arrayBuffer()); } catch (x) { d.logo = false; }
+    }
+    const rels = zip.file("word/_rels/document.xml.rels").asText();
+    const ziele = [...rels.matchAll(/<Relationship [^>]*Type="[^"]*\/(header|footer)"[^>]*\/>/g)].map(m => [m[1], (/Target="([^"]+)"/.exec(m[0]) || [])[1]]).filter(x => x[1]);
+    ziele.forEach(([art, ziel]) => {
+        const pfad = "word/" + ziel.replace(/^\/?word\//, "");
+        const relsPfad = pfad.replace(/^word\//, "word/_rels/") + ".rels";
+        if (art === "header"){
+            zip.file(pfad, bbKopfXml(d));
+            zip.file(relsPfad, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${d.logo ? '<Relationship Id="rIdBbLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/bb-mewe-logo.png"/>' : ""}</Relationships>`);
+        } else {
+            zip.file(pfad, bbFussXml(d));
+            zip.file(relsPfad, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`);
+        }
+    });
+    if (d.logo){
+        zip.file("word/media/bb-mewe-logo.png", bbLogoDaten);
+        let ct = zip.file("[Content_Types].xml").asText();
+        if (!/Extension="png"/i.test(ct)) zip.file("[Content_Types].xml", ct.replace("<Types ", "<Types ").replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>'));
+    }
+    // Hinweis, falls im Text selbst noch etwas von der Schule steht
+    const text = zip.file("word/document.xml").asText();
+    if (/CJD|Christophorus/i.test(text)) console.warn("Im Text der Vorlage steht noch der Schulname.");
 }
 
 // ---------------------------
@@ -1037,6 +1203,7 @@ async function erstelleGutachten(){
         const zip1 = new PizZip(vorlage1);
         const doc1 = new window.docxtemplater(zip1, { paragraphLoop: true, linebreaks: true });
         doc1.render(gutachtenData);
+        await bbAnwenden(doc1.getZip());
         const blob1 = doc1.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1066,6 +1233,7 @@ async function erstelleGutachten(){
         const zip2 = new PizZip(vorlage2);
         const doc2 = new window.docxtemplater(zip2, { paragraphLoop: true, linebreaks: true });
         doc2.render(foerderaufbauData);
+        await bbAnwenden(doc2.getZip());
         const blob2 = doc2.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1092,6 +1260,7 @@ async function erstelleGutachten(){
         const zip3 = new PizZip(vorlage3);
         const doc3 = new window.docxtemplater(zip3, { paragraphLoop: true, linebreaks: true });
         doc3.render(diktatbogenData);
+        await bbAnwenden(doc3.getZip());
         const blob3 = doc3.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
