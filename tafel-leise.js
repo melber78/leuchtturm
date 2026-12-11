@@ -48,6 +48,9 @@ const CSS = `
 .w-pinguine .polar{ animation:s3Polar 12s ease-in-out infinite; }
 .w-pinguine .watschel{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wackel .42s ease-in-out infinite; }
 .w-pinguine.laut .watschel{ animation:s3Zittern .16s linear infinite; }
+.w-pinguine .s3-strike{ position:absolute; left:50%; top:30%; z-index:17; transform:translateX(-50%); text-align:center; pointer-events:none; font:900 clamp(44px,11vmin,120px) "Nunito",sans-serif; color:#fff; letter-spacing:.04em; text-shadow:0 6px 0 #2f78d0, 0 10px 30px rgba(0,0,0,.35); animation:s3Strike 2.6s cubic-bezier(.3,1.4,.5,1) forwards; white-space:nowrap; }
+.w-pinguine .s3-strike small{ display:block; font-size:.28em; letter-spacing:.02em; text-shadow:0 2px 8px rgba(0,0,0,.4); }
+@keyframes s3Strike{ 0%{ transform:translateX(-50%) scale(.2) rotate(-12deg); opacity:0; } 18%{ transform:translateX(-50%) scale(1.12) rotate(3deg); opacity:1; } 28%{ transform:translateX(-50%) scale(1) rotate(0); } 80%{ opacity:1; } 100%{ transform:translateX(-50%) scale(1.05); opacity:0; } }
 .w-pinguine .scholle{ animation:s3Wiegen 6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%; }
 
 /* Garten */
@@ -295,6 +298,7 @@ W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: 
           <linearGradient id="pEis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e4f0fb"/><stop offset="1" stop-color="#a9c8e6"/></linearGradient>
           <linearGradient id="pEisS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bcd6ee" stop-opacity="0"/><stop offset="1" stop-color="#7fa6cc" stop-opacity=".75"/></linearGradient>
           <filter id="pSch" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+          <radialGradient id="pBall" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eaf3fb"/><stop offset="1" stop-color="#a9c6e2"/></radialGradient>
         </defs>
         <ellipse cx="800" cy="846" rx="600" ry="40" fill="#061528" opacity=".5" filter="url(#pSch)"/>
         <path d="M300 850 C340 820 360 720 430 664 C500 606 560 490 640 450 C690 426 720 430 744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790 C1180 760 1300 760 1370 820 L1380 862 L290 862Z" fill="url(#pEis)"/>
@@ -307,26 +311,63 @@ W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: 
         <path id="pgRutsch" d="M744 452 C790 494 820 560 880 640 C930 706 990 760 1060 790" fill="none"/>
         <g class="pg-ebene"></g>
         <g class="pg-aktiv"><g class="pg-dreh"><g class="pg-pop"><g class="watschel"></g></g></g></g>
+        <g class="pg-ball" style="display:none"><ellipse class="pg-ball-sch" cx="0" cy="0" rx="1" ry=".2" fill="#0a1a33" opacity=".3"/><g class="pg-ball-k"><circle r="1" fill="url(#pBall)"/>
+          <g fill="#c7dbee" opacity=".8"><circle cx="-.4" cy=".2" r=".12"/><circle cx=".3" cy="-.35" r=".09"/><circle cx=".45" cy=".35" r=".1"/><circle cx="-.1" cy="-.55" r=".07"/><circle cx="-.6" cy="-.2" r=".08"/></g>
+          <path d="M-.5 -.6 Q-.2 -.85 .2 -.8" stroke="#fff" stroke-width=".1" fill="none" stroke-linecap="round" opacity=".9"/></g></g>
       </svg>`;
     const svg = sz.querySelectorAll("svg")[1], ebene = svg.querySelector(".pg-ebene"), aktiv = svg.querySelector(".pg-aktiv"), dreh = svg.querySelector(".pg-dreh"), pop = svg.querySelector(".pg-pop"), wat = svg.querySelector(".watschel");
     const auf = svg.querySelector("#pgAuf"), ru = svg.querySelector("#pgRutsch"), la = auf.getTotalLength(), lr = ru.getTotalLength();
     const zeig = zaehler(sz, n => `🐧 <b>${n}</b> ${n === 1 ? "Pinguin" : "Pinguine"} gerutscht`);
     const besetzt = [];
-    let nr = 0, rutsch = -1, ziel = null, zielI = 0;
+    let nr = 0, rutsch = -1, ziel = null, zielI = 0, kegel = -1, getroffen = new Set(), strikeNr = 0;
+    const ball = svg.querySelector(".pg-ball"), ballK = svg.querySelector(".pg-ball-k"), ballS = svg.querySelector(".pg-ball-sch");
+    const FLACH = 800;   // Strecke, die der Ball nach dem Berg noch weiterrollt
+    function ballPunkt(d){ if (d <= lr) return ru.getPointAtLength(d); const e = ru.getPointAtLength(lr), u = (d - lr) / FLACH; return { x: e.x + 800 * u, y: e.y + 90 * u }; }
+    function kegeln(dt){
+        kegel += dt;
+        if (kegel < .45){ ball.style.display = ""; const sk = kegel / .45; const pt = ru.getPointAtLength(0); ballS.setAttribute("transform", `translate(${pt.x} ${pt.y}) scale(${30 * sk} ${30 * sk})`); ballK.setAttribute("transform", `translate(${pt.x} ${pt.y - 28 * sk}) scale(${28 * sk})`); return; }
+        const u = Math.min(1, (kegel - .45) / 2.6), e = Math.pow(u, 1.7), d = e * (lr + FLACH), r = 28 + 78 * e, pt = ballPunkt(d);
+        ballK.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${(pt.y - r).toFixed(1)}) rotate(${(d / r * 57.3).toFixed(1)}) scale(${r.toFixed(1)})`);
+        ballS.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${(pt.y + 4).toFixed(1)}) scale(${(r * 1.05).toFixed(1)} ${(r * 1.05).toFixed(1)})`);
+        // Pinguine umkegeln, sobald der Ball sie erreicht
+        [...ebene.children].forEach((g, i) => {
+            if (getroffen.has(g)) return;
+            const px = +g.dataset.x;
+            if (pt.x + r * .7 > px && d > lr * .8){
+                getroffen.add(g);
+                const k = g.querySelector(".s3-atmen") || g.lastElementChild, sch = g.firstElementChild;
+                if (sch) sch.animate([{ opacity: .35 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+                const dx = 260 + ((i * 97) % 260), dy = -(220 + ((i * 53) % 180)), rot = (i % 2 ? 1 : -1) * (360 + (i * 131) % 540);
+                k.animate([{ transform: "translate(0,0) rotate(0deg)", opacity: 1 }, { transform: `translate(${dx * .5}px, ${dy}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px, ${-dy * .6}px) rotate(${rot}deg)`, opacity: 0 }],
+                    { duration: 1300 + (i % 4) * 120, easing: "cubic-bezier(.25,.6,.5,1)", fill: "forwards" });
+            }
+        });
+        if (kegel > 2.9 && !strikeNr){
+            strikeNr = 1;
+            const b = document.createElement("div"); b.className = "s3-strike"; b.innerHTML = "STRIKE! 🎳<small>Alle Pinguine umgekegelt!</small>"; sz.appendChild(b); setTimeout(() => b.remove(), 2700);
+        }
+        if (kegel > 4.6){
+            kegel = -1; strikeNr = 0; getroffen = new Set(); ball.style.display = "none";
+            ebene.innerHTML = ""; besetzt.length = 0;
+            aktiv.style.display = ""; neuAnimieren(pop, "s3-plopp");
+        }
+    }
     wat.innerHTML = pinguin(0, false);
     const setze = (pt, winkel, sk) => { aktiv.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${(pt.y + 4).toFixed(1)})`); dreh.setAttribute("transform", `rotate(${winkel.toFixed(1)}) scale(${sk.toFixed(3)})`); };
     return {
       schritt(p, laut, dt){
+        if (kegel >= 0){ kegeln(dt); return; }
         if (rutsch >= 0){
           rutsch += dt;
           if (rutsch < 1.5){ const t = rutsch / 1.5, e = t * t, a = ru.getPointAtLength(e * lr), b = ru.getPointAtLength(Math.min(lr, e * lr + 6)); setze(a, richtung(a, b) + 90 - 8, .8); }
           else if (rutsch < 2.5){ const t = rutsch - 1.5, s = ru.getPointAtLength(lr), q = 1 - Math.pow(1 - t, 2); setze({ x: s.x + (ziel[0] - s.x) * q, y: s.y + (ziel[1] - s.y) * q }, 100 * (1 - q), .8 + (ziel[2] - .8) * q); }
           else {
             const g = svgG(pinguin(zielI)); g.setAttribute("transform", `translate(${ziel[0]} ${ziel[1]}) scale(${ziel[2]})`);
-            const alt = besetzt[zielI % PG_PLAETZE.length]; if (alt) alt.remove();
-            einordnen(ebene, g, ziel[1]); besetzt[zielI % PG_PLAETZE.length] = g;
+            const alt = besetzt[zielI % 10]; if (alt) alt.remove();
+            g.dataset.x = ziel[0]; einordnen(ebene, g, ziel[1]); besetzt[zielI % 10] = g;
             rutsch = -1; wat.innerHTML = pinguin(nr, false); wat.classList.add("watschel");
-            setze(auf.getPointAtLength(.22 * la), 0, .8); neuAnimieren(pop, "s3-plopp");
+            setze(auf.getPointAtLength(.22 * la), 0, .8);
+            if (nr % 10 === 0){ aktiv.style.display = "none"; kegel = 0; } else neuAnimieren(pop, "s3-plopp");
           }
           return;
         }
@@ -335,9 +376,10 @@ W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: 
         wat.classList.toggle("watschel", laut || (p > 0 && p < 1));
       },
       geschafft(n){
-        zielI = n - 1; nr = n; ziel = PG_PLAETZE[zielI % PG_PLAETZE.length]; rutsch = 0;
+        zielI = n - 1; nr = n; ziel = PG_PLAETZE[zielI % 10]; rutsch = 0;
         wat.classList.remove("watschel");
         zeig(n);
+        if (n % 10 === 0) return ["Wuiii! 🐧", "Zehn Pinguine! Achtung … da oben rollt etwas …", 8.5];
         return ["Wuiii! 🐧", `${n} ${n === 1 ? "Pinguin ist" : "Pinguine sind"} schon gerutscht.`];
       }
     };

@@ -799,6 +799,7 @@ function schritt(jetzt){
                     zaehl++; p = 0; pause = 4; gong();
                     if (window.LT_AQUARIUM) window.LT_AQUARIUM.richtig();
                     const t = inst.geschafft ? inst.geschafft(zaehl) : null;
+                    if (t && t[2]) pause = t[2];   // Welt braucht länger für ihre Belohnung (z. B. Schneeball-Strike)
                     if (t){ karte.querySelector("b").textContent = t[0]; karte.querySelector("span").textContent = t[1] || ""; karte.classList.add("an"); clearTimeout(karteT); karteT = setTimeout(() => karte.classList.remove("an"), 3200); }
                 }
             }
