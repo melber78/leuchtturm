@@ -42,6 +42,18 @@ const CSS = `
 .w-drachen .deckel.fliegt{ transform-box:fill-box; transform-origin:50% 50%; animation:s3Deckel 1.1s cubic-bezier(.2,.7,.4,1) forwards; }
 .w-drachen .funken.los circle{ transform-box:fill-box; transform-origin:50% 50%; animation:s3Funken 1.3s ease-out forwards; }
 .w-drachen.laut .dr .s3-atmen{ animation:s3Zittern .2s linear infinite; }
+.w-drachen .s3-wachs{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wachs 1.4s cubic-bezier(.3,1.4,.5,1); }
+@keyframes s3Wachs{ 0%{ transform:scale(.8); } 45%{ transform:scale(1.14); } 70%{ transform:scale(.96); } 100%{ transform:scale(1); } }
+.w-drachen .flattert .dr-fl, .w-drachen .startet .dr-fl{ transform-box:fill-box; transform-origin:50% 75%; animation:s3Flap .45s ease-in-out infinite alternate; }
+@keyframes s3Flap{ from{ transform:scale(1,1); } to{ transform:scale(1.06,.5); } }
+.w-drachen .dr-flamme{ opacity:0; transform-box:fill-box; transform-origin:50% 0; }
+.w-drachen .flattert .dr-flamme{ animation:s3Flamme 7s ease-out infinite; }
+@keyframes s3Flamme{ 0%,78%{ opacity:0; transform:scale(.2,.2); } 84%{ opacity:1; transform:scale(1.2,1.6); } 94%{ opacity:.9; transform:scale(1,1.3); } 100%{ opacity:0; transform:scale(.6,.8); } }
+.w-drachen .dr-himmel ellipse[filter="url(#drWeich)"]{ display:none; }
+.w-drachen .flieger{ animation:s3Kreisen 46s linear infinite; }
+@keyframes s3Kreisen{ from{ transform:translateX(-320px); } to{ transform:translateX(1920px); } }
+.w-drachen .flieger.weg{ transition:opacity 1.5s; opacity:0; }
+.w-drachen .startet{ transition:transform 2.4s cubic-bezier(.5,0,.6,1) !important; }
 
 /* Pinguine */
 .w-pinguine{ background:#10204a; }
@@ -98,36 +110,45 @@ function drDefs(){
         <linearGradient id="drHorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#e6c98a"/></linearGradient>
         <radialGradient id="drAuge" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a4a3a"/><stop offset=".6" stop-color="#231a12"/><stop offset="1" stop-color="#0d0905"/></radialGradient>
         <filter id="drWeich" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-        <filter id="drWange" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>`;
+        <filter id="drWange" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+        <linearGradient id="drFeuer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#e8401c" stop-opacity="0"/></linearGradient>`;
 }
-/* kleiner Drache, Füße bei (0,0), etwa 170 hoch */
-function drache(i){
+/* Drache, Füße bei (0,0). st = Lebensstufe: 0 Baby · 1 Jungdrache · 2 erwachsen
+   Mit dem Alter: größere Flügel, längere Hörner, Hals, Kopfkrause, kleinere „Babyaugen“ */
+function drache(i, st = 0){
     const k = i % DR_FARBEN.length, d = DR_FARBEN[k][2];
-    return `<ellipse cx="0" cy="2" rx="56" ry="10" fill="#000" opacity=".3" filter="url(#drWeich)"/>
+    const W = [1, 1.25, 1.9][st], H = [1, 1.5, 2][st], A = [1, .8, .64][st], HALS = [0, 14, 26][st], S = [1, 1.25, 1.5][st];
+    const um = (x, y, f, fy = f) => `translate(${x} ${y}) scale(${f} ${fy}) translate(${-x} ${-y})`;
+    return `<ellipse cx="0" cy="2" rx="${56 * (1 + st * .15)}" ry="10" fill="#000" opacity=".3" filter="url(#drWeich)"/>
     <g class="s3-atmen">
-      <path d="M30 -22 C70 -18 86 -40 78 -62 C92 -52 98 -28 80 -10 C64 4 40 0 26 -8Z" fill="url(#drK${k})"/>
-      <path d="M76 -64 L96 -74 L90 -52 Z" fill="${d}"/>
-      <path d="M-34 -70 C-70 -110 -104 -96 -110 -64 C-96 -74 -86 -66 -84 -56 C-74 -66 -62 -60 -60 -48 C-50 -58 -40 -54 -36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
-      <path d="M34 -70 C70 -110 104 -96 110 -64 C96 -74 86 -66 84 -56 C74 -66 62 -60 60 -48 C50 -58 40 -54 36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
-      <path d="M-40 -72 L-92 -78 M40 -72 L92 -78" stroke="${d}" stroke-width="2" opacity=".5"/>
+      <g transform="${um(26, -20, S)}"><path d="M30 -22 C70 -18 86 -40 78 -62 C92 -52 98 -28 80 -10 C64 4 40 0 26 -8Z" fill="url(#drK${k})"/>
+      <path d="M76 -64 L96 -74 L90 -52 Z" fill="${d}"/></g>
+      <g transform="${um(0, -62, W)}"><g class="dr-fl">
+        <path d="M-34 -70 C-70 -110 -104 -96 -110 -64 C-96 -74 -86 -66 -84 -56 C-74 -66 -62 -60 -60 -48 C-50 -58 -40 -54 -36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
+        <path d="M34 -70 C70 -110 104 -96 110 -64 C96 -74 86 -66 84 -56 C74 -66 62 -60 60 -48 C50 -58 40 -54 36 -46Z" fill="url(#drF${k})" stroke="${d}" stroke-width="2"/>
+        <path d="M-40 -72 L-92 -78 M40 -72 L92 -78" stroke="${d}" stroke-width="2" opacity=".5"/></g></g>
       <ellipse cx="0" cy="-46" rx="44" ry="42" fill="url(#drK${k})"/>
       <ellipse cx="0" cy="-40" rx="27" ry="30" fill="url(#drB${k})"/>
       <path d="M-20 -54 Q0 -48 20 -54 M-24 -40 Q0 -34 24 -40 M-21 -26 Q0 -20 21 -26" stroke="${d}" stroke-width="2" fill="none" opacity=".25"/>
       <ellipse cx="-24" cy="-4" rx="16" ry="9" fill="url(#drK${k})"/><ellipse cx="24" cy="-4" rx="16" ry="9" fill="url(#drK${k})"/>
       <path d="M-34 -1 l-3 5 M-28 1 l-2 5 M-22 1 l0 5 M34 -1 l3 5 M28 1 l2 5 M22 1 l0 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       <ellipse cx="-30" cy="-46" rx="9" ry="13" transform="rotate(25 -30 -46)" fill="url(#drK${k})"/><ellipse cx="30" cy="-46" rx="9" ry="13" transform="rotate(-25 30 -46)" fill="url(#drK${k})"/>
-      <path d="M-24 -128 C-34 -150 -30 -164 -18 -170 C-24 -156 -16 -146 -10 -136Z" fill="url(#drHorn)"/>
-      <path d="M24 -128 C34 -150 30 -164 18 -170 C24 -156 16 -146 10 -136Z" fill="url(#drHorn)"/>
-      <path d="M-8 -136 L0 -152 L8 -136Z M-20 -130 L-16 -144 L-8 -132Z M20 -130 L16 -144 L8 -132Z" fill="${d}"/>
-      <ellipse cx="0" cy="-102" rx="44" ry="38" fill="url(#drK${k})"/>
-      <ellipse cx="0" cy="-86" rx="24" ry="15" fill="url(#drB${k})"/>
-      <ellipse cx="-7" cy="-90" rx="2.6" ry="1.8" fill="${d}"/><ellipse cx="7" cy="-90" rx="2.6" ry="1.8" fill="${d}"/>
-      <path d="M-10 -80 Q0 -73 10 -80" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <ellipse cx="-16" cy="-108" rx="11" ry="13" fill="#fff"/><ellipse cx="16" cy="-108" rx="11" ry="13" fill="#fff"/>
-      <ellipse cx="-15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/><ellipse cx="15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/>
-      <circle cx="-12" cy="-110" r="3" fill="#fff"/><circle cx="18" cy="-110" r="3" fill="#fff"/><circle cx="-17" cy="-102" r="1.4" fill="#fff" opacity=".8"/><circle cx="13" cy="-102" r="1.4" fill="#fff" opacity=".8"/>
-      <ellipse cx="-30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/><ellipse cx="30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/>
-      <path d="M-34 -122 Q-20 -134 -6 -126" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
+      ${st ? `<ellipse cx="0" cy="${-82 - HALS / 2}" rx="${24 - st * 2}" ry="${16 + HALS / 2}" fill="url(#drK${k})"/><ellipse cx="0" cy="${-78 - HALS / 2}" rx="${13 - st}" ry="${10 + HALS / 2}" fill="url(#drB${k})"/>` : ""}
+      <g transform="translate(0 ${-HALS})">
+        ${st ? `<path d="M-40 -110 L-${62 + st * 8} -${118 + st * 4} L-46 -98 L-${64 + st * 8} -96 L-42 -88Z M40 -110 L${62 + st * 8} -${118 + st * 4} L46 -98 L${64 + st * 8} -96 L42 -88Z" fill="${d}" opacity=".9"/>` : ""}
+        <g transform="${um(-16, -132, H)}"><path d="M-24 -128 C-34 -150 -30 -164 -18 -170 C-24 -156 -16 -146 -10 -136Z" fill="url(#drHorn)"/></g>
+        <g transform="${um(16, -132, H)}"><path d="M24 -128 C34 -150 30 -164 18 -170 C24 -156 16 -146 10 -136Z" fill="url(#drHorn)"/></g>
+        <path d="M-8 -136 L0 ${-152 - st * 8} L8 -136Z M-20 -130 L-16 ${-144 - st * 6} L-8 -132Z M20 -130 L16 ${-144 - st * 6} L8 -132Z" fill="${d}"/>
+        <ellipse cx="0" cy="-102" rx="44" ry="38" fill="url(#drK${k})"/>
+        <ellipse cx="0" cy="${-86 + st * 2}" rx="${24 + st * 3}" ry="${15 + st * 2}" fill="url(#drB${k})"/>
+        <ellipse cx="-7" cy="${-90 + st * 2}" rx="2.6" ry="1.8" fill="${d}"/><ellipse cx="7" cy="${-90 + st * 2}" rx="2.6" ry="1.8" fill="${d}"/>
+        <path d="M-${10 + st * 3} ${-80 + st * 3} Q0 ${-73 + st * 3} ${10 + st * 3} ${-80 + st * 3}" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        ${st === 2 ? `<path d="M7 -76 l3 5 l3 -5Z" fill="#fff"/><path class="dr-flamme" d="M0 -70 C-12 -56 -8 -36 2 -22 C4 -38 14 -40 10 -54 C18 -44 16 -32 22 -26 C30 -44 18 -64 0 -70Z" fill="url(#drFeuer)"/>` : ""}
+        <g transform="${um(-16, -108, A)}"><ellipse cx="-16" cy="-108" rx="11" ry="13" fill="#fff"/><ellipse cx="-15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/><circle cx="-12" cy="-110" r="3" fill="#fff"/><circle cx="-17" cy="-102" r="1.4" fill="#fff" opacity=".8"/></g>
+        <g transform="${um(16, -108, A)}"><ellipse cx="16" cy="-108" rx="11" ry="13" fill="#fff"/><ellipse cx="15" cy="-106" rx="7.5" ry="9" fill="url(#drAuge)"/><circle cx="18" cy="-110" r="3" fill="#fff"/><circle cx="13" cy="-102" r="1.4" fill="#fff" opacity=".8"/></g>
+        ${st ? `<path d="M-28 -124 L-8 -118 M28 -124 L8 -118" stroke="${d}" stroke-width="${st + 2}" stroke-linecap="round"/>` : `<ellipse cx="-30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/><ellipse cx="30" cy="-90" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6" filter="url(#drWange)"/>`}
+        <path d="M-34 -122 Q-20 -134 -6 -126" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
+      </g>
     </g>`;
 }
 const DR_PLAETZE = [[540, 812, .78], [1060, 812, .78], [440, 858, .86], [1160, 858, .86], [640, 882, .92], [960, 882, .92], [470, 770, .62], [1130, 770, .62], [560, 748, .54], [1040, 748, .54], [740, 900, .98], [860, 900, .98]];
@@ -168,6 +189,7 @@ W.drachen = { titel: "Drachen-Eier", emoji: "🐉", art: "sammeln", stueck: "Dra
           <filter id="dGlow2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
           <radialGradient id="dLicht" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/></radialGradient>
         </defs>
+        <g class="dr-himmel"></g>
         <ellipse cx="800" cy="808" rx="230" ry="26" fill="#0d1a12" opacity=".45" filter="url(#dSch)"/>
         <path d="M600 800 C590 740 640 700 720 694 C780 688 840 690 900 696 C960 702 1010 740 1000 800 Z" fill="url(#dFels)"/>
         <path d="M600 800 C590 740 640 700 720 694 C780 688 840 690 900 696 C960 702 1010 740 1000 800 Z" fill="#fff" filter="url(#dKorn)"/>
@@ -203,7 +225,28 @@ W.drachen = { titel: "Drachen-Eier", emoji: "🐉", art: "sammeln", stueck: "Dra
     const svg = sz.querySelectorAll("svg")[1], ebene = svg.querySelector(".dr-ebene"), eiG = svg.querySelector(".ei"), ganz = svg.querySelector(".ei-ganz");
     const risse = [...svg.querySelectorAll(".riss")], glut = svg.querySelector(".riss-g"), licht = svg.querySelector(".ei-licht"), schlupf = svg.querySelector(".schlupf");
     const zeig = zaehler(sz, n => `🐉 <b>${n}</b> ${n === 1 ? "Drache" : "Drachen"} geschlüpft`);
-    const besetzt = [];
+    const himmel = svg.querySelector(".dr-himmel");
+    const drs = [];   // Drachen am Boden: { g, i, geb, st, pl }
+    const GROESSE = [1, 1.15, 1.15];
+    const freierPlatz = () => { for (let k = 0; k < DR_PLAETZE.length; k++) if (!drs.some(d => d.pl === k)) return k; return -1; };
+    const setzePlatz = d => { const [x, y, sk] = DR_PLAETZE[d.pl]; d.g.style.transform = `translate(${x}px, ${y}px) scale(${sk * GROESSE[d.st]})`; };
+    function wachsen(d){ d.st = 1; d.g.innerHTML = `<g class="s3-wachs">${drache(d.i, 1)}</g>`; setzePlatz(d); }
+    function abheben(d){
+        drs.splice(drs.indexOf(d), 1);
+        const [x] = DR_PLAETZE[d.pl], hoehe = 190 + ((d.i * 67) % 170);
+        d.g.innerHTML = `<g class="startet">${drache(d.i, 2)}</g>`; d.g.classList.add("startet");
+        void d.g.getBoundingClientRect();
+        d.g.style.transform = `translate(${x + (x < 800 ? -120 : 120)}px, ${hoehe}px) scale(.5)`;
+        setTimeout(() => {
+            d.g.remove();
+            const dauer = 46, q = Math.max(0, Math.min(1, (x + (x < 800 ? -120 : 120) + 320) / 2240));
+            const f = svgG(`<g transform="translate(0 ${hoehe})"><g class="s3-schweb" style="animation-delay:${-d.i * 1.3}s"><g transform="scale(.5)"><g class="flattert">${drache(d.i, 2)}</g></g></g></g>`);
+            f.classList.add("flieger"); f.style.animationDelay = `${-q * dauer}s`;
+            himmel.appendChild(f);
+            const alle = [...himmel.querySelectorAll(".flieger:not(.weg)")];
+            if (alle.length > 7){ alle[0].classList.add("weg"); setTimeout(() => alle[0].remove(), 1600); }
+        }, 2450);
+    }
     const farbeEi = n => { const f = `url(#eK${n % EI_FARBEN.length})`; svg.querySelectorAll(".ei-form, .schlupf path").forEach(x => x.setAttribute("fill", f)); svg.querySelector(".ei-tupfen").setAttribute("fill", EI_FARBEN[n % EI_FARBEN.length][2]); };
     farbeEi(0);
     let warte = 0, neuEi = false;
@@ -226,18 +269,22 @@ W.drachen = { titel: "Drachen-Eier", emoji: "🐉", art: "sammeln", stueck: "Dra
         schlupf.setAttribute("opacity", 1);
         neuAnimieren(schlupf.querySelector(".deckel"), "fliegt");
         neuAnimieren(schlupf.querySelector(".funken"), "los");
-        const platz = DR_PLAETZE[i % DR_PLAETZE.length];
-        const alt = besetzt[i % DR_PLAETZE.length]; if (alt) alt.remove();
+        // Die älteren Drachen werden größer – und die Erwachsenen fliegen los
+        let erwachsen = 0;
+        drs.slice().forEach(d => { const alter = n - d.geb; if (alter >= 4){ erwachsen++; setTimeout(() => abheben(d), 2600); } else if (alter >= 2 && d.st < 1) setTimeout(() => wachsen(d), 2600); });
+        let pl = freierPlatz();
+        if (pl < 0){ const alt = drs[0]; pl = alt.pl; drs.shift(); alt.g.remove(); }
         const g = svgG(`<g class="s3-plopp">${drache(i)}</g>`); g.classList.add("dr", "s3-lauf");
         g.style.transform = "translate(800px, 680px) scale(1.15)";
-        einordnen(ebene, g, platz[1]);
-        besetzt[i % DR_PLAETZE.length] = g;
-        setTimeout(() => { g.style.transform = `translate(${platz[0]}px, ${platz[1]}px) scale(${platz[2]})`; }, 2300);
+        const neuD = { g, i, geb: n, st: 0, pl };
+        drs.push(neuD);
+        einordnen(ebene, g, DR_PLAETZE[pl][1]);
+        setTimeout(() => setzePlatz(neuD), 2300);
         zeig(n);
         setTimeout(() => farbeEi(n), 2600);
         risse.forEach(r => r.style.strokeDashoffset = 1); glut.setAttribute("opacity", 0); eiG.classList.remove("wackel");
         warte = 3.8; neuEi = false;
-        return ["Geschlüpft! 🎉", `${n} ${n === 1 ? "kleiner Drache ist" : "kleine Drachen sind"} schon da.`];
+        return ["Geschlüpft! 🎉", erwachsen ? `${erwachsen === 1 ? "Ein Drache ist" : erwachsen + " Drachen sind"} jetzt erwachsen und ${erwachsen === 1 ? "fliegt" : "fliegen"} los!` : `${n} ${n === 1 ? "kleiner Drache ist" : "kleine Drachen sind"} schon da.`];
       }
     };
   } };
