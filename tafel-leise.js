@@ -46,7 +46,7 @@ const CSS = `
 /* Pinguine */
 .w-pinguine{ background:#10204a; }
 .w-pinguine .polar{ animation:s3Polar 12s ease-in-out infinite; }
-.w-pinguine .watschel{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wackel .7s ease-in-out infinite; }
+.w-pinguine .watschel{ transform-box:fill-box; transform-origin:50% 100%; animation:s3Wackel .42s ease-in-out infinite; }
 .w-pinguine.laut .watschel{ animation:s3Zittern .16s linear infinite; }
 .w-pinguine .scholle{ animation:s3Wiegen 6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%; }
 
@@ -265,7 +265,7 @@ function pinguin(i, atmen = true){
 }
 const PG_PLAETZE = [[1070, 790, .66], [1130, 782, .64], [1190, 790, .66], [1010, 826, .74], [1100, 824, .74], [1170, 830, .76], [1040, 860, .82], [1130, 862, .84], [960, 858, .8], [1200, 866, .84], [1080, 892, .9], [990, 892, .88]];
 
-W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: "Pinguin",
+W.pinguine = { titel: "Pinguin-Rutsche", emoji: "🐧", art: "sammeln", stueck: "Pinguin", minuten: .5,
   text: "Bei Stille watschelt ein Pinguin Schritt für Schritt den Eisberg hinauf und rutscht oben auf dem Bauch zu den anderen. Wird es zu laut, rutscht er wieder hinunter.",
   aufbauen(sz){
     const sterne = Array.from({ length: 36 }, (_, i) => `<circle cx="${(i * 433) % 1600}" cy="${(i * 151) % 300}" r="${1 + i % 3 * .5}" fill="#fff" class="s3-glueh" style="animation-delay:${-i * .41}s;animation-duration:${3 + i % 4}s"/>`).join("");

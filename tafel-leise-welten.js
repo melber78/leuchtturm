@@ -685,7 +685,9 @@ WELTEN.burg = { titel: "Burg bauen", emoji: "🏰", art: "arbeit",
 /* =====================================================================
    Ablauf: Mikrofon, Fortschritt, Ende
    ===================================================================== */
-const E = { ruheMin: 3, arbeitMin: 10, sammelMin: 1 };
+const E = { ruheMin: 3, arbeitMin: 10, sammel: {} };
+// Zeit pro gesammeltem Stück – je Welt eigene Einstellung, Standard aus der Welt (z. B. Pinguine 30 Sek.)
+const sm = () => (E.sammel && E.sammel[key]) || welt.minuten || 1;
 try { Object.assign(E, JSON.parse(localStorage.getItem("lt-leise-welten") || "{}")); } catch (x) {}
 const merken = () => { try { localStorage.setItem("lt-leise-welten", JSON.stringify(E)); } catch (x) {} };
 let schwelle = 45; try { schwelle = +localStorage.getItem("lt-leise-schwelle") || 45; } catch (x) {}
@@ -713,7 +715,7 @@ const minText = m => m < 1 ? Math.round(m * 60) + " Sek." : m + " Min.";
 function menue(){
     const ruhe = welt.art === "ruhe";
     if (welt.art === "sammeln" || welt.art === "ampel") return (welt.art === "sammeln" ? `<h4>Ruhe pro ${welt.stueck}</h4>
-      <div class="l2-reihe">${[.5, 1, 2, 3, 5].map(m => `<button data-min="${m}" class="${E.sammelMin === m ? "an" : ""}">${minText(m)}</button>`).join("")}</div>` : "") + `
+      <div class="l2-reihe">${[.25, .5, 1, 2, 3, 5].map(m => `<button data-min="${m}" class="${sm() === m ? "an" : ""}">${minText(m)}</button>`).join("")}</div>` : "") + `
       <h4>Wie laut darf es sein?</h4>
       <label>streng <input id="l2Schwelle" type="range" min="15" max="85" value="${schwelle}"> locker</label>
       <p>${welt.text}</p>
@@ -744,7 +746,7 @@ function neu(){
       <div class="l2-messer"><div class="l2-pegel"></div><div class="l2-grenze"></div></div>
       ${welt.art === "arbeit" || welt.art === "sammeln" ? `<div class="l2-uhr"></div>` : ""}
       <div class="l2-karte"><b></b><span></span></div>
-      ${laeuft ? "" : `<div class="l2-start"><div><h2>${welt.emoji} ${welt.titel}</h2><p>${welt.text}<br><small>${welt.art === "sammeln" ? "Sammeln · " + minText(E.sammelMin) + " Ruhe pro " + welt.stueck : welt.art === "ampel" ? "Lautstärke-Anzeige für alle Klassen" : welt.art === "ruhe" ? "Ruhepause · fertig nach " + E.ruheMin + " Min. Ruhe" : "Arbeitsphase · " + E.arbeitMin + " Min."} · Das Mikrofon misst nur die Lautstärke, es wird nichts aufgenommen.</small></p><button data-a="start">▶ Start</button><p class="l2-fehler" hidden></p></div></div>`}`;
+      ${laeuft ? "" : `<div class="l2-start"><div><h2>${welt.emoji} ${welt.titel}</h2><p>${welt.text}<br><small>${welt.art === "sammeln" ? "Sammeln · " + minText(sm()) + " Ruhe pro " + welt.stueck : welt.art === "ampel" ? "Lautstärke-Anzeige für alle Klassen" : welt.art === "ruhe" ? "Ruhepause · fertig nach " + E.ruheMin + " Min. Ruhe" : "Arbeitsphase · " + E.arbeitMin + " Min."} · Das Mikrofon misst nur die Lautstärke, es wird nichts aufgenommen.</small></p><button data-a="start">▶ Start</button><p class="l2-fehler" hidden></p></div></div>`}`;
     sz = el.querySelector(".l2-szene"); karte = el.querySelector(".l2-karte");
     grenze();
     inst = welt.aufbauen(sz);
@@ -789,7 +791,7 @@ function schritt(jetzt){
         laut = glatt > schwelle;
         const pg = el.querySelector(".l2-pegel"); pg.style.width = glatt + "%"; pg.classList.toggle("laut", laut);
         if (welt.art === "sammeln"){
-            const ziel = E.sammelMin * 60, u = el.querySelector(".l2-uhr");
+            const ziel = sm() * 60, u = el.querySelector(".l2-uhr");
             if (pause > 0){ pause -= dt; p = 0; }
             else {
                 p = laut ? Math.max(0, p - dt / ziel * 1.5) : Math.min(1, p + dt / ziel);
@@ -850,7 +852,7 @@ function stoppen(){
 function klick(e){
     const t = e.target.closest("button");
     if (!t){ if (!e.target.closest(".l2-menue")) { const m = el.querySelector(".l2-menue"); if (m) m.classList.remove("an"); } return; }
-    if (t.dataset.min){ if (welt.art === "sammeln") E.sammelMin = +t.dataset.min; else if (welt.art === "ruhe") E.ruheMin = +t.dataset.min; else E.arbeitMin = +t.dataset.min; merken(); return neu(); }
+    if (t.dataset.min){ if (welt.art === "sammeln"){ E.sammel = E.sammel || {}; E.sammel[key] = +t.dataset.min; } else if (welt.art === "ruhe") E.ruheMin = +t.dataset.min; else E.arbeitMin = +t.dataset.min; merken(); return neu(); }
     if (t.dataset.welt){ key = t.dataset.welt; welt = WELTEN[key]; history.replaceState(null, "", "#leise-" + key); return neu(); }
     const a = t.dataset.a;
     if (a === "start") return start();
