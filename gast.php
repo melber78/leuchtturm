@@ -101,6 +101,18 @@ button{ margin-top:14px; width:100%; font:900 17px "Nunito",sans-serif; backgrou
 .grid h2{ font-size:19px; font-weight:900; margin:0 0 6px; }
 .grid p{ font-size:14px; color:#7c8a85; margin:0; }
 .hinweis{ background:#fff7e6; border-radius:16px; padding:14px 18px; font-weight:700; color:#6b4a12; margin:0 0 24px; line-height:1.5; }
+.tb-ueber{ font-size:20px; font-weight:900; margin:34px 0 14px; display:flex; align-items:center; gap:10px; }
+.tb-ueber i{ color:var(--meer); }
+.tb-ueber span{ font-size:13px; background:#e8eef3; color:#4a5866; border-radius:999px; padding:3px 10px; }
+.tb-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+.tb-grid a{ display:flex; flex-direction:column; align-items:center; gap:10px; background:white; border-radius:18px; box-shadow:var(--schatten); padding:16px 10px 14px; text-align:center; text-decoration:none; color:var(--text); border-top:4px solid var(--f); transition:.2s; }
+.tb-grid a:hover{ transform:translateY(-3px); }
+.tb-grid img, .tb-grid .ersatz{ width:56px; height:56px; border-radius:14px; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.tb-grid .ersatz{ display:flex; align-items:center; justify-content:center; background:var(--f); color:#fff; font-size:24px; }
+.tb-grid b{ font-size:14px; font-weight:900; line-height:1.25; }
+.tb-alle{ text-align:center; margin-top:16px; font-weight:800; }
+.tb-alle a{ color:var(--meer); }
+@media (max-width:520px){ .tb-grid{ grid-template-columns:repeat(2,1fr); gap:10px; } }
 .fuss{ text-align:center; margin-top:28px; font-weight:800; }
 .fuss a{ color:var(--meer); }
 </style>
@@ -114,11 +126,31 @@ button{ margin-top:14px; width:100%; font:900 17px "Nunito",sans-serif; backgrou
         <h1>Willkommen<?= !empty($gast["name"]) ? ", " . h($gast["name"]) : "" ?>!</h1>
         <p>Leuchtturm · Gast-Zugang<?= !empty($gast["bis"]) ? " · gültig bis " . date("d.m.Y", strtotime($gast["bis"])) : "" ?></p></div>
     <div class="hinweis"><i class="fa-solid fa-circle-info"></i> Probier alles in Ruhe aus: Stunden ansehen, präsentieren, drucken, eigene Stunden anlegen, Jahresplan füllen. Was du speicherst, gehört nur zu deinem Zugang – du kannst nichts kaputt machen.</div>
+    <?php
+    // Tafelbilder werden einzeln angezeigt – genau die, die angekreuzt sind (nicht mehr als Sammel-Kacheln)
+    $TB_SAMMEL = ["morgen", "einmaleins", "boot", "mathe", "wortarten", "gluecksrad", "taschenlampe", "brueche", "buchstabenkurs"];
+    $tbListe = lt_gastTafelbilder($gast);
+    usort($tbListe, fn($a, $b) => strcoll(LT_BAUSTEINE[$a][0], LT_BAUSTEINE[$b][0]));
+    $sonst = array_filter(array_keys($INFO), fn($b) => !in_array($b, $TB_SAMMEL, true) && lt_gastDarf($gast, $b));
+    ?>
+    <?php if ($sonst): ?>
     <div class="grid">
-    <?php foreach (array_keys($INFO) as $b): if (!lt_gastDarf($gast, $b)) continue; [$url, $icon, $titel, $text] = $INFO[$b]; ?>
+    <?php foreach ($sonst as $b): [$url, $icon, $titel, $text] = $INFO[$b]; ?>
         <a href="<?= h($url) ?>"><i class="fa-solid <?= $icon ?>"></i><h2><?= h($titel) ?></h2><p><?= $text ?></p></a>
     <?php endforeach; ?>
     </div>
+    <?php endif; ?>
+    <?php if ($tbListe): ?>
+    <h2 class="tb-ueber"><i class="fa-solid fa-chalkboard"></i> Deine Tafelbilder <span><?= count($tbListe) ?></span></h2>
+    <div class="tb-grid">
+    <?php foreach ($tbListe as $k): $x = LT_BAUSTEINE[$k]; $ic = "tafel/icons/" . $k . "-192.png"; ?>
+        <a href="tafelbilder.php<?= h($x[2]) ?>" style="--f:<?= h($x[4] ?? "#2f4a1f") ?>">
+            <?php if (is_file(__DIR__ . "/" . $ic)): ?><img src="<?= h($ic) ?>" alt="" loading="lazy"><?php else: ?><span class="ersatz"><i class="fa-solid fa-chalkboard"></i></span><?php endif; ?>
+            <b><?= h($x[0]) ?></b></a>
+    <?php endforeach; ?>
+    </div>
+    <div class="tb-alle"><a href="tafelbilder.php"><i class="fa-solid fa-table-cells-large"></i> Alle meine Tafelbilder in der Übersicht</a></div>
+    <?php endif; ?>
     <div class="fuss"><a href="gast.php?abmelden=1"><i class="fa-solid fa-right-from-bracket"></i> Abmelden</a></div>
 <?php else: ?>
     <div class="kopf"><div class="icon"><i class="fa-solid fa-tower-observation"></i></div><h1>Leuchtturm</h1><p>Gast-Zugang</p></div>

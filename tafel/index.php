@@ -47,6 +47,9 @@ $gast = (empty($_SESSION["leuchtturm_eingeloggt"]) && is_string($_COOKIE["lt_taf
 if ($gast && !lt_gastHatTafelbild($gast)) $gast = null;
 if ($gast) { $_SESSION["leuchtturm_gast"] = $gast["id"]; $keks("lt_tafel_gast", $_COOKIE["lt_tafel_gast"], 400); }
 elseif (!empty($_COOKIE["lt_tafel_gast"])) { $keks("lt_tafel_gast", "", -1); unset($_SESSION["leuchtturm_gast"]); }
+// Gast, der sich über die Gast-Seite (gast.php) angemeldet hat: hier gelten ebenfalls nur seine angekreuzten Tafelbilder –
+// auch wenn auf diesem Gerät noch ein Tafel-Code gespeichert ist
+if (!$gast && empty($_SESSION["leuchtturm_eingeloggt"]) && !empty($_SESSION["leuchtturm_gast"])) { $sg = lt_gast(); if ($sg && lt_gastHatTafelbild($sg)) $gast = $sg; }
 if ($gast) $tafel = null;
 if ($gast && $b && !lt_gastDarfBaustein($gast, $b)) $b = "";
 // Tafel-Code: nur die Tafelbilder, die Melanie für diese Tafel angekreuzt hat (ältere Codes ohne Auswahl: alle)
