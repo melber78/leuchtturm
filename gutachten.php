@@ -75,6 +75,12 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 .btn-leiste{ text-align:center; margin:24px 0; }
 
 .klein-hinweis{ font-size:11px; color:#9aa5ab; margin-top:4px; }
+.afs-ergebnis-box{ background:#fff; border:2px solid #dfe6d4; border-radius:12px; padding:10px 12px; }
+.afs-tab{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:8px; }
+.afs-tab > div{ display:flex; justify-content:space-between; gap:8px; padding:5px 8px; border-radius:8px; font-size:12.5px; }
+@media (max-width:600px){ .afs-tab{ grid-template-columns:1fr; } }
+.afs-warnung{ margin-top:8px; background:#fff8e6; border:2px solid #f0dfb8; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:700; color:#6b5427; }
+select.afs-knapp{ outline:3px solid #e8b923; }
 </style>
 <link rel="stylesheet" href="marke/mewe.css">
 <script src="marke/stimme.js"></script>
@@ -135,6 +141,10 @@ Läuft komplett im Browser — nichts wird gespeichert oder irgendwohin geschick
     <h2><i class="fa-solid fa-clipboard-list"></i> Testergebnis</h2>
 
     <div class="gruppe" style="background:#f8fafb;">
+        <div class="gruppe-titel"><i class="fa-solid fa-file-import"></i> AFS-Auswertung einlesen (PDF)</div>
+        <p class="klein-hinweis" style="margin:0 0 8px;">Lade die AFS-Test-Auswertung hoch: Die Balken werden ausgelesen, die Einstufung wird unten vorausgewählt und Name, Geburts- und Testdatum werden eingetragen (falls leer). Die PDF bleibt auf deinem Gerät und wird gleichzeitig als Beilage übernommen.</p>
+        <input type="file" accept="application/pdf" onchange="afsAuswertungEinlesen(this)">
+        <div id="afs-einlesen-ergebnis" style="margin:8px 0 14px;"></div>
         <div class="gruppe-titel"><i class="fa-solid fa-wand-magic-sparkles"></i> Baukasten: AFS-Ergebnistext generieren</div>
         <p class="klein-hinweis" style="margin:0 0 10px;">Stufe jeden der acht Wahrnehmungsbereiche genau wie auf deinem AFS-Auswertungsbogen ein (Training erforderlich / ratsam / nicht erforderlich). Diese Einstufung steuert automatisch sowohl den Testergebnis-Text hier als auch die Liste unter "Pädagogischer Förderbedarf".</p>
         <div id="afs-baukasten-felder"></div>
@@ -481,6 +491,178 @@ function afsTextGenerieren(){
     const text = saetze.join(" ");
     const feld = document.getElementById("afs-ergebnis");
     feld.value = feld.value.trim() ? feld.value.trim() + "\n\n" + text : text;
+}
+
+// ---------------------------
+// AFS-Auswertung (PDF) einlesen: Balken auslesen und Einstufung vorschlagen
+// Regeln nach AFS-Handbuch: Aufmerksamkeit – jeder Balken muss die maximale Höhe erreichen,
+// sonst zeitweise Unaufmerksamkeit. Funktions-/Symptomtest – Zone, in der der Balken endet.
+// Alles läuft nur im Browser, die PDF verlässt das Gerät nicht.
+// ---------------------------
+const AFS_PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+// Lage auf dem Bogen (relativ zur Seite, DRC-Layout); Zonengrenzen werden zusätzlich im Bild gesucht
+const AFS_LAYOUT = {
+    funktionY: [0.5629, 0.5956, 0.6256, 0.6645, 0.6960, 0.7257, 0.7625, 0.7919],
+    symptomY: 0.8682, rechnenY: 0.9150,
+    aufmY: { basis: 0.4929, max: 0.3548, von: 0.30, bis: 0.52 },
+    aufmTests: ["Bilder", "Halbsymbole", "Symbole"],
+};
+function afsSkriptLaden(src, da){
+    return new Promise((ok, nein) => { if (da()) return ok(); const s = document.createElement("script"); s.src = src; s.onload = () => da() ? ok() : nein(new Error("pdf.js fehlt")); s.onerror = () => nein(new Error("pdf.js konnte nicht geladen werden (Internet?)")); document.head.appendChild(s); });
+}
+async function afsPdfLesen(datei){
+    await afsSkriptLaden(AFS_PDFJS + "pdf.min.js", () => window.pdfjsLib);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = AFS_PDFJS + "pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: await datei.arrayBuffer() }).promise;
+    const seite = await pdf.getPage(1);
+    const vp = seite.getViewport({ scale: 2 });
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    await seite.render({ canvasContext: ctx, viewport: vp }).promise;
+    const text = await seite.getTextContent();
+    return { bild: ctx.getImageData(0, 0, c.width, c.height), text: text.items.map(t => ({ s: t.str, x: t.transform[4] / vp.width * 2, y: 1 - t.transform[5] / vp.height * 2 })) };
+}
+function afsAuswerten(bild){
+    const { width: W, height: H, data } = bild;
+    const px = (x, y) => { const i = (y * W + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+    const nah = (p, f, t = 45) => Math.abs(p[0] - f[0]) + Math.abs(p[1] - f[1]) + Math.abs(p[2] - f[2]) <= t;
+    const BLAU = [0, 0, 255], PINK = [248, 154, 180], GELB = [255, 255, 129], HBLAU = [192, 222, 255];
+    // Balken in einer Zeile: rechtestes blaues Pixel (Median über das Zeilenband)
+    const balken = (yRel, x0 = 0, x1 = 0.7) => {
+        const ys = [], y0 = Math.round((yRel - 0.009) * H), y1 = Math.round((yRel + 0.009) * H);
+        for (let y = y0; y <= y1; y++){
+            let min = -1, max = -1, n = 0;
+            for (let x = Math.round(x0 * W); x < Math.round(x1 * W); x++) if (nah(px(x, y), BLAU)){ if (min < 0) min = x; max = x; n++; }
+            if (n > 3) ys.push([min / W, max / W]);
+        }
+        if (ys.length < 4) return null;
+        ys.sort((a, b) => a[1] - b[1]);
+        return { von: ys[ys.length >> 1][0], bis: ys[ys.length >> 1][1] };
+    };
+    // Zonen eines Bereichs: von wo bis wo ist pink, gelb, hellblau
+    const zonen = (yA, yB) => {
+        const z = {};
+        [["pink", PINK], ["gelb", GELB], ["hblau", HBLAU]].forEach(([k, f]) => {
+            // längster zusammenhängender Bereich (einzelne Kantenpixel anderer Farben zählen nicht)
+            let best = null, start = -1, letzte = -10;
+            for (let x = 0; x < W; x += 1){
+                let n = 0; for (let y = Math.round(yA * H); y < Math.round(yB * H); y += 2) if (nah(px(x, y), f)) n++;
+                if (n > 3){
+                    if (x - letzte > 4) start = x;
+                    letzte = x;
+                    if (!best || x - start > best[1] - best[0]) best = [start, x];
+                }
+            }
+            if (best && best[1] - best[0] > W * 0.03) z[k] = [best[0] / W, best[1] / W];
+        });
+        return z;
+    };
+    const L = AFS_LAYOUT, erg = { funktion: [], warnungen: [] };
+    const zf = zonen(0.55, 0.80);
+    if (!zf.pink || !zf.gelb || !zf.hblau) throw new Error("Das sieht nicht wie ein AFS-Auswertungsbogen aus (Funktionstest nicht gefunden).");
+    const g1 = (zf.pink[1] + zf.gelb[0]) / 2, g2 = (zf.gelb[1] + zf.hblau[0]) / 2, breiteZone = zf.gelb[1] - zf.gelb[0];
+    L.funktionY.forEach((y, i) => {
+        const b = balken(y, 0, 0.6);
+        if (!b || Math.abs(b.von - zf.pink[0]) > 0.02) throw new Error("Die Balken im Funktionstest wurden nicht sicher erkannt.");
+        const stufe = b.bis < g1 ? "erforderlich" : b.bis < g2 ? "ratsam" : "nicht";
+        const knapp = Math.min(Math.abs(b.bis - g1), Math.abs(b.bis - g2)) < breiteZone * 0.06;
+        erg.funktion.push({ id: AFS_BEREICHE[i].id, stufe, knapp, prozent: Math.round((b.bis - zf.pink[0]) / (zf.hblau[1] - zf.pink[0]) * 100) });
+    });
+    // Symptomtest: links gelb (ratsam), rechts pink (erforderlich)
+    const sym = (y, name) => {
+        const z = zonen(y - 0.012, y + 0.012);
+        if (!z.gelb || !z.pink) return { stufe: "unbekannt" };
+        const b = balken(y, 0.1, 0.7);
+        if (!b || b.bis < z.gelb[0] + 0.01) return { stufe: "keiner" };
+        const g = (z.gelb[1] + z.pink[0]) / 2;
+        return { stufe: b.bis > g ? "erforderlich" : "ratsam", knapp: Math.abs(b.bis - g) < 0.012 };
+    };
+    erg.symptom = sym(L.symptomY); erg.rechnen = sym(L.rechnenY);
+    // Aufmerksamkeit: 3 Diagramme mit je 4 Balken (blau, rot, gelb, grün)
+    const FARB = [[0, 0, 255], [255, 0, 0], [255, 255, 0], [0, 180, 0]], A = L.aufmY;
+    const voll = (A.basis - A.max) * H;
+    erg.aufmerksamkeit = L.aufmTests.map((name, t) => {
+        const werte = [];
+        const xa = [0.03, 0.35, 0.665][t], xb = xa + 0.25;
+        FARB.forEach(f => {
+            let best = 0;
+            for (let x = Math.round(xa * W); x < Math.round(xb * W); x += 2){
+                let top = -1; for (let y = Math.round(A.von * H); y < Math.round(A.bis * H); y++) if (nah(px(x, y), f, 30)){ top = y; break; }
+                if (top > 0) best = Math.max(best, (A.basis * H - top) / voll);
+            }
+            werte.push(Math.max(0, Math.min(100, Math.round(best * 100))));
+        });
+        return { name, werte, voll: werte.every(w => w >= 96) };
+    });
+    return erg;
+}
+function afsKopfdaten(text){
+    const oben = text.filter(t => t.y < 0.2 && t.s.trim()), daten = [];
+    oben.forEach(t => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t.s.trim()); if (m) daten.push({ iso: `${m[3]}-${m[2]}-${m[1]}`, y: t.y }); });
+    daten.sort((a, b) => a.y - b.y);
+    const name = oben.filter(t => t.x > 0.5 && /^[A-ZÄÖÜ][a-zäöüß]+(\s[A-ZÄÖÜa-zäöüß-]+)+$/.test(t.s.trim())).sort((a, b) => a.y - b.y)[0];
+    return { name: name ? name.s.trim() : "", test: daten[0] ? daten[0].iso : "", geburt: daten.length > 1 ? daten[daten.length - 1].iso : "" };
+}
+const AFS_STUFE_TEXT = { erforderlich: "Training erforderlich", ratsam: "Training ratsam", nicht: "Training nicht erforderlich", keiner: "kein Balken", unbekannt: "nicht erkannt" };
+async function afsAuswertungEinlesen(input){
+    const datei = input.files[0], box = document.getElementById("afs-einlesen-ergebnis");
+    if (!datei) return;
+    box.innerHTML = `<div class="klein-hinweis"><i class="fa-solid fa-spinner fa-spin"></i> Auswertung wird gelesen …</div>`;
+    try {
+        const { bild, text } = await afsPdfLesen(datei);
+        const e = afsAuswerten(bild), k = afsKopfdaten(text);
+        // Kopfdaten nur eintragen, wenn die Felder noch leer sind
+        const setzen = (id, w) => { const el = document.getElementById(id); if (el && w && !el.value) el.value = w; };
+        setzen("kind-name", k.name); setzen("kind-geburtsdatum", k.geburt); setzen("test-datum", k.test);
+        // Funktionstest in den Baukasten
+        e.funktion.forEach(f => { const s = document.getElementById(`afs-stufe-${f.id}`); if (s){ s.value = f.stufe; s.classList.toggle("afs-knapp", f.knapp); } });
+        // dieselbe Datei auch als Beilage (Foto wird beim Erstellen entfernt)
+        try { const dt = new DataTransfer(); dt.items.add(datei); document.getElementById("afs-pdf-upload").files = dt.files; } catch (x) {}
+        window.AFS_EINGELESEN = e;
+        const aufmAuffaellig = e.aufmerksamkeit.filter(a => !a.voll);
+        const funktionDifferent = e.funktion.filter(f => f.stufe !== "nicht");
+        const symptomDifferent = ["erforderlich", "ratsam"].includes(e.symptom.stufe);
+        const knapp = e.funktion.filter(f => f.knapp).map(f => AFS_BEREICHE.find(b => b.id === f.id).label);
+        if (e.symptom.knapp) knapp.push("Symptomtest Lesen/Schreiben");
+        const farbe = s => s === "erforderlich" ? "#f6c9d6" : s === "ratsam" ? "#fff6b0" : s === "nicht" ? "#d6e8fb" : "#eee";
+        box.innerHTML = `
+            <div class="afs-ergebnis-box">
+                <b><i class="fa-solid fa-circle-check" style="color:#557428;"></i> Eingelesen${k.name ? ": " + k.name.replace(/</g, "&lt;") : ""}</b>
+                <div class="afs-tab">
+                    ${e.funktion.map(f => { const b = AFS_BEREICHE.find(x => x.id === f.id); return `<div style="background:${farbe(f.stufe)}"><span>${b.label}</span><b>${AFS_STUFE_TEXT[f.stufe]}${f.knapp ? " ⚠" : ""}</b></div>`; }).join("")}
+                    <div style="background:${farbe(e.symptom.stufe)}"><span>Symptomtest Lesen/Schreiben</span><b>${AFS_STUFE_TEXT[e.symptom.stufe]}${e.symptom.knapp ? " ⚠" : ""}</b></div>
+                    <div style="background:${farbe(e.rechnen.stufe)}"><span>Symptomtest Rechnen</span><b>${e.rechnen.stufe === "keiner" ? "nicht durchgeführt" : AFS_STUFE_TEXT[e.rechnen.stufe]}</b></div>
+                </div>
+                <div style="margin-top:8px; font-size:13px;"><b>Aufmerksamkeit</b> (jeder Balken muss die volle Höhe erreichen): ${e.aufmerksamkeit.map(a => `${a.name} ${a.werte.map(w => w + " %").join(" · ")}${a.voll ? " ✓" : ""}`).join(" &nbsp;|&nbsp; ")}<br>
+                    → ${aufmAuffaellig.length ? `<b>zeitweise Unaufmerksamkeit</b> bei ${aufmAuffaellig.map(a => a.name).join(", ")}` : "volle Höhe in allen Balken – unauffällig"}</div>
+                <div style="margin-top:8px; font-size:13px;"><b>Kriterien laut AFS-Handbuch</b> (Aufmerksamkeit + mind. ein Wahrnehmungsbereich + Symptomtest different): ${aufmAuffaellig.length && funktionDifferent.length && symptomDifferent ? "<b>erfüllt</b> – von einer Legasthenie ist auszugehen." : "nicht alle erfüllt – bitte genau prüfen."}</div>
+                ${knapp.length ? `<div class="afs-warnung">⚠ Knapp an einer Zonengrenze: ${knapp.join(", ")}. Bitte auf dem Bogen nachsehen und die Einstufung im Baukasten ggf. ändern.</div>` : ""}
+                <div class="klein-hinweis" style="margin-top:6px;">Die Einstufung steht jetzt im Baukasten (gelb umrandet = knapp). Bitte einmal mit dem Bogen vergleichen – dann die Texte einfügen.</div>
+                <button class="btn" style="padding:9px 18px; font-size:13px; margin-top:8px;" onclick="afsTexteAusEinlesen()"><i class="fa-solid fa-pen"></i> Texte ins Gutachten einfügen (Funktion, Symptom, Aufmerksamkeit)</button>
+            </div>`;
+    } catch (err){
+        box.innerHTML = `<div class="afs-warnung">${String(err.message || err).replace(/</g, "&lt;")} Bitte die Einstufung wie gewohnt von Hand vornehmen.</div>`;
+    }
+}
+function afsTexteAusEinlesen(){
+    const e = window.AFS_EINGELESEN; if (!e) return;
+    const feld = id => document.getElementById(id);
+    if (!feld("afs-ergebnis").value.trim()) afsTextGenerieren();
+    const s = e.symptom.stufe;
+    if (!feld("symptomtest-ergebnis").value.trim() && ["erforderlich", "ratsam", "keiner"].includes(s)){
+        feld("symptomtest-ergebnis").value = s === "erforderlich"
+            ? "Auch der Symptomtest Lesen/Schreiben erbrachte ein deutlich unterdurchschnittliches Ergebnis mit ausgeprägtem Förderbedarf. Der Befund bestätigt die auf Funktionsebene festgestellten Auffälligkeiten damit auch auf symptomatischer Ebene."
+            : s === "ratsam"
+            ? "Der Symptomtest Lesen/Schreiben erbrachte ein leicht unterdurchschnittliches Ergebnis; auch auf symptomatischer Ebene zeigen sich förderrelevante Abweichungen, die die Befunde auf Funktionsebene stützen."
+            : "Der Symptomtest Lesen/Schreiben erbrachte ein unauffälliges, altersgemäßes Ergebnis.";
+    }
+    const auff = e.aufmerksamkeit.filter(a => !a.voll);
+    if (!feld("foerder-aufmerksamkeit").value.trim()){
+        const namen = { Bilder: "Bildern", Halbsymbole: "Halbsymbolen", Symbole: "Buchstabensymbolen" };
+        feld("foerder-aufmerksamkeit").value = auff.length
+            ? `Im Aufmerksamkeitstest wurde ${auff.length === 3 ? "in allen drei Teilbereichen" : "im Umgang mit " + auff.map(a => namen[a.name]).join(" und ")} nicht durchgehend die volle Aufmerksamkeitsleistung erreicht. Es zeigt sich eine zeitweise Unaufmerksamkeit, wie sie im Zusammenhang mit dem Schreiben und Lesen typisch ist. Empfohlen werden regelmäßige Übungen zur Aufmerksamkeitslenkung, Aufmerksamkeitsfokussierung und -stabilisierung, insbesondere im Zusammenhang mit dem Lesen und Schreiben.`
+            : "Im Aufmerksamkeitstest wurde in allen Teilbereichen die volle Aufmerksamkeitsleistung erreicht. Übungen zur Aufmerksamkeitsfokussierung werden begleitend zum Lesen und Schreiben empfohlen.";
+    }
 }
 
 // ---------------------------
