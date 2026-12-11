@@ -631,10 +631,10 @@ const tbEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function tafelListe(l){
     const offen = new Set([...document.querySelectorAll("#tbInstListe details[open]")].map(d => d.dataset.id));
     document.getElementById("tbInstListe").innerHTML = (l || []).length ? `<h3>Freigeschaltete Tafeln</h3>` + l.map(t => {
-        const alle = !Array.isArray(t.bausteine), an = alle ? Object.keys(TB_BAUSTEINE) : t.bausteine;
-        const info = alle ? "alle Tafelbilder – bitte auswählen" : an.length ? an.length + " Tafelbild" + (an.length === 1 ? "" : "er") : "noch keine Tafelbilder";
+        const alle = !Array.isArray(t.bausteine), an = alle ? ["morgen", "morgen-sek", "startklar", "pause"] : t.bausteine;
+        const info = alle ? "nur Morgen-Tafelbilder – bitte auswählen" : an.length ? an.length + " Tafelbild" + (an.length === 1 ? "" : "er") : "noch keine Tafelbilder";
         return `<div class="tb-inst-z"><span>📺 <b>${tbEsc(t.name)}</b> <small>seit ${tbEsc(new Date(t.erstellt + "T12:00:00").toLocaleDateString("de-DE"))} · <span style="${alle ? "color:#a3261c;font-weight:800" : ""}">${info}</span></small></span><button type="button" onclick="tafelSperren('${tbEsc(t.id)}')">sperren</button></div>
-        <details class="tb-inst-wahl" data-id="${tbEsc(t.id)}" ${offen.has(t.id) || alle ? "open" : ""}><summary>Tafelbilder für ${tbEsc(t.name)} ändern</summary><div class="tb-inst-checks" data-wahl="${tbEsc(t.id)}">${tbChecks(alle ? [] : an)}</div>
+        <details class="tb-inst-wahl" data-id="${tbEsc(t.id)}" ${offen.has(t.id) || alle ? "open" : ""}><summary>Tafelbilder für ${tbEsc(t.name)} ändern</summary><div class="tb-inst-checks" data-wahl="${tbEsc(t.id)}">${tbChecks(an)}</div>
         <button type="button" class="tb-inst-speichern" onclick="tafelBausteine('${tbEsc(t.id)}')">Freigabe speichern</button> <small data-gespeichert="${tbEsc(t.id)}" style="color:#2e8b57;font-weight:800"></small></details>`;
     }).join("") : "";
 }
