@@ -20,6 +20,7 @@ const LT_BAUSTEINE = [
     "groessen"       => ["Größen umrechnen", "Einheitentreppe: Länge, Gewicht, Zeit …", "#groessen", "tafelMathe.groessen.oeffnen()", "#6a4c93"],
     "prozent"        => ["Prozent & Dezimalzahlen", "Hunderterfeld, Prozentstreifen", "#prozent", "tafelMathe.prozent.oeffnen()", "#16a085"],
     "wortarten"      => ["Wortarten & Satzglieder", "Wörter einfärben, Umstellprobe", "#wortarten", "tafelDeutsch.wortarten.oeffnen()", "#d1342b"],
+    "wimmelbild"     => ["Wimmelbild Weihnachtsmarkt", "Fragezeichen antippen: Deutsch & Mathe Kl. 1–4", "#wimmelbild", "tafelWimmelbild.oeffnen()", "#2d4a85"],
     "taschenlampe"   => ["Taschenlampen-Lesen", "Mit dem Finger leuchten und lesen", "#taschenlampe", "tafelTaschenlampe.oeffnen()", "#ffd23f"],
     "brueche"        => ["Brüche", "Erklär-Tafel für Klasse 5/6", "#brueche", "tafelBrueche.oeffnen()", "#00897b"],
     "silben"         => ["Silben-Werkstatt", "Silben trennen, zusammensetzen, Selbstlaute", "#silben", "tafelRS.silben.oeffnen()", "#1d5fa8"],

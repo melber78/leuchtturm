@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-13", "Wimmelbild Weihnachtsmarkt", "Neues Tafelbild für Kl. 1–4: eine selbst gezeichnete Weihnachtsmarkt-Szene mit Fragezeichen. Antippen → Wörter und Sätze lesen und im Bild finden, Richtig oder falsch?, zählen, mit Preisen rechnen, Uhr lesen. Deutsch und Mathe je Klasse, Kl. 1/2 und 3/4 gemischt, Klasse gegen Ella, eigene Fragezeichen.", "tafelbilder.php#wimmelbild"],
     ["2026-12-10", "Ballon-Jagd", "Neues Mathespiel für die Tafel, Kl. 1/2 und 3/4: Ballons mit Zahlen steigen auf – das Kind tippt den mit der richtigen Lösung an, bevor er davonfliegt. Mit Goldrunden, Klasse gegen Eule Ella oder Team gegen Team.", "tafelbilder.php#ballons"],
     ["2026-12-10", "Hunderterfeld: leeres Feld", "Im Hunderterfeld gibt es jetzt das Kapitel „Leeres Feld“ – ohne vorgegebene Zahl. Antippen deckt die Zahl auf oder markiert das Feld farbig.", "tafelbilder.php#hunderter"],
     ["2026-12-09", "Piratenschlacht: 4 neue Fächer", "Jetzt auch Sachunterricht (ab Kl. 5 Bio & Erdkunde), Englisch, Allgemeinwissen und Medien & Informatik – je Klassenstufe eigene Fragen, dazu „Alles gemischt“.", "tafelbilder.php#piraten"],
@@ -345,6 +346,7 @@ $BEREICHE = [
             ["tafelbilder.php#stellen", "fa-table-columns", "Stellenwerttafel", "Darstellen, Bündeln, Kommazahlen"],
             ["tafelbilder.php#1x1-tabelle", "fa-table-cells-large", "Das Einmaleins", "Tabelle, Punktefeld, Tricks, Geteilt, Üben"],
             ["tafelbilder.php#buchstabenkurs", "fa-pen-fancy", "Buchstabenkurs", "Nachspuren und schreiben in der Lineatur"],
+            ["tafelbilder.php#wimmelbild", "fa-tree", "Wimmelbild Weihnachtsmarkt", "Fragezeichen antippen – Deutsch & Mathe"],
             ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Im Dunkeln leuchten und lesen – auch Wort suchen"],
         ]],
         ["Klasse 3–7", [

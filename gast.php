@@ -47,6 +47,7 @@ $INFO = [
     "informatik" => ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter programmieren"],
     "wortarten" => ["tafelbilder.php#wortarten", "fa-spell-check", "Wortarten & Satzglieder", "Wörter einfärben, Umstellprobe – Kl. 3–7"],
     "gluecksrad"   => ["tafelbilder.php#gluecksrad", "fa-dharmachakra", "Glücksrad", "Wer ist dran? Plätze, Namen oder eigene Felder – alle Klassen"],
+    "wimmelbild"   => ["tafelbilder.php#wimmelbild", "fa-tree", "Wimmelbild Weihnachtsmarkt", "Fragezeichen im Bild antippen – Deutsch & Mathe Kl. 1–4"],
     "taschenlampe" => ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Tafel im Dunkeln: mit dem Finger leuchten und lesen – Kl. 1–4"],
     "brueche"     => ["tafelbilder.php#brueche", "fa-chart-pie", "Brüche", "Erklär-Tafel Kl. 5/6: Bild, Merksatz und Rechenweg zum Aufdecken"],
     "buchstabenkurs" => ["tafelbilder.php#buchstabenkurs", "fa-pen-fancy", "Buchstabenkurs", "Buchstaben in der Lineatur nachspuren und schreiben – an der digitalen Tafel"],
@@ -128,7 +129,7 @@ button{ margin-top:14px; width:100%; font:900 17px "Nunito",sans-serif; backgrou
     <div class="hinweis"><i class="fa-solid fa-circle-info"></i> Probier alles in Ruhe aus: Stunden ansehen, präsentieren, drucken, eigene Stunden anlegen, Jahresplan füllen. Was du speicherst, gehört nur zu deinem Zugang – du kannst nichts kaputt machen.</div>
     <?php
     // Tafelbilder werden einzeln angezeigt – genau die, die angekreuzt sind (nicht mehr als Sammel-Kacheln)
-    $TB_SAMMEL = ["morgen", "einmaleins", "boot", "mathe", "wortarten", "gluecksrad", "taschenlampe", "brueche", "buchstabenkurs"];
+    $TB_SAMMEL = ["morgen", "einmaleins", "boot", "mathe", "wortarten", "gluecksrad", "taschenlampe", "wimmelbild", "brueche", "buchstabenkurs"];
     $tbListe = lt_gastTafelbilder($gast);
     usort($tbListe, fn($a, $b) => strcoll(LT_BAUSTEINE[$a][0], LT_BAUSTEINE[$b][0]));
     $sonst = array_filter(array_keys($INFO), fn($b) => !in_array($b, $TB_SAMMEL, true) && lt_gastDarf($gast, $b));

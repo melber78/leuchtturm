@@ -1,4 +1,4 @@
-<?php $LT_GAST_BEREICH = ["gluecksrad", "morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot", "informatik"]; require __DIR__ . "/gast-zugang.php"; ?>
+<?php $LT_GAST_BEREICH = ["gluecksrad", "morgen", "buchstabenkurs", "leise", "einmaleins", "brueche", "taschenlampe", "mathe", "wortarten", "boot", "informatik", "wimmelbild"]; require __DIR__ . "/gast-zugang.php"; ?>
 <?php
 if (empty($_SESSION["tafel_csrf"])) $_SESSION["tafel_csrf"] = bin2hex(random_bytes(16));
 // Gespeicherte Tafelbild-Einstellungen (Morgentafel …) – Gäste haben eigene Daten
@@ -814,7 +814,7 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Holz &amp; Metall – Werkstoff-Duell</h2><p>Einstiegs-Quiz, Fe oder NE?, Werkzeug, Metallrohr-Schritte, Holzarten (Nadel/Laub/exotisch), Baumstamm zum Aufdecken, Holz arbeitet, Holzwerkstoffe, Film. Team A gegen Team B.</p><div class="k-tags"><span>Technik</span><span>Kl. 5–7</span><span>Doppelstunde</span></div></div>
         </button>
 <?php endif; ?>
-<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "boot")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "einmaleins")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "buchstabenkurs")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten"))): ?>
+<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "boot")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "einmaleins")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "mathe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "buchstabenkurs")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wimmelbild"))): ?>
         <div class="tb-gruppe">Grundschule</div>
 <?php endif; ?>
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "morgen"))): ?>
@@ -979,13 +979,19 @@ async function tafelSperren(id){ if (!confirm("Diese Tafel sperren? Alle Tafelbi
             <div class="k-text"><h2>Schriftlich rechnen</h2><p>Plus, Minus (Ergänzen oder Abziehen), Mal und Geteilt – Stelle für Stelle mit Übertrag zum Aufdecken, eigene Aufgaben eintippen.</p><div class="k-tags"><span>Mathe</span><span>Kl. 3–6</span></div></div>
         </button>
 <?php endif; ?>
-<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "buchstabenkurs")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten"))): ?>
+<?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "buchstabenkurs")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wortarten")) || (!$LT_GAST || lt_gastDarf($LT_GAST, "wimmelbild"))): ?>
         <div class="tb-gruppe klein">Deutsch & Lesen</div>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "buchstabenkurs")): ?>
         <button class="kachel" type="button" onclick="kursOeffnen()">
             <div class="k-buehne k-kurs"><div id="kachelBild"></div></div>
             <div class="k-text"><h2>Buchstabenkurs</h2><p>Buchstaben in der Lineatur vorschreiben, nachspuren und allein schreiben – Druck- oder Grundschrift.</p><div class="k-tags"><span>Tafelstift</span><span>Kl. 1</span></div></div>
+        </button>
+<?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wimmelbild")): ?>
+        <button class="kachel" type="button" onclick="tafelWimmelbild.oeffnen()">
+            <div class="k-buehne" style="background:linear-gradient(180deg,#14204a 0%,#2d4a85 55%,#e6eef8 56%,#f6f9fd 100%);position:relative;overflow:hidden;"><svg viewBox="0 0 240 130" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M120,16 L150,58 H140 L162,92 H78 L100,58 H90 Z" fill="#1f6a45" stroke="#28324a" stroke-width="2" stroke-linejoin="round"/><circle cx="112" cy="50" r="4" fill="#d63a3a"/><circle cx="130" cy="64" r="4" fill="#f2b632"/><circle cx="108" cy="80" r="4" fill="#3a78d6"/><circle cx="140" cy="84" r="4" fill="#d63a3a"/><path d="M120,6 l3,7 7,0 -5,4 2,7 -7,-4 -7,4 2,-7 -5,-4 7,0z" fill="#ffd23f"/><g stroke="#28324a" stroke-width="2" stroke-linejoin="round"><path d="M22,96 L46,80 L70,96 Z" fill="#6e4429"/><rect x="26" y="96" width="40" height="22" fill="#5b3c28"/><rect x="24" y="96" width="44" height="8" fill="#d63a3a"/><path d="M170,96 L194,80 L218,96 Z" fill="#6e4429"/><rect x="174" y="96" width="40" height="22" fill="#5b3c28"/><rect x="172" y="96" width="44" height="8" fill="#3a5ba8"/></g><circle cx="195" cy="40" r="15" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text x="195" y="47" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="19" fill="#16233d">?</text><circle cx="48" cy="52" r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text x="48" y="58" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="16" fill="#16233d">?</text></svg></div>
+            <div class="k-text"><h2>Wimmelbild Weihnachtsmarkt</h2><p>Fragezeichen im Bild antippen: Wörter und Sätze lesen und im Bild finden, zählen, mit Preisen rechnen, Uhr lesen – Deutsch und Mathe je Klasse 1–4, Klasse gegen Ella. Eigene Fragezeichen setzen.</p><div class="k-tags"><span>Deutsch</span><span>Mathe</span><span>Kl. 1–4</span></div></div>
         </button>
 <?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")): ?>
@@ -1230,6 +1236,7 @@ window.TAFEL_LINKS_ERLAUBT = <?= json_encode(!$TAFEL_APP && !empty($_SESSION["le
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "leise")): ?><script src="tafel-leise.js?v=<?= @filemtime(__DIR__ . "/tafel-leise.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if ((!$LT_GAST || lt_gastDarf($LT_GAST, "gluecksrad"))): ?><script src="tafel-gluecksrad.js?v=<?= @filemtime(__DIR__ . "/tafel-gluecksrad.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "taschenlampe")): ?><script src="tafel-taschenlampe.js?v=<?= @filemtime(__DIR__ . "/tafel-taschenlampe.js") ?: 1 ?>"></script><?php endif; ?>
+<?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "wimmelbild")): ?><script src="tafel-wimmelbild.js?v=<?= @filemtime(__DIR__ . "/tafel-wimmelbild.js") ?: 1 ?>"></script><?php endif; ?>
 <?php if (!$LT_GAST || lt_gastDarf($LT_GAST, "brueche")): ?><script src="tafel-brueche.js?v=<?= @filemtime(__DIR__ . "/tafel-brueche.js") ?: 1 ?>"></script><?php endif; ?>
 <script>
 // Wer spielt gegen wen? (Blitzrechnen/Üben) – Eule Ella für die Kleinen, Teams oder Lehrkraft für die Großen
