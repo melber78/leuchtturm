@@ -12,11 +12,12 @@
 
 /* ---------- Ankerpunkte für Fragezeichen ---------- */
 const ANKER = {
-    uhr: [168, 150], voegel: [222, 212], kirche: [262, 360], rosa: [372, 268], gruen: [540, 232],
+    uhr: [168, 150], voegel: [222, 178], kirche: [262, 360], rosa: [372, 268], gruen: [540, 232],
     waffeln: [405, 476], kakao: [567, 476], stern: [722, 160], kugeln: [892, 330], geschenke: [905, 560],
     kerzen: [1032, 476], lebkuchen: [1205, 476], gelb: [1060, 230], blau: [1290, 196], markt: [800, 650],
-    schneemann: [532, 560], hund: [600, 708], schlitten: [330, 640], eisbahn: [1360, 668], bank: [1150, 640],
-    weg: [560, 872], laterne: [1380, 392], himmel: [1180, 110], rechts: [1530, 300]
+    schneemann: [532, 560], hund: [600, 708], schlitten: [262, 700], eisbahn: [1360, 668], bank: [1150, 640],
+    weg: [700, 880], laterne: [1380, 392], himmel: [980, 90], rechts: [1530, 300],
+    karussell: [120, 470], santa: [1500, 540], trompeter: [1312, 600], hang: [40, 600]
 };
 /* Trefferflächen für „Finde …“ (Mitte x, y, Radius) */
 const HIT = {
@@ -24,7 +25,9 @@ const HIT = {
     kugeln: [800, 400, 140], geschenke: [800, 572, 60], waffeln: [405, 540, 80], kakao: [567, 540, 78], kerzen: [1032, 540, 78],
     lebkuchen: [1205, 540, 85], schneemann: [470, 660, 70], hund: [552, 752, 40], handschuh: [722, 846, 34], schlitten: [205, 742, 62],
     paul: [312, 700, 48], schwester: [200, 718, 32], "frau-berger": [640, 712, 46], "kind-gelb": [756, 696, 38], "mann-baum": [962, 730, 60],
-    opa: [1085, 640, 50], katze: [1047, 342, 30], eisbahn: [1360, 770, 200], gefallen: [1452, 762, 46], laterne: [1338, 410, 40]
+    opa: [1085, 640, 50], himmelschlitten: [1250, 90, 100], karussell: [222, 520, 90], briefkasten: [336, 620, 38], wunschkind: [372, 640, 36],
+    kopfueber: [72, 666, 46], rutscher: [120, 795, 40], schneeengel: [262, 846, 60], schneeball: [560, 840, 70], kinderwagen: [1122, 860, 42],
+    trompeter: [1302, 612, 46], weihnachtsmann: [1540, 610, 62], pinguin: [1226, 782, 30], "frau-holle": [1494, 350, 34], eichhoernchen: [352, 446, 24], katze: [1047, 342, 30], eisbahn: [1360, 770, 200], gefallen: [1452, 762, 46], laterne: [1338, 410, 40]
 };
 
 /* ---------- Aufgaben ----------
@@ -35,13 +38,15 @@ const A = [
 { kl: 1, f: "d", art: "finde", lesen: "Mond", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["mond"] },
 { kl: 1, f: "d", art: "finde", lesen: "Hund", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["hund"] },
 { kl: 1, f: "d", art: "finde", lesen: "Uhr", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["uhr"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Baum", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["baum", "kugeln", "stern"] },
+{ kl: 1, f: "d", art: "finde", lesen: "Baum", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["baum", "kugeln", "stern", "mann-baum"] },
 { kl: 1, f: "d", art: "finde", lesen: "Katze", t: "Lies das Wort. Die Katze hat sich gut versteckt!", ziel: ["katze"] },
-{ kl: 1, f: "d", art: "finde", t: "Tippe auf etwas, das mit <b>S</b> anfängt.", ziel: ["stern", "schneemann", "schlitten", "schwester"], l: "Stern, Schneemann, Schlitten, Schwester …" },
+{ kl: 1, f: "d", art: "finde", t: "Tippe auf etwas, das mit <b>S</b> anfängt.", ziel: ["stern", "schneemann", "schlitten", "schwester", "himmelschlitten", "schneeball", "schneeengel"], l: "Stern, Schneemann, Schlitten, Schneeball …" },
 { kl: 1, f: "d", bei: "schneemann", art: "wahl", t: "Klatscht mit: <b>Schnee-mann</b>. Wie viele Silben hat das Wort?", o: ["2", "1", "3", "4"] },
 { kl: 1, f: "d", bei: "lebkuchen", art: "wahl", t: "Klatscht mit: <b>Leb-ku-chen</b>. Wie viele Silben hat das Wort?", o: ["3", "2", "4", "1"] },
 { kl: 1, f: "d", bei: "weg", art: "wahl", t: "Sprich das Wort <b>Kerze</b> langsam. Welchen Laut hörst du am Anfang?", o: ["K", "G", "T", "E"] },
 { kl: 1, f: "d", bei: "rosa", art: "wahl", t: "Welches Wort reimt sich auf <b>Maus</b>?", o: ["Haus", "Mond", "Mann", "Hut"] },
+{ kl: 1, f: "d", art: "finde", lesen: "Pinguin", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["pinguin"] },
+{ kl: 1, f: "d", art: "finde", lesen: "Sack", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["weihnachtsmann"] },
 // ---------- Klasse 1 · Mathe ----------
 { kl: 1, f: "m", bei: "kugeln", art: "wahl", t: "Wie viele <b>rote</b> Kugeln hängen am Baum?", o: ["5", "4", "6", "3"] },
 { kl: 1, f: "m", bei: "geschenke", art: "wahl", t: "Wie viele Geschenke liegen unter dem Baum?", o: ["3", "2", "4", "5"] },
@@ -53,6 +58,8 @@ const A = [
 { kl: 1, f: "m", bei: "kerzen", art: "wahl", t: "Eine Kerze ist ausgegangen. Wie viele Kerzen brennen noch?", o: ["7", "8", "6", "9"] },
 { kl: 1, f: "m", bei: "lebkuchen", art: "wahl", t: "Wie viele Lebkuchenherzen hängen am Stand?", o: ["6", "5", "7", "8"] },
 { kl: 1, f: "m", bei: "markt", art: "wahl", t: "Wie viele Buden hat der Weihnachtsmarkt?", o: ["4", "3", "5", "6"] },
+{ kl: 1, f: "m", bei: "himmel", art: "wahl", t: "Wie viele Rentiere ziehen den Schlitten am Himmel?", o: ["4", "3", "5", "6"] },
+{ kl: 1, f: "m", bei: "santa", art: "wahl", t: "Wie viele Kinder warten beim Weihnachtsmann?", o: ["3", "2", "4", "5"] },
 // ---------- Klasse 2 · Deutsch ----------
 { kl: 2, f: "d", art: "finde", lesen: "Tippe auf das Kind mit der gelben Mütze.", ziel: ["kind-gelb"] },
 { kl: 2, f: "d", art: "finde", lesen: "Jemand hat einen Handschuh verloren. Finde ihn!", ziel: ["handschuh"] },
@@ -64,6 +71,9 @@ const A = [
 { kl: 2, f: "d", bei: "kugeln", art: "wahl", t: "Eine Kugel – viele …", o: ["Kugeln", "Kugels", "Kügel", "Kugelen"] },
 { kl: 2, f: "d", bei: "weg", art: "wahl", t: "Wie schreibt man das Wort richtig? Wa__el", o: ["ff", "f", "v", "pf"] },
 { kl: 2, f: "d", bei: "schlitten", art: "wahl", t: "Welcher Begleiter passt? ___ Schlitten", o: ["der", "die", "das"] },
+{ kl: 2, f: "d", art: "finde", lesen: "Tippe auf das Kind, das einen Wunschzettel einwirft.", ziel: ["wunschkind", "briefkasten"] },
+{ kl: 2, f: "d", art: "finde", lesen: "Ein Tier sitzt auf einem Dach und frisst eine Nuss. Tippe darauf.", ziel: ["eichhoernchen"] },
+{ kl: 2, f: "d", bei: "santa", art: "rf", t: "Der Weihnachtsmann trägt eine grüne Mütze.", r: false, l: "Falsch – seine Mütze ist rot." },
 // ---------- Klasse 2 · Mathe ----------
 { kl: 2, f: "m", bei: "kugeln", art: "wahl", t: "Wie viele Kugeln hängen insgesamt am Baum?", o: ["12", "11", "13", "14"] },
 { kl: 2, f: "m", bei: "kakao", art: "wahl", t: "Lies die Preise. Ein Kakao und eine Waffel kosten zusammen …", o: ["5 €", "4 €", "6 €", "7 €"] },
@@ -75,6 +85,8 @@ const A = [
 { kl: 2, f: "m", bei: "blau", art: "wahl", t: "Wie viele Fenster <b>leuchten</b> am blauen Haus?", o: ["11", "12", "10", "13"] },
 { kl: 2, f: "m", bei: "eisbahn", art: "wahl", t: "Jedes Kind auf der Eisbahn trägt zwei Schlittschuhe. Wie viele Schlittschuhe sind das?", o: ["6", "5", "8", "9"] },
 { kl: 2, f: "m", bei: "kakao", art: "wahl", t: "Wie viel kosten drei Kakao?", o: ["6 €", "5 €", "7 €", "8 €"] },
+{ kl: 2, f: "m", bei: "karussell", art: "wahl", t: "Wie viele Pferde hat das Karussell?", o: ["4", "3", "5", "6"] },
+{ kl: 2, f: "m", bei: "hang", art: "wahl", t: "Lies das Schild am Karussell. Drei Kinder fahren einmal. Wie viel kostet das zusammen?", o: ["6 €", "5 €", "8 €", "3 €"] },
 // ---------- Klasse 3 · Deutsch ----------
 { kl: 3, f: "d", art: "finde", lesen: "Paul trägt eine grüne Jacke. Er zieht einen Schlitten. Auf dem Schlitten sitzt seine kleine Schwester. Tippe auf Paul.", ziel: ["paul"] },
 { kl: 3, f: "d", art: "finde", lesen: "Ein Kind ist auf dem Eis hingefallen. Tippe darauf.", ziel: ["gefallen"] },
@@ -86,6 +98,9 @@ const A = [
 { kl: 3, f: "d", bei: "geschenke", art: "wahl", t: "Schnee + Ball – wie schreibt man das neue Wort?", o: ["Schneeball", "Schnee Ball", "schneeball", "Schneebal"] },
 { kl: 3, f: "d", bei: "kirche", art: "wahl", t: "Die Glocken läuten. – Wie heißt der Satz in der Vergangenheit? Die Glocken …", o: ["läuteten", "lauteten", "läuten", "geläutet"] },
 { kl: 3, f: "d", bei: "lebkuchen", art: "wahl", t: "Ein Herz – viele …", o: ["Herzen", "Herze", "Herzer", "Härzen"] },
+{ kl: 3, f: "d", art: "finde", lesen: "Ein Kind ist kopfüber in den Schnee gefallen. Nur seine Beine schauen heraus. Tippe darauf.", ziel: ["kopfueber"] },
+{ kl: 3, f: "d", art: "finde", lesen: "Ein Kind liegt im Schnee und macht einen Schneeengel. Tippe darauf.", ziel: ["schneeengel"] },
+{ kl: 3, f: "d", bei: "trompeter", art: "wahl", t: "Welches Wort ist ein <b>Nomen</b>?", o: ["Trompete", "laut", "spielen", "fröhlich"] },
 // ---------- Klasse 3 · Mathe ----------
 { kl: 3, f: "m", bei: "kerzen", art: "wahl", t: "Lies den Preis. Wie viel kosten drei Kerzen?", o: ["15 €", "12 €", "18 €", "20 €"] },
 { kl: 3, f: "m", bei: "uhr", art: "wahl", t: "Es ist Nachmittag. Der Markt schließt um 20 Uhr. Wie lange hat er noch geöffnet? Schaut auf die Kirchturmuhr.", o: ["3 h 30 min", "3 h", "4 h", "4 h 30 min"] },
@@ -97,6 +112,7 @@ const A = [
 { kl: 3, f: "m", bei: "eisbahn", art: "wahl", t: "Eine Runde auf der Eisbahn dauert 30 Sekunden. Wie lange dauern 4 Runden?", o: ["2 min", "1 min", "3 min", "120 min"] },
 { kl: 3, f: "m", bei: "stern", art: "wahl", t: "Der Weihnachtsbaum ist 8 m hoch. Der Kirchturm ist doppelt so hoch. Wie hoch ist der Kirchturm?", o: ["16 m", "10 m", "18 m", "4 m"] },
 { kl: 3, f: "m", bei: "markt", art: "wahl", t: "Was kostet mehr: 4 Kakao oder 3 Waffeln (ohne Sahne)?", o: ["3 Waffeln", "4 Kakao", "beides gleich viel"], l: "4 Kakao = 8 €, 3 Waffeln = 9 €" },
+{ kl: 3, f: "m", bei: "karussell", art: "wahl", t: "Eine Karussellfahrt dauert 3 Minuten. Wie viele Fahrten schafft das Karussell in einer halben Stunde?", o: ["10", "6", "15", "30"] },
 // ---------- Klasse 4 · Deutsch ----------
 { kl: 4, f: "d", art: "finde", lesen: "Frau Berger hat sich eine Waffel gekauft. Nun sucht sie ihren Hund. Er trägt ein rotes Halsband und schnüffelt gerade an etwas, das bald schmilzt. Tippe auf den Hund.", ziel: ["hund"] },
 { kl: 4, f: "d", art: "finde", lesen: "Auf einer Bank sitzt jemand und liest Zeitung. Tippe auf diese Person.", ziel: ["opa"] },
@@ -108,6 +124,8 @@ const A = [
 { kl: 4, f: "d", bei: "eisbahn", art: "wahl", t: "Welches Wort gehört <b>nicht</b> zur Wortfamilie <b>fahren</b>?", o: ["Farbe", "Fahrt", "Fahrrad", "Schlittenfahrt"] },
 { kl: 4, f: "d", bei: "markt", art: "wahl", t: "Paul kauft einen Kakao weil ihm kalt ist. – Wo fehlt das Komma?", o: ["vor „weil“", "nach „Paul“", "nach „weil“", "vor „kalt“"] },
 { kl: 4, f: "d", bei: "laterne", art: "wahl", t: "das glitzern der lichter ist schön. – Welche Wörter schreibt man groß?", o: ["Das, Glitzern, Lichter", "Das, Lichter", "Das, Glitzern", "Das, Glitzern, Lichter, Schön"] },
+{ kl: 4, f: "d", art: "finde", lesen: "In einem Fenster schüttelt eine Frau ihr Kissen aus – fast wie Frau Holle. Tippe auf das Fenster.", ziel: ["frau-holle"] },
+{ kl: 4, f: "d", bei: "santa", art: "wahl", t: "Der Weihnachtsmann ___ den Kindern gestern Geschenke. Welches Wort passt?", o: ["brachte", "bringte", "brang", "gebracht"] },
 // ---------- Klasse 4 · Mathe ----------
 { kl: 4, f: "m", bei: "waffeln", art: "wahl", t: "Mit 20 € kauft Paul 2 Waffeln mit Sahne und 3 Kakao. Wie viel Geld bekommt er zurück?", o: ["6 €", "4 €", "8 €", "14 €"] },
 { kl: 4, f: "m", bei: "uhr", art: "wahl", t: "Die Kirchturmuhr zeigt eine Zeit am Nachmittag. Wie schreibt man sie digital?", o: ["16:30", "4:30", "15:30", "17:30"] },
@@ -118,6 +136,8 @@ const A = [
 { kl: 4, f: "m", bei: "kugeln", art: "wahl", t: "In einen Karton passen so viele Kugeln, wie am Baum hängen. Wie viele Kartons braucht man für 96 Kugeln?", o: ["8", "6", "7", "9"] },
 { kl: 4, f: "m", bei: "waffeln", art: "wahl", t: "Für eine Waffel braucht man 60 g Mehl. Wie viel Mehl braucht man für 25 Waffeln?", o: ["1 kg 500 g", "1 kg 250 g", "1 kg", "150 g"] },
 { kl: 4, f: "m", bei: "schlitten", art: "wahl", t: "Paul zieht den Schlitten 350 m zum Markt und denselben Weg zurück. Ist das mehr als 1 km?", o: ["weniger als 1 km", "mehr als 1 km", "genau 1 km"], l: "350 m + 350 m = 700 m" },
+{ kl: 4, f: "m", bei: "himmel", art: "wahl", t: "Wie viele Beine haben alle Rentiere am Himmel und der Weihnachtsmann zusammen?", o: ["18", "16", "20", "14"] },
+{ kl: 4, f: "m", bei: "karussell", art: "wahl", t: "Bei jeder Fahrt dreht sich das Karussell 12-mal. Wie oft dreht es sich bei 15 Fahrten?", o: ["180", "170", "150", "190"] },
 { kl: 4, f: "m", bei: "kakao", art: "wahl", t: "Am Wochenende verkauft der Kakaostand 386 Becher. Wie viel Geld nimmt er ein?", o: ["772 €", "762 €", "682 €", "776 €"] }
 ];
 
@@ -192,11 +212,16 @@ function bude(x, w, o){
     </g>`;
 }
 
-function haus(x, y, w, h, wand, dach, fenster, extra){
-    return `<g>
+function haus(x, y, w, h, wand, dach, fenster, extra, kamin){
+    let zapfen = ""; for (let zx = x - 4, i = 0; zx < x + w + 4; zx += 13, i++){ const lg = 7 + (i * 7) % 11; zapfen += `<path d="M${zx},${y + 3} L${zx + 3.5},${y + 3 + lg} L${zx + 7},${y + 3} Z" fill="#e4f5ff" stroke="#8fb6cf" stroke-width="1.2" stroke-linejoin="round"/>`; }
+    const kx = x + w * .7, ky = y - h * .38 * .62;
+    const kam = kamin ? `<rect x="${kx}" y="${ky - 34}" width="22" height="50" fill="#8a4a3a" ${L}/><rect x="${kx - 3}" y="${ky - 40}" width="28" height="8" rx="2" fill="#f7fbff" ${L}/>
+      <g fill="#dfe6f2" opacity=".55"><circle cx="${kx + 12}" cy="${ky - 54}" r="8"/><circle cx="${kx + 20}" cy="${ky - 70}" r="10"/><circle cx="${kx + 14}" cy="${ky - 90}" r="12"/><circle cx="${kx + 26}" cy="${ky - 110}" r="9"/></g>` : "";
+    return `<g>${kam}
       <path d="M${x - 12},${y} L${x + w / 2},${y - h * .38} L${x + w + 12},${y} Z" fill="${dach}" ${L}/>
       <path d="M${x - 14},${y + 2} L${x + w / 2},${y - h * .38 - 4} L${x + w + 14},${y + 2} L${x + w + 6},${y + 2} L${x + w / 2},${y - h * .38 + 12} L${x - 6},${y + 2} Z" fill="#f7fbff" ${L}/>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wand}" ${L}/>
+      ${zapfen}
       ${fenster.map(f => `<rect x="${f[0]}" y="${f[1]}" width="${f[2] || 26}" height="${f[3] || 32}" rx="3" fill="${f[4] === "dunkel" ? "#3d4b66" : "#ffd97a"}" ${L}/>` + (f[4] === "dunkel" ? "" : `<path d="M${f[0] + (f[2] || 26) / 2},${f[1]} v${f[3] || 32} M${f[0]},${f[1] + (f[3] || 32) / 2} h${f[2] || 26}" stroke="#c98b2e" stroke-width="2"/>`)).join("")}
       ${extra || ""}
     </g>`;
@@ -237,6 +262,20 @@ function szene(){
 <rect width="1600" height="520" fill="url(#wbHimmel)"/>
 ${sterne}
 <g data-obj="mond"><circle cx="1450" cy="92" r="90" fill="url(#wbMond)"/><circle cx="1450" cy="92" r="38" fill="#fff3c4"/><circle cx="1438" cy="84" r="6" fill="#efe1a8"/><circle cx="1460" cy="106" r="4.5" fill="#efe1a8"/></g>
+<path d="M410,52 L520,96" stroke="#fff6c8" stroke-width="3" stroke-linecap="round" opacity=".85"/><circle cx="522" cy="97" r="4" fill="#fff6c8"/>
+<g data-obj="himmelschlitten"><rect x="1100" y="40" width="300" height="110" fill="transparent"/>
+  ${[[1140, 78], [1180, 88], [1220, 78], [1260, 88]].map(([x, y], i) => `<g transform="translate(${x},${y})">
+    <path d="M-8,4 l-6,10 M-2,5 l-2,11 M8,4 l6,9 M12,2 l10,6" stroke="#5a3a26" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="15" ry="7.5" fill="#9a6a44" stroke="#28324a" stroke-width="1.6"/>
+    <path d="M-12,-3 l-8,-10" stroke="#9a6a44" stroke-width="6" stroke-linecap="round"/><circle cx="-21" cy="-14" r="5.5" fill="#9a6a44" stroke="#28324a" stroke-width="1.4"/>
+    <path d="M-20,-19 l-3,-9 m1,4 l-5,-2 M-17,-19 l3,-8 m-1,3 l5,-2" stroke="#e8d5b0" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-26" cy="-13" r="2.4" fill="${i === 0 ? "#e53935" : "#3a2a1c"}"/></g>`).join("")}
+  <path d="M1148,82 L1300,104 M1188,92 L1300,104 M1228,82 L1300,104 M1268,92 L1300,104" stroke="#e8c45a" stroke-width="1.3" opacity=".8"/>
+  <path d="M1296,98 h62 q14,0 14,-16 l-4,-6 h-6 v8 q0,8 -8,8 h-46 q-10,0 -12,6 z" fill="#c62828" stroke="#28324a" stroke-width="2"/>
+  <path d="M1292,116 h76 q10,0 12,-8" fill="none" stroke="#e8c45a" stroke-width="3" stroke-linecap="round"/><path d="M1306,106 v10 M1352,106 v10" stroke="#e8c45a" stroke-width="2.5"/>
+  <circle cx="1334" cy="78" r="9" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.5"/><path d="M1325,80 q9,14 18,0 z" fill="#fff"/><path d="M1325,74 q9,-16 18,0 z" fill="#c62828" stroke="#28324a" stroke-width="1.4"/><circle cx="1344" cy="66" r="3" fill="#fff"/>
+  <path d="M1324,98 q2,-14 10,-14 q8,0 10,14 z" fill="#c62828"/><ellipse cx="1358" cy="84" rx="10" ry="9" fill="#a0612f" stroke="#28324a" stroke-width="1.5"/>
+</g>
 <path d="M0,380 Q200,330 420,360 T860,350 T1300,345 T1600,330 V520 H0 Z" fill="#2a4271" opacity=".8"/>
 
 <!-- Kirche mit Turmuhr (halb fünf) -->
@@ -255,17 +294,38 @@ ${sterne}
   <g data-obj="voegel"><rect x="160" y="215" width="130" height="45" fill="transparent"/>${vogel(178, 238)}${vogel(208, 238, true)}${vogel(244, 238)}${vogel(276, 238, true)}</g>
 </g>
 
-${haus(300, 300, 140, 230, "#e9b7a4", "#7c4a5a", [[318, 322], [372, 322], [318, 366], [372, 366]])}
-${haus(442, 262, 160, 270, "#a9c99f", "#3f5f4a", [[462, 278], [540, 278], [462, 322], [540, 322], [462, 366], [540, 366]])}
+${haus(300, 300, 140, 230, "#e9b7a4", "#7c4a5a", [[318, 322], [372, 322], [318, 366], [372, 366]], `<g transform="translate(385,346)"><circle cx="0" cy="-4" r="6" fill="#3b4a66"/><path d="M-8,10 q8,-12 16,0 z" fill="#3b4a66"/><path d="M6,0 l6,-9" stroke="#3b4a66" stroke-width="3" stroke-linecap="round"/></g>`, true)}
+${haus(442, 262, 160, 270, "#a9c99f", "#3f5f4a", [[462, 278], [540, 278], [462, 322], [540, 322], [462, 366], [540, 366]], `<g transform="translate(475,394)"><ellipse cx="0" cy="0" rx="11" ry="3.5" fill="#2e7d5b" stroke="#28324a" stroke-width="1.2"/><rect x="-8" y="-9" width="3" height="8" fill="#d63a3a"/><rect x="-2" y="-11" width="3" height="10" fill="#d63a3a"/><rect x="4" y="-9" width="3" height="8" fill="#d63a3a"/><circle cx="-6.5" cy="-12" r="2" fill="#ffc94a"/></g>`)}
 ${haus(1000, 280, 150, 250, "#f0d38a", "#8a5a2e", [[1020, 300], [1100, 300], [1020, 360, 52, 40]], `<g data-obj="katze"><rect x="1014" y="318" width="64" height="48" fill="transparent"/><g transform="translate(1048,397)"><path d="M-10,0 Q-12,-16 -6,-22 L-8,-32 L-1,-25 L3,-25 L9,-32 L8,-22 Q13,-16 11,0 Z" fill="#2b2b33"/><circle cx="-3" cy="-21" r="1.6" fill="#f6e05e"/><circle cx="4" cy="-21" r="1.6" fill="#f6e05e"/><path d="M10,-2 Q22,-6 18,-18" fill="none" stroke="#2b2b33" stroke-width="3.5" stroke-linecap="round"/></g></g>`)}
 ${haus(1150, 230, 250, 300, "#9fbadb", "#3e5576", [[1170, 250], [1226, 250], [1282, 250], [1338, 250], [1170, 304], [1226, 304], [1282, 304, 26, 32, "dunkel"], [1338, 304], [1170, 358], [1226, 358], [1282, 358], [1338, 358]])}
-${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [1540, 322], [1420, 380], [1540, 380]])}
+${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [1540, 322], [1420, 380], [1540, 380]], `<g data-obj="frau-holle"><rect x="1462" y="312" width="64" height="72" fill="transparent"/>
+  <circle cx="1493" cy="338" r="8" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.6"/><path d="M1484,336 q9,-14 18,0" fill="#e8c45a" stroke="#28324a" stroke-width="1.4"/>
+  <path d="M1484,350 q9,-8 18,0 v4 h-18 z" fill="#e57aa6" stroke="#28324a" stroke-width="1.4"/>
+  <rect x="1474" y="352" width="40" height="15" rx="6" fill="#ffffff" stroke="#28324a" stroke-width="1.8" transform="rotate(-8 1494 359)"/>
+  <g fill="#fff">${[[1470, 376], [1484, 384], [1500, 378], [1512, 390], [1478, 398], [1494, 404], [1508, 410], [1488, 418]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6"/>`).join("")}</g></g>`, true)}
 
 <!-- Boden -->
 <rect y="500" width="1600" height="400" fill="url(#wbBoden)"/>
 <ellipse cx="800" cy="720" rx="720" ry="150" fill="#d6e1ee"/>
+<g data-obj="karussell"><rect x="146" y="390" width="156" height="230" fill="transparent"/>
+  <ellipse cx="222" cy="606" rx="80" ry="16" fill="#8a5a2e" ${L}/><ellipse cx="222" cy="600" rx="80" ry="16" fill="#c98b4a" ${L}/>
+  <rect x="216" y="486" width="12" height="116" fill="#e8c45a" ${L}/>
+  ${[172, 206, 240, 272].map(x => `<path d="M${x},${x === 206 || x === 272 ? 512 : 516} V598" stroke="#e8c45a" stroke-width="3.5"/>`).join("")}
+  ${[[172, 578, "#ffffff"], [206, 562, "#f2c230"], [240, 580, "#e57aa6"], [272, 564, "#7fc4e8"]].map(([x, y, f]) => `<g transform="translate(${x},${y})">
+    <path d="M-10,6 l-4,12 M-4,7 l-1,12 M6,7 l2,12 M11,5 l6,10" stroke="#28324a" stroke-width="5" stroke-linecap="round"/><path d="M-10,6 l-4,12 M-4,7 l-1,12 M6,7 l2,12 M11,5 l6,10" stroke="${f}" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="16" ry="9" fill="${f}" ${L}/><path d="M12,-3 q6,-12 12,-14 l4,6 q-4,4 -8,4 l-2,8 z" fill="${f}" ${L}/><path d="M14,-12 q-6,2 -6,10" fill="none" stroke="#c0392b" stroke-width="3"/>
+    <path d="M-16,-2 q-8,4 -6,12" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round"/><rect x="-6" y="-11" width="10" height="5" rx="2" fill="#2e7d5b"/><circle cx="21" cy="-12" r="1.3" fill="#28324a"/></g>`).join("")}
+  ${mensch({ x: 205, y: 572, s: .5, mantel: "#d63a3a", hose: "#34405c", muetze: "#ffffff", bommel: "#d63a3a", band: "#d63a3a", haut: HAUT[0], arme: "rechtshoch" })}
+  ${mensch({ x: 271, y: 574, s: .5, mantel: "#7d5aa6", hose: "#34405c", haar: "#c8a050", zoepfe: true, haut: HAUT[3] })}
+  <path d="M140,516 Q222,488 304,516 L222,452 Z" fill="#d63a3a" ${L}/>
+  <path d="M222,452 L170,507 M222,452 L198,500 M222,452 L246,500 M222,452 L274,507" stroke="#fff4ea" stroke-width="9"/>
+  <path d="M140,516 Q222,488 304,516 L222,452 Z" fill="none" ${L}/>
+  <path d="M140,516 Q222,540 304,516" fill="#e8c45a" ${L}/>${Array.from({ length: 8 }, (_, i) => `<circle cx="${150 + i * 21}" cy="${520 + Math.sin(i / 7 * Math.PI) * 10}" r="3.4" fill="${["#ffd84d", "#ff8a65", "#9be7ff"][i % 3]}" stroke="#28324a" stroke-width="1"/>`).join("")}
+  <circle cx="222" cy="446" r="7" fill="#e8c45a" ${L}/><g transform="translate(222,400)"><rect x="-46" y="0" width="92" height="38" rx="6" fill="#fff7e2" ${L}/><text x="0" y="16" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="14" fill="#3a2a1c">Karussell</text><text x="0" y="32" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="13" fill="#c62828">Fahrt 2 €</text></g>
+</g>
 <path d="M0,640 Q120,600 260,640 Q360,670 400,760 Q422,840 392,900 H0 Z" fill="#f8fbff" ${L}/>
 <path d="M30,700 q60,-20 120,0 M80,800 q70,-18 140,6" stroke="#c9d7e8" stroke-width="3" fill="none"/>
+<g fill="#c3d2e6">${Array.from({ length: 14 }, (_, i) => { const t = i / 13, x = 860 - 90 * t + (i % 2 ? 7 : -7), y = 895 - 190 * t; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5 - t * 2).toFixed(1)}" ry="${(3 - t).toFixed(1)}"/>`; }).join("")}</g>
 
 <!-- Laternen -->
 <g data-obj="laterne"><circle cx="1338" cy="404" r="40" fill="url(#wbSchein)"/><rect x="1334" y="414" width="8" height="200" fill="#2f3a52" ${L}/><path d="M1324,384 h28 l-4,30 h-20 z" fill="#ffe08a" ${L}/><path d="M1320,384 l18,-14 l18,14 z" fill="#2f3a52" ${L}/></g>
@@ -300,6 +360,10 @@ ${bude(1120, 170, { id: "lebkuchen", titel: "Lebkuchen", sw: 136, bx: 1162, f1: 
     vk: verkaeufer(1238, "#8a5a2e", "#2e7d5b", ""),
     ware: "", vorne: `<g>${herzen}</g>` })}
 
+<g data-obj="eichhoernchen" transform="translate(352,452)"><circle cx="0" cy="-6" r="20" fill="transparent"/>
+  <path d="M-4,2 q-22,-2 -18,-22 q6,-12 14,-4 q-10,4 -4,14 z" fill="#c8662e" stroke="#28324a" stroke-width="1.6"/>
+  <ellipse cx="2" cy="-2" rx="7" ry="9" fill="#d9773a" stroke="#28324a" stroke-width="1.6"/><circle cx="6" cy="-12" r="5.5" fill="#d9773a" stroke="#28324a" stroke-width="1.6"/>
+  <path d="M3,-17 l1,-5 l3,4" fill="#d9773a" stroke="#28324a" stroke-width="1.2"/><circle cx="8" cy="-13" r="1.2" fill="#1c1c1c"/><circle cx="9" cy="-5" r="3" fill="#8a5a2e" stroke="#28324a" stroke-width="1"/></g>
 <!-- Leute an den Buden -->
 ${mensch({ x: 440, y: 660, s: .9, mantel: "#6b7f99", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[2] })}
 ${mensch({ x: 520, y: 668, s: .7, mantel: "#e2a33a", hose: "#34405c", muetze: "#7a3fa8", haut: HAUT[0], zoepfe: true })}
@@ -325,6 +389,7 @@ ${mensch({ id: "paul", x: 318, y: 770, s: .8, mantel: "#3e9b5a", hose: "#34405c"
   <path d="M470,596 l20,4 l-20,4 z" fill="#f08a3c" stroke="#28324a" stroke-width="1.5"/>
   <rect x="448" y="612" width="44" height="10" rx="5" fill="#d63a3a" ${L}/><rect x="478" y="616" width="10" height="26" rx="3" fill="#d63a3a" ${L}/>
   <rect x="452" y="566" width="36" height="8" rx="2" fill="#28324a"/><rect x="458" y="540" width="24" height="28" rx="2" fill="#28324a"/>
+  <g transform="translate(468,530) scale(.8)">${vogel(0, 0, true)}</g>
 </g>
 <!-- Hund mit rotem Halsband schnüffelt am Schneemann -->
 <g data-obj="hund" transform="translate(552,760)">
@@ -375,6 +440,71 @@ ${mensch({ x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e3446", haar: "#3b
   <path d="M${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (.08 + i * .065); return `${(1360 - Math.cos(a) * 228).toFixed(1)},${(772 + Math.sin(a) * 88 - 16).toFixed(1)}`; }).join(" L")}" fill="none" stroke="#8a5a2e" stroke-width="4"/>
   <g transform="translate(1148,700)"><rect x="-3" y="0" width="6" height="56" fill="#7a5034" ${L}/><rect x="-46" y="-30" width="92" height="34" rx="6" fill="#fff7e2" ${L}/><text x="0" y="-6" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="21" fill="#3a2a1c">Eisbahn</text></g>
 </g>
+
+<!-- Wunschzettel-Briefkasten -->
+<g data-obj="briefkasten"><rect x="300" y="580" width="80" height="90" fill="transparent"/>
+  <rect x="330" y="640" width="8" height="26" fill="#3a3a46" ${L}/>
+  <rect x="314" y="596" width="42" height="48" rx="8" fill="#c62828" ${L}/><rect x="322" y="606" width="26" height="5" rx="2" fill="#28324a"/>
+  <path d="M325,626 l10,8 l10,-8 M325,622 h20 v18 h-20 z" fill="none" stroke="#f7e6c8" stroke-width="1.8"/>
+  <g transform="translate(335,578)"><rect x="-46" y="-12" width="92" height="22" rx="5" fill="#fff7e2" ${L}/><text x="0" y="4" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="13" fill="#c62828">Wunschzettel</text></g>
+</g>
+<g data-obj="wunschkind">${mensch({ x: 374, y: 694, s: .7, mantel: "#2b8a8a", hose: "#34405c", muetze: "#e57aa6", haut: HAUT[1], arme: "rechtshoch", spiegel: true,
+    extra: `<rect x="22" y="-108" width="16" height="11" rx="1.5" fill="#fff" stroke="#28324a" stroke-width="1.5" transform="rotate(-20 30 -102)"/>` })}</g>
+
+<!-- Kopfüber im Schnee, Rutscher, Schneeengel -->
+<g data-obj="kopfueber"><circle cx="72" cy="668" r="44" fill="transparent"/>
+  <path d="M60,662 v-24 M80,662 v-22" stroke="#28324a" stroke-width="12" stroke-linecap="round"/><path d="M60,662 v-24 M80,662 v-22" stroke="#3a5ba8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M53,632 h14 v-8 h-12 z M74,634 h14 v-8 h-12 z" fill="#4a3426" ${L}/>
+  <ellipse cx="72" cy="684" rx="46" ry="22" fill="#fbfdff" ${L}/><path d="M44,676 q14,-10 30,-4 q16,-6 28,4" fill="none" stroke="#d6e2f0" stroke-width="3"/>
+  <g transform="translate(130,700) rotate(25)"><path d="M-11,0 q0,-16 11,-16 q11,0 11,16 z" fill="#d63a3a" ${L}/><circle cx="0" cy="-17" r="4" fill="#fff" ${L}/></g>
+</g>
+<g data-obj="rutscher"><circle cx="120" cy="790" r="44" fill="transparent"/>
+  <path d="M40,790 h30 M46,804 h24 M52,776 h18" stroke="#c9d7e8" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="122" cy="816" rx="30" ry="9" fill="#e53935" ${L}/>
+  ${mensch({ x: 122, y: 816, s: .62, mantel: "#f2a93b", hose: "#34405c", muetze: "#2e9e5b", haut: HAUT[2], arme: "breit" })}
+</g>
+<g data-obj="schneeengel"><rect x="190" y="820" width="140" height="70" fill="transparent"/>
+  <path d="M215,848 q-20,-30 20,-34 q30,-2 60,4 q34,6 20,34 q-14,28 -50,24 q-40,-2 -50,-28 z" fill="#dde8f5" stroke="#c3d2e6" stroke-width="2"/>
+  ${mensch({ x: 318, y: 850, s: .66, mantel: "#d65f8a", hose: "#34405c", muetze: "#3a5ba8", haut: HAUT[0], arme: "breit", dreh: -90 })}
+</g>
+
+<!-- Schneeballschlacht -->
+<g data-obj="schneeball"><rect x="470" y="770" width="180" height="130" fill="transparent"/>
+  ${mensch({ x: 500, y: 896, s: .8, mantel: "#e76f51", hose: "#34405c", muetze: "#3a78d6", haut: HAUT[1], arme: "rechtshoch", extra: `<circle cx="32" cy="-100" r="6.5" fill="#fff" stroke="#28324a" stroke-width="1.6"/>` })}
+  <circle cx="566" cy="806" r="7" fill="#fff" stroke="#28324a" stroke-width="1.8"/><path d="M546,812 h-14 M548,820 h-10" stroke="#9fb4cc" stroke-width="2.5" stroke-linecap="round"/>
+  ${mensch({ x: 618, y: 900, s: .8, mantel: "#6a4c93", hose: "#2e3446", muetze: "#2e9e5b", haut: HAUT[3], arme: "vorne", dreh: 10 })}
+</g>
+
+<!-- Familie mit Kinderwagen -->
+${mensch({ x: 1052, y: 896, s: 1, mantel: "#4a6a8a", hose: "#2e3446", haar: "#3b2a20", schal: "#d63a3a", haut: HAUT[2], arme: "rechtsvor" })}
+<g data-obj="kinderwagen"><circle cx="1120" cy="858" r="44" fill="transparent"/>
+  <path d="M1088,840 L1098,846" stroke="#28324a" stroke-width="3"/>
+  <path d="M1098,848 h54 q4,22 -24,26 h-10 q-22,-4 -20,-26 z" fill="#2b5c9e" ${L}/>
+  <path d="M1122,848 q2,-30 30,-26 q4,14 0,26 z" fill="#1f467a" ${L}/>
+  <circle cx="1114" cy="843" r="7" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.4"/><path d="M1107,842 q7,-10 14,0 z" fill="#f6e05e" stroke="#28324a" stroke-width="1.2"/>
+  <circle cx="1108" cy="884" r="8" fill="#3a3a46" ${L}/><circle cx="1144" cy="884" r="8" fill="#3a3a46" ${L}/>
+</g>
+
+<!-- Trompeter -->
+<g data-obj="trompeter">${mensch({ x: 1300, y: 680, s: .9, mantel: "#2b5c9e", hose: "#2e3446", muetze: "#28324a", hut: true, haut: HAUT[1], arme: "vorne",
+    extra: `<path d="M2,-90 h22 l10,-6 v14 l-10,-6" fill="#f2b632" stroke="#28324a" stroke-width="1.6" stroke-linejoin="round"/>` })}
+  <text x="1340" y="566" font-size="22" fill="#fff7e2" font-family="Nunito">♪</text><text x="1356" y="540" font-size="18" fill="#fff7e2" font-family="Nunito">♫</text></g>
+
+<!-- Weihnachtsmann mit Sack und drei wartenden Kindern -->
+${mensch({ x: 1398, y: 676, s: .66, mantel: "#3e9b5a", hose: "#34405c", muetze: "#d63a3a", haut: HAUT[0] })}
+${mensch({ x: 1436, y: 680, s: .7, mantel: "#e2a33a", hose: "#34405c", haar: "#6b4a2e", zoepfe: true, haut: HAUT[2], arme: "rechtsvor",
+    extra: `<rect x="30" y="-70" width="14" height="18" rx="1.5" fill="#fff" stroke="#28324a" stroke-width="1.5"/>` })}
+${mensch({ x: 1474, y: 678, s: .64, mantel: "#7fc4e8", hose: "#2e3446", muetze: "#7a3fa8", haut: HAUT[1] })}
+<g data-obj="weihnachtsmann">${mensch({ x: 1548, y: 682, s: 1.02, mantel: "#c62828", hose: "#c62828", muetze: "#c62828", band: "#ffffff", bommel: "#ffffff", schuhe: "#1c1c1c", haut: HAUT[0], arme: "rechtsvor", handschuh: "#1c1c1c",
+    extra: `<path d="M-14,-94 q-2,26 14,30 q16,-4 14,-30 q-6,8 -14,6 q-8,2 -14,-6 z" fill="#fff" stroke="#28324a" stroke-width="1.5"/><rect x="-21" y="-52" width="42" height="7" fill="#1c1c1c"/><rect x="-5" y="-53" width="10" height="9" rx="1.5" fill="none" stroke="#f2b632" stroke-width="2.5"/>` })}
+  <g transform="translate(1508,676)"><path d="M-22,0 q-6,-34 8,-44 l14,-6 q20,4 18,20 q2,18 -6,30 z" fill="#a8743e" ${L}/><rect x="-14" y="-58" width="14" height="12" fill="#3a78d6" stroke="#28324a" stroke-width="1.4"/><rect x="0" y="-60" width="12" height="14" fill="#f2c230" stroke="#28324a" stroke-width="1.4"/></g></g>
+
+<!-- Pinguin-Lauflernhilfe auf der Eisbahn -->
+<g data-obj="pinguin" transform="translate(1226,800)"><circle cx="0" cy="-20" r="28" fill="transparent"/>
+  <path d="M-18,-18 q0,-14 18,-14 q18,0 18,14" fill="none" stroke="#3a78d6" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-16" rx="14" ry="18" fill="#28324a"/><ellipse cx="0" cy="-12" rx="9" ry="12" fill="#fff"/>
+  <circle cx="-4" cy="-26" r="2" fill="#fff"/><circle cx="4" cy="-26" r="2" fill="#fff"/><path d="M-3,-22 l3,4 l3,-4 z" fill="#f08a3c"/>
+  <path d="M-10,1 h8 M2,1 h8" stroke="#f08a3c" stroke-width="4" stroke-linecap="round"/></g>
 <g class="wb-marken"></g>
 <g class="wb-ring"></g>
 </svg>`;
@@ -734,7 +864,7 @@ function eigenSpeichern(){
 /* ---------- Menü ---------- */
 function menue(){
     const m = el.querySelector("#wbMenue");
-    m.innerHTML = `<h4>Wie viele Fragezeichen?</h4><div class="wb-reihe">${[5, 7, 9].map(n => `<button data-anz="${n}" class="${S.anzahl === n ? "an" : ""}">${n}</button>`).join("")}</div>
+    m.innerHTML = `<h4>Wie viele Fragezeichen?</h4><div class="wb-reihe">${[5, 7, 9, 12].map(n => `<button data-anz="${n}" class="${S.anzahl === n ? "an" : ""}">${n}</button>`).join("")}</div>
       <h4>Lesehilfe Kl. 1/2</h4><div class="wb-reihe"><button data-silben="1" class="${S.silben ? "an" : ""}">Silbenfarben an</button><button data-silben="0" class="${!S.silben ? "an" : ""}">aus</button></div>
       <h4>Schnee</h4><div class="wb-reihe"><button data-schnee="1" class="${S.schnee ? "an" : ""}">❄ fällt</button><button data-schnee="0" class="${!S.schnee ? "an" : ""}">aus</button></div>
       <h4>Eigene Fragezeichen</h4><div class="wb-reihe"><button data-a="setzen">＋ Ins Bild setzen</button></div>
