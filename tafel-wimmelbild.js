@@ -1,154 +1,254 @@
 /* ===============================================================
    Tafelbild: Wimmelbild Weihnachtsmarkt (Klasse 1–4)
-   Selbst gezeichnete Szene (SVG). Fragezeichen im Bild antippen →
-   Aufgabe zu Deutsch oder Mathe passend zur Klassenstufe.
-   Aufgabenarten: Finde (im Bild antippen) · Auswahl · Richtig/Falsch
-   · offene Frage (Lösung zeigen). Punkte: Klasse gegen Ella.
-   Eigene Fragezeichen: ins Bild tippen, Frage + Lösung eintragen
-   (nur im Browser gespeichert).
+   Selbst gezeichnete Szene (SVG) mit sehr viel los. Keine Marken:
+   JEDES Ding im Bild ist antippbar – dahinter steckt eine Frage
+   passend zu Klasse (1–4, 1/2, 3/4) und Fach (Deutsch/Mathe).
+   · Feste Aufgaben in A (obj = angetipptes Ding)
+   · Dazu automatisch erzeugte Aufgaben aus dem Wort des Dings (W)
+     und aus Anzahlen im Bild (Z) – so ist nie „nichts“ dahinter.
+   · Suchaufträge (SUCH): lesen und im Bild antippen.
+   · Eigene Fragen an ein Ding hängen (nur im Browser gespeichert).
+   Punkte: Klasse gegen Ella (bzw. eingestellter Gegner).
    =============================================================== */
 (function(){
 "use strict";
 
-/* ---------- Ankerpunkte für Fragezeichen ---------- */
-const ANKER = {
-    uhr: [168, 150], voegel: [222, 178], kirche: [262, 360], rosa: [372, 268], gruen: [540, 232],
-    waffeln: [405, 476], kakao: [567, 476], stern: [722, 160], kugeln: [892, 330], geschenke: [905, 560],
-    kerzen: [1032, 476], lebkuchen: [1205, 476], gelb: [1060, 230], blau: [1290, 196], markt: [800, 650],
-    schneemann: [532, 560], hund: [600, 708], schlitten: [262, 700], eisbahn: [1360, 668], bank: [1150, 640],
-    weg: [700, 880], laterne: [1380, 392], himmel: [980, 90], rechts: [1530, 300],
-    karussell: [120, 470], santa: [1500, 540], trompeter: [1312, 600], hang: [40, 600]
+/* ---------- Wörter zu jedem Ding: „Artikel Sil-ben|Plu-ral|Teil+Teil“ ---------- */
+const W = {
+    mond: "der Mond|Mon-de", uhr: "die Uhr|Uh-ren", glocke: "die Glo-cke|Glo-cken", voegel: "der Vo-gel|Vö-gel", kirche: "die Kir-che|Kir-chen",
+    "haus-rosa": "das Haus|Häu-ser", "haus-gruen": "das Haus|Häu-ser", "haus-gelb": "das Haus|Häu-ser", "haus-blau": "das Haus|Häu-ser", "haus-pink": "das Haus|Häu-ser",
+    katze: "die Kat-ze|Kat-zen", "frau-holle": "das Kis-sen|Kis-sen", himmelschlitten: "das Ren-tier|Ren-tie-re", sternschnuppe: "die Stern-schnup-pe|Stern-schnup-pen|Stern+Schnup-pe",
+    stern: "der Stern|Ster-ne", baum: "der Tan-nen-baum|Tan-nen-bäu-me|Tan-nen+Baum", kugeln: "die Ku-gel|Ku-geln", geschenke: "das Ge-schenk|Ge-schen-ke",
+    waffeln: "die Waf-fel|Waf-feln", kakao: "der Be-cher|Be-cher", kerzen: "die Ker-ze|Ker-zen", lebkuchen: "das Leb-ku-chen-herz|Leb-ku-chen-her-zen|Leb-ku-chen+Herz",
+    verkaeufer: "der Ver-käu-fer|Ver-käu-fer", laterne: "die La-ter-ne|La-ter-nen", karussell: "das Ka-rus-sell|Ka-rus-sells",
+    briefkasten: "der Brief-kas-ten|Brief-käs-ten|Brief+Kas-ten", wunschkind: "der Wunsch-zet-tel|Wunsch-zet-tel|Wunsch+Zet-tel", eichhoernchen: "das Eich-hörn-chen|Eich-hörn-chen",
+    schneemann: "der Schnee-mann|Schnee-män-ner|Schnee+Mann", hund: "der Hund|Hun-de", "frau-berger": "die Frau|Frau-en", handschuh: "der Hand-schuh|Hand-schu-he|Hand+Schuh",
+    paul: "der Jun-ge|Jun-gen", schwester: "das Mäd-chen|Mäd-chen", schlitten: "der Schlit-ten|Schlit-ten", kopfueber: "der Stie-fel|Stie-fel", rutscher: "der Rut-scher|Rut-scher",
+    schneeengel: "der Schnee-en-gel|Schnee-en-gel|Schnee+En-gel", schneeball: "der Schnee-ball|Schnee-bäl-le|Schnee+Ball", kinderwagen: "der Kin-der-wa-gen|Kin-der-wa-gen|Kin-der+Wa-gen",
+    vater: "der Va-ter|Vä-ter", trompeter: "die Trom-pe-te|Trom-pe-ten", weihnachtsmann: "der Weih-nachts-mann|Weih-nachts-män-ner", sack: "der Sack|Sä-cke",
+    pinguin: "der Pin-gu-in|Pin-gu-i-ne", eisbahn: "die Eis-bahn|Eis-bah-nen|Eis+Bahn", laeufer: "der Schlitt-schuh|Schlitt-schu-he", gefallen: "das Kind|Kin-der",
+    opa: "die Zei-tung|Zei-tun-gen", "mann-baum": "der Mann|Män-ner", "kind-gelb": "die Müt-ze|Müt-zen", "mann-hut": "der Hut|Hü-te", "kind-zopf": "der Zopf|Zöp-fe",
+    "frau-schal": "die Frau|Frau-en", "kind-winkt": "das Kind|Kin-der", "kind-gruen": "die Ja-cke|Ja-cken", "kind-gelbjacke": "die Ja-cke|Ja-cken", "kind-schlange": "das Kind|Kin-der",
+    "kind-zettel": "der Zet-tel|Zet-tel", tannen: "die Tan-ne|Tan-nen", eule: "die Eu-le|Eu-len", huette: "die Hüt-te|Hüt-ten", fuchs: "der Fuchs|Füch-se", reh: "das Reh|Re-he",
+    vogelhaus: "das Vo-gel-haus|Vo-gel-häu-ser|Vo-gel+Haus", skifahrer: "der Ski-fah-rer|Ski-fah-rer|Ski+Fah-rer", schneeburg: "die Schnee-burg|Schnee-bur-gen|Schnee+Burg",
+    polizist: "der Po-li-zist|Po-li-zis-ten", luftballon: "der Luft-bal-lon|Luft-bal-lons|Luft+Bal-lon", schaufel: "die Schau-fel|Schau-feln", teich: "der Teich|Tei-che",
+    enten: "die En-te|En-ten", brot: "das Brot|Bro-te", tueten: "die Tü-te|Tü-ten", wagen: "der Wa-gen|Wa-gen", lok: "die Lo-ko-mo-ti-ve|Lo-ko-mo-ti-ven", oma: "die O-ma|O-mas",
+    pferdeschlitten: "der Pfer-de-schlit-ten|Pfer-de-schlit-ten", pferd: "das Pferd|Pfer-de", fernglas: "das Fern-glas|Fern-glä-ser|Fern+Glas", brezel: "die Bre-zel|Bre-zeln", iglu: "das I-glu|I-glus", hase: "der Ha-se|Ha-sen"
 };
-/* Trefferflächen für „Finde …“ (Mitte x, y, Radius) */
-const HIT = {
-    mond: [1450, 92, 48], uhr: [105, 180, 34], voegel: [222, 250, 62], stern: [800, 152, 34], baum: [800, 380, 150],
-    kugeln: [800, 400, 140], geschenke: [800, 572, 60], waffeln: [405, 540, 80], kakao: [567, 540, 78], kerzen: [1032, 540, 78],
-    lebkuchen: [1205, 540, 85], schneemann: [470, 660, 70], hund: [552, 752, 40], handschuh: [722, 846, 34], schlitten: [205, 742, 62],
-    paul: [312, 700, 48], schwester: [200, 718, 32], "frau-berger": [640, 712, 46], "kind-gelb": [756, 696, 38], "mann-baum": [962, 730, 60],
-    opa: [1085, 640, 50], himmelschlitten: [1250, 90, 100], karussell: [222, 520, 90], briefkasten: [336, 620, 38], wunschkind: [372, 640, 36],
-    kopfueber: [72, 666, 46], rutscher: [120, 795, 40], schneeengel: [262, 846, 60], schneeball: [560, 840, 70], kinderwagen: [1122, 860, 42],
-    trompeter: [1302, 612, 46], weihnachtsmann: [1540, 610, 62], pinguin: [1226, 782, 30], "frau-holle": [1494, 350, 34], eichhoernchen: [352, 446, 24], katze: [1047, 342, 30], eisbahn: [1360, 770, 200], gefallen: [1452, 762, 46], laterne: [1338, 410, 40]
+/* ---------- Was man im Bild zählen kann ---------- */
+const Z = {
+    voegel: [4, "Vögel auf dem Kirchendach"], kugeln: [12, "Kugeln am Weihnachtsbaum"], geschenke: [3, "Geschenke unter dem Baum"], kerzen: [8, "Kerzen am Kerzenstand"],
+    lebkuchen: [6, "Lebkuchenherzen am Stand"], himmelschlitten: [4, "Rentiere am Himmel"], tannen: [6, "Tannen auf dem Hügel"], enten: [3, "Enten auf dem Teich"],
+    vogelhaus: [3, "Vögel am Vogelhaus"], wagen: [3, "Wagen hinter der Lok"], schneeburg: [2, "Kinder hinter der Schneeburg"], "haus-gruen": [6, "Fenster am grünen Haus"],
+    "haus-blau": [12, "Fenster am blauen Haus"], "haus-rosa": [4, "Fenster am rosa Haus"], "haus-gelb": [3, "Fenster am gelben Haus"], "haus-pink": [5, "Fenster am pinken Haus"],
+    karussell: [4, "Pferde am Karussell"], schneemann: [3, "Knöpfe am Schneemann"], eisbahn: [3, "Kinder auf der Eisbahn"], pferdeschlitten: [3, "Menschen im Pferdeschlitten"]
 };
 
-/* ---------- Aufgaben ----------
-   kl: 1–4 · f: d (Deutsch) / m (Mathe) · bei: Ankerpunkt (bei „finde“ zufällig, damit nichts verraten wird)
-   art: finde (ziel: Objekte) · wahl (o: Antworten, erste = richtig) · rf (r: true/false, l: Erklärung) · frage (l: Lösung) */
+/* ---------- Feste Aufgaben ----------
+   kl: 1–4 · f: d/m · obj: Ding im Bild · art: wahl (o: erste = richtig) · rf (r, l) */
 const A = [
-// ---------- Klasse 1 · Deutsch ----------
-{ kl: 1, f: "d", art: "finde", lesen: "Mond", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["mond"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Hund", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["hund"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Uhr", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["uhr"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Baum", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["baum", "kugeln", "stern", "mann-baum"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Katze", t: "Lies das Wort. Die Katze hat sich gut versteckt!", ziel: ["katze"] },
-{ kl: 1, f: "d", art: "finde", t: "Tippe auf etwas, das mit <b>S</b> anfängt.", ziel: ["stern", "schneemann", "schlitten", "schwester", "himmelschlitten", "schneeball", "schneeengel"], l: "Stern, Schneemann, Schlitten, Schneeball …" },
-{ kl: 1, f: "d", bei: "schneemann", art: "wahl", t: "Klatscht mit: <b>Schnee-mann</b>. Wie viele Silben hat das Wort?", o: ["2", "1", "3", "4"] },
-{ kl: 1, f: "d", bei: "lebkuchen", art: "wahl", t: "Klatscht mit: <b>Leb-ku-chen</b>. Wie viele Silben hat das Wort?", o: ["3", "2", "4", "1"] },
-{ kl: 1, f: "d", bei: "weg", art: "wahl", t: "Sprich das Wort <b>Kerze</b> langsam. Welchen Laut hörst du am Anfang?", o: ["K", "G", "T", "E"] },
-{ kl: 1, f: "d", bei: "rosa", art: "wahl", t: "Welches Wort reimt sich auf <b>Maus</b>?", o: ["Haus", "Mond", "Mann", "Hut"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Pinguin", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["pinguin"] },
-{ kl: 1, f: "d", art: "finde", lesen: "Sack", t: "Lies das Wort. Tippe im Bild darauf.", ziel: ["weihnachtsmann"] },
-// ---------- Klasse 1 · Mathe ----------
-{ kl: 1, f: "m", bei: "kugeln", art: "wahl", t: "Wie viele <b>rote</b> Kugeln hängen am Baum?", o: ["5", "4", "6", "3"] },
-{ kl: 1, f: "m", bei: "geschenke", art: "wahl", t: "Wie viele Geschenke liegen unter dem Baum?", o: ["3", "2", "4", "5"] },
-{ kl: 1, f: "m", bei: "eisbahn", art: "wahl", t: "Wie viele Kinder sind auf der Eisbahn?", o: ["3", "2", "4", "5"] },
-{ kl: 1, f: "m", bei: "voegel", art: "wahl", t: "Auf dem Kirchendach sitzen Vögel. Ein Vogel fliegt weg. Wie viele bleiben sitzen?", o: ["3", "4", "2", "5"] },
-{ kl: 1, f: "m", bei: "gruen", art: "wahl", t: "Zählt die Fenster am <b>grünen</b> Haus.", o: ["6", "4", "5", "8"] },
-{ kl: 1, f: "m", bei: "schneemann", art: "wahl", t: "Wie viele Knöpfe hat der Schneemann?", o: ["3", "2", "4", "5"] },
-{ kl: 1, f: "m", bei: "kugeln", art: "wahl", t: "Gibt es mehr <b>goldene</b> oder mehr <b>blaue</b> Kugeln?", o: ["mehr goldene", "mehr blaue", "gleich viele"] },
-{ kl: 1, f: "m", bei: "kerzen", art: "wahl", t: "Eine Kerze ist ausgegangen. Wie viele Kerzen brennen noch?", o: ["7", "8", "6", "9"] },
-{ kl: 1, f: "m", bei: "lebkuchen", art: "wahl", t: "Wie viele Lebkuchenherzen hängen am Stand?", o: ["6", "5", "7", "8"] },
-{ kl: 1, f: "m", bei: "markt", art: "wahl", t: "Wie viele Buden hat der Weihnachtsmarkt?", o: ["4", "3", "5", "6"] },
-{ kl: 1, f: "m", bei: "himmel", art: "wahl", t: "Wie viele Rentiere ziehen den Schlitten am Himmel?", o: ["4", "3", "5", "6"] },
-{ kl: 1, f: "m", bei: "santa", art: "wahl", t: "Wie viele Kinder warten beim Weihnachtsmann?", o: ["3", "2", "4", "5"] },
-// ---------- Klasse 2 · Deutsch ----------
-{ kl: 2, f: "d", art: "finde", lesen: "Tippe auf das Kind mit der gelben Mütze.", ziel: ["kind-gelb"] },
-{ kl: 2, f: "d", art: "finde", lesen: "Jemand hat einen Handschuh verloren. Finde ihn!", ziel: ["handschuh"] },
-{ kl: 2, f: "d", art: "finde", lesen: "Tippe auf den Mann, der einen Baum trägt.", ziel: ["mann-baum"] },
-{ kl: 2, f: "d", art: "finde", lesen: "Ein Tier schaut aus dem Fenster. Tippe darauf.", ziel: ["katze"] },
-{ kl: 2, f: "d", bei: "schneemann", art: "rf", t: "Der Schneemann hat einen roten Schal.", r: true, l: "Richtig – sein Schal ist rot." },
-{ kl: 2, f: "d", bei: "voegel", art: "rf", t: "Auf dem Dach der Kirche sitzen drei Vögel.", r: false, l: "Falsch – es sind vier Vögel." },
-{ kl: 2, f: "d", bei: "markt", art: "wahl", t: "Welches Wort kommt im ABC zuerst?", o: ["Kakao", "Kerzen", "Lebkuchen", "Waffeln"], l: "Ka… kommt vor Ke…, weil a vor e kommt." },
-{ kl: 2, f: "d", bei: "kugeln", art: "wahl", t: "Eine Kugel – viele …", o: ["Kugeln", "Kugels", "Kügel", "Kugelen"] },
-{ kl: 2, f: "d", bei: "weg", art: "wahl", t: "Wie schreibt man das Wort richtig? Wa__el", o: ["ff", "f", "v", "pf"] },
-{ kl: 2, f: "d", bei: "schlitten", art: "wahl", t: "Welcher Begleiter passt? ___ Schlitten", o: ["der", "die", "das"] },
-{ kl: 2, f: "d", art: "finde", lesen: "Tippe auf das Kind, das einen Wunschzettel einwirft.", ziel: ["wunschkind", "briefkasten"] },
-{ kl: 2, f: "d", art: "finde", lesen: "Ein Tier sitzt auf einem Dach und frisst eine Nuss. Tippe darauf.", ziel: ["eichhoernchen"] },
-{ kl: 2, f: "d", bei: "santa", art: "rf", t: "Der Weihnachtsmann trägt eine grüne Mütze.", r: false, l: "Falsch – seine Mütze ist rot." },
-// ---------- Klasse 2 · Mathe ----------
-{ kl: 2, f: "m", bei: "kugeln", art: "wahl", t: "Wie viele Kugeln hängen insgesamt am Baum?", o: ["12", "11", "13", "14"] },
-{ kl: 2, f: "m", bei: "kakao", art: "wahl", t: "Lies die Preise. Ein Kakao und eine Waffel kosten zusammen …", o: ["5 €", "4 €", "6 €", "7 €"] },
-{ kl: 2, f: "m", bei: "lebkuchen", art: "wahl", t: "Lena kauft ein Lebkuchenherz und bezahlt mit 10 €. Wie viel Geld bekommt sie zurück?", o: ["6 €", "4 €", "5 €", "7 €"] },
-{ kl: 2, f: "m", bei: "uhr", art: "wahl", t: "Wie spät ist es auf der Kirchturmuhr?", o: ["halb fünf", "halb vier", "halb sechs", "sechs Uhr"] },
-{ kl: 2, f: "m", bei: "kerzen", art: "wahl", t: "Welche Malaufgabe passt zu den Kerzen?", o: ["2 · 4", "2 + 4", "4 · 4", "2 · 3"] },
-{ kl: 2, f: "m", bei: "waffeln", art: "wahl", t: "Wie viel kosten zwei Waffeln <b>mit Sahne</b>?", o: ["8 €", "6 €", "7 €", "9 €"] },
-{ kl: 2, f: "m", bei: "voegel", art: "wahl", t: "Verdoppelt die Vögel auf dem Kirchendach.", o: ["8", "6", "10", "12"] },
-{ kl: 2, f: "m", bei: "blau", art: "wahl", t: "Wie viele Fenster <b>leuchten</b> am blauen Haus?", o: ["11", "12", "10", "13"] },
-{ kl: 2, f: "m", bei: "eisbahn", art: "wahl", t: "Jedes Kind auf der Eisbahn trägt zwei Schlittschuhe. Wie viele Schlittschuhe sind das?", o: ["6", "5", "8", "9"] },
-{ kl: 2, f: "m", bei: "kakao", art: "wahl", t: "Wie viel kosten drei Kakao?", o: ["6 €", "5 €", "7 €", "8 €"] },
-{ kl: 2, f: "m", bei: "karussell", art: "wahl", t: "Wie viele Pferde hat das Karussell?", o: ["4", "3", "5", "6"] },
-{ kl: 2, f: "m", bei: "hang", art: "wahl", t: "Lies das Schild am Karussell. Drei Kinder fahren einmal. Wie viel kostet das zusammen?", o: ["6 €", "5 €", "8 €", "3 €"] },
-// ---------- Klasse 3 · Deutsch ----------
-{ kl: 3, f: "d", art: "finde", lesen: "Paul trägt eine grüne Jacke. Er zieht einen Schlitten. Auf dem Schlitten sitzt seine kleine Schwester. Tippe auf Paul.", ziel: ["paul"] },
-{ kl: 3, f: "d", art: "finde", lesen: "Ein Kind ist auf dem Eis hingefallen. Tippe darauf.", ziel: ["gefallen"] },
-{ kl: 3, f: "d", art: "finde", lesen: "Tippe auf den Stand, an dem es etwas Heißes zum Trinken gibt.", ziel: ["kakao"] },
-{ kl: 3, f: "d", bei: "kerzen", art: "rf", t: "Am Kerzenstand stehen mehr als zehn Kerzen.", r: false, l: "Falsch – es sind acht Kerzen." },
-{ kl: 3, f: "d", bei: "hund", art: "rf", t: "Der Hund schnüffelt am Schneemann.", r: true, l: "Richtig." },
-{ kl: 3, f: "d", bei: "eisbahn", art: "wahl", t: "Welches Wort ist ein <b>Verb</b>?", o: ["gleiten", "Eisbahn", "glatt", "Kufe"] },
-{ kl: 3, f: "d", bei: "schneemann", art: "wahl", t: "Welches Wort ist ein <b>Adjektiv</b>?", o: ["rund", "Schal", "Mütze", "bauen"] },
-{ kl: 3, f: "d", bei: "geschenke", art: "wahl", t: "Schnee + Ball – wie schreibt man das neue Wort?", o: ["Schneeball", "Schnee Ball", "schneeball", "Schneebal"] },
-{ kl: 3, f: "d", bei: "kirche", art: "wahl", t: "Die Glocken läuten. – Wie heißt der Satz in der Vergangenheit? Die Glocken …", o: ["läuteten", "lauteten", "läuten", "geläutet"] },
-{ kl: 3, f: "d", bei: "lebkuchen", art: "wahl", t: "Ein Herz – viele …", o: ["Herzen", "Herze", "Herzer", "Härzen"] },
-{ kl: 3, f: "d", art: "finde", lesen: "Ein Kind ist kopfüber in den Schnee gefallen. Nur seine Beine schauen heraus. Tippe darauf.", ziel: ["kopfueber"] },
-{ kl: 3, f: "d", art: "finde", lesen: "Ein Kind liegt im Schnee und macht einen Schneeengel. Tippe darauf.", ziel: ["schneeengel"] },
-{ kl: 3, f: "d", bei: "trompeter", art: "wahl", t: "Welches Wort ist ein <b>Nomen</b>?", o: ["Trompete", "laut", "spielen", "fröhlich"] },
-// ---------- Klasse 3 · Mathe ----------
-{ kl: 3, f: "m", bei: "kerzen", art: "wahl", t: "Lies den Preis. Wie viel kosten drei Kerzen?", o: ["15 €", "12 €", "18 €", "20 €"] },
-{ kl: 3, f: "m", bei: "uhr", art: "wahl", t: "Es ist Nachmittag. Der Markt schließt um 20 Uhr. Wie lange hat er noch geöffnet? Schaut auf die Kirchturmuhr.", o: ["3 h 30 min", "3 h", "4 h", "4 h 30 min"] },
-{ kl: 3, f: "m", bei: "kakao", art: "wahl", t: "Familie Berger (2 Erwachsene, 2 Kinder) trinkt je einen Kakao. Sie bezahlen mit 20 €. Rückgeld?", o: ["12 €", "10 €", "14 €", "16 €"] },
-{ kl: 3, f: "m", bei: "kugeln", art: "wahl", t: "Drei Kinder haben die Kugeln am Baum aufgehängt – jedes gleich viele. Wie viele Kugeln hat jedes Kind aufgehängt?", o: ["4", "3", "5", "6"] },
-{ kl: 3, f: "m", bei: "blau", art: "wahl", t: "Das blaue Haus hat 3 Stockwerke mit je 4 Fenstern. Wie viele Fenster sind es?", o: ["12", "7", "14", "16"] },
-{ kl: 3, f: "m", bei: "lebkuchen", art: "wahl", t: "Wie viele Lebkuchenherzen bekommt man für 20 €?", o: ["5", "4", "6", "8"] },
-{ kl: 3, f: "m", bei: "waffeln", art: "wahl", t: "Bis jetzt wurden 48 Waffeln verkauft. Bis zum Abend kommen noch 37 dazu. Wie viele Waffeln sind es dann?", o: ["85", "75", "84", "95"] },
-{ kl: 3, f: "m", bei: "eisbahn", art: "wahl", t: "Eine Runde auf der Eisbahn dauert 30 Sekunden. Wie lange dauern 4 Runden?", o: ["2 min", "1 min", "3 min", "120 min"] },
-{ kl: 3, f: "m", bei: "stern", art: "wahl", t: "Der Weihnachtsbaum ist 8 m hoch. Der Kirchturm ist doppelt so hoch. Wie hoch ist der Kirchturm?", o: ["16 m", "10 m", "18 m", "4 m"] },
-{ kl: 3, f: "m", bei: "markt", art: "wahl", t: "Was kostet mehr: 4 Kakao oder 3 Waffeln (ohne Sahne)?", o: ["3 Waffeln", "4 Kakao", "beides gleich viel"], l: "4 Kakao = 8 €, 3 Waffeln = 9 €" },
-{ kl: 3, f: "m", bei: "karussell", art: "wahl", t: "Eine Karussellfahrt dauert 3 Minuten. Wie viele Fahrten schafft das Karussell in einer halben Stunde?", o: ["10", "6", "15", "30"] },
-// ---------- Klasse 4 · Deutsch ----------
-{ kl: 4, f: "d", art: "finde", lesen: "Frau Berger hat sich eine Waffel gekauft. Nun sucht sie ihren Hund. Er trägt ein rotes Halsband und schnüffelt gerade an etwas, das bald schmilzt. Tippe auf den Hund.", ziel: ["hund"] },
-{ kl: 4, f: "d", art: "finde", lesen: "Auf einer Bank sitzt jemand und liest Zeitung. Tippe auf diese Person.", ziel: ["opa"] },
-{ kl: 4, f: "d", bei: "eisbahn", art: "rf", t: "Auf der Eisbahn sind genau drei Kinder.", r: true, l: "Richtig – eins davon ist hingefallen." },
-{ kl: 4, f: "d", bei: "himmel", art: "wahl", t: "<u>Am Abend</u> leuchten die Sterne. – Welches Satzglied ist unterstrichen?", o: ["Zeitangabe (Wann?)", "Ortsangabe (Wo?)", "Subjekt (Wer?)", "Prädikat"] },
-{ kl: 4, f: "d", bei: "waffeln", art: "wahl", t: "Warum schreibt man <b>Waffel</b> mit ff?", o: ["Vor ff steht ein kurzer Selbstlaut.", "Vor ff steht ein langer Selbstlaut.", "Weil es ein Nomen ist.", "Wegen der Endung -el."] },
-{ kl: 4, f: "d", bei: "kakao", art: "wahl", t: "Wo stehen die Redezeichen richtig?", o: ["Der Verkäufer ruft: „Heißer Kakao!“", "Der Verkäufer ruft „Heißer Kakao!“", "„Der Verkäufer ruft: Heißer Kakao!“", "Der Verkäufer „ruft: Heißer Kakao!“"] },
-{ kl: 4, f: "d", bei: "schlitten", art: "wahl", t: "Die Kinder fahren Schlitten. – Wie heißt der Satz im Perfekt?", o: ["Die Kinder sind Schlitten gefahren.", "Die Kinder haben Schlitten gefahren.", "Die Kinder fuhren Schlitten.", "Die Kinder werden Schlitten fahren."] },
-{ kl: 4, f: "d", bei: "eisbahn", art: "wahl", t: "Welches Wort gehört <b>nicht</b> zur Wortfamilie <b>fahren</b>?", o: ["Farbe", "Fahrt", "Fahrrad", "Schlittenfahrt"] },
-{ kl: 4, f: "d", bei: "markt", art: "wahl", t: "Paul kauft einen Kakao weil ihm kalt ist. – Wo fehlt das Komma?", o: ["vor „weil“", "nach „Paul“", "nach „weil“", "vor „kalt“"] },
-{ kl: 4, f: "d", bei: "laterne", art: "wahl", t: "das glitzern der lichter ist schön. – Welche Wörter schreibt man groß?", o: ["Das, Glitzern, Lichter", "Das, Lichter", "Das, Glitzern", "Das, Glitzern, Lichter, Schön"] },
-{ kl: 4, f: "d", art: "finde", lesen: "In einem Fenster schüttelt eine Frau ihr Kissen aus – fast wie Frau Holle. Tippe auf das Fenster.", ziel: ["frau-holle"] },
-{ kl: 4, f: "d", bei: "santa", art: "wahl", t: "Der Weihnachtsmann ___ den Kindern gestern Geschenke. Welches Wort passt?", o: ["brachte", "bringte", "brang", "gebracht"] },
-// ---------- Klasse 4 · Mathe ----------
-{ kl: 4, f: "m", bei: "waffeln", art: "wahl", t: "Mit 20 € kauft Paul 2 Waffeln mit Sahne und 3 Kakao. Wie viel Geld bekommt er zurück?", o: ["6 €", "4 €", "8 €", "14 €"] },
-{ kl: 4, f: "m", bei: "uhr", art: "wahl", t: "Die Kirchturmuhr zeigt eine Zeit am Nachmittag. Wie schreibt man sie digital?", o: ["16:30", "4:30", "15:30", "17:30"] },
-{ kl: 4, f: "m", bei: "markt", art: "wahl", t: "Der Markt öffnet um 11 Uhr und schließt um 20 Uhr. Wie viele Stunden ist er geöffnet?", o: ["9", "8", "10", "11"] },
-{ kl: 4, f: "m", bei: "kerzen", art: "wahl", t: "Heute wurden 128 Kerzen verkauft. Wie viel Geld hat der Kerzenstand eingenommen?", o: ["640 €", "600 €", "540 €", "650 €"] },
-{ kl: 4, f: "m", bei: "lebkuchen", art: "wahl", t: "Ein Lebkuchenherz wiegt 250 g. Wie schwer sind alle Herzen am Stand zusammen?", o: ["1 kg 500 g", "1 kg 250 g", "1 kg", "2 kg"] },
-{ kl: 4, f: "m", bei: "eisbahn", art: "wahl", t: "Die Eisbahn ist 24 m lang und 12 m breit. Wie lang ist der Zaun rundherum?", o: ["72 m", "36 m", "48 m", "288 m"] },
-{ kl: 4, f: "m", bei: "kugeln", art: "wahl", t: "In einen Karton passen so viele Kugeln, wie am Baum hängen. Wie viele Kartons braucht man für 96 Kugeln?", o: ["8", "6", "7", "9"] },
-{ kl: 4, f: "m", bei: "waffeln", art: "wahl", t: "Für eine Waffel braucht man 60 g Mehl. Wie viel Mehl braucht man für 25 Waffeln?", o: ["1 kg 500 g", "1 kg 250 g", "1 kg", "150 g"] },
-{ kl: 4, f: "m", bei: "schlitten", art: "wahl", t: "Paul zieht den Schlitten 350 m zum Markt und denselben Weg zurück. Ist das mehr als 1 km?", o: ["weniger als 1 km", "mehr als 1 km", "genau 1 km"], l: "350 m + 350 m = 700 m" },
-{ kl: 4, f: "m", bei: "himmel", art: "wahl", t: "Wie viele Beine haben alle Rentiere am Himmel und der Weihnachtsmann zusammen?", o: ["18", "16", "20", "14"] },
-{ kl: 4, f: "m", bei: "karussell", art: "wahl", t: "Bei jeder Fahrt dreht sich das Karussell 12-mal. Wie oft dreht es sich bei 15 Fahrten?", o: ["180", "170", "150", "190"] },
-{ kl: 4, f: "m", bei: "kakao", art: "wahl", t: "Am Wochenende verkauft der Kakaostand 386 Becher. Wie viel Geld nimmt er ein?", o: ["772 €", "762 €", "682 €", "776 €"] }
+// Klasse 1 · Deutsch
+{ kl: 1, f: "d", obj: "schneemann", art: "wahl", t: "Klatscht mit: <b>Schnee-mann</b>. Wie viele Silben hat das Wort?", o: ["2", "1", "3", "4"] },
+{ kl: 1, f: "d", obj: "lebkuchen", art: "wahl", t: "Klatscht mit: <b>Leb-ku-chen</b>. Wie viele Silben hat das Wort?", o: ["3", "2", "4", "1"] },
+{ kl: 1, f: "d", obj: "haus-rosa", art: "wahl", t: "Welches Wort reimt sich auf <b>Maus</b>?", o: ["Haus", "Mond", "Mann", "Hut"] },
+{ kl: 1, f: "d", obj: "hund", art: "wahl", t: "Welches Wort reimt sich auf <b>Hund</b>?", o: ["Mund", "Hand", "Hut", "Huhn"] },
+{ kl: 1, f: "d", obj: "eule", art: "wahl", t: "Hier sitzt eine Eule – wie Ella! Mit welchem Laut beginnt <b>Eule</b>?", o: ["Eu", "E", "U", "O"] },
+// Klasse 1 · Mathe
+{ kl: 1, f: "m", obj: "kugeln", art: "wahl", t: "Wie viele <b>rote</b> Kugeln hängen am Baum?", o: ["5", "4", "6", "3"] },
+{ kl: 1, f: "m", obj: "kugeln", art: "wahl", t: "Gibt es mehr <b>goldene</b> oder mehr <b>blaue</b> Kugeln?", o: ["mehr goldene", "mehr blaue", "gleich viele"] },
+{ kl: 1, f: "m", obj: "voegel", art: "wahl", t: "Auf dem Kirchendach sitzen Vögel. Ein Vogel fliegt weg. Wie viele bleiben sitzen?", o: ["3", "4", "2", "5"] },
+{ kl: 1, f: "m", obj: "kerzen", art: "wahl", t: "Eine Kerze ist ausgegangen. Wie viele Kerzen brennen noch?", o: ["7", "8", "6", "9"] },
+{ kl: 1, f: "m", obj: "waffeln", art: "wahl", t: "Wie viele Buden mit Dach hat der Weihnachtsmarkt?", o: ["4", "3", "5", "6"] },
+{ kl: 1, f: "m", obj: "weihnachtsmann", art: "wahl", t: "Wie viele Kinder warten beim Weihnachtsmann?", o: ["3", "2", "4", "5"] },
+{ kl: 1, f: "m", obj: "wagen", art: "wahl", t: "In jedem Wagen sitzen Kinder. Wie viele Kinder fahren insgesamt mit?", o: ["6", "5", "7", "4"] },
+// Klasse 2 · Deutsch
+{ kl: 2, f: "d", obj: "schneemann", art: "rf", t: "Der Schneemann hat einen roten Schal.", r: true, l: "Richtig – sein Schal ist rot." },
+{ kl: 2, f: "d", obj: "voegel", art: "rf", t: "Auf dem Dach der Kirche sitzen drei Vögel.", r: false, l: "Falsch – es sind vier Vögel." },
+{ kl: 2, f: "d", obj: "lebkuchen", art: "wahl", t: "Welches Wort kommt im ABC zuerst?", o: ["Kakao", "Kerzen", "Lebkuchen", "Waffeln"], l: "Ka… kommt vor Ke…, weil a vor e kommt." },
+{ kl: 2, f: "d", obj: "weihnachtsmann", art: "rf", t: "Der Weihnachtsmann trägt eine grüne Mütze.", r: false, l: "Falsch – seine Mütze ist rot." },
+{ kl: 2, f: "d", obj: "eule", art: "rf", t: "Die Eule sitzt auf dem Dach der Hütte.", r: false, l: "Falsch – sie sitzt in einer Tanne." },
+// Klasse 2 · Mathe
+{ kl: 2, f: "m", obj: "kugeln", art: "wahl", t: "Wie viele Kugeln hängen insgesamt am Baum?", o: ["12", "11", "13", "14"] },
+{ kl: 2, f: "m", obj: "kakao", art: "wahl", t: "Lies die Preise. Ein Kakao und eine Waffel kosten zusammen …", o: ["5 €", "4 €", "6 €", "7 €"] },
+{ kl: 2, f: "m", obj: "lebkuchen", art: "wahl", t: "Lena kauft ein Lebkuchenherz und bezahlt mit 10 €. Wie viel Geld bekommt sie zurück?", o: ["6 €", "4 €", "5 €", "7 €"] },
+{ kl: 2, f: "m", obj: "uhr", art: "wahl", t: "Wie spät ist es auf der Kirchturmuhr?", o: ["halb fünf", "halb vier", "halb sechs", "sechs Uhr"] },
+{ kl: 2, f: "m", obj: "kerzen", art: "wahl", t: "Welche Malaufgabe passt zu den Kerzen?", o: ["2 · 4", "2 + 4", "4 · 4", "2 · 3"] },
+{ kl: 2, f: "m", obj: "waffeln", art: "wahl", t: "Wie viel kosten zwei Waffeln <b>mit Sahne</b>?", o: ["8 €", "6 €", "7 €", "9 €"] },
+{ kl: 2, f: "m", obj: "haus-blau", art: "wahl", t: "Wie viele Fenster <b>leuchten</b> am blauen Haus?", o: ["11", "12", "10", "13"] },
+{ kl: 2, f: "m", obj: "eisbahn", art: "wahl", t: "Jedes Kind auf der Eisbahn trägt zwei Schlittschuhe. Wie viele Schlittschuhe sind das?", o: ["6", "5", "8", "9"] },
+{ kl: 2, f: "m", obj: "karussell", art: "wahl", t: "Lies das Schild am Karussell. Drei Kinder fahren einmal. Wie viel kostet das zusammen?", o: ["6 €", "5 €", "8 €", "3 €"] },
+{ kl: 2, f: "m", obj: "wagen", art: "wahl", t: "In jedem Wagen sitzen 2 Kinder. Welche Aufgabe passt?", o: ["3 · 2", "3 + 2", "2 · 2", "3 · 3"] },
+// Klasse 3 · Deutsch
+{ kl: 3, f: "d", obj: "kerzen", art: "rf", t: "Am Kerzenstand stehen mehr als zehn Kerzen.", r: false, l: "Falsch – es sind acht Kerzen." },
+{ kl: 3, f: "d", obj: "hund", art: "rf", t: "Der Hund schnüffelt am Schneemann.", r: true, l: "Richtig." },
+{ kl: 3, f: "d", obj: "laeufer", art: "wahl", t: "Welches Wort ist ein <b>Verb</b>?", o: ["gleiten", "Eisbahn", "glatt", "Kufe"] },
+{ kl: 3, f: "d", obj: "schneemann", art: "wahl", t: "Welches Wort ist ein <b>Adjektiv</b>?", o: ["rund", "Schal", "Mütze", "bauen"] },
+{ kl: 3, f: "d", obj: "glocke", art: "wahl", t: "Die Glocken läuten. – Wie heißt der Satz in der Vergangenheit? Die Glocken …", o: ["läuteten", "lauteten", "läuten", "geläutet"] },
+{ kl: 3, f: "d", obj: "trompeter", art: "wahl", t: "Welches Wort ist ein <b>Nomen</b>?", o: ["Trompete", "laut", "spielen", "fröhlich"] },
+{ kl: 3, f: "d", obj: "schneeburg", art: "rf", t: "Vor der Schneeburg liegen Schneebälle bereit.", r: true, l: "Richtig – links neben der Mauer." },
+{ kl: 3, f: "d", obj: "fuchs", art: "wahl", t: "Der Fuchs ist schlau. – Welches Wort ist das <b>Adjektiv</b>?", o: ["schlau", "Fuchs", "ist", "der"] },
+// Klasse 3 · Mathe
+{ kl: 3, f: "m", obj: "kerzen", art: "wahl", t: "Lies den Preis. Wie viel kosten drei Kerzen?", o: ["15 €", "12 €", "18 €", "20 €"] },
+{ kl: 3, f: "m", obj: "uhr", art: "wahl", t: "Es ist Nachmittag. Der Markt schließt um 20 Uhr. Wie lange hat er noch geöffnet?", o: ["3 h 30 min", "3 h", "4 h", "4 h 30 min"] },
+{ kl: 3, f: "m", obj: "kakao", art: "wahl", t: "Familie Berger (2 Erwachsene, 2 Kinder) trinkt je einen Kakao. Sie bezahlen mit 20 €. Rückgeld?", o: ["12 €", "10 €", "14 €", "16 €"] },
+{ kl: 3, f: "m", obj: "kugeln", art: "wahl", t: "Drei Kinder haben die Kugeln am Baum aufgehängt – jedes gleich viele. Wie viele Kugeln hat jedes Kind aufgehängt?", o: ["4", "3", "5", "6"] },
+{ kl: 3, f: "m", obj: "lebkuchen", art: "wahl", t: "Wie viele Lebkuchenherzen bekommt man für 20 €?", o: ["5", "4", "6", "8"] },
+{ kl: 3, f: "m", obj: "waffeln", art: "wahl", t: "Bis jetzt wurden 48 Waffeln verkauft. Bis zum Abend kommen noch 37 dazu. Wie viele Waffeln sind es dann?", o: ["85", "75", "84", "95"] },
+{ kl: 3, f: "m", obj: "eisbahn", art: "wahl", t: "Eine Runde auf der Eisbahn dauert 30 Sekunden. Wie lange dauern 4 Runden?", o: ["2 min", "1 min", "3 min", "120 min"] },
+{ kl: 3, f: "m", obj: "kirche", art: "wahl", t: "Der Weihnachtsbaum ist 8 m hoch. Der Kirchturm ist doppelt so hoch. Wie hoch ist der Kirchturm?", o: ["16 m", "10 m", "18 m", "4 m"] },
+{ kl: 3, f: "m", obj: "karussell", art: "wahl", t: "Eine Karussellfahrt dauert 3 Minuten. Wie viele Fahrten schafft das Karussell in einer halben Stunde?", o: ["10", "6", "15", "30"] },
+{ kl: 3, f: "m", obj: "lok", art: "wahl", t: "Alle Kinder im Zug sind einmal gefahren. Eine Fahrt kostet 3 €. Wie viel Geld ist das?", o: ["18 €", "15 €", "9 €", "21 €"] },
+// Klasse 4 · Deutsch
+{ kl: 4, f: "d", obj: "eisbahn", art: "rf", t: "Auf der Eisbahn sind genau drei Kinder.", r: true, l: "Richtig – eins davon ist hingefallen." },
+{ kl: 4, f: "d", obj: "mond", art: "wahl", t: "<u>Am Abend</u> leuchten die Sterne. – Welches Satzglied ist unterstrichen?", o: ["Zeitangabe (Wann?)", "Ortsangabe (Wo?)", "Subjekt (Wer?)", "Prädikat"] },
+{ kl: 4, f: "d", obj: "waffeln", art: "wahl", t: "Warum schreibt man <b>Waffel</b> mit ff?", o: ["Vor ff steht ein kurzer Selbstlaut.", "Vor ff steht ein langer Selbstlaut.", "Weil es ein Nomen ist.", "Wegen der Endung -el."] },
+{ kl: 4, f: "d", obj: "kakao", art: "wahl", t: "Wo stehen die Redezeichen richtig?", o: ["Der Verkäufer ruft: „Heißer Kakao!“", "Der Verkäufer ruft „Heißer Kakao!“", "„Der Verkäufer ruft: Heißer Kakao!“", "Der Verkäufer „ruft: Heißer Kakao!“"] },
+{ kl: 4, f: "d", obj: "schlitten", art: "wahl", t: "Die Kinder fahren Schlitten. – Wie heißt der Satz im Perfekt?", o: ["Die Kinder sind Schlitten gefahren.", "Die Kinder haben Schlitten gefahren.", "Die Kinder fuhren Schlitten.", "Die Kinder werden Schlitten fahren."] },
+{ kl: 4, f: "d", obj: "lok", art: "wahl", t: "Welches Wort gehört <b>nicht</b> zur Wortfamilie <b>fahren</b>?", o: ["Farbe", "Fahrt", "Fahrkarte", "Zugfahrt"] },
+{ kl: 4, f: "d", obj: "verkaeufer", art: "wahl", t: "Paul kauft einen Kakao weil ihm kalt ist. – Wo fehlt das Komma?", o: ["vor „weil“", "nach „Paul“", "nach „weil“", "vor „kalt“"] },
+{ kl: 4, f: "d", obj: "laterne", art: "wahl", t: "das glitzern der lichter ist schön. – Welche Wörter schreibt man groß?", o: ["Das, Glitzern, Lichter", "Das, Lichter", "Das, Glitzern", "Das, Glitzern, Lichter, Schön"] },
+{ kl: 4, f: "d", obj: "weihnachtsmann", art: "wahl", t: "Der Weihnachtsmann ___ den Kindern gestern Geschenke. Welches Wort passt?", o: ["brachte", "bringte", "brang", "gebracht"] },
+{ kl: 4, f: "d", obj: "enten", art: "wahl", t: "Die Enten rutschen über das Eis. – Wie heißt der Satz im Präteritum?", o: ["Die Enten rutschten über das Eis.", "Die Enten rutschen über das Eis.", "Die Enten sind gerutscht.", "Die Enten rutschteten über das Eis."] },
+// Klasse 4 · Mathe
+{ kl: 4, f: "m", obj: "waffeln", art: "wahl", t: "Mit 20 € kauft Paul 2 Waffeln mit Sahne und 3 Kakao. Wie viel Geld bekommt er zurück?", o: ["6 €", "4 €", "8 €", "14 €"] },
+{ kl: 4, f: "m", obj: "uhr", art: "wahl", t: "Die Kirchturmuhr zeigt eine Zeit am Nachmittag. Wie schreibt man sie digital?", o: ["16:30", "4:30", "15:30", "17:30"] },
+{ kl: 4, f: "m", obj: "uhr", art: "wahl", t: "Der Markt öffnet um 11 Uhr und schließt um 20 Uhr. Wie viele Stunden ist er geöffnet?", o: ["9", "8", "10", "11"] },
+{ kl: 4, f: "m", obj: "kerzen", art: "wahl", t: "Heute wurden 128 Kerzen verkauft. Wie viel Geld hat der Kerzenstand eingenommen?", o: ["640 €", "600 €", "540 €", "650 €"] },
+{ kl: 4, f: "m", obj: "lebkuchen", art: "wahl", t: "Ein Lebkuchenherz wiegt 250 g. Wie schwer sind alle Herzen am Stand zusammen?", o: ["1 kg 500 g", "1 kg 250 g", "1 kg", "2 kg"] },
+{ kl: 4, f: "m", obj: "eisbahn", art: "wahl", t: "Die Eisbahn ist 24 m lang und 12 m breit. Wie lang ist der Zaun rundherum?", o: ["72 m", "36 m", "48 m", "288 m"] },
+{ kl: 4, f: "m", obj: "kugeln", art: "wahl", t: "In einen Karton passen so viele Kugeln, wie am Baum hängen. Wie viele Kartons braucht man für 96 Kugeln?", o: ["8", "6", "7", "9"] },
+{ kl: 4, f: "m", obj: "schlitten", art: "wahl", t: "Paul zieht den Schlitten 350 m zum Markt und denselben Weg zurück. Ist das mehr als 1 km?", o: ["weniger als 1 km", "mehr als 1 km", "genau 1 km"], l: "350 m + 350 m = 700 m" },
+{ kl: 4, f: "m", obj: "himmelschlitten", art: "wahl", t: "Wie viele Beine haben alle Rentiere am Himmel und der Weihnachtsmann zusammen?", o: ["18", "16", "20", "14"] },
+{ kl: 4, f: "m", obj: "karussell", art: "wahl", t: "Bei jeder Fahrt dreht sich das Karussell 12-mal. Wie oft dreht es sich bei 15 Fahrten?", o: ["180", "170", "150", "190"] },
+{ kl: 4, f: "m", obj: "lok", art: "wahl", t: "Der Zug fährt eine Runde von 450 m. Wie weit fährt er in 8 Runden?", o: ["3 km 600 m", "3 km 200 m", "36 km", "4 km"] }
+];
+
+/* ---------- Suchaufträge: lesen und im Bild antippen ---------- */
+const SUCH = [
+{ kl: 1, lesen: "Mond", ziel: ["mond"] }, { kl: 1, lesen: "Hund", ziel: ["hund"] }, { kl: 1, lesen: "Uhr", ziel: ["uhr"] }, { kl: 1, lesen: "Eule", ziel: ["eule"] },
+{ kl: 1, lesen: "Hase", ziel: ["hase"] }, { kl: 1, lesen: "Iglu", ziel: ["iglu"] }, { kl: 1, lesen: "Reh", ziel: ["reh"] }, { kl: 1, lesen: "Pinguin", ziel: ["pinguin"] },
+{ kl: 1, lesen: "Katze", ziel: ["katze"] }, { kl: 1, lesen: "Sack", ziel: ["sack", "weihnachtsmann"] }, { kl: 1, lesen: "Enten", ziel: ["enten"] }, { kl: 1, lesen: "Lok", ziel: ["lok"] }, { kl: 1, lesen: "Brezel", ziel: ["brezel"] },
+{ kl: 2, lesen: "Tippe auf das Kind mit der gelben Mütze.", ziel: ["kind-gelb"] }, { kl: 2, lesen: "Jemand hat einen Handschuh verloren. Finde ihn!", ziel: ["handschuh"] },
+{ kl: 2, lesen: "Tippe auf den Mann, der einen Baum trägt.", ziel: ["mann-baum"] }, { kl: 2, lesen: "Ein Tier schaut aus dem Fenster. Tippe darauf.", ziel: ["katze"] },
+{ kl: 2, lesen: "Tippe auf das Kind, das einen Wunschzettel einwirft.", ziel: ["wunschkind", "briefkasten"] }, { kl: 2, lesen: "Ein Tier sitzt auf einem Dach und frisst eine Nuss.", ziel: ["eichhoernchen"] },
+{ kl: 2, lesen: "Tippe auf den Polizisten.", ziel: ["polizist"] }, { kl: 2, lesen: "Ein Kind schaut durch ein Fernglas.", ziel: ["fernglas"] }, { kl: 2, lesen: "Finde das Kind mit dem roten Luftballon.", ziel: ["luftballon"] },
+{ kl: 3, lesen: "Paul trägt eine grüne Jacke. Er zieht einen Schlitten. Auf dem Schlitten sitzt seine kleine Schwester. Tippe auf Paul.", ziel: ["paul"] },
+{ kl: 3, lesen: "Ein Kind ist auf dem Eis hingefallen. Tippe darauf.", ziel: ["gefallen"] },
+{ kl: 3, lesen: "Ein Kind ist kopfüber in den Schnee gefallen. Nur seine Beine schauen heraus.", ziel: ["kopfueber"] },
+{ kl: 3, lesen: "Ein Kind liegt im Schnee und macht einen Schneeengel.", ziel: ["schneeengel"] },
+{ kl: 3, lesen: "Ein Mann schippt Schnee. Tippe auf ihn.", ziel: ["schaufel"] },
+{ kl: 3, lesen: "Eine Frau mit Gehstock winkt dem Zug zu.", ziel: ["oma"] },
+{ kl: 3, lesen: "Ein Kind sitzt auf den Schultern seines Vaters.", ziel: ["vater"] },
+{ kl: 4, lesen: "Frau Berger hat sich eine Waffel gekauft. Nun sucht sie ihren Hund. Er trägt ein rotes Halsband und schnüffelt gerade an etwas, das bald schmilzt. Tippe auf den Hund.", ziel: ["hund"] },
+{ kl: 4, lesen: "Auf einer Bank sitzt jemand und liest Zeitung. Tippe auf diese Person.", ziel: ["opa"] },
+{ kl: 4, lesen: "In einem Fenster schüttelt eine Frau ihr Kissen aus – fast wie Frau Holle.", ziel: ["frau-holle"] },
+{ kl: 4, lesen: "Im Wald schleicht ein Tier mit rotem Fell und spitzen Ohren um die Hütte.", ziel: ["fuchs"] },
+{ kl: 4, lesen: "Ein Kind kauert in einem Haus aus Schnee und schaut heraus.", ziel: ["iglu"] },
+{ kl: 4, lesen: "Am Himmel ist etwas zu sehen, das nur einen Augenblick lang leuchtet. Wer es sieht, darf sich etwas wünschen.", ziel: ["sternschnuppe"] }
 ];
 
 /* ---------- Zustand ---------- */
-const S = { kl: "2", fach: "dm", anzahl: 7, schnee: true, silben: false, eigene: [] };
+const S = { kl: "2", fach: "dm", schnee: true, silben: false, haken: true, eigene: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem("tb_wimmel") || "{}")); } catch (x) {}
+if (!Array.isArray(S.eigene) || S.eigene.some(e => !e.obj)) S.eigene = (S.eigene || []).filter(e => e && e.obj);
 function merken(){ try { localStorage.setItem("tb_wimmel", JSON.stringify(S)); } catch (x) {} }
-const R = { marken: [], punkte: [0, 0], offen: null, finde: null, setzen: false, neuPos: null };
+const R = { punkte: [0, 0], erledigt: new Set(), offen: null, finde: null, klZaehler: 0, fachZaehler: {}, suchIdx: {}, haken: [], waehlen: false };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mischen = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const zufall = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const seiten = () => (window.tbSeiten && window.tbSeiten()) || ["Klasse", "🦉 Ella"];
+const zahl = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/* ---------- Automatische Aufgaben ---------- */
+function wort(id){
+    const [kopf, pl, teile] = (W[id] || "das Ding|Din-ge").split("|"), sp = kopf.indexOf(" ");
+    const art = kopf.slice(0, sp), sil = kopf.slice(sp + 1);
+    return { art, sil, w: sil.replace(/-/g, ""), pl: pl.replace(/-/g, ""), teile: teile ? teile.split("+").map(t => t.replace(/-/g, "")) : null };
+}
+const ALLE = [...new Set(Object.keys(W).map(k => wort(k).w))];
+// Wörter, die beim Raten nicht als „falsch“ gelten dürfen (Menschen, Kleidung, Dinge, die man in der Hand hält, und was zusammengehört)
+const PERSON = new Set("Kind Junge Mädchen Frau Mann Vater Oma Polizist Verkäufer Skifahrer Mütze Jacke Hut Zopf Zettel Stiefel Zeitung Tüte Brot Brezel Fernglas Luftballon Schaufel Rutscher Schneeengel Trompete Wunschzettel Kinderwagen Schlitten Schneeball Weihnachtsmann Sack Schlittschuh Hand".split(" "));
+const GRUPPEN = ["Tannenbaum Kugel Stern Geschenk", "Kirche Uhr Glocke Vogel", "Haus Katze Kissen", "Eisbahn Schlittschuh Pinguin", "Lokomotive Wagen", "Fernglas", "Brezel Lebkuchenherz Waffel", "Pferd Pferdeschlitten",
+    "Teich Ente", "Schneeburg Schneeball", "Waffel Becher Kerze Lebkuchenherz Verkäufer", "Vogelhaus Vogel", "Tanne Eule Hütte Tannenbaum", "Rentier Sternschnuppe Mond Stern", "Briefkasten Wunschzettel"].map(g => g.split(" "));
+const nah = w => new Set(GRUPPEN.filter(g => g.includes(w)).flat());
+const andere = (w, n, f) => { const nh = nah(w); return mischen(ALLE.filter(x => x !== w && !PERSON.has(x) && !nh.has(x) && (!f || f(x)))).slice(0, n); };
+const ABC = (a, b) => a.localeCompare(b, "de");
+const AEHNLICH = { B: "PDG", P: "BTK", D: "TBG", T: "DKP", G: "KDB", K: "GTH", M: "NWL", N: "MLR", F: "WVH", W: "FVM", S: "ZSchF", Z: "SCT", L: "NRM", R: "LNH", H: "KFR", E: "AIO", A: "EOU", I: "EÜL", O: "UAE", U: "OÜA", V: "FWB", J: "GIC" };
+function anlautWahl(w){
+    const b = w[0].toUpperCase(), pool = ((AEHNLICH[b] || "AEMR").replace("Sch", "") + "AEIMNORSTL").split("").filter(c => c !== b);
+    return [b, ...[...new Set(pool)].slice(0, 3)];
+}
+function pluralFalsch(w, pl){
+    const um = w.replace(/a(?=[^a]*$)/, "ä").replace(/o(?=[^o]*$)/, "ö").replace(/u(?=[^u]*$)/, "ü");
+    return [...new Set([w + "s", w + "en", w + "e", w + "n", w + "er", um + "e", um + "er", w + "es"])].filter(x => x !== pl).slice(0, 3);
+}
+function trennungFalsch(sil){
+    const teile = sil.split("-"); if (teile.length < 2) return [];
+    const w = teile.join(""), grenzen = []; let p = 0; teile.slice(0, -1).forEach(t => { p += t.length; grenzen.push(p); });
+    const aus = g => { const out = []; let v = 0; g.forEach(x => { out.push(w.slice(v, x)); v = x; }); out.push(w.slice(v)); return out.join("-"); };
+    const varianten = new Set();
+    grenzen.forEach((g, i) => [-1, 1, 2, -2].forEach(d => { const n = grenzen.slice(); n[i] = g + d; if (n[i] > 0 && n[i] < w.length && n.every((x, j) => j === 0 || x > n[j - 1])) varianten.add(aus(n)); }));
+    varianten.delete(sil); return mischen([...varianten]).slice(0, 3);
+}
+const dativ = { der: "dem", die: "der", das: "dem" }, akk = { der: "den", die: "die", das: "das" }, ein = { der: "ein", die: "eine", das: "ein" };
+
+function deutschAuto(id, kl){
+    const x = wort(id), w = x.w, L = [];
+    const sil = x.sil.split("-").length;
+    if (kl === 1){
+        L.push({ v: "passt", art: "wahl", t: "Welches Wort passt zu dem, was ihr angetippt habt?", o: [w, ...andere(w, 3, y => Math.abs(y.length - w.length) <= 3)] });
+        L.push({ v: "silben", art: "wahl", t: "Lest das Wort und klatscht mit. Wie viele Silben hat es?", lesen: w, o: [String(sil), ...[1, 2, 3, 4, 5].filter(n => n !== sil).slice(0, 3).map(String)] });
+        if (!PERSON.has(w)) L.push({ v: "anlaut", art: "wahl", t: "Wie heißt das, was ihr angetippt habt? Sprecht das Wort langsam. Mit welchem Buchstaben beginnt es?", o: anlautWahl(w), l: w });
+    } else if (kl === 2){
+        L.push({ v: "artikel", art: "wahl", t: "Welcher Begleiter passt?", lesen: "___ " + w, o: [x.art, ...["der", "die", "das"].filter(a => a !== x.art)] });
+        const pf = pluralFalsch(w, x.pl); if (pf.length >= 2) L.push({ v: "plural", art: "wahl", t: `${ein[x.art][0].toUpperCase() + ein[x.art].slice(1)} ${w} – viele …`, o: [x.pl, ...pf] });
+        const abc = [w, ...andere(w, 3, y => y[0] !== w[0])]; L.push({ v: "abc", art: "wahl", t: "Welches Wort kommt im ABC zuerst?", o: [abc.slice().sort(ABC)[0], ...abc.filter(y => y !== abc.slice().sort(ABC)[0])] });
+        L.push({ v: "passt2", art: "wahl", t: "Welches Wort passt zu dem, was ihr angetippt habt?", o: [w, ...andere(w, 3, y => y[0] === w[0])].concat(andere(w, 3)).filter((y, i, a) => a.indexOf(y) === i).slice(0, 4) });
+    } else if (kl === 3){
+        const pf = pluralFalsch(w, x.pl);
+        if (pf.length >= 2) L.push({ v: "plural3", art: "wahl", t: `Wie heißt die Mehrzahl von <b>${x.art} ${w}</b> – mit Begleiter?`, o: ["die " + x.pl, ...pf.slice(0, 2).map(p => "die " + p), (x.art === "die" ? "der " : x.art + " ") + x.pl] });
+        if (x.teile){ const [a, b] = x.teile, k = a.length, falsch = [-2, -1, 1, 2].map(d => k + d).filter(n => n > 1 && n < w.length - 1).map(n => `${w.slice(0, n)} + ${w[n].toUpperCase()}${w.slice(n + 1)}`);
+            L.push({ v: "teile", art: "wahl", t: `<b>${w}</b> ist ein zusammengesetztes Nomen. Aus welchen Wörtern besteht es?`, o: [`${a} + ${b}`, ...mischen(falsch).slice(0, 3)] }); }
+        const satz = `Ich sehe ${akk[x.art]} ${w}.`;
+        L.push({ v: "gross", art: "wahl", t: "Welcher Satz ist richtig geschrieben?", o: [satz, `Ich sehe ${akk[x.art]} ${w.toLowerCase()}.`, `ich sehe ${akk[x.art]} ${w}.`, `Ich Sehe ${akk[x.art]} ${w}.`] });
+    } else {
+        const tf = trennungFalsch(x.sil); if (tf.length >= 2) L.push({ v: "trennen", art: "wahl", t: "Wie trennt man das Wort richtig?", o: [x.sil, ...tf] });
+        L.push({ v: "dativ", art: "wahl", t: "Welches Wort passt in die Lücke?", lesen: `Wir stehen neben ___ ${w}.`, o: [dativ[x.art], ...["dem", "den", "der", "das"].filter(a => a !== dativ[x.art]).slice(0, 3)] });
+        const drei = [w, ...andere(w, 2, y => y[0] !== w[0])], richtig = drei.slice().sort(ABC);
+        const perm = [richtig, [richtig[1], richtig[0], richtig[2]], [richtig[0], richtig[2], richtig[1]], [richtig[2], richtig[1], richtig[0]]].map(p => p.join(" – "));
+        L.push({ v: "abc4", art: "wahl", t: "Welche Reihenfolge stimmt im ABC?", o: perm });
+        const pf = pluralFalsch(w, x.pl); if (pf.length >= 2) L.push({ v: "plural4", art: "wahl", t: `Wie heißt die Mehrzahl von <b>${w}</b>?`, o: [x.pl, ...pf] });
+    }
+    return L.map(a => Object.assign(a, { key: `w:${w}:${kl}:${a.v}` }));
+}
+function optZahl(n, einheit){
+    const e = einheit || "", kand = mischen([1, -1, 2, -2, 10, -10, 3]).map(d => n + d).filter(v => v > 0 && v !== n);
+    return [n, ...[...new Set(kand)].slice(0, 3)].map(v => zahl(v) + e);
+}
+const NAMEN = ["Lena", "Paul", "Tim", "Emma", "Ben", "Lea", "Max", "Hanna", "Jonas", "Lisa", "Felix", "Marie"];
+function matheAuto(id, kl){
+    const x = wort(id), pl = x.pl, nm = mischen(NAMEN), L = [];
+    const z = Z[id];
+    if (z){
+        const [n, was] = z;
+        if (kl === 1) L.push({ key: `z:${id}:1`, art: "wahl", t: `Zählt genau: Wie viele ${was} seht ihr?`, o: optZahl(n) });
+        if (kl === 2) L.push({ key: `z:${id}:2`, art: "wahl", t: `Zählt die ${was}. Wie viele wären es, wenn es doppelt so viele wären?`, o: optZahl(2 * n) });
+        if (kl === 3){ const f = zufall(4, 9); L.push({ key: `z:${id}:3`, art: "wahl", t: `Zählt die ${was}. Auf einem Wimmelbild-Poster sind ${f}-mal so viele. Wie viele sind das?`, o: optZahl(f * n) }); }
+        if (kl === 4){ const f = mischen([25, 125, 250, 48, 75])[0]; L.push({ key: `z:${id}:4`, art: "wahl", t: `Zählt die ${was}. Eine Druckerei druckt ${f} solche Bilder. Wie viele ${was.split(" ")[0]} sind das zusammen?`, o: optZahl(f * n) }); }
+    }
+    // Rechengeschichte mit dem Wort – immer neu gewürfelt
+    let t, n;
+    if (kl === 1){ const a = zufall(2, 6), b = zufall(1, 10 - a); if (Math.random() < .5){ n = a + b; t = `${nm[0]} malt ${a} ${pl}. Dann malt ${nm[0] === "Paul" || nm[0] === "Tim" || nm[0] === "Ben" || nm[0] === "Max" || nm[0] === "Jonas" || nm[0] === "Felix" ? "er" : "sie"} noch ${b} dazu. Wie viele sind es jetzt?`; }
+        else { const c = a + b; n = c - b; t = `Auf einem Bild sind ${c} ${pl}. ${b} werden weggewischt. Wie viele bleiben übrig?`; } }
+    else if (kl === 2){ const a = zufall(18, 58), b = zufall(13, 39); if (Math.random() < .5 || a + b > 100){ const g = Math.max(a, b), k = Math.min(a, b); n = g - k; t = `${nm[0]} hat ${g} Sticker mit ${pl}, ${nm[1]} hat ${k}. Wie viele hat ${nm[0]} mehr?`; }
+        else { n = a + b; t = `${nm[0]} hat ${a} Sticker mit ${pl}, ${nm[1]} hat ${b}. Wie viele sind es zusammen?`; } }
+    else if (kl === 3){ const a = zufall(3, 9), b = zufall(4, 9); if (Math.random() < .5){ n = a * b; t = `In einem Stickerheft sind ${a} Seiten mit je ${b} Stickern von ${pl}. Wie viele Sticker sind es?`; }
+        else { n = b; t = `${a * b} Sticker mit ${pl} werden gerecht an ${a} Kinder verteilt. Wie viele bekommt jedes Kind?`; } }
+    else { const a = zufall(1105, 4890), b = zufall(3, 8); if (Math.random() < .5){ n = a * b; t = `Eine Fabrik druckt jeden Tag ${zahl(a)} Sticker mit ${pl}. Wie viele sind es nach ${b} Tagen?`; }
+        else { const g = zufall(6, 9) * 1000; n = g - a; t = `Von ${zahl(g)} Stickern mit ${pl} sind ${zahl(a)} verkauft. Wie viele sind noch übrig?`; } }
+    L.push({ key: "neu:" + Math.random(), art: "wahl", t, o: optZahl(n) });
+    return L;
+}
 
 /* ===============================================================
    Die Szene
@@ -231,11 +331,29 @@ function vogel(x, y, sp){
     return `<g transform="translate(${x},${y}) scale(${sp ? -1 : 1},1)"><ellipse cx="0" cy="0" rx="11" ry="9" fill="#7a5236" ${L}/><path d="M-2,-1 Q6,-2 8,5 Q2,9 -4,6 Z" fill="#f08a3c"/><circle cx="6" cy="-6" r="6.5" fill="#7a5236" ${L}/><circle cx="8" cy="-7" r="1.4" fill="#1c1c1c"/><path d="M12,-6 l5,1.5 l-5,1.5 z" fill="#f2b632" stroke="#28324a" stroke-width="1"/><path d="M-10,-1 l-7,-5" stroke="#28324a" stroke-width="3" stroke-linecap="round"/><path d="M-2,9 v3 M2,9 v3" stroke="#28324a" stroke-width="1.6"/></g>`;
 }
 
+
+function tanne(x, y, s){
+    return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-7" y="-16" width="14" height="18" fill="#7a5034" ${L}/>
+      <path d="M0,-132 L36,-86 H20 L48,-48 H28 L60,-12 H-60 L-28,-48 H-48 L-20,-86 H-36 Z" fill="#245f43" ${L}/>
+      <path d="M0,-132 L-14,-104 Q0,-98 14,-104 Z" fill="#f7fbff"/>
+      <path d="M-30,-84 q15,8 30,0 q15,8 30,0 M-44,-46 q22,9 44,0 q22,9 44,0 M-56,-12 q28,8 56,0 q28,8 56,0" fill="none" stroke="#f7fbff" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+function ente(x, y, sp){
+    return `<g transform="translate(${x},${y}) scale(${sp ? -1 : 1},1)"><path d="M-6,8 v6 M4,8 v6" stroke="#f08a3c" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="17" ry="11" fill="#fbfaf4" stroke="#28324a" stroke-width="1.8"/><path d="M-17,-2 l-7,-5 l4,9 z" fill="#fbfaf4" stroke="#28324a" stroke-width="1.4"/>
+      <circle cx="12" cy="-12" r="8" fill="#fbfaf4" stroke="#28324a" stroke-width="1.8"/><path d="M19,-12 l9,2 l-9,3 z" fill="#f2a93b" stroke="#28324a" stroke-width="1.2"/><circle cx="14" cy="-14" r="1.6" fill="#1c1c1c"/>
+      <path d="M-6,-2 q6,8 14,2" fill="none" stroke="#c9d2de" stroke-width="2"/></g>`;
+}
+function meise(x, y, sp){
+    return `<g transform="translate(${x},${y}) scale(${sp ? -.8 : .8},.8)"><ellipse cx="0" cy="0" rx="10" ry="8" fill="#f2c230" stroke="#28324a" stroke-width="1.6"/><path d="M-9,-2 q-6,-6 -12,-2 q6,4 12,6" fill="#5a8fd0" stroke="#28324a" stroke-width="1.2"/>
+      <circle cx="6" cy="-7" r="6" fill="#3a5ba8" stroke="#28324a" stroke-width="1.6"/><circle cx="7" cy="-6" r="2.6" fill="#fff"/><circle cx="8" cy="-7" r="1.1" fill="#1c1c1c"/><path d="M12,-7 l4,1 l-4,1.5 z" fill="#28324a"/></g>`;
+}
+
 function szene(){
     // Sterne am Himmel (fest verteilt)
     let sterne = "", z = 7;
     const zufall = () => (z = (z * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 70; i++){ const x = zufall() * 1600, y = zufall() * 250, r = .8 + zufall() * 1.8; sterne += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.35 + zufall() * .6).toFixed(2)}"/>`; }
+    for (let i = 0; i < 90; i++){ const x = zufall() * 1920, y = zufall() * 250, r = .8 + zufall() * 1.8; sterne += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.35 + zufall() * .6).toFixed(2)}"/>`; }
     // Kugeln am Baum: 5 rot, 4 gold, 3 blau
     const kugeln = [[770, 268, "r"], [836, 300, "g"], [742, 330, "b"], [812, 352, "r"], [705, 410, "g"], [870, 402, "r"], [772, 430, "b"], [840, 470, "g"], [690, 500, "r"], [760, 520, "g"], [905, 512, "b"], [815, 538, "r"]];
     const kf = { r: "#d63a3a", g: "#f2b632", b: "#3a78d6" };
@@ -250,8 +368,8 @@ function szene(){
     [[1212, 524], [1240, 524], [1268, 524], [1212, 562], [1240, 562], [1268, 562]].forEach(([x, y], i) => {
         herzen += `<path d="M${x},${y - 8} V${y - (y > 540 ? 26 : 30)}" stroke="#c0392b" stroke-width="1.6"/><g transform="translate(${x},${y})"><path d="M0,14 C-22,0 -16,-18 0,-9 C16,-18 22,0 0,14 Z" fill="#a0612f" ${L}/><path d="M0,10 C-15,0 -11,-12 0,-5 C11,-12 15,0 0,10 Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="3 2.5"/></g>`;
     });
-    const verkaeufer = (x, mantel, muetze, extra) => mensch({ x, y: 615, s: .85, mantel, muetze, schal: null, haut: HAUT[1], arme: "vorne", extra });
-    return `<svg class="wb-svg" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    const verkaeufer = (x, mantel, muetze, extra) => mensch({ id: "verkaeufer", x, y: 615, s: .85, mantel, muetze, schal: null, haut: HAUT[1], arme: "vorne", extra });
+    return `<svg class="wb-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
 <defs>
   <linearGradient id="wbHimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14204a"/><stop offset=".55" stop-color="#2d4a85"/><stop offset="1" stop-color="#6d8cc4"/></linearGradient>
   <radialGradient id="wbMond" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
@@ -259,10 +377,10 @@ function szene(){
   <linearGradient id="wbEis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7ff"/><stop offset="1" stop-color="#a9d6ef"/></linearGradient>
   <linearGradient id="wbBoden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f4"/><stop offset="1" stop-color="#f6f9fd"/></linearGradient>
 </defs>
-<rect width="1600" height="520" fill="url(#wbHimmel)"/>
+<rect width="1920" height="540" fill="url(#wbHimmel)"/>
 ${sterne}
 <g data-obj="mond"><circle cx="1450" cy="92" r="90" fill="url(#wbMond)"/><circle cx="1450" cy="92" r="38" fill="#fff3c4"/><circle cx="1438" cy="84" r="6" fill="#efe1a8"/><circle cx="1460" cy="106" r="4.5" fill="#efe1a8"/></g>
-<path d="M410,52 L520,96" stroke="#fff6c8" stroke-width="3" stroke-linecap="round" opacity=".85"/><circle cx="522" cy="97" r="4" fill="#fff6c8"/>
+<g data-obj="sternschnuppe"><path d="M410,52 L520,96" stroke="transparent" stroke-width="30"/><path d="M410,52 L520,96" stroke="#fff6c8" stroke-width="3" stroke-linecap="round" opacity=".85"/><circle cx="522" cy="97" r="4" fill="#fff6c8"/></g>
 <g data-obj="himmelschlitten"><rect x="1100" y="40" width="300" height="110" fill="transparent"/>
   ${[[1140, 78], [1180, 88], [1220, 78], [1260, 88]].map(([x, y], i) => `<g transform="translate(${x},${y})">
     <path d="M-8,4 l-6,10 M-2,5 l-2,11 M8,4 l6,9 M12,2 l10,6" stroke="#5a3a26" stroke-width="3" stroke-linecap="round"/>
@@ -276,17 +394,17 @@ ${sterne}
   <circle cx="1334" cy="78" r="9" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.5"/><path d="M1325,80 q9,14 18,0 z" fill="#fff"/><path d="M1325,74 q9,-16 18,0 z" fill="#c62828" stroke="#28324a" stroke-width="1.4"/><circle cx="1344" cy="66" r="3" fill="#fff"/>
   <path d="M1324,98 q2,-14 10,-14 q8,0 10,14 z" fill="#c62828"/><ellipse cx="1358" cy="84" rx="10" ry="9" fill="#a0612f" stroke="#28324a" stroke-width="1.5"/>
 </g>
-<path d="M0,380 Q200,330 420,360 T860,350 T1300,345 T1600,330 V520 H0 Z" fill="#2a4271" opacity=".8"/>
+<path d="M0,380 Q200,330 420,360 T860,350 T1300,345 T1600,330 T1920,320 V540 H0 Z" fill="#2a4271" opacity=".8"/>
 
 <!-- Kirche mit Turmuhr (halb fünf) -->
-<g>
+<g data-obj="kirche">
   <path d="M60,120 L105,20 L150,120 Z" fill="#5b6b8a" ${L}/><path d="M102,22 v-16 M95,12 h14" stroke="#e8c45a" stroke-width="3"/>
   <rect x="68" y="118" width="74" height="410" fill="#d8c9ae" ${L}/>
   <g data-obj="uhr"><circle cx="105" cy="180" r="34" fill="transparent"/><circle cx="105" cy="180" r="27" fill="#fffaf0" ${L}/>
     ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(105 + Math.sin(a) * 21).toFixed(1)},${(180 - Math.cos(a) * 21).toFixed(1)} L${(105 + Math.sin(a) * 25).toFixed(1)},${(180 - Math.cos(a) * 25).toFixed(1)}" stroke="#28324a" stroke-width="${i % 3 ? 1.6 : 3}"/>`; }).join("")}
     <path d="M105,180 L${(105 + Math.sin(4.5 * Math.PI / 6) * 13).toFixed(1)},${(180 - Math.cos(4.5 * Math.PI / 6) * 13).toFixed(1)}" stroke="#28324a" stroke-width="4" stroke-linecap="round"/>
     <path d="M105,180 L105,200" stroke="#28324a" stroke-width="2.6" stroke-linecap="round"/><circle cx="105" cy="180" r="2.6" fill="#28324a"/></g>
-  <path d="M92,250 a13,13 0 0 1 26,0 v30 h-26 z" fill="#ffd97a" ${L}/>
+  <path d="M92,250 a13,13 0 0 1 26,0 v30 h-26 z" fill="#ffd97a" ${L}/><g data-obj="glocke"><rect x="88" y="244" width="34" height="40" fill="transparent"/><path d="M98,274 q0,-16 7,-16 q7,0 7,16 l3,3 h-20 z" fill="#c9a43a" stroke="#28324a" stroke-width="1.6"/><circle cx="105" cy="280" r="2.4" fill="#28324a"/></g>
   <path d="M135,318 L170,250 H290 L310,318 Z" fill="#8c3f33" ${L}/>
   <path d="M133,320 L170,248 H290 L312,320 L302,320 L284,262 H176 L143,320 Z" fill="#f7fbff" ${L}/>
   <rect x="142" y="318" width="160" height="210" fill="#e6d8bd" ${L}/>
@@ -294,19 +412,66 @@ ${sterne}
   <g data-obj="voegel"><rect x="160" y="215" width="130" height="45" fill="transparent"/>${vogel(178, 238)}${vogel(208, 238, true)}${vogel(244, 238)}${vogel(276, 238, true)}</g>
 </g>
 
-${haus(300, 300, 140, 230, "#e9b7a4", "#7c4a5a", [[318, 322], [372, 322], [318, 366], [372, 366]], `<g transform="translate(385,346)"><circle cx="0" cy="-4" r="6" fill="#3b4a66"/><path d="M-8,10 q8,-12 16,0 z" fill="#3b4a66"/><path d="M6,0 l6,-9" stroke="#3b4a66" stroke-width="3" stroke-linecap="round"/></g>`, true)}
-${haus(442, 262, 160, 270, "#a9c99f", "#3f5f4a", [[462, 278], [540, 278], [462, 322], [540, 322], [462, 366], [540, 366]], `<g transform="translate(475,394)"><ellipse cx="0" cy="0" rx="11" ry="3.5" fill="#2e7d5b" stroke="#28324a" stroke-width="1.2"/><rect x="-8" y="-9" width="3" height="8" fill="#d63a3a"/><rect x="-2" y="-11" width="3" height="10" fill="#d63a3a"/><rect x="4" y="-9" width="3" height="8" fill="#d63a3a"/><circle cx="-6.5" cy="-12" r="2" fill="#ffc94a"/></g>`)}
-${haus(1000, 280, 150, 250, "#f0d38a", "#8a5a2e", [[1020, 300], [1100, 300], [1020, 360, 52, 40]], `<g data-obj="katze"><rect x="1014" y="318" width="64" height="48" fill="transparent"/><g transform="translate(1048,397)"><path d="M-10,0 Q-12,-16 -6,-22 L-8,-32 L-1,-25 L3,-25 L9,-32 L8,-22 Q13,-16 11,0 Z" fill="#2b2b33"/><circle cx="-3" cy="-21" r="1.6" fill="#f6e05e"/><circle cx="4" cy="-21" r="1.6" fill="#f6e05e"/><path d="M10,-2 Q22,-6 18,-18" fill="none" stroke="#2b2b33" stroke-width="3.5" stroke-linecap="round"/></g></g>`)}
-${haus(1150, 230, 250, 300, "#9fbadb", "#3e5576", [[1170, 250], [1226, 250], [1282, 250], [1338, 250], [1170, 304], [1226, 304], [1282, 304, 26, 32, "dunkel"], [1338, 304], [1170, 358], [1226, 358], [1282, 358], [1338, 358]])}
-${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [1540, 322], [1420, 380], [1540, 380]], `<g data-obj="frau-holle"><rect x="1462" y="312" width="64" height="72" fill="transparent"/>
+<g data-obj="haus-rosa">${haus(300, 300, 140, 230, "#e9b7a4", "#7c4a5a", [[318, 322], [372, 322], [318, 366], [372, 366]], `<g transform="translate(385,346)"><circle cx="0" cy="-4" r="6" fill="#3b4a66"/><path d="M-8,10 q8,-12 16,0 z" fill="#3b4a66"/><path d="M6,0 l6,-9" stroke="#3b4a66" stroke-width="3" stroke-linecap="round"/></g>`, true)}</g>
+<g data-obj="haus-gruen">${haus(442, 262, 160, 270, "#a9c99f", "#3f5f4a", [[462, 278], [540, 278], [462, 322], [540, 322], [462, 366], [540, 366]], `<g transform="translate(475,394)"><ellipse cx="0" cy="0" rx="11" ry="3.5" fill="#2e7d5b" stroke="#28324a" stroke-width="1.2"/><rect x="-8" y="-9" width="3" height="8" fill="#d63a3a"/><rect x="-2" y="-11" width="3" height="10" fill="#d63a3a"/><rect x="4" y="-9" width="3" height="8" fill="#d63a3a"/><circle cx="-6.5" cy="-12" r="2" fill="#ffc94a"/></g>`)}</g>
+<g data-obj="haus-gelb">${haus(1000, 280, 150, 250, "#f0d38a", "#8a5a2e", [[1020, 300], [1100, 300], [1020, 360, 52, 40]], `<g data-obj="katze"><rect x="1014" y="318" width="64" height="48" fill="transparent"/><g transform="translate(1048,397)"><path d="M-10,0 Q-12,-16 -6,-22 L-8,-32 L-1,-25 L3,-25 L9,-32 L8,-22 Q13,-16 11,0 Z" fill="#2b2b33"/><circle cx="-3" cy="-21" r="1.6" fill="#f6e05e"/><circle cx="4" cy="-21" r="1.6" fill="#f6e05e"/><path d="M10,-2 Q22,-6 18,-18" fill="none" stroke="#2b2b33" stroke-width="3.5" stroke-linecap="round"/></g></g>`)}</g>
+<g data-obj="haus-blau">${haus(1150, 230, 250, 300, "#9fbadb", "#3e5576", [[1170, 250], [1226, 250], [1282, 250], [1338, 250], [1170, 304], [1226, 304], [1282, 304, 26, 32, "dunkel"], [1338, 304], [1170, 358], [1226, 358], [1282, 358], [1338, 358]])}</g>
+<g data-obj="haus-pink">${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [1540, 322], [1420, 380], [1540, 380]], `<g data-obj="frau-holle"><rect x="1462" y="312" width="64" height="72" fill="transparent"/>
   <circle cx="1493" cy="338" r="8" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.6"/><path d="M1484,336 q9,-14 18,0" fill="#e8c45a" stroke="#28324a" stroke-width="1.4"/>
   <path d="M1484,350 q9,-8 18,0 v4 h-18 z" fill="#e57aa6" stroke="#28324a" stroke-width="1.4"/>
   <rect x="1474" y="352" width="40" height="15" rx="6" fill="#ffffff" stroke="#28324a" stroke-width="1.8" transform="rotate(-8 1494 359)"/>
-  <g fill="#fff">${[[1470, 376], [1484, 384], [1500, 378], [1512, 390], [1478, 398], [1494, 404], [1508, 410], [1488, 418]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6"/>`).join("")}</g></g>`, true)}
+  <g fill="#fff">${[[1470, 376], [1484, 384], [1500, 378], [1512, 390], [1478, 398], [1494, 404], [1508, 410], [1488, 418]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6"/>`).join("")}</g></g>`, true)}</g>
 
 <!-- Boden -->
-<rect y="500" width="1600" height="400" fill="url(#wbBoden)"/>
+<rect y="500" width="1920" height="580" fill="url(#wbBoden)"/>
 <ellipse cx="800" cy="720" rx="720" ry="150" fill="#d6e1ee"/>
+<!-- Waldhügel rechts -->
+<path d="M1570,580 Q1680,440 1920,390 V1080 H1570 Z" fill="#f4f8fd"/><path d="M1570,580 Q1680,440 1920,390" fill="none" ${L}/>
+<path d="M1640,640 q60,-20 120,-6 M1700,760 q70,-16 150,-4" stroke="#d3dfee" stroke-width="3" fill="none"/>
+<g data-obj="tannen">${tanne(1872, 424, .85)}${tanne(1790, 452, .95)}${tanne(1712, 484, .8)}${tanne(1910, 478, .7)}${tanne(1650, 526, .65)}${tanne(1842, 500, .72)}</g>
+<g data-obj="eule" transform="translate(1806,392)"><circle cx="0" cy="-8" r="22" fill="transparent"/>
+  <path d="M-14,8 h28" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-8" rx="11" ry="14" fill="#8a6038" stroke="#28324a" stroke-width="1.6"/><ellipse cx="0" cy="-4" rx="6.5" ry="8" fill="#e8d2a8"/>
+  <path d="M-9,-19 l-3,-8 l7,4 M9,-19 l3,-8 l-7,4" fill="#8a6038" stroke="#28324a" stroke-width="1.4"/>
+  <circle cx="-4.5" cy="-14" r="4.2" fill="#fff6c8" stroke="#28324a" stroke-width="1.2"/><circle cx="4.5" cy="-14" r="4.2" fill="#fff6c8" stroke="#28324a" stroke-width="1.2"/>
+  <circle cx="-4.5" cy="-14" r="2" fill="#1c1c1c"/><circle cx="4.5" cy="-14" r="2" fill="#1c1c1c"/><path d="M-1.5,-10 l1.5,3 l1.5,-3 z" fill="#f2b632"/></g>
+<g data-obj="huette"><rect x="1712" y="500" width="100" height="84" fill="transparent"/>
+  <rect x="1782" y="494" width="14" height="30" fill="#8a4a3a" ${L}/><g fill="#dfe6f2" opacity=".55"><circle cx="1790" cy="482" r="7"/><circle cx="1798" cy="466" r="9"/><circle cx="1790" cy="446" r="10"/></g>
+  <rect x="1722" y="538" width="80" height="44" fill="#8a5a3a" ${L}/><path d="M1722,550 h80 M1722,562 h80 M1722,574 h80" stroke="#6b4429" stroke-width="2"/>
+  <path d="M1712,540 L1762,504 L1812,540 Z" fill="#5b3c28" ${L}/><path d="M1708,542 L1762,500 L1816,542 L1806,542 L1762,512 L1718,542 Z" fill="#f7fbff" ${L}/>
+  <rect x="1732" y="548" width="20" height="18" rx="2" fill="#ffd97a" ${L}/><rect x="1770" y="552" width="18" height="30" rx="2" fill="#4a3020" ${L}/></g>
+<g data-obj="fuchs" transform="translate(1822,590)"><circle cx="0" cy="-12" r="22" fill="transparent"/>
+  <path d="M-10,0 q-6,-14 4,-20 q12,-6 18,6 l-2,14 z" fill="#d9682a" stroke="#28324a" stroke-width="1.6"/>
+  <path d="M8,-6 q14,4 18,-8 q-4,16 -18,16" fill="#d9682a" stroke="#28324a" stroke-width="1.6"/><path d="M22,-12 l4,0 l-2,4 z" fill="#fff"/>
+  <path d="M-4,-26 l-3,-9 l7,5 M6,-26 l3,-9 l-7,5" fill="#d9682a" stroke="#28324a" stroke-width="1.4"/>
+  <path d="M-4,-14 q5,8 10,0 l-5,6 z" fill="#fff"/><circle cx="-2" cy="-20" r="1.5" fill="#1c1c1c"/><circle cx="5" cy="-20" r="1.5" fill="#1c1c1c"/><circle cx="1.5" cy="-11" r="1.6" fill="#1c1c1c"/></g>
+<g data-obj="reh" transform="translate(1640,600)"><circle cx="0" cy="-26" r="34" fill="transparent"/>
+  <path d="M-16,-6 v18 M-8,-4 v16 M12,-4 v16 M18,-6 v18" stroke="#28324a" stroke-width="6" stroke-linecap="round"/><path d="M-16,-6 v18 M-8,-4 v16 M12,-4 v16 M18,-6 v18" stroke="#a8743e" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-12" rx="24" ry="12" fill="#a8743e" stroke="#28324a" stroke-width="1.8"/><circle cx="-20" cy="-14" r="4" fill="#fff"/>
+  <path d="M16,-18 q6,-16 10,-26" stroke="#28324a" stroke-width="10" stroke-linecap="round"/><path d="M16,-18 q6,-16 10,-26" stroke="#a8743e" stroke-width="6.5" stroke-linecap="round"/>
+  <ellipse cx="32" cy="-46" rx="11" ry="7" fill="#a8743e" stroke="#28324a" stroke-width="1.6"/><path d="M24,-52 l-4,-9 l7,5 M30,-53 l0,-10 l4,7" fill="#a8743e" stroke="#28324a" stroke-width="1.4"/>
+  <circle cx="34" cy="-48" r="1.5" fill="#1c1c1c"/><circle cx="42" cy="-45" r="2" fill="#1c1c1c"/></g>
+<g data-obj="vogelhaus"><rect x="1600" y="640" width="64" height="110" fill="transparent"/>
+  <rect x="1628" y="676" width="6" height="70" fill="#7a5034" ${L}/><rect x="1610" y="668" width="42" height="12" fill="#a06a40" ${L}/>
+  <path d="M1604,652 L1631,634 L1658,652 Z" fill="#c62828" ${L}/><path d="M1602,654 L1631,630 L1660,654 L1652,654 L1631,640 L1610,654 Z" fill="#f7fbff" stroke="#28324a" stroke-width="1.6"/>
+  <path d="M1612,654 v14 M1650,654 v14" stroke="#7a5034" stroke-width="3"/>
+  ${meise(1618, 664)}${meise(1644, 664, true)}${meise(1631, 628)}</g>
+<g data-obj="skifahrer"><circle cx="1768" cy="660" r="56" fill="transparent"/>
+  <g transform="rotate(-12 1768 700)"><path d="M1730,702 h70 q8,0 10,-6 M1736,708 h70 q8,0 10,-6" stroke="#d63a3a" stroke-width="4" stroke-linecap="round" fill="none"/>
+  ${mensch({ x: 1770, y: 702, s: .7, mantel: "#f2a93b", hose: "#2b5c9e", muetze: "#d63a3a", haut: HAUT[1], arme: "breit", extra: `<path d="M-42,-66 l-14,64 M42,-66 l12,64" stroke="#6b7f99" stroke-width="3"/>` })}</g></g>
+<g data-obj="schneeburg"><rect x="1708" y="760" width="190" height="96" fill="transparent"/>
+  ${mensch({ x: 1762, y: 836, s: .62, mantel: "#3e9b5a", hose: "#34405c", muetze: "#f2a93b", haut: HAUT[0], arme: "rechtshoch", extra: `<circle cx="32" cy="-100" r="6.5" fill="#fff" stroke="#28324a" stroke-width="1.6"/>` })}
+  ${mensch({ x: 1844, y: 838, s: .62, mantel: "#d65f8a", hose: "#34405c", haar: "#c8a050", zoepfe: true, haut: HAUT[2] })}
+  <path d="M1800,792 v-58" stroke="#6b4a2e" stroke-width="3"/><path d="M1800,734 l26,8 l-26,8 z" fill="#2b5c9e" stroke="#28324a" stroke-width="1.4"/>
+  <path d="M1712,850 V792 h20 v-10 h16 v10 h20 v-10 h16 v10 h24 v-10 h16 v10 h20 v-10 h16 v10 h20 V850 Z" fill="#fbfdff" ${L}/>
+  <path d="M1712,812 h168 M1712,832 h168 M1740,792 v20 M1790,792 v20 M1840,792 v20 M1726,812 v20 M1770,812 v20 M1820,812 v20 M1864,812 v20 M1745,832 v18 M1800,832 v18 M1850,832 v18" stroke="#c9d7e8" stroke-width="2"/>
+  <g fill="#fff" stroke="#28324a" stroke-width="1.4"><circle cx="1700" cy="852" r="7"/><circle cx="1690" cy="858" r="7"/><circle cx="1708" cy="860" r="7"/><circle cx="1698" cy="846" r="6.5"/><circle cx="1716" cy="852" r="6.5"/></g></g>
+<g data-obj="polizist">${mensch({ x: 1640, y: 906, s: .95, mantel: "#1f3a68", hose: "#1f2a44", muetze: "#1f3a68", hut: true, haut: HAUT[1], arme: "rechtshoch", knoepfe: true,
+    extra: `<path d="M-6,-68 l6,-4 l6,4 l-2,7 h-8 z" fill="#f2b632"/><rect x="-14" y="-118" width="28" height="5" fill="#f2b632"/>` })}</g>
+<g data-obj="luftballon">${mensch({ x: 1700, y: 922, s: .7, mantel: "#7fc4e8", hose: "#34405c", muetze: "#e57aa6", haut: HAUT[0], arme: "rechtshoch",
+    extra: `<path d="M31,-96 q8,-40 4,-80" fill="none" stroke="#28324a" stroke-width="1.6"/><ellipse cx="35" cy="-198" rx="20" ry="24" fill="#d63a3a" stroke="#28324a" stroke-width="2.2"/><path d="M27,-210 q4,-8 10,-6" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>` })}</g>
+<g data-obj="schaufel">${mensch({ x: 1888, y: 940, s: .9, mantel: "#c8553d", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[2], arme: "vorne",
+    extra: `<path d="M0,-50 L-40,0" stroke="#7a5034" stroke-width="4"/><path d="M-50,-8 l18,6 l-6,14 l-20,-6 z" fill="#9aa7b8" stroke="#28324a" stroke-width="1.8"/>` })}</g>
 <g data-obj="karussell"><rect x="146" y="390" width="156" height="230" fill="transparent"/>
   <ellipse cx="222" cy="606" rx="80" ry="16" fill="#8a5a2e" ${L}/><ellipse cx="222" cy="600" rx="80" ry="16" fill="#c98b4a" ${L}/>
   <rect x="216" y="486" width="12" height="116" fill="#e8c45a" ${L}/>
@@ -323,13 +488,13 @@ ${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [15
   <path d="M140,516 Q222,540 304,516" fill="#e8c45a" ${L}/>${Array.from({ length: 8 }, (_, i) => `<circle cx="${150 + i * 21}" cy="${520 + Math.sin(i / 7 * Math.PI) * 10}" r="3.4" fill="${["#ffd84d", "#ff8a65", "#9be7ff"][i % 3]}" stroke="#28324a" stroke-width="1"/>`).join("")}
   <circle cx="222" cy="446" r="7" fill="#e8c45a" ${L}/><g transform="translate(222,400)"><rect x="-46" y="0" width="92" height="38" rx="6" fill="#fff7e2" ${L}/><text x="0" y="16" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="14" fill="#3a2a1c">Karussell</text><text x="0" y="32" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="13" fill="#c62828">Fahrt 2 €</text></g>
 </g>
-<path d="M0,640 Q120,600 260,640 Q360,670 400,760 Q422,840 392,900 H0 Z" fill="#f8fbff" ${L}/>
+<path d="M0,640 Q120,600 260,640 Q360,670 400,760 Q422,840 400,920 Q378,1000 420,1080 H0 Z" fill="#f8fbff" ${L}/>
 <path d="M30,700 q60,-20 120,0 M80,800 q70,-18 140,6" stroke="#c9d7e8" stroke-width="3" fill="none"/>
 <g fill="#c3d2e6">${Array.from({ length: 14 }, (_, i) => { const t = i / 13, x = 860 - 90 * t + (i % 2 ? 7 : -7), y = 895 - 190 * t; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5 - t * 2).toFixed(1)}" ry="${(3 - t).toFixed(1)}"/>`; }).join("")}</g>
 
 <!-- Laternen -->
 <g data-obj="laterne"><circle cx="1338" cy="404" r="40" fill="url(#wbSchein)"/><rect x="1334" y="414" width="8" height="200" fill="#2f3a52" ${L}/><path d="M1324,384 h28 l-4,30 h-20 z" fill="#ffe08a" ${L}/><path d="M1320,384 l18,-14 l18,14 z" fill="#2f3a52" ${L}/></g>
-<g><circle cx="308" cy="404" r="40" fill="url(#wbSchein)"/><rect x="304" y="414" width="8" height="200" fill="#2f3a52" ${L}/><path d="M294,384 h28 l-4,30 h-20 z" fill="#ffe08a" ${L}/><path d="M290,384 l18,-14 l18,14 z" fill="#2f3a52" ${L}/></g>
+<g data-obj="laterne"><circle cx="308" cy="404" r="40" fill="url(#wbSchein)"/><rect x="304" y="414" width="8" height="200" fill="#2f3a52" ${L}/><path d="M294,384 h28 l-4,30 h-20 z" fill="#ffe08a" ${L}/><path d="M290,384 l18,-14 l18,14 z" fill="#2f3a52" ${L}/></g>
 
 <!-- Weihnachtsbaum -->
 <g data-obj="baum">
@@ -365,10 +530,10 @@ ${bude(1120, 170, { id: "lebkuchen", titel: "Lebkuchen", sw: 136, bx: 1162, f1: 
   <ellipse cx="2" cy="-2" rx="7" ry="9" fill="#d9773a" stroke="#28324a" stroke-width="1.6"/><circle cx="6" cy="-12" r="5.5" fill="#d9773a" stroke="#28324a" stroke-width="1.6"/>
   <path d="M3,-17 l1,-5 l3,4" fill="#d9773a" stroke="#28324a" stroke-width="1.2"/><circle cx="8" cy="-13" r="1.2" fill="#1c1c1c"/><circle cx="9" cy="-5" r="3" fill="#8a5a2e" stroke="#28324a" stroke-width="1"/></g>
 <!-- Leute an den Buden -->
-${mensch({ x: 440, y: 660, s: .9, mantel: "#6b7f99", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[2] })}
-${mensch({ x: 520, y: 668, s: .7, mantel: "#e2a33a", hose: "#34405c", muetze: "#7a3fa8", haut: HAUT[0], zoepfe: true })}
-${mensch({ x: 1110, y: 676, s: .9, mantel: "#b8433a", hose: "#2e3446", haar: "#c8a050", schal: "#f2d16b", haut: HAUT[3] })}
-${mensch({ x: 1230, y: 668, s: .72, mantel: "#4a8fc4", hose: "#2e3446", muetze: "#d63a3a", haut: HAUT[1], arme: "rechtshoch" })}
+${mensch({ id: "mann-hut", x: 440, y: 660, s: .9, mantel: "#6b7f99", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[2] })}
+${mensch({ id: "kind-zopf", x: 520, y: 668, s: .7, mantel: "#e2a33a", hose: "#34405c", muetze: "#7a3fa8", haut: HAUT[0], zoepfe: true })}
+${mensch({ id: "frau-schal", x: 1110, y: 676, s: .9, mantel: "#b8433a", hose: "#2e3446", haar: "#c8a050", schal: "#f2d16b", haut: HAUT[3] })}
+${mensch({ id: "kind-winkt", x: 1230, y: 668, s: .72, mantel: "#4a8fc4", hose: "#2e3446", muetze: "#d63a3a", haut: HAUT[1], arme: "rechtshoch" })}
 
 <!-- Schlittenhang: Paul zieht seine Schwester -->
 <g data-obj="schlitten"><rect x="140" y="700" width="130" height="70" fill="transparent"/>
@@ -411,10 +576,10 @@ ${mensch({ id: "frau-berger", x: 640, y: 778, s: 1, mantel: "#7d5aa6", hose: "#2
 <!-- verlorener Handschuh -->
 <g data-obj="handschuh" transform="translate(722,850) rotate(-20)"><circle cx="0" cy="0" r="30" fill="transparent"/><path d="M-10,8 v-16 q0,-10 10,-10 q10,0 10,10 v16 z" fill="#3a78d6" ${L}/><path d="M10,-4 q8,-4 8,4 q0,6 -8,6" fill="#3a78d6" ${L}/><rect x="-12" y="6" width="24" height="7" rx="2" fill="#fff" ${L}/></g>
 <!-- Kinder auf dem Platz -->
-${mensch({ x: 690, y: 690, s: .68, mantel: "#2e9e5b", hose: "#34405c", muetze: "#d63a3a", haut: HAUT[1], arme: "rechtshoch" })}
+${mensch({ id: "kind-gruen", x: 690, y: 690, s: .68, mantel: "#2e9e5b", hose: "#34405c", muetze: "#d63a3a", haut: HAUT[1], arme: "rechtshoch" })}
 ${mensch({ id: "kind-gelb", x: 756, y: 742, s: .75, mantel: "#3a5ba8", hose: "#2e3446", muetze: "#f2c230", bommel: "#ffffff", band: "#f2c230", haut: HAUT[0] })}
-${mensch({ x: 880, y: 790, s: .75, mantel: "#f2c230", hose: "#34405c", muetze: "#3a5ba8", haut: HAUT[2] })}
-${mensch({ x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e3446", haar: "#3b2a20", zoepfe: true, schal: "#ffffff", haut: HAUT[3] })}
+${mensch({ id: "kind-gelbjacke", x: 880, y: 790, s: .75, mantel: "#f2c230", hose: "#34405c", muetze: "#3a5ba8", haut: HAUT[2] })}
+${mensch({ id: "kind-zopf", x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e3446", haar: "#3b2a20", zoepfe: true, schal: "#ffffff", haut: HAUT[3] })}
 <!-- Mann trägt einen Baum -->
 <g data-obj="mann-baum">${mensch({ x: 962, y: 806, s: 1, mantel: "#7a5236", hose: "#2e3446", muetze: "#7b8696", hut: true, haut: HAUT[1], arme: "rechtshoch",
     extra: `<g transform="translate(28,-92) rotate(-58)"><path d="M0,0 L-14,-58 L14,-58 Z M0,-30 L-18,-82 L18,-82 Z" fill="#1f6a45" ${L}/><rect x="-3" y="0" width="6" height="14" fill="#7a5034"/></g>` })}</g>
@@ -433,8 +598,8 @@ ${mensch({ x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e3446", haar: "#3b
 <g data-obj="eisbahn">
   <ellipse cx="1360" cy="772" rx="228" ry="88" fill="url(#wbEis)" ${L}/>
   <path d="M1220,760 q60,-20 120,0 M1330,800 q70,-14 130,8 M1400,740 q50,-10 90,6" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
-  <g data-obj="eisbahn">${mensch({ x: 1290, y: 770, s: .72, mantel: "#d63a3a", hose: "#2e3446", muetze: "#ffffff", bommel: "#d63a3a", band: "#d63a3a", haut: HAUT[0], arme: "breit", kufen: true })}
-  ${mensch({ x: 1410, y: 806, s: .72, mantel: "#3a78d6", hose: "#2e3446", muetze: "#2e9e5b", haut: HAUT[2], arme: "breit", kufen: true })}</g>
+  <g>${mensch({ id: "laeufer", x: 1290, y: 770, s: .72, mantel: "#d63a3a", hose: "#2e3446", muetze: "#ffffff", bommel: "#d63a3a", band: "#d63a3a", haut: HAUT[0], arme: "breit", kufen: true })}
+  ${mensch({ id: "laeufer", x: 1410, y: 806, s: .72, mantel: "#3a78d6", hose: "#2e3446", muetze: "#2e9e5b", haut: HAUT[2], arme: "breit", kufen: true })}</g>
   <g data-obj="gefallen">${mensch({ x: 1486, y: 772, s: .66, mantel: "#e2a33a", hose: "#34405c", muetze: "#7a3fa8", haut: HAUT[1], arme: "breit", kufen: true, dreh: -78 })}</g>
   ${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (.08 + i * .065); return `<rect x="${(1360 - Math.cos(a) * 228 - 3).toFixed(1)}" y="${(772 + Math.sin(a) * 88 - 22).toFixed(1)}" width="6" height="22" rx="2" fill="#8a5a2e" stroke="#28324a" stroke-width="1.6"/>`; }).join("")}
   <path d="M${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (.08 + i * .065); return `${(1360 - Math.cos(a) * 228).toFixed(1)},${(772 + Math.sin(a) * 88 - 16).toFixed(1)}`; }).join(" L")}" fill="none" stroke="#8a5a2e" stroke-width="4"/>
@@ -476,7 +641,7 @@ ${mensch({ x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e3446", haar: "#3b
 </g>
 
 <!-- Familie mit Kinderwagen -->
-${mensch({ x: 1052, y: 896, s: 1, mantel: "#4a6a8a", hose: "#2e3446", haar: "#3b2a20", schal: "#d63a3a", haut: HAUT[2], arme: "rechtsvor" })}
+${mensch({ id: "vater", x: 1052, y: 896, s: 1, mantel: "#4a6a8a", hose: "#2e3446", haar: "#3b2a20", schal: "#d63a3a", haut: HAUT[2], arme: "rechtsvor" })}
 <g data-obj="kinderwagen"><circle cx="1120" cy="858" r="44" fill="transparent"/>
   <path d="M1088,840 L1098,846" stroke="#28324a" stroke-width="3"/>
   <path d="M1098,848 h54 q4,22 -24,26 h-10 q-22,-4 -20,-26 z" fill="#2b5c9e" ${L}/>
@@ -491,13 +656,13 @@ ${mensch({ x: 1052, y: 896, s: 1, mantel: "#4a6a8a", hose: "#2e3446", haar: "#3b
   <text x="1340" y="566" font-size="22" fill="#fff7e2" font-family="Nunito">♪</text><text x="1356" y="540" font-size="18" fill="#fff7e2" font-family="Nunito">♫</text></g>
 
 <!-- Weihnachtsmann mit Sack und drei wartenden Kindern -->
-${mensch({ x: 1398, y: 676, s: .66, mantel: "#3e9b5a", hose: "#34405c", muetze: "#d63a3a", haut: HAUT[0] })}
-${mensch({ x: 1436, y: 680, s: .7, mantel: "#e2a33a", hose: "#34405c", haar: "#6b4a2e", zoepfe: true, haut: HAUT[2], arme: "rechtsvor",
+${mensch({ id: "kind-schlange", x: 1398, y: 676, s: .66, mantel: "#3e9b5a", hose: "#34405c", muetze: "#d63a3a", haut: HAUT[0] })}
+${mensch({ id: "kind-zettel", x: 1436, y: 680, s: .7, mantel: "#e2a33a", hose: "#34405c", haar: "#6b4a2e", zoepfe: true, haut: HAUT[2], arme: "rechtsvor",
     extra: `<rect x="30" y="-70" width="14" height="18" rx="1.5" fill="#fff" stroke="#28324a" stroke-width="1.5"/>` })}
-${mensch({ x: 1474, y: 678, s: .64, mantel: "#7fc4e8", hose: "#2e3446", muetze: "#7a3fa8", haut: HAUT[1] })}
+${mensch({ id: "kind-schlange", x: 1474, y: 678, s: .64, mantel: "#7fc4e8", hose: "#2e3446", muetze: "#7a3fa8", haut: HAUT[1] })}
 <g data-obj="weihnachtsmann">${mensch({ x: 1548, y: 682, s: 1.02, mantel: "#c62828", hose: "#c62828", muetze: "#c62828", band: "#ffffff", bommel: "#ffffff", schuhe: "#1c1c1c", haut: HAUT[0], arme: "rechtsvor", handschuh: "#1c1c1c",
     extra: `<path d="M-14,-94 q-2,26 14,30 q16,-4 14,-30 q-6,8 -14,6 q-8,2 -14,-6 z" fill="#fff" stroke="#28324a" stroke-width="1.5"/><rect x="-21" y="-52" width="42" height="7" fill="#1c1c1c"/><rect x="-5" y="-53" width="10" height="9" rx="1.5" fill="none" stroke="#f2b632" stroke-width="2.5"/>` })}
-  <g transform="translate(1508,676)"><path d="M-22,0 q-6,-34 8,-44 l14,-6 q20,4 18,20 q2,18 -6,30 z" fill="#a8743e" ${L}/><rect x="-14" y="-58" width="14" height="12" fill="#3a78d6" stroke="#28324a" stroke-width="1.4"/><rect x="0" y="-60" width="12" height="14" fill="#f2c230" stroke="#28324a" stroke-width="1.4"/></g></g>
+  <g data-obj="sack" transform="translate(1508,676)"><path d="M-22,0 q-6,-34 8,-44 l14,-6 q20,4 18,20 q2,18 -6,30 z" fill="#a8743e" ${L}/><rect x="-14" y="-58" width="14" height="12" fill="#3a78d6" stroke="#28324a" stroke-width="1.4"/><rect x="0" y="-60" width="12" height="14" fill="#f2c230" stroke="#28324a" stroke-width="1.4"/></g></g>
 
 <!-- Pinguin-Lauflernhilfe auf der Eisbahn -->
 <g data-obj="pinguin" transform="translate(1226,800)"><circle cx="0" cy="-20" r="28" fill="transparent"/>
@@ -505,10 +670,74 @@ ${mensch({ x: 1474, y: 678, s: .64, mantel: "#7fc4e8", hose: "#2e3446", muetze: 
   <ellipse cx="0" cy="-16" rx="14" ry="18" fill="#28324a"/><ellipse cx="0" cy="-12" rx="9" ry="12" fill="#fff"/>
   <circle cx="-4" cy="-26" r="2" fill="#fff"/><circle cx="4" cy="-26" r="2" fill="#fff"/><path d="M-3,-22 l3,4 l3,-4 z" fill="#f08a3c"/>
   <path d="M-10,1 h8 M2,1 h8" stroke="#f08a3c" stroke-width="4" stroke-linecap="round"/></g>
-<g class="wb-marken"></g>
+<!-- Teich mit Enten -->
+<g data-obj="teich"><ellipse cx="190" cy="1012" rx="160" ry="44" fill="url(#wbEis)" ${L}/><path d="M90,1010 q40,-10 80,0 M200,1030 q40,-8 70,2" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/></g>
+<g data-obj="enten">${ente(115, 1004)}${ente(192, 1024)}${ente(262, 1000, true)}</g>
+<g data-obj="brot">${mensch({ x: 368, y: 1034, s: .68, mantel: "#f2a93b", hose: "#34405c", muetze: "#2b5c9e", haut: HAUT[3], arme: "rechtsvor", spiegel: true,
+    extra: `<ellipse cx="38" cy="-56" rx="8" ry="5" fill="#c98b4a" stroke="#28324a" stroke-width="1.4"/>` })}<g fill="#c98b4a"><circle cx="318" cy="1020" r="2.4"/><circle cx="306" cy="1030" r="2.4"/><circle cx="296" cy="1014" r="2.4"/></g></g>
+<!-- Vater mit Kind auf den Schultern -->
+<g data-obj="vater">${mensch({ x: 474, y: 1000, s: 1, mantel: "#556b2f", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[0], arme: "rechtshoch" })}
+${mensch({ x: 474, y: 918, s: .55, mantel: "#d63a3a", hose: "#2b5c9e", muetze: "#f4efe2", bommel: "#d63a3a", band: "#d63a3a", haut: HAUT[0], arme: "breit" })}</g>
+<!-- Mann mit Einkaufstüten -->
+<g data-obj="tueten">${mensch({ x: 792, y: 962, s: .95, mantel: "#4a8fc4", hose: "#2e3446", haar: "#6b4a2e", schal: "#2e9e5b", haut: HAUT[1],
+    extra: `<path d="M-34,-44 h20 v26 h-20 z" fill="#f4efe2" stroke="#28324a" stroke-width="1.8"/><path d="M-30,-44 q6,-8 12,0" fill="none" stroke="#28324a" stroke-width="1.6"/><path d="M14,-44 h20 v26 h-20 z" fill="#d63a3a" stroke="#28324a" stroke-width="1.8"/><path d="M18,-44 q6,-8 12,0" fill="none" stroke="#28324a" stroke-width="1.6"/>` })}</g>
+<!-- Weihnachtsexpress -->
+<g><path d="M510,1062 H1220 M510,1074 H1220" stroke="#6b7f99" stroke-width="3"/>${Array.from({ length: 40 }, (_, i) => `<rect x="${514 + i * 17.6}" y="1058" width="6" height="20" fill="#8a6a4a"/>`).join("")}<rect x="1214" y="1048" width="10" height="28" fill="#c62828" ${L}/></g>
+${[[560, "#2b5c9e", ["#e57aa6", "#f2c230"]], [712, "#2e9e5b", ["#d63a3a", "#7d5aa6"]], [864, "#e2a33a", ["#3a78d6", "#2e9e5b"]]].map(([x0, f, m]) => `<g data-obj="wagen">
+  ${mensch({ x: x0 + 42, y: 1042, s: .5, mantel: m[0], hose: "#34405c", muetze: m[1], haut: HAUT[(x0 / 8) % 4 | 0], arme: "rechtshoch" })}
+  ${mensch({ x: x0 + 100, y: 1042, s: .5, mantel: m[1], hose: "#34405c", haar: "#6b4a2e", zoepfe: x0 !== 712, haut: HAUT[1] })}
+  <rect x="${x0}" y="1004" width="140" height="48" rx="7" fill="${f}" ${L}/><rect x="${x0}" y="1004" width="140" height="10" rx="5" fill="#f2b632" ${L}/>
+  <circle cx="${x0 + 30}" cy="1060" r="11" fill="#3a3a46" ${L}/><circle cx="${x0 + 110}" cy="1060" r="11" fill="#3a3a46" ${L}/><circle cx="${x0 + 30}" cy="1060" r="3.5" fill="#c9a43a"/><circle cx="${x0 + 110}" cy="1060" r="3.5" fill="#c9a43a"/>
+  <path d="M${x0 + 140},1040 h12" stroke="#28324a" stroke-width="4"/></g>`).join("")}
+<g data-obj="lok">
+  <g fill="#dfe6f2" opacity=".8"><circle cx="1156" cy="938" r="8"/><circle cx="1176" cy="928" r="10"/><circle cx="1198" cy="922" r="8"/></g>
+  <rect x="1016" y="950" width="62" height="102" rx="4" fill="#2e7d5b" ${L}/><rect x="1008" y="940" width="78" height="14" rx="4" fill="#c62828" ${L}/>
+  <rect x="1028" y="964" width="38" height="30" rx="4" fill="#ffd97a" ${L}/><circle cx="1047" cy="986" r="9" fill="${HAUT[1]}" stroke="#28324a" stroke-width="1.4"/><path d="M1037,982 h20 v-6 q-10,-8 -20,0 z" fill="#1f3a68" stroke="#28324a" stroke-width="1.2"/>
+  <rect x="1074" y="994" width="104" height="54" rx="20" fill="#c62828" ${L}/><path d="M1090,994 v54 M1122,994 v54" stroke="#f2b632" stroke-width="4"/>
+  <path d="M1140,994 v-30 h-6 v-8 h26 v8 h-6 v30 z" fill="#28324a"/><circle cx="1178" cy="1012" r="7" fill="#ffe08a" ${L}/>
+  <path d="M1178,1048 l14,10 h-20 z" fill="#28324a"/>
+  <circle cx="1040" cy="1060" r="13" fill="#3a3a46" ${L}/><circle cx="1098" cy="1060" r="13" fill="#3a3a46" ${L}/><circle cx="1150" cy="1060" r="13" fill="#3a3a46" ${L}/><path d="M1040,1060 H1150" stroke="#c9a43a" stroke-width="4"/>
+  <g transform="translate(1126,1024)"><rect x="-34" y="-12" width="68" height="22" rx="5" fill="#fff7e2" stroke="#28324a" stroke-width="1.6"/><text x="0" y="5" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="15" fill="#c62828">Express</text></g>
+</g>
+<g data-obj="oma">${mensch({ x: 1240, y: 992, s: .95, mantel: "#8a6a9e", hose: "#3a3a46", haar: "#cfd3da", schal: "#e8c45a", haut: HAUT[0], arme: "rechtshoch",
+    extra: `<path d="M-21,-44 L-28,0" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/><path d="M-21,-44 q-6,-6 -10,0" fill="none" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/>` })}</g>
+<!-- Pferdeschlitten -->
+<g data-obj="pferdeschlitten"><rect x="1290" y="950" width="200" height="110" fill="transparent"/>
+  ${mensch({ x: 1340, y: 1028, s: .74, mantel: "#c8553d", hose: "#34405c", muetze: "#f4efe2", haut: HAUT[0] })}
+  ${mensch({ x: 1388, y: 1030, s: .7, mantel: "#3a78d6", hose: "#34405c", haar: "#3b2a20", zoepfe: true, haut: HAUT[2], arme: "rechtshoch" })}
+  ${mensch({ x: 1452, y: 1014, s: .8, mantel: "#3a3a46", hose: "#2e3446", muetze: "#3a3a46", hut: true, haut: HAUT[1], arme: "rechtsvor" })}
+  <path d="M1300,990 h150 q18,0 26,-22 l10,4 q-8,40 -36,48 h-140 q-14,0 -14,-14 z" fill="#c62828" ${L}/><path d="M1306,1002 h140" stroke="#f2b632" stroke-width="3"/>
+  <path d="M1296,1058 h170 q24,0 28,-24" fill="none" stroke="#c9a43a" stroke-width="5" stroke-linecap="round"/><path d="M1320,1040 v18 M1440,1040 v18" stroke="#c9a43a" stroke-width="4"/>
+  <path d="M1482,982 L1528,990" stroke="#6b4a2e" stroke-width="2"/></g>
+<g data-obj="pferd" transform="translate(1548,1000)"><circle cx="0" cy="-10" r="48" fill="transparent"/>
+  <path d="M-26,12 v34 M-14,14 v32 M18,14 v32 M30,12 v34" stroke="#28324a" stroke-width="9" stroke-linecap="round"/><path d="M-26,12 v34 M-14,14 v32 M18,14 v32 M30,12 v34" stroke="#8a5a3a" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M-38,-4 q-14,10 -10,30" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="0" cy="0" rx="42" ry="20" fill="#8a5a3a" ${L}/><rect x="-16" y="-20" width="30" height="30" rx="4" fill="#2b5c9e" stroke="#28324a" stroke-width="1.6"/>
+  <path d="M30,-10 q8,-26 16,-36 l16,8 q-6,10 -16,10 l-6,24 z" fill="#8a5a3a" ${L}/><path d="M30,-12 q4,-22 14,-34" fill="none" stroke="#3b2a20" stroke-width="5"/>
+  <circle cx="54" cy="-38" r="1.8" fill="#1c1c1c"/><path d="M44,-48 l2,-8 l4,7" fill="#8a5a3a" stroke="#28324a" stroke-width="1.4"/>
+  <path d="M32,-14 q10,4 26,-20" fill="none" stroke="#d63a3a" stroke-width="3"/><circle cx="34" cy="-6" r="3" fill="#f2b632" stroke="#28324a" stroke-width="1"/></g>
+<!-- Iglu und Hase -->
+<g data-obj="iglu"><path d="M1712,1062 a92,80 0 0 1 184,0 Z" fill="#fbfdff" ${L}/>
+  <path d="M1716,1036 h176 M1728,1010 h152 M1752,988 h104 M1780,1036 v-26 M1830,1036 v-26 M1806,1010 v-22 M1760,1062 v-26 M1860,1062 v-26 M1856,1010 v-22" stroke="#c9d7e8" stroke-width="2"/>
+  <path d="M1730,1062 v-22 a22,22 0 0 1 44,0 v22 z" fill="#24365c" ${L}/>
+  <circle cx="1752" cy="1048" r="9" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.4"/><path d="M1743,1046 q9,-14 18,0 z" fill="#2e9e5b"/><circle cx="1749" cy="1048" r="1.3" fill="#1c1c1c"/><circle cx="1755" cy="1048" r="1.3" fill="#1c1c1c"/></g>
+<g data-obj="hase" transform="translate(1648,1052)"><circle cx="0" cy="-14" r="26" fill="transparent"/>
+  <ellipse cx="0" cy="-6" rx="16" ry="12" fill="#f4f1ea" stroke="#28324a" stroke-width="1.6"/><circle cx="-14" cy="-6" r="5" fill="#fff" stroke="#28324a" stroke-width="1.2"/>
+  <circle cx="12" cy="-18" r="9" fill="#f4f1ea" stroke="#28324a" stroke-width="1.6"/>
+  <path d="M8,-26 q-6,-22 0,-24 q4,6 2,24 M14,-26 q2,-22 8,-22 q2,8 -4,22" fill="#f4f1ea" stroke="#28324a" stroke-width="1.4"/>
+  <circle cx="16" cy="-19" r="1.5" fill="#1c1c1c"/><circle cx="21" cy="-16" r="1.6" fill="#e57aa6"/></g>
+<g data-obj="fernglas">${mensch({ x: 966, y: 958, s: .72, mantel: "#2b8a8a", hose: "#34405c", muetze: "#f2a93b", haut: HAUT[2], arme: "vorne",
+    extra: `<rect x="-9" y="-104" width="8" height="10" rx="2" fill="#28324a"/><rect x="1" y="-104" width="8" height="10" rx="2" fill="#28324a"/>` })}</g>
+<g data-obj="brezel">${mensch({ x: 692, y: 936, s: .7, mantel: "#d65f8a", hose: "#34405c", haar: "#c8a050", zoepfe: true, haut: HAUT[0], arme: "rechtshoch",
+    extra: `<path d="M31,-104 c-12,-14 -16,6 0,4 c16,2 12,-18 0,-4 m-8,6 l8,-6 l8,6" fill="none" stroke="#a0612f" stroke-width="5" stroke-linecap="round"/>` })}</g>
+<!-- Wolken -->
+<g opacity=".5" fill="#c9d6ec"><ellipse cx="640" cy="120" rx="70" ry="16"/><ellipse cx="610" cy="108" rx="36" ry="14"/><ellipse cx="1700" cy="170" rx="80" ry="15"/><ellipse cx="1740" cy="158" rx="38" ry="13"/></g>
 <g class="wb-ring"></g>
+<g class="wb-haken"></g>
 </svg>`;
 }
+
+
 
 /* ===============================================================
    Oberfläche
@@ -529,28 +758,30 @@ const CSS = `
 .wb-haupt{ flex:1; min-height:0; display:flex; flex-direction:column; padding:0 1vmin 1vmin; gap:1vmin; }
 .wb-buehne{ flex:1; min-height:0; position:relative; border-radius:18px; overflow:hidden; background:#14204a; touch-action:none; }
 .wb-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; }
+.wb-svg [data-obj]:hover{ filter:brightness(1.06); }
 .wb-schnee{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .wb-schnee i{ position:absolute; top:-10px; width:6px; height:6px; border-radius:50%; background:#fff; opacity:.85; animation:wbFall linear infinite; }
 @keyframes wbFall{ to{ transform:translate(30px, 105vh); } }
 #wb.ohneschnee .wb-schnee{ display:none; }
-.wb-marke{ cursor:pointer; }
-.wb-marke .puls{ transform-box:fill-box; transform-origin:center; animation:wbPuls 1.8s ease-in-out infinite; }
-@keyframes wbPuls{ 0%,100%{ transform:scale(1); opacity:.6; } 50%{ transform:scale(1.5); opacity:0; } }
+#wb.ohnehaken .wb-haken{ display:none; }
 .wb-zoom{ position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:6px; z-index:3; }
 .wb-zoom button{ width:46px; height:46px; border-radius:50%; border:0; background:rgba(14,23,48,.75); color:#fff; font:900 22px "Nunito",sans-serif; cursor:pointer; }
 .wb-auftrag{ position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:4; background:#ffd866; color:#16233d; border-radius:16px; padding:8px 12px 8px 18px; font-weight:900; font-size:clamp(17px,2.8vmin,34px); box-shadow:0 8px 30px rgba(0,0,0,.35); display:none; align-items:center; gap:12px; max-width:94%; box-sizing:border-box; }
 .wb-auftrag.an{ display:flex; }
 .wb-auftrag .txt{ font-family:"Andika","Nunito",sans-serif; font-weight:700; line-height:1.3; }
+.wb-auftrag .lupe{ font-size:1.2em; }
 .wb-auftrag button{ font:900 15px "Nunito",sans-serif; border:0; border-radius:999px; background:#16233d; color:#fff; padding:9px 14px; cursor:pointer; white-space:nowrap; }
 .wb-auftrag.nein{ animation:wbNein .45s; }
 @keyframes wbNein{ 20%{ rotate:-2.5deg; } 40%{ rotate:2.5deg; } 60%{ rotate:-1.5deg; } 80%{ rotate:1deg; } }
 .wb-auftrag.juhu{ background:#7ee29a; }
+.wb-hinweis{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:4; background:rgba(14,23,48,.82); color:#fff; border-radius:999px; padding:9px 18px; font-weight:800; font-size:clamp(14px,2vmin,22px); pointer-events:none; opacity:0; transition:opacity .4s; white-space:nowrap; }
+.wb-hinweis.an{ opacity:1; }
 .wb-karte{ display:none; background:#fffaf0; color:#1d2a44; border-radius:18px; padding:clamp(12px,2vmin,24px) clamp(14px,2.4vmin,30px); box-shadow:0 10px 30px rgba(0,0,0,.35); max-height:46%; overflow:auto; flex:none; position:relative; }
 .wb-karte.an{ display:block; }
 .wb-karte .kopf{ display:flex; gap:8px; align-items:center; font:900 14px "Nunito",sans-serif; color:#8a7a60; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
 .wb-karte .kopf .zu{ margin-left:auto; border:0; background:#efe7d6; color:#5a4a30; border-radius:999px; width:36px; height:36px; font:900 18px "Nunito",sans-serif; cursor:pointer; }
 .wb-frage{ font-family:"Andika","Nunito",sans-serif; font-weight:700; font-size:clamp(20px,3.3vmin,42px); line-height:1.35; }
-.wb-lesen{ font-family:"Andika","Nunito",sans-serif; font-weight:700; font-size:clamp(24px,4.2vmin,56px); line-height:1.45; background:#fff; border-radius:14px; padding:.3em .7em; margin:.2em 0 .1em; box-shadow:inset 0 0 0 2px #efe4c8; }
+.wb-lesen{ font-family:"Andika","Nunito",sans-serif; font-weight:700; font-size:clamp(24px,4.2vmin,56px); line-height:1.45; background:#fff; border-radius:14px; padding:.3em .7em; margin:.3em 0 .1em; box-shadow:inset 0 0 0 2px #efe4c8; }
 .wb-opts{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
 .wb-opts button{ font:700 clamp(18px,2.8vmin,34px) "Andika","Nunito",sans-serif; border:3px solid #e6dcc6; background:#fff; color:#1d2a44; border-radius:14px; padding:.35em .8em; cursor:pointer; min-height:56px; }
 .wb-opts button.richtig{ background:#d9f5df; border-color:#2e9e5b; color:#0f5a2a; }
@@ -563,11 +794,6 @@ const CSS = `
 .wb-knoepfe button.gruen{ background:#2e9e5b; } .wb-knoepfe button.grau{ background:#efe7d6; color:#5a4a30; }
 .wb-karte textarea, .wb-karte input, .wb-karte select{ width:100%; box-sizing:border-box; font:700 17px "Andika","Nunito",sans-serif; border:2px solid #e6dcc6; border-radius:12px; padding:9px 11px; margin:4px 0 10px; background:#fff; color:#1d2a44; }
 .wb-karte label{ font:800 14px "Nunito",sans-serif; color:#8a7a60; }
-.wb-ende{ position:absolute; inset:0; z-index:5; display:none; align-items:center; justify-content:center; flex-direction:column; gap:2vmin; background:rgba(14,23,48,.6); text-align:center; }
-.wb-ende.an{ display:flex; }
-.wb-ende b{ font-size:clamp(28px,6vmin,80px); color:#ffd866; font-weight:900; }
-.wb-ende span{ font-size:clamp(18px,3vmin,36px); font-weight:800; }
-.wb-ende button{ font:900 20px "Nunito",sans-serif; border:0; background:#ffd866; color:#16233d; border-radius:999px; padding:14px 26px; cursor:pointer; }
 .wb-menue{ position:absolute; right:12px; top:58px; z-index:8; width:min(430px, calc(100vw - 24px)); max-height:calc(100% - 70px); overflow:auto; background:#16233d; border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:14px 16px 16px; box-shadow:0 20px 50px rgba(0,0,0,.5); display:none; }
 .wb-menue.an{ display:block; }
 .wb-menue h4{ margin:12px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#8794ad; }
@@ -583,29 +809,31 @@ const CSS = `
 #wb.setzen .wb-setzen{ display:block; } #wb.setzen .wb-svg{ cursor:crosshair; }
 .wb-tipp{ display:none; text-align:center; color:#8794ad; font-weight:800; font-size:16px; padding:18px 10px; line-height:1.4; }
 @media (max-aspect-ratio:1/1){
-  .wb-buehne{ flex:none; aspect-ratio:16/9; }
+  .wb-buehne{ flex:none; aspect-ratio:16/9; overflow:visible; }
+  .wb-svg{ clip-path:inset(0 round 18px); }
   .wb-haupt{ overflow:auto; }
   .wb-karte{ max-height:none !important; }
   .wb-tipp{ display:block; } .wb-haupt.mitkarte .wb-tipp, .wb-haupt.mitauftrag .wb-tipp{ display:none; }
-  .wb-buehne{ overflow:visible; } .wb-svg{ clip-path:inset(0 round 18px); }
   .wb-auftrag{ top:calc(100% + 10px); left:0; right:0; transform:none; max-width:none; font-size:20px; }
   .wb-haupt.mitauftrag{ padding-bottom:150px; }
-  .wb-zoom{ right:6px; bottom:6px; } .wb-zoom button{ width:36px; height:36px; font-size:19px; }
+  .wb-zoom{ right:5px; bottom:5px; gap:4px; } .wb-zoom button{ width:28px; height:28px; font-size:16px; background:rgba(14,23,48,.6); }
+  .wb-hinweis{ white-space:normal; width:80%; text-align:center; font-size:13px; }
 }
 @media (max-width:700px){
   .wb-leiste{ gap:6px; padding:6px 8px; }
   .wb-leiste .wb-wahl{ order:5; max-width:100%; overflow-x:auto; scrollbar-width:none; }
-  .wb-wahl button{ min-height:32px; }
-  .wb-titel{ font-size:17px; }
+  .wb-wahl button{ min-height:32px; padding:0 9px; font-size:14px; }
+  .wb-titel{ font-size:17px; } .wb-titel small, .wb-txt{ display:none; }
+  .wb-stand{ font-size:15px; padding:5px 10px; }
   .wb-frage{ font-size:20px; } .wb-lesen{ font-size:24px; } .wb-opts button{ font-size:19px; min-height:48px; }
 }
-@media (max-width:700px){ .wb-txt{ display:none; } .wb-titel small{ display:none; } .wb-karte{ max-height:55%; } .wb-wahl button{ padding:0 9px; font-size:14px; } .wb-stand{ font-size:15px; padding:5px 10px; } }
-@media (orientation:landscape) and (min-width:1000px){ .wb-haupt.mitkarte{ flex-direction:row; } .wb-haupt.mitkarte .wb-karte{ max-height:none; width:min(38%, 560px); } }
+@media (orientation:landscape) and (min-width:1000px){ .wb-haupt.mitkarte{ flex-direction:row; } .wb-haupt.mitkarte .wb-karte{ max-height:none; width:min(36%, 540px); } }
 `;
 
+const BW = 1920, BH = 1080;
 let el, svg, haupt, karte, buehne;
-const VB = { x: 0, y: 0, w: 1600, h: 900 };
-let vbAnim = 0;
+const VB = { x: 0, y: 0, w: BW, h: BH };
+let vbAnim = 0, hinweisZeit = 0;
 
 function aufbauen(){
     if (el) return;
@@ -619,7 +847,8 @@ function aufbauen(){
         <span class="wb-wahl" id="wbFach"><button data-fach="d">Deutsch</button><button data-fach="m">Mathe</button><button data-fach="dm">beides</button></span>
         <span style="flex:1"></span>
         <span class="wb-stand" id="wbStand"></span>
-        <button class="tb-k" data-a="neu" title="Neue Runde mit anderen Fragen"><i class="fa-solid fa-shuffle"></i><span class="wb-txt"> Neue Runde</span></button>
+        <button class="tb-k" data-a="suchen" title="Suchauftrag: lesen und im Bild finden"><i class="fa-solid fa-magnifying-glass"></i><span class="wb-txt"> Suchauftrag</span></button>
+        <button class="tb-k rund" data-a="neu" title="Neu starten (Punkte und Häkchen zurücksetzen)"><i class="fa-solid fa-rotate-left"></i></button>
         <button class="tb-k rund" data-a="menue" title="Einstellungen & eigene Fragen"><i class="fa-solid fa-sliders"></i></button>
         <button class="tb-k rund" data-a="voll" title="Vollbild"><i class="fa-solid fa-expand"></i></button>
       </div>
@@ -627,14 +856,14 @@ function aufbauen(){
       <div class="wb-haupt" id="wbHaupt">
         <div class="wb-buehne" id="wbBuehne">
           ${szene()}
-          <div class="wb-schnee">${Array.from({ length: 70 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${(3 + Math.random() * 5).toFixed(1)}px;height:${(3 + Math.random() * 5).toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s;opacity:${(.5 + Math.random() * .45).toFixed(2)}"></i>`).join("")}</div>
-          <div class="wb-auftrag" id="wbAuftrag"><span class="txt"></span><button data-a="aufloesen">Auflösen</button></div>
+          <div class="wb-schnee">${Array.from({ length: 80 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${(3 + Math.random() * 5).toFixed(1)}px;height:${(3 + Math.random() * 5).toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s;opacity:${(.5 + Math.random() * .45).toFixed(2)}"></i>`).join("")}</div>
+          <div class="wb-auftrag" id="wbAuftrag"><span class="lupe">🔍</span><span class="txt"></span><button data-a="aufloesen">Auflösen</button></div>
+          <div class="wb-hinweis" id="wbHinweis"></div>
           <div class="wb-zoom"><button data-a="plus" title="Näher heran">+</button><button data-a="minus" title="Ganzes Bild">−</button></div>
-          <div class="wb-setzen">Tippe ins Bild, wo dein Fragezeichen hin soll · <u data-a="setzenAus" style="cursor:pointer">abbrechen</u></div>
-          <div class="wb-ende" id="wbEnde"></div>
+          <div class="wb-setzen">Tippe auf das Ding, an das deine Frage soll · <u data-a="setzenAus" style="cursor:pointer">abbrechen</u></div>
         </div>
         <div class="wb-karte" id="wbKarte"></div>
-        <div class="wb-tipp">Tippe auf ein <b style="color:#ffd866">?</b> im Bild.<br>Mit + heranzoomen, mit dem Finger verschieben.</div>
+        <div class="wb-tipp">Tippt irgendetwas im Bild an – überall ist eine Frage versteckt.<br>Mit + heranzoomen, mit dem Finger verschieben.</div>
       </div>`;
     document.body.appendChild(el);
     svg = el.querySelector(".wb-svg"); haupt = el.querySelector("#wbHaupt"); karte = el.querySelector("#wbKarte"); buehne = el.querySelector("#wbBuehne");
@@ -644,14 +873,13 @@ function aufbauen(){
 
 /* ---------- Ansicht (Zoom) ---------- */
 function vbSetzen(){ svg.setAttribute("viewBox", `${VB.x.toFixed(1)} ${VB.y.toFixed(1)} ${VB.w.toFixed(1)} ${VB.h.toFixed(1)}`); }
-// Herangezoomt füllt der Ausschnitt die ganze Bühne (Seitenverhältnis der Bühne), ganz = komplettes Bild
 function begrenzen(v){
-    const r = buehne.getBoundingClientRect(), a = r.width > 0 ? r.height / r.width : 900 / 1600;
-    if (v.w >= 1600 * .97) return { x: 0, y: 0, w: 1600, h: 900 };
-    v.w = Math.max(360, v.w);
-    let h = v.w * a; if (h > 900){ h = 900; v.w = 900 / a; }
-    if (v.w >= 1600 * .97) return { x: 0, y: 0, w: 1600, h: 900 };
-    v.h = h; v.x = Math.max(0, Math.min(1600 - v.w, v.x)); v.y = Math.max(0, Math.min(900 - v.h, v.y)); return v;
+    if (v.w >= BW * .97) return { x: 0, y: 0, w: BW, h: BH };
+    const r = buehne.getBoundingClientRect(), a = r.width > 0 ? r.height / r.width : BH / BW;
+    v.w = Math.max(320, v.w);
+    let h = v.w * a; if (h > BH){ h = BH; v.w = BH / a; }
+    if (v.w >= BW * .97) return { x: 0, y: 0, w: BW, h: BH };
+    v.h = h; v.x = Math.max(0, Math.min(BW - v.w, v.x)); v.y = Math.max(0, Math.min(BH - v.h, v.y)); return v;
 }
 function zoomZu(ziel, sofort){
     ziel = begrenzen(Object.assign({}, ziel));
@@ -662,16 +890,17 @@ function zoomZu(ziel, sofort){
         ["x", "y", "w", "h"].forEach(k => VB[k] = von[k] + (ziel[k] - von[k]) * e); vbSetzen(); if (p < 1) vbAnim = requestAnimationFrame(schritt); };
     vbAnim = requestAnimationFrame(schritt);
 }
-const ganz = () => zoomZu({ x: 0, y: 0, w: 1600 });
-function zoomAuf(x, y, w){
+const ganz = () => zoomZu({ x: 0, y: 0, w: BW });
+function zoomAuf(b){
     const r = buehne.getBoundingClientRect(), a = r.width > 0 ? r.height / r.width : .5625;
-    w = w || 820; if (w * a > 700) w = 700 / a;   // im Hochformat nicht zu weit heran
-    zoomZu({ x: x - w / 2, y: y - w * a * .5, w });
+    let w = Math.max(b.w * 2.8, b.h * 2.8 / a, 620); w = Math.min(w, 1300);
+    zoomZu({ x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - w * a / 2, w });
 }
-
-function svgPunkt(e){
-    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y];
+function svgPunkt(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; }
+function svgBox(elm){
+    const r = elm.getBoundingClientRect(), m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint();
+    p.x = r.left; p.y = r.top; const a = p.matrixTransform(m); p.x = r.right; p.y = r.bottom; const b = p.matrixTransform(m);
+    return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
 }
 function zeigerEinrichten(){
     let start = null;
@@ -679,249 +908,197 @@ function zeigerEinrichten(){
     svg.addEventListener("pointermove", e => {
         if (!start) return;
         const dx = e.clientX - start.cx, dy = e.clientY - start.cy; start.weg = Math.max(start.weg, Math.hypot(dx, dy));
-        if (start.weg > 10 && VB.w < 1600){ const r = svg.getBoundingClientRect(), f = Math.max(VB.w / r.width, VB.h / r.height);
+        if (start.weg > 10 && VB.w < BW){ const r = svg.getBoundingClientRect(), f = Math.max(VB.w / r.width, VB.h / r.height);
             Object.assign(VB, begrenzen({ x: start.vb.x - dx * f, y: start.vb.y - dy * f, w: start.vb.w })); vbSetzen(); }
     });
     svg.addEventListener("pointerup", e => { const s = start; start = null; if (s && s.weg <= 10) tippen(e); });
     svg.addEventListener("pointercancel", () => { start = null; });
     svg.addEventListener("wheel", e => { e.preventDefault(); const [px, py] = svgPunkt(e), f = e.deltaY > 0 ? 1.15 : 1 / 1.15, w = VB.w * f;
         zoomZu({ x: px - (px - VB.x) * f, y: py - (py - VB.y) * f, w }, true); }, { passive: false });
-    window.addEventListener("resize", () => { if (el.classList.contains("an") && VB.w < 1600) zoomZu(VB, true); });
+    window.addEventListener("resize", () => { if (el.classList.contains("an") && VB.w < BW) zoomZu(VB, true); });
 }
 
-/* ---------- Runde ---------- */
-function pool(kl){
-    const f = S.fach;
-    return A.filter(a => a.kl === kl && (f === "dm" || a.f === f)).concat(S.eigene.filter(a => a.kl === kl && (f === "dm" || a.f === f || !a.f)));
-}
-function runde(){
-    const kls = S.kl.length > 1 ? [+S.kl[0], +S.kl[1]] : [+S.kl];
-    const proKl = Math.ceil(S.anzahl / kls.length);
-    const marken = [], belegt = new Set();
-    kls.forEach(kl => {
-        // eigene Fragen zuerst, dann gemischt – bei „beides“ abwechselnd Deutsch/Mathe
-        let l = mischen(pool(kl));
-        const eig = l.filter(a => a.eigen); l = l.filter(a => !a.eigen);
-        if (S.fach === "dm"){ const d = l.filter(a => a.f === "d"), m = l.filter(a => a.f === "m"); l = []; while (d.length || m.length){ if (d.length) l.push(d.shift()); if (m.length) l.push(m.shift()); } }
-        l = eig.concat(l);
-        let n = 0;
-        for (const a of l){
-            if (n >= proKl) break;
-            let pos;
-            if (a.eigen) pos = a.pos;
-            else if (a.art === "finde"){
-                // Fragezeichen nicht beim Ziel – sonst wäre die Lösung verraten
-                const frei = mischen(Object.keys(ANKER)).filter(k => !belegt.has(k) && !a.ziel.some(z => { const h = HIT[z]; return h && Math.hypot(ANKER[k][0] - h[0], ANKER[k][1] - h[1]) < h[2] + 120; }));
-                if (!frei.length) continue;
-                belegt.add(frei[0]); pos = ANKER[frei[0]];
-            } else {
-                if (belegt.has(a.bei)) continue;
-                belegt.add(a.bei); pos = ANKER[a.bei];
-            }
-            if (marken.some(m => Math.hypot(m.pos[0] - pos[0], m.pos[1] - pos[1]) < 60)) continue;
-            marken.push({ a, pos, kl, fertig: null }); n++;
-        }
-    });
-    R.marken = marken; R.punkte = [0, 0]; R.offen = null; R.finde = null;
-    karteZu(); markenZeichnen(); standZeichnen(); el.querySelector("#wbEnde").classList.remove("an"); ganz();
-}
-function markenZeichnen(){
-    const mix = S.kl.length > 1;
-    el.querySelector(".wb-marken").innerHTML = R.marken.map((m, i) => {
-        const [x, y] = m.pos, f = m.fertig;
-        const farbe = f === "k" ? "#2e9e5b" : f === "e" ? "#8a6bb8" : m.a.eigen ? "#7fd0ff" : "#ffd23f";
-        const zeichen = f === "k" ? "✓" : f === "e" ? "✗" : "?";
-        return `<g class="wb-marke" data-m="${i}" transform="translate(${x},${y})">
-          ${f ? "" : `<circle class="puls" r="26" fill="${farbe}"/>`}
-          <circle r="34" fill="transparent"/>
-          <circle r="25" fill="${farbe}" stroke="#fff" stroke-width="4.5"/>
-          <text y="11" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="31" fill="${f ? "#fff" : "#16233d"}">${zeichen}</text>
-          ${mix ? `<g transform="translate(20,-20)"><circle r="12" fill="#16233d" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#fff">${m.kl}</text></g>` : ""}
-        </g>`;
-    }).join("");
-}
-function standZeichnen(){
-    const s = seiten();
-    el.querySelector("#wbStand").innerHTML = `${esc(s[0])} <b>${R.punkte[0]}</b> : <b>${R.punkte[1]}</b> ${esc(s[1])}`;
-}
-function punkt(wer){
-    const m = R.marken[R.offen]; if (!m || m.fertig) return;
-    m.fertig = wer; R.punkte[wer === "k" ? 0 : 1]++;
-    standZeichnen(); markenZeichnen();
-    if (R.marken.every(x => x.fertig)) setTimeout(ende, 900);
-}
-function ende(){
-    const s = seiten(), [k, e] = R.punkte;
-    const box = el.querySelector("#wbEnde");
-    box.innerHTML = `<b>${k > e ? "Super gemacht! 🎉" : k === e ? "Unentschieden!" : "Diesmal hat " + esc(s[1].replace(/^\S+\s/, "")) + " gewonnen"}</b><span>${esc(s[0])} ${k} : ${e} ${esc(s[1])}</span><button data-a="neu">Neue Runde</button>`;
-    box.classList.add("an"); karteZu(); ganz();
+/* ---------- Welche Frage steckt hinter dem Ding? ---------- */
+function aktKl(){ if (S.kl.length < 2) return +S.kl; R.klZaehler++; return +S.kl[R.klZaehler % 2]; }
+function aktFach(id){ if (S.fach !== "dm") return S.fach; R.fachZaehler[id] = (R.fachZaehler[id] || 0) + 1; return R.fachZaehler[id] % 2 ? "d" : "m"; }
+function aufgabeFuer(id, kl, f){
+    const fest = A.map((a, i) => Object.assign({ key: "a" + i }, a)).filter(a => a.obj === id && a.kl === kl && a.f === f);
+    const eig = S.eigene.filter(a => a.obj === id && a.kl === kl && (a.f === f || !a.f)).map(a => Object.assign({ key: "e" + a.id, eigen: true }, a));
+    const auto = f === "d" ? deutschAuto(id, kl) : matheAuto(id, kl);
+    const alle = eig.concat(fest, auto);
+    const neu = alle.find(a => !R.erledigt.has(a.key));
+    if (neu) return neu;
+    return f === "m" ? auto[auto.length - 1] : mischen(alle)[0];   // alles schon gelöst: Mathe neu würfeln, Deutsch wiederholen
 }
 
-/* ---------- Aufgabe öffnen ---------- */
-function oeffneMarke(i){
-    const m = R.marken[i]; if (!m) return;
-    R.offen = i; R.finde = null; ringWeg();
-    const a = m.a, kl = m.kl;
-    const kopf = `<div class="kopf">${a.eigen ? "✎ eigene Frage" : (a.f === "d" ? "📖 Deutsch" : "🔢 Mathe")} · Klasse ${kl}<button class="zu" data-a="karteZu" title="Schließen">✕</button></div>`;
-    let html = kopf;
-    if (a.art === "finde"){
-        // Finden: Auftrag oben ins Bild, ganze Szene zeigen
-        karteZu(true);
-        const auf = el.querySelector("#wbAuftrag");
-        auf.querySelector(".txt").innerHTML = (a.lesen ? esc(a.lesen) : "") + (a.lesen && a.t ? ` <small style="font-size:.6em;opacity:.75;font-family:Nunito">· ${a.t}</small>` : (!a.lesen ? a.t : ""));
-        auf.classList.remove("juhu"); auf.classList.add("an"); haupt.classList.add("mitauftrag");
-        silben(auf.querySelector(".txt"), kl);
-        R.finde = m; ganz();
-        return;
+/* ---------- Tippen ins Bild ---------- */
+function tippen(ev){
+    const unter = document.elementFromPoint(ev.clientX, ev.clientY);
+    const obj = unter && unter.closest ? unter.closest("[data-obj]") : null;
+    if (R.waehlen){
+        if (!obj) return hinweis("Bitte genau auf ein Ding im Bild tippen.");
+        R.waehlen = false; el.classList.remove("setzen"); return eigeneFormular(obj);
     }
+    if (R.finde) return pruefeFinde(obj);
+    if (!obj) return hinweis("Tippt auf etwas im Bild – überall ist eine Frage versteckt.");
+    oeffne(obj);
+}
+function hinweis(t){
+    const h = el.querySelector("#wbHinweis"); h.textContent = t; h.classList.add("an");
+    clearTimeout(hinweisZeit); hinweisZeit = setTimeout(() => h.classList.remove("an"), 2200);
+}
+function ringZeigen(elm, farbe){
+    const b = svgBox(elm), p = 8;
+    el.querySelector(".wb-ring").innerHTML = `<rect x="${(b.x - p).toFixed(1)}" y="${(b.y - p).toFixed(1)}" width="${(b.w + 2 * p).toFixed(1)}" height="${(b.h + 2 * p).toFixed(1)}" rx="16" fill="none" stroke="${farbe}" stroke-width="6" stroke-dasharray="16 10"><animate attributeName="stroke-dashoffset" values="0;52" dur="1.4s" repeatCount="indefinite"/></rect>`;
+    return b;
+}
+const ringWeg = () => { el.querySelector(".wb-ring").innerHTML = ""; };
+
+function oeffne(objEl){
+    const id = objEl.dataset.obj, kl = aktKl(), f = aktFach(id);
+    const a = aufgabeFuer(id, kl, f);
+    R.offen = { a, id, kl, el: objEl, fertig: false };
+    el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag");
+    let html = `<div class="kopf">${a.eigen ? "✎ eigene Frage" : (f === "d" ? "📖 Deutsch" : "🔢 Mathe")} · Klasse ${kl}<button class="zu" data-a="karteZu" title="Schließen">✕</button></div>`;
     if (a.art === "wahl"){
-        html += `<div class="wb-frage">${a.t}</div><div class="wb-opts">${mischen(a.o.map((t, j) => ({ t, j }))).map(o => `<button data-opt="${o.j}">${esc(o.t)}</button>`).join("")}</div>`;
+        html += `<div class="wb-frage">${a.t}</div>${a.lesen ? `<div class="wb-lesen">${esc(a.lesen)}</div>` : ""}<div class="wb-opts">${mischen(a.o.map((t, j) => ({ t, j }))).map(o => `<button data-opt="${o.j}">${esc(o.t)}</button>`).join("")}</div>`;
     } else if (a.art === "rf"){
         html += `<div class="wb-frage" style="font-size:.8em;opacity:.7">Richtig oder falsch? Schaut genau ins Bild.</div><div class="wb-lesen">${a.t}</div><div class="wb-opts"><button data-rf="1">✓ richtig</button><button data-rf="0">✗ falsch</button></div>`;
     } else {
         html += `<div class="wb-frage">${esc(a.t)}</div><div class="wb-knoepfe">${a.l ? `<button data-a="zeigen">Lösung zeigen</button>` : ""}<button class="gruen" data-punkt="k">✓ Punkt ${esc(seiten()[0])}</button><button class="grau" data-punkt="e">Punkt ${esc(seiten()[1])}</button></div>`;
     }
-    html += `<div class="wb-loesung" id="wbLoes">${a.art === "frage" ? esc(a.l || "") : esc(a.l || "")}</div>`;
-    if (m.fertig) html += `<div class="wb-knoepfe"><button class="grau" data-a="karteZu">Schließen</button></div>`;
+    html += `<div class="wb-loesung" id="wbLoes">${esc(a.l || "")}</div>`;
     karte.innerHTML = html; karte.classList.add("an"); haupt.classList.add("mitkarte");
-    el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag");
-    silben(karte.querySelector(".wb-frage"), kl); silben(karte.querySelector(".wb-lesen"), kl); karte.querySelectorAll(".wb-opts button").forEach(b => silben(b, kl));
-    if (m.fertig){ zeigeAufgeloest(); }
-    // kurz warten, bis die Karte Platz genommen hat, dann heranzoomen
-    requestAnimationFrame(() => zoomAuf(m.pos[0], m.pos[1] + 60, a.bei === "markt" || a.bei === "eisbahn" ? 980 : 860));
+    if (S.silben && kl <= 2 && window.LT_SILBEN) try { karte.querySelectorAll(".wb-frage, .wb-lesen, .wb-opts button").forEach(x => window.LT_SILBEN.faerben(x)); } catch (x) {}
+    const b = ringZeigen(objEl, "#ffd23f");
+    requestAnimationFrame(() => zoomAuf(b));
 }
-function zeigeAufgeloest(){
-    const m = R.marken[R.offen], a = m.a;
+function aufgeloest(){
+    const o = R.offen; if (!o) return; const a = o.a;
     karte.querySelectorAll("[data-opt]").forEach(b => { b.disabled = true; if (+b.dataset.opt === 0) b.classList.add("richtig"); });
     karte.querySelectorAll("[data-rf]").forEach(b => { b.disabled = true; if ((b.dataset.rf === "1") === a.r) b.classList.add("richtig"); });
     karte.querySelectorAll("[data-punkt]").forEach(b => b.remove());
     if (a.l) karte.querySelector("#wbLoes").classList.add("an");
+    if (!karte.querySelector(".weiter")) karte.insertAdjacentHTML("beforeend", `<div class="wb-knoepfe weiter"><button class="grau" data-a="karteZu">Weiter suchen</button></div>`);
 }
-function silben(elm, kl){ if (elm && S.silben && kl <= 2 && window.LT_SILBEN) try { window.LT_SILBEN.faerben(elm); } catch (x) {} }
-function karteZu(stumm){
-    karte.classList.remove("an"); karte.innerHTML = ""; haupt.classList.remove("mitkarte");
-    if (!stumm){ el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag"); R.finde = null; if (!el.querySelector("#wbEnde").classList.contains("an")) ganz(); }
+function punkt(wer){
+    const o = R.offen; if (!o || o.fertig) return;
+    o.fertig = true; R.erledigt.add(o.a.key); R.punkte[wer === "k" ? 0 : 1]++;
+    if (wer === "k"){ const b = svgBox(o.el); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen(); }
+    standZeichnen();
 }
-function ringWeg(){ el.querySelector(".wb-ring").innerHTML = ""; }
-function ringZeigen(ids, farbe){
-    el.querySelector(".wb-ring").innerHTML = ids.filter(z => HIT[z]).map(z => { const [x, y, r] = HIT[z]; const rr = Math.min(r, 110);
-        return `<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${farbe}" stroke-width="7" stroke-dasharray="14 9"><animate attributeName="r" values="${rr};${rr + 10};${rr}" dur="1.2s" repeatCount="indefinite"/></circle>`; }).join("");
+function hakenZeichnen(){
+    el.querySelector(".wb-haken").innerHTML = R.haken.map(([x, y]) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="11" fill="#2e9e5b" stroke="#fff" stroke-width="3"/><path d="M-5,0 l3.5,4 l6.5,-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("");
 }
-
-/* ---------- Tippen ins Bild ---------- */
-function tippen(ev){
-    // Durch setPointerCapture ist ev.target immer das SVG – das echte Element unter dem Finger holen
-    const unter = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target;
-    const e = { target: unter, clientX: ev.clientX, clientY: ev.clientY };
-    const [x, y] = svgPunkt(e);
-    if (R.setzen){ R.setzen = false; el.classList.remove("setzen"); return eigeneFormular([Math.round(x), Math.round(y)]); }
-    const mk = e.target.closest && e.target.closest(".wb-marke");
-    if (mk && !R.finde) return oeffneMarke(+mk.dataset.m);
-    if (R.finde){
-        const m = R.finde, ziel = m.a.ziel;
-        const obj = e.target.closest && e.target.closest("[data-obj]");
-        let treffer = obj && ziel.includes(obj.dataset.obj);
-        // großzügig für Finger: auch knapp daneben zählt
-        if (!treffer) treffer = ziel.some(z => { const h = HIT[z]; return h && Math.hypot(x - h[0], y - h[1]) < Math.min(h[2], 70) * .9; });
-        // Bei mehreren Treffern (Baum mit Kugeln) – Unterobjekt prüfen
-        if (!treffer && obj){ let p = obj.parentElement; while (p && p !== svg){ if (p.dataset && ziel.includes(p.dataset.obj)) { treffer = true; break; } p = p.parentElement; } }
-        const auf = el.querySelector("#wbAuftrag");
-        if (treffer){
-            auf.classList.add("juhu"); auf.querySelector(".txt").innerHTML = "Gefunden! ⭐";
-            const zielId = (obj && ziel.includes(obj.dataset.obj)) ? obj.dataset.obj : ziel.slice().sort((p, q) => Math.hypot(x - HIT[p][0], y - HIT[p][1]) - Math.hypot(x - HIT[q][0], y - HIT[q][1]))[0];
-            ringZeigen([zielId], "#2e9e5b");
-            if (!m.fertig) punkt("k");
-            R.finde = null;
-            setTimeout(() => { auf.classList.remove("an", "juhu"); haupt.classList.remove("mitauftrag"); ringWeg(); }, 1800);
-        } else {
-            auf.classList.remove("nein"); void auf.offsetWidth; auf.classList.add("nein");
-        }
-        return;
-    }
-    if (mk) return oeffneMarke(+mk.dataset.m);
+function standZeichnen(){ const s = seiten(); el.querySelector("#wbStand").innerHTML = `${esc(s[0])} <b>${R.punkte[0]}</b> : <b>${R.punkte[1]}</b> ${esc(s[1])}`; }
+function karteZu(){
+    karte.classList.remove("an"); karte.innerHTML = ""; haupt.classList.remove("mitkarte"); R.offen = null; ringWeg(); ganz();
 }
 
-/* ---------- Eigene Fragezeichen ---------- */
-function eigeneFormular(pos){
-    const kl = S.kl.length > 1 ? S.kl[0] : S.kl;
-    karte.innerHTML = `<div class="kopf">✎ Eigenes Fragezeichen<button class="zu" data-a="karteZu">✕</button></div>
+/* ---------- Suchauftrag ---------- */
+function suchauftrag(){
+    const kl = aktKl(), liste = SUCH.filter(x => x.kl === kl);
+    R.suchIdx[kl] = R.suchIdx[kl] === undefined ? Math.floor(Math.random() * liste.length) : (R.suchIdx[kl] + 1) % liste.length;
+    const s = liste[R.suchIdx[kl]];
+    if (karte.classList.contains("an")){ karte.classList.remove("an"); karte.innerHTML = ""; haupt.classList.remove("mitkarte"); R.offen = null; }
+    R.finde = { s, kl, fertig: false }; ringWeg();
+    const auf = el.querySelector("#wbAuftrag"), txt = auf.querySelector(".txt");
+    txt.innerHTML = esc(s.lesen) + (s.lesen.split(" ").length === 1 ? ` <small style="font-size:.55em;font-family:Nunito;opacity:.7">· Lies und tippe es im Bild an.</small>` : "");
+    if (S.silben && kl <= 2 && window.LT_SILBEN) try { window.LT_SILBEN.faerben(txt); } catch (x) {}
+    auf.classList.remove("juhu"); auf.classList.add("an"); haupt.classList.add("mitauftrag"); ganz();
+}
+function pruefeFinde(obj){
+    const f = R.finde, auf = el.querySelector("#wbAuftrag");
+    let p = obj, treffer = null;
+    while (p && p !== svg){ if (p.dataset && f.s.ziel.includes(p.dataset.obj)){ treffer = p; break; } p = p.parentElement; }
+    if (treffer){
+        auf.classList.add("juhu"); auf.querySelector(".txt").innerHTML = "Gefunden! ⭐";
+        ringZeigen(treffer, "#2e9e5b");
+        R.punkte[0]++; const b = svgBox(treffer); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen(); standZeichnen();
+        R.finde = null;
+        setTimeout(() => { auf.classList.remove("an", "juhu"); haupt.classList.remove("mitauftrag"); ringWeg(); }, 1800);
+    } else { auf.classList.remove("nein"); void auf.offsetWidth; auf.classList.add("nein"); }
+}
+
+/* ---------- Eigene Fragen an ein Ding hängen ---------- */
+function eigeneFormular(objEl){
+    const id = objEl.dataset.obj, kl = S.kl.length > 1 ? S.kl[0] : S.kl;
+    ringZeigen(objEl, "#7fd0ff");
+    karte.innerHTML = `<div class="kopf">✎ Eigene Frage · ${esc(wort(id).w)}<button class="zu" data-a="karteZu">✕</button></div>
       <label>Klasse</label><select id="wbEKl">${[1, 2, 3, 4].map(k => `<option ${String(k) === kl ? "selected" : ""}>${k}</option>`).join("")}</select>
       <label>Fach</label><select id="wbEF"><option value="d">Deutsch</option><option value="m" ${S.fach === "m" ? "selected" : ""}>Mathe</option></select>
-      <label>Frage oder Auftrag</label><textarea id="wbET" rows="2" placeholder="z. B. Was kauft Frau Berger? Erzählt in ganzen Sätzen."></textarea>
-      <label>Lösung (freiwillig)</label><input id="wbEL" placeholder="z. B. eine Waffel">
+      <label>Frage oder Auftrag</label><textarea id="wbET" rows="2" placeholder="z. B. Was macht dieses Kind gerade? Erzählt in ganzen Sätzen."></textarea>
+      <label>Lösung (freiwillig)</label><input id="wbEL" placeholder="z. B. Es wirft einen Brief ein.">
       <div class="wb-knoepfe"><button class="gruen" data-a="eigenSpeichern">Speichern</button><button class="grau" data-a="karteZu">Abbrechen</button></div>`;
-    karte.dataset.pos = JSON.stringify(pos);
-    karte.classList.add("an"); haupt.classList.add("mitkarte");
-    el.querySelector(".wb-ring").innerHTML = `<circle cx="${pos[0]}" cy="${pos[1]}" r="25" fill="#7fd0ff" stroke="#fff" stroke-width="4.5"/><text x="${pos[0]}" y="${pos[1] + 11}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="31" fill="#16233d">?</text>`;
+    karte.dataset.obj = id; karte.classList.add("an"); haupt.classList.add("mitkarte");
     setTimeout(() => karte.querySelector("#wbET").focus(), 50);
 }
 function eigenSpeichern(){
     const t = karte.querySelector("#wbET").value.trim(); if (!t) return karte.querySelector("#wbET").focus();
-    S.eigene.push({ eigen: true, id: Date.now(), kl: +karte.querySelector("#wbEKl").value, f: karte.querySelector("#wbEF").value, art: "frage", t, l: karte.querySelector("#wbEL").value.trim(), pos: JSON.parse(karte.dataset.pos) });
-    merken(); ringWeg(); karteZu(); runde();
+    S.eigene.push({ id: Date.now(), obj: karte.dataset.obj, kl: +karte.querySelector("#wbEKl").value, f: karte.querySelector("#wbEF").value, art: "frage", t, l: karte.querySelector("#wbEL").value.trim() });
+    merken(); karteZu(); hinweis("Gespeichert – die Frage steckt jetzt hinter diesem Ding.");
 }
 
 /* ---------- Menü ---------- */
 function menue(){
-    const m = el.querySelector("#wbMenue");
-    m.innerHTML = `<h4>Wie viele Fragezeichen?</h4><div class="wb-reihe">${[5, 7, 9, 12].map(n => `<button data-anz="${n}" class="${S.anzahl === n ? "an" : ""}">${n}</button>`).join("")}</div>
+    el.querySelector("#wbMenue").innerHTML = `
       <h4>Lesehilfe Kl. 1/2</h4><div class="wb-reihe"><button data-silben="1" class="${S.silben ? "an" : ""}">Silbenfarben an</button><button data-silben="0" class="${!S.silben ? "an" : ""}">aus</button></div>
+      <h4>Häkchen an gelösten Dingen</h4><div class="wb-reihe"><button data-haken="1" class="${S.haken ? "an" : ""}">zeigen</button><button data-haken="0" class="${!S.haken ? "an" : ""}">ausblenden</button></div>
       <h4>Schnee</h4><div class="wb-reihe"><button data-schnee="1" class="${S.schnee ? "an" : ""}">❄ fällt</button><button data-schnee="0" class="${!S.schnee ? "an" : ""}">aus</button></div>
-      <h4>Eigene Fragezeichen</h4><div class="wb-reihe"><button data-a="setzen">＋ Ins Bild setzen</button></div>
-      <p>Tippe danach ins Bild und schreib deine Frage dazu. Eigene Fragen kommen in jeder Runde ihrer Klasse dran (hellblaues Fragezeichen) und bleiben nur in diesem Browser gespeichert.</p>
-      ${S.eigene.map(a => `<div class="wb-eig"><span>Kl. ${a.kl} · ${a.f === "m" ? "Mathe" : "Deutsch"}: ${esc(a.t)}</span><button data-weg="${a.id}" title="Löschen">🗑</button></div>`).join("")}
-      <p style="margin-top:12px">Gegner wählen (Ella, Teams, Lehrkraft) geht wie bei den anderen Tafelbildern – zurzeit: <b>${esc(seiten()[2] || "")}</b>.</p>`;
+      <h4>Eigene Fragen</h4><div class="wb-reihe"><button data-a="setzen">＋ An ein Ding im Bild hängen</button></div>
+      <p>Tippe danach auf ein Ding im Bild und schreib deine Frage dazu. Sie kommt als Erstes dran, wenn ihr das Ding in dieser Klasse antippt. Gespeichert wird nur in diesem Browser.</p>
+      ${S.eigene.map(a => `<div class="wb-eig"><span>Kl. ${a.kl} · ${esc(wort(a.obj).w)}: ${esc(a.t)}</span><button data-weg="${a.id}" title="Löschen">🗑</button></div>`).join("")}
+      <p style="margin-top:12px">Hinter jedem Ding steckt eine Frage: feste Fragen zum Bild, dazu Fragen zum Wort (Silben, Anlaut, Begleiter, Mehrzahl, ABC, Trennen …) und Rechenaufgaben – passend zur Klasse. Gegner (Ella, Teams, Lehrkraft) wie bei den anderen Tafelbildern: <b>${esc(seiten()[2] || "")}</b>.</p>`;
 }
-
 function zeichnen(){
     el.querySelectorAll("#wbKl button").forEach(b => b.classList.toggle("an", b.dataset.kl === S.kl));
     el.querySelectorAll("#wbFach button").forEach(b => b.classList.toggle("an", b.dataset.fach === S.fach));
-    el.classList.toggle("ohneschnee", !S.schnee);
+    el.classList.toggle("ohneschnee", !S.schnee); el.classList.toggle("ohnehaken", !S.haken);
     menue();
 }
+function neuStarten(){ R.punkte = [0, 0]; R.erledigt.clear(); R.haken = []; R.finde = null; hakenZeichnen(); standZeichnen(); karteZu(); el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag"); }
 
 function klick(e){
     const t = e.target.closest("button, [data-a]");
     if (!t){ if (!e.target.closest("#wbMenue")) el.querySelector("#wbMenue").classList.remove("an"); return; }
-    if (t.dataset.kl){ S.kl = t.dataset.kl; merken(); zeichnen(); return runde(); }
-    if (t.dataset.fach){ S.fach = t.dataset.fach; merken(); zeichnen(); return runde(); }
-    if (t.dataset.anz){ S.anzahl = +t.dataset.anz; merken(); zeichnen(); return runde(); }
+    if (t.dataset.kl){ S.kl = t.dataset.kl; merken(); zeichnen(); return karteZu(); }
+    if (t.dataset.fach){ S.fach = t.dataset.fach; merken(); zeichnen(); return karteZu(); }
     if (t.dataset.silben){ S.silben = t.dataset.silben === "1"; merken(); return zeichnen(); }
     if (t.dataset.schnee){ S.schnee = t.dataset.schnee === "1"; merken(); return zeichnen(); }
-    if (t.dataset.weg){ S.eigene = S.eigene.filter(a => String(a.id) !== t.dataset.weg); merken(); zeichnen(); return runde(); }
+    if (t.dataset.haken){ S.haken = t.dataset.haken === "1"; merken(); return zeichnen(); }
+    if (t.dataset.weg){ S.eigene = S.eigene.filter(a => String(a.id) !== t.dataset.weg); merken(); return zeichnen(); }
     if (t.dataset.opt !== undefined){
-        const richtig = +t.dataset.opt === 0, m = R.marken[R.offen];
-        if (!m || m.fertig) return;
-        t.classList.add(richtig ? "richtig" : "falsch");
-        if (richtig){ punkt("k"); zeigeAufgeloest(); }
-        else { punkt("e"); setTimeout(zeigeAufgeloest, 700); }
-        return;
+        const o = R.offen; if (!o || o.fertig) return;
+        const richtig = +t.dataset.opt === 0; t.classList.add(richtig ? "richtig" : "falsch");
+        punkt(richtig ? "k" : "e"); setTimeout(aufgeloest, richtig ? 0 : 700); return;
     }
     if (t.dataset.rf !== undefined){
-        const m = R.marken[R.offen]; if (!m || m.fertig) return;
-        const richtig = (t.dataset.rf === "1") === m.a.r;
-        t.classList.add(richtig ? "richtig" : "falsch"); punkt(richtig ? "k" : "e"); setTimeout(zeigeAufgeloest, richtig ? 0 : 700);
-        return;
+        const o = R.offen; if (!o || o.fertig) return;
+        const richtig = (t.dataset.rf === "1") === o.a.r; t.classList.add(richtig ? "richtig" : "falsch");
+        punkt(richtig ? "k" : "e"); setTimeout(aufgeloest, richtig ? 0 : 700); return;
     }
-    if (t.dataset.punkt){ punkt(t.dataset.punkt); zeigeAufgeloest(); return; }
+    if (t.dataset.punkt){ punkt(t.dataset.punkt); aufgeloest(); return; }
     const a = t.dataset.a;
     if (a === "zu") return schliessen();
     if (a === "voll") return (window.vollbild ? window.vollbild() : null);
     if (a === "menue"){ zeichnen(); return el.querySelector("#wbMenue").classList.toggle("an"); }
-    if (a === "neu") return runde();
-    if (a === "karteZu"){ ringWeg(); return karteZu(); }
+    if (a === "neu") return neuStarten();
+    if (a === "suchen") return suchauftrag();
+    if (a === "karteZu") return karteZu();
     if (a === "zeigen"){ const l = karte.querySelector("#wbLoes"); if (l) l.classList.add("an"); return; }
     if (a === "plus"){ const cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2, w = VB.w / 1.5, r = buehne.getBoundingClientRect(), f = r.height / r.width; return zoomZu({ x: cx - w / 2, y: cy - w * f / 2, w }); }
     if (a === "minus") return ganz();
     if (a === "aufloesen"){
-        const m = R.finde; if (!m) return;
-        ringZeigen(m.a.ziel, "#d9534f"); if (!m.fertig) punkt("e"); R.finde = null;
-        const auf = el.querySelector("#wbAuftrag"); auf.querySelector(".txt").innerHTML = "Hier ist es!" + (m.a.l ? ` <small style="font-size:.6em">${esc(m.a.l)}</small>` : "");
-        setTimeout(() => { auf.classList.remove("an"); haupt.classList.remove("mitauftrag"); ringWeg(); }, 3200);
+        const f = R.finde; if (!f) return;
+        const z = svg.querySelector(f.s.ziel.map(x => `[data-obj="${x}"]`).join(","));
+        if (z){ const b = ringZeigen(z, "#d9534f"); zoomAuf(b); }
+        R.punkte[1]++; standZeichnen(); R.finde = null;
+        const auf = el.querySelector("#wbAuftrag"); auf.querySelector(".txt").innerHTML = "Hier ist es!";
+        setTimeout(() => { auf.classList.remove("an"); haupt.classList.remove("mitauftrag"); ringWeg(); ganz(); }, 3000);
         return;
     }
-    if (a === "setzen"){ el.querySelector("#wbMenue").classList.remove("an"); karteZu(); R.setzen = true; return el.classList.add("setzen"); }
-    if (a === "setzenAus"){ R.setzen = false; return el.classList.remove("setzen"); }
+    if (a === "setzen"){ el.querySelector("#wbMenue").classList.remove("an"); karteZu(); R.finde = null; el.querySelector("#wbAuftrag").classList.remove("an"); R.waehlen = true; return el.classList.add("setzen"); }
+    if (a === "setzenAus"){ R.waehlen = false; return el.classList.remove("setzen"); }
     if (a === "eigenSpeichern") return eigenSpeichern();
 }
 
@@ -930,13 +1107,13 @@ function oeffnen(){
     el.classList.add("an");
     const ue = document.getElementById("uebersicht"); if (ue) ue.style.display = "none";
     history.replaceState(null, "", "#wimmelbild");
-    zeichnen(); vbSetzen(); runde();
+    zeichnen(); standZeichnen(); Object.assign(VB, { x: 0, y: 0, w: BW, h: BH }); vbSetzen();
 }
 function schliessen(){
     el.classList.remove("an");
     const ue = document.getElementById("uebersicht"); if (ue) ue.style.display = "";
     history.replaceState(null, "", location.pathname);
 }
-window.tafelWimmelbild = { oeffnen, schliessen, _A: A, _S: S, _R: R, _HIT: HIT };
+window.tafelWimmelbild = { oeffnen, schliessen, _A: A, _W: W, _S: S, _R: R, _SUCH: SUCH, _auto: (id, kl, f) => f === "m" ? matheAuto(id, kl) : deutschAuto(id, kl) };
 document.addEventListener("DOMContentLoaded", () => { if (location.hash === "#wimmelbild") oeffnen(); });
 })();
