@@ -33,7 +33,7 @@ const W = {
     vogelhaus: "das Vo-gel-haus|Vo-gel-häu-ser|Vo-gel+Haus", skifahrer: "der Ski-fah-rer|Ski-fah-rer|Ski+Fah-rer", schneeburg: "die Schnee-burg|Schnee-bur-gen|Schnee+Burg",
     polizist: "der Po-li-zist|Po-li-zis-ten", luftballon: "der Luft-bal-lon|Luft-bal-lons|Luft+Bal-lon", schaufel: "die Schau-fel|Schau-feln", teich: "der Teich|Tei-che",
     enten: "die En-te|En-ten", brot: "das Brot|Bro-te", tueten: "die Tü-te|Tü-ten", wagen: "der Wa-gen|Wa-gen", lok: "die Lo-ko-mo-ti-ve|Lo-ko-mo-ti-ven", oma: "die O-ma|O-mas",
-    pferdeschlitten: "der Pfer-de-schlit-ten|Pfer-de-schlit-ten", pferd: "das Pferd|Pfer-de", fernglas: "das Fern-glas|Fern-glä-ser|Fern+Glas", brezel: "die Bre-zel|Bre-zeln", iglu: "das I-glu|I-glus", hase: "der Ha-se|Ha-sen"
+    pferdeschlitten: "der Pfer-de-schlit-ten|Pfer-de-schlit-ten", pferd: "das Pferd|Pfer-de", wichtel: "der Wich-tel|Wich-tel", "q-giraffe": "die Gi-raf-fe|Gi-raf-fen", "q-fisch": "der Fisch|Fi-sche", "q-schwein": "das Schwein|Schwei-ne", "q-kuh": "die Kuh|Kü-he", "q-badehose": "die Ba-de-ho-se|Ba-de-ho-sen|Ba-de+Ho-se", "q-kaktus": "der Kak-tus|Kak-teen", fernglas: "das Fern-glas|Fern-glä-ser|Fern+Glas", brezel: "die Bre-zel|Bre-zeln", iglu: "das I-glu|I-glus", hase: "der Ha-se|Ha-sen"
 };
 /* ---------- Was man im Bild zählen kann ---------- */
 const Z = {
@@ -61,6 +61,8 @@ const A = [
 { kl: 1, f: "m", obj: "waffeln", art: "wahl", t: "Wie viele Buden mit Dach hat der Weihnachtsmarkt?", o: ["4", "3", "5", "6"] },
 { kl: 1, f: "m", obj: "weihnachtsmann", art: "wahl", t: "Wie viele Kinder warten beim Weihnachtsmann?", o: ["3", "2", "4", "5"] },
 { kl: 1, f: "m", obj: "wagen", art: "wahl", t: "In jedem Wagen sitzen Kinder. Wie viele Kinder fahren insgesamt mit?", o: ["6", "5", "7", "4"] },
+{ kl: 1, f: "m", obj: "pinguin", art: "wahl", t: "Ein Pinguin hat 2 Füße. Wie viele Füße haben 3 Pinguine?", o: ["6", "5", "4", "8"] },
+{ kl: 1, f: "m", obj: "q-badehose", art: "wahl", t: "Der Mann in Badehose friert. Er zieht 4 Pullover an und dann noch 3. Wie viele Pullover trägt er?", o: ["7", "6", "8", "1"] },
 // Klasse 2 · Deutsch
 { kl: 2, f: "d", obj: "schneemann", art: "rf", t: "Der Schneemann hat einen roten Schal.", r: true, l: "Richtig – sein Schal ist rot." },
 { kl: 2, f: "d", obj: "voegel", art: "rf", t: "Auf dem Dach der Kirche sitzen drei Vögel.", r: false, l: "Falsch – es sind vier Vögel." },
@@ -98,6 +100,8 @@ const A = [
 { kl: 3, f: "m", obj: "kirche", art: "wahl", t: "Der Weihnachtsbaum ist 8 m hoch. Der Kirchturm ist doppelt so hoch. Wie hoch ist der Kirchturm?", o: ["16 m", "10 m", "18 m", "4 m"] },
 { kl: 3, f: "m", obj: "karussell", art: "wahl", t: "Eine Karussellfahrt dauert 3 Minuten. Wie viele Fahrten schafft das Karussell in einer halben Stunde?", o: ["10", "6", "15", "30"] },
 { kl: 3, f: "m", obj: "lok", art: "wahl", t: "Alle Kinder im Zug sind einmal gefahren. Eine Fahrt kostet 3 €. Wie viel Geld ist das?", o: ["18 €", "15 €", "9 €", "21 €"] },
+{ kl: 3, f: "m", obj: "hund", art: "wahl", t: "Der Hund frisst jeden Tag 3 Würstchen. Wie viele Würstchen frisst er in einer Woche?", o: ["21", "18", "24", "10"] },
+{ kl: 3, f: "m", obj: "eichhoernchen", art: "wahl", t: "Das Eichhörnchen versteckt jeden Tag 8 Nüsse. Nach wie vielen Tagen hat es 56 Nüsse versteckt?", o: ["7", "6", "8", "9"] },
 // Klasse 4 · Deutsch
 { kl: 4, f: "d", obj: "eisbahn", art: "rf", t: "Auf der Eisbahn sind genau drei Kinder.", r: true, l: "Richtig – eins davon ist hingefallen." },
 { kl: 4, f: "d", obj: "mond", art: "wahl", t: "<u>Am Abend</u> leuchten die Sterne. – Welches Satzglied ist unterstrichen?", o: ["Zeitangabe (Wann?)", "Ortsangabe (Wo?)", "Subjekt (Wer?)", "Prädikat"] },
@@ -120,6 +124,7 @@ const A = [
 { kl: 4, f: "m", obj: "schlitten", art: "wahl", t: "Paul zieht den Schlitten 350 m zum Markt und denselben Weg zurück. Ist das mehr als 1 km?", o: ["weniger als 1 km", "mehr als 1 km", "genau 1 km"], l: "350 m + 350 m = 700 m" },
 { kl: 4, f: "m", obj: "himmelschlitten", art: "wahl", t: "Wie viele Beine haben alle Rentiere am Himmel und der Weihnachtsmann zusammen?", o: ["18", "16", "20", "14"] },
 { kl: 4, f: "m", obj: "karussell", art: "wahl", t: "Bei jeder Fahrt dreht sich das Karussell 12-mal. Wie oft dreht es sich bei 15 Fahrten?", o: ["180", "170", "150", "190"] },
+{ kl: 4, f: "m", obj: "q-kuh", art: "wahl", t: "Die Kuh läuft 4 Runden Schlittschuh. Eine Runde ist 125 m lang. Wie weit ist sie gelaufen?", o: ["500 m", "450 m", "5 km", "129 m"] },
 { kl: 4, f: "m", obj: "lok", art: "wahl", t: "Der Zug fährt eine Runde von 450 m. Wie weit fährt er in 8 Runden?", o: ["3 km 600 m", "3 km 200 m", "36 km", "4 km"] }
 ];
 
@@ -147,12 +152,57 @@ const SUCH = [
 { kl: 4, lesen: "Am Himmel ist etwas zu sehen, das nur einen Augenblick lang leuchtet. Wer es sieht, darf sich etwas wünschen.", ziel: ["sternschnuppe"] }
 ];
 
+/* ---------- Spaß: Quatsch-Sätze, Rätsel, Witze, Sprüche, Wichtel ---------- */
+const STIMMT = ["Der Schneemann hat einen roten Schal.", "Auf dem Kirchendach sitzen vier Vögel.", "Die Eule sitzt in einer Tanne.", "Ein Hund schnüffelt am Schneemann.",
+    "Am Himmel fliegt ein Schlitten.", "Der Weihnachtsmann hat einen Sack.", "Auf der Eisbahn ist ein Kind hingefallen.", "Im Fenster sitzt eine Katze.", "Die Lok zieht drei Wagen.",
+    "Auf dem Teich stehen drei Enten.", "Ein Mann trägt einen Tannenbaum.", "Ein Kind schaut durch ein Fernglas.", "Ein Becher Kakao kostet 2 €.", "Das Karussell hat vier Pferde.",
+    "Ein Mädchen füttert die Enten.", "Auf einem Dach sitzt ein Schwein mit Mütze.", "Eine Kuh fährt Schlittschuh.", "Ein Fisch fliegt am Himmel."];
+const QUATSCH = ["Der Schneemann isst ein Eis am Stiel.", "Die Enten tragen Fahrradhelme.", "Der Weihnachtsmann sitzt auf dem Mond.", "Ein Elefant verkauft Waffeln.",
+    "Die Lok fliegt über die Kirche.", "Der Hund trägt eine Krone.", "Die Katze fährt Karussell.", "Der Polizist trägt einen Badeanzug.", "Im Iglu wohnt ein Krokodil.",
+    "Das Reh liest Zeitung.", "Der Pinguin verkauft Lebkuchen.", "Die Eule trägt eine Brille.", "Der Tannenbaum steht auf dem Kopf.", "Die Glocke hängt am Karussell."];
+const RAETSEL = [
+    { ziel: "hund", t: "Ich habe vier Beine und ein rotes Halsband. Ich schnüffle gern an kalten Sachen." },
+    { ziel: "eule", t: "Ich sitze in einem Baum, habe große Augen und schlafe am Tag." },
+    { ziel: "glocke", t: "Ich hänge hoch oben und mache Ding-dong." },
+    { ziel: "pinguin", t: "Ich bin schwarz-weiß, kann nicht fliegen und helfe Kindern auf dem Eis." },
+    { ziel: "iglu", t: "Ich bin ein Haus aus Schnee." },
+    { ziel: "lok", t: "Ich ziehe drei Wagen und mache tschu-tschu." },
+    { ziel: "uhr", t: "Ich habe zwei Zeiger, aber keine Hände." },
+    { ziel: "mond", t: "Ich leuchte nachts am Himmel und bin rund wie ein Käse." },
+    { ziel: "sack", t: "Ich bin voller Geschenke, und der Weihnachtsmann trägt mich." },
+    { ziel: "vogelhaus", t: "Ich habe ein Dach, aber keine Tür. Vögel holen sich bei mir Futter." },
+    { ziel: "briefkasten", t: "Ich habe einen Schlitz und schlucke Briefe – am liebsten Wunschzettel." },
+    { ziel: "karussell", t: "Ich drehe mich immer im Kreis, und Kinder reiten auf mir." },
+    { ziel: "schneemann", t: "Ich habe eine Karottennase und Angst vor der Sonne." },
+    { ziel: "laterne", t: "Ich stehe am Weg und mache abends Licht." },
+    { ziel: "teich", t: "Im Sommer kann man in mir baden, im Winter stehen Enten auf mir." },
+    { ziel: "huette", t: "Ich stehe im Wald, bin aus Holz und aus meinem Schornstein kommt Rauch." }
+];
+const WITZE = ["Was ist weiß und stört beim Essen? – Eine Lawine!", "Wie nennt man einen Schneemann mit Sonnenbrand? – Pfütze!", "Was ist grün und klopft an die Tür? – Ein Klopfsalat!",
+    "Was ist braun, klebrig und läuft durch die Wüste? – Ein Karamel!", "Was liegt am Strand und spricht undeutlich? – Eine Nuschel!", "Was ist orange und wandert durch die Berge? – Eine Wanderine!",
+    "Welcher Bus ist über den großen Ozean gefahren? – Kolumbus!", "Was sagt der große Stift zum kleinen Stift? – Wachs mal, Stift!", "Was ist rot und schlecht für die Zähne? – Ein Ziegelstein!",
+    "Warum können Geister so schlecht lügen? – Weil man durch sie hindurchsehen kann!", "Was sitzt im Baum und winkt? – Ein Huhu!", "Was macht ein Pirat am Computer? – Er drückt die Enter-Taste!"];
+const SPRUCH = {
+    hund: "Wuff! Schnee schmeckt nach Vanille!", schneemann: "Brrr … mir ist kalt. Ach nee, ich bin ja aus Schnee!", pinguin: "Ich bin hier der Eis-Profi!", eule: "Uhu! Ich meine: Hurra!",
+    weihnachtsmann: "Ho, ho, ho! Ganz genau!", katze: "Miau. Ich bewache das Fenster.", reh: "Pssst – ich bin eigentlich gar nicht hier.", fuchs: "Ich bin nur zum Kakao-Trinken hier.",
+    lok: "Tschu-tschuuuu! Alles richtig!", pferd: "Wiiieher! Ich bräuchte Winterreifen.", gefallen: "Autsch! Aber ich steh gleich wieder auf.", kopfueber: "Hallo? Hier unten ist es so dunkel!",
+    hase: "Ich hoppel heute mal Schlittschuh.", enten: "Quak! Wer hat das Wasser so hart gemacht?", glocke: "Ding-dong! Richtig!", mond: "Ich hab euch die ganze Zeit zugeschaut!",
+    eichhoernchen: "Meine Nuss! Meine! Aber gut gemacht!", trompeter: "Tätärätää! Richtig!", schneeball: "Achtung, gleich fliegt der nächste!", vater: "Mein Rücken freut sich auf Feierabend.",
+    polizist: "Halt! Hier wird richtig gerechnet!", kuh: "Muuuh!", skifahrer: "Juhuuu, aus dem Weg!", stern: "Ich strahle extra für euch!", uhr: "Tick-tack, das ging schnell!"
+};
+const JUBEL = ["Super!", "Stark gemacht!", "Ihr seid echte Wimmel-Profis!", "Richtig – weiter so!", "Klasse!", "Volltreffer!"];
+const QUATSCH_SPRUCH = { "q-giraffe": "Eine Giraffe? Die wollte nur mal über die Dächer gucken!", "q-fisch": "Ein fliegender Fisch – der hat sich den Rentieren angeschlossen!",
+    "q-schwein": "Ein Schwein mit Weihnachtsmütze auf dem Dach – Quatsch!", "q-kuh": "Eine Kuh auf Schlittschuhen – Muuuh!", "q-badehose": "Badehose und Sonnenschirm im Schnee? Brrr – Quatsch!",
+    "q-kaktus": "Ein Kaktus mit Lichterkette – der wollte auch mal Weihnachtsbaum sein!" };
+const VERSTECKE = [[424, 214, .9], [1508, 634, .85], [840, 594, .8], [1122, 676, .8], [244, 454, .7], [1062, 942, .8], [1738, 472, .75], [1832, 794, .8], [346, 1004, .8], [608, 262, .75], [128, 600, .8], [1902, 470, .7]];
+
 /* ---------- Zustand ---------- */
-const S = { kl: "2", fach: "dm", schnee: true, silben: false, haken: true, eigene: [] };
+const S = { kl: "2", fach: "dm", schnee: true, silben: false, haken: true, eigene: [], ziel: 10, belohnungen: "", sterne: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem("tb_wimmel") || "{}")); } catch (x) {}
 if (!Array.isArray(S.eigene) || S.eigene.some(e => !e.obj)) S.eigene = (S.eigene || []).filter(e => e && e.obj);
 function merken(){ try { localStorage.setItem("tb_wimmel", JSON.stringify(S)); } catch (x) {} }
-const R = { punkte: [0, 0], erledigt: new Set(), offen: null, finde: null, klZaehler: 0, fachZaehler: {}, suchIdx: {}, haken: [], waehlen: false };
+const R = { punkte: [0, 0], erledigt: new Set(), offen: null, finde: null, klZaehler: 0, fachZaehler: {}, suchIdx: {}, haken: [], waehlen: false, geschenke: 0, quatsch: new Set(), wichtel: -1, feier: false };
+if (!S.sterne || typeof S.sterne !== "object") S.sterne = {};
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mischen = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const zufall = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -219,7 +269,26 @@ function deutschAuto(id, kl){
         L.push({ v: "abc4", art: "wahl", t: "Welche Reihenfolge stimmt im ABC?", o: perm });
         const pf = pluralFalsch(w, x.pl); if (pf.length >= 2) L.push({ v: "plural4", art: "wahl", t: `Wie heißt die Mehrzahl von <b>${w}</b>?`, o: [x.pl, ...pf] });
     }
-    return L.map(a => Object.assign(a, { key: `w:${w}:${kl}:${a.v}` }));
+    // weitere Aufgabenarten für alle Klassen
+    const silbenL = x.sil.split("-");
+    if (w.length <= [0, 5, 7, 10, 14][kl] && w.length >= 3) L.push({ v: "salat", art: "ordnen", t: "Buchstabensalat! Tippt die Buchstaben in der richtigen Reihenfolge an.", teile: w.split(""), trenn: "", hinweis: kl <= 2 ? "Es ist das, was ihr angetippt habt." : "" });
+    if (kl <= 2 && silbenL.length >= 2) L.push({ v: "silbenpuzzle", art: "ordnen", t: "Silben-Puzzle: Setzt das Wort aus den Silben zusammen.", teile: silbenL, trenn: "" });
+    const satz = kl <= 2 ? ["Ich", "sehe", akk[x.art], w + "."] : kl === 3 ? ["Im", "Bild", "suchen", "wir", akk[x.art], w + "."] : ["Auf", "dem", "Weihnachtsmarkt", "entdecken", "wir", akk[x.art], w + "."];
+    if (kl >= 2 || w.length <= 6) L.push({ v: "satz", art: "ordnen", t: "Satz-Baustelle: Tippt die Wörter in der richtigen Reihenfolge an.", teile: satz, trenn: " " });
+    if (kl === 2 || kl === 3){
+        const m = /(ff|ll|tt|nn|mm|ss|ck|tz)/.exec(w), d = /(ie|ei|eu|au|äu)/.exec(w);
+        if (m && kl === 3){ const g = m[1], alt = { ff: ["f", "v"], ll: ["l", "hl"], tt: ["t", "dt"], nn: ["n", "hn"], mm: ["m", "hm"], ss: ["s", "ß"], ck: ["k", "kk"], tz: ["z", "zz"] }[g];
+            L.push({ v: "luecke", art: "wahl", t: "Welche Buchstaben fehlen?", lesen: w.slice(0, m.index) + " _ _ " + w.slice(m.index + 2), o: [g, ...alt] }); }
+        else if (d){ L.push({ v: "luecke", art: "wahl", t: "Welche Buchstaben fehlen?", lesen: w.slice(0, d.index) + " _ _ " + w.slice(d.index + 2), o: [d[1], ...["ie", "ei", "eu", "au"].filter(y => y !== d[1]).slice(0, 3)] }); }
+        else { const vi = [...w].findIndex((c, i) => i > 0 && "aeiouäöü".includes(c)); if (vi > 0){ const v = w[vi]; L.push({ v: "luecke", art: "wahl", t: "Welcher Buchstabe fehlt?", lesen: w.slice(0, vi) + " _ " + w.slice(vi + 1), o: [v, ...mischen("aeiou".split("").filter(y => y !== v)).slice(0, 3)] }); } }
+    }
+    if (kl >= 2){
+        const q = mischen(QUATSCH)[0], st = mischen(STIMMT).slice(0, 3);
+        L.push({ v: "quatsch", art: "wahl", t: "😜 Welcher Satz ist <b>Quatsch</b>? Schaut genau ins Bild!", o: [q, ...st], l: "Das gibt es im Bild nicht – Quatsch!" });
+        const rs = mischen(RAETSEL.filter(z => z.ziel !== id))[0];
+        L.push({ v: "raetsel", art: "raetsel", t: rs.t, ziel: rs.ziel });
+    }
+    return mischen(L).map(a => Object.assign(a, { key: `w:${w}:${kl}:${a.v}` }));
 }
 function optZahl(n, einheit){
     const e = einheit || "", kand = mischen([1, -1, 2, -2, 10, -10, 3]).map(d => n + d).filter(v => v > 0 && v !== n);
@@ -227,7 +296,7 @@ function optZahl(n, einheit){
 }
 const NAMEN = ["Lena", "Paul", "Tim", "Emma", "Ben", "Lea", "Max", "Hanna", "Jonas", "Lisa", "Felix", "Marie"];
 function matheAuto(id, kl){
-    const x = wort(id), pl = x.pl, nm = mischen(NAMEN), L = [];
+    const x = wort(id), pl = x.pl, plD = /[ns]$/.test(x.pl) ? x.pl : x.pl + "n", nm = mischen(NAMEN), L = [];
     const z = Z[id];
     if (z){
         const [n, was] = z;
@@ -240,14 +309,15 @@ function matheAuto(id, kl){
     let t, n;
     if (kl === 1){ const a = zufall(2, 6), b = zufall(1, 10 - a); if (Math.random() < .5){ n = a + b; t = `${nm[0]} malt ${a} ${pl}. Dann malt ${nm[0] === "Paul" || nm[0] === "Tim" || nm[0] === "Ben" || nm[0] === "Max" || nm[0] === "Jonas" || nm[0] === "Felix" ? "er" : "sie"} noch ${b} dazu. Wie viele sind es jetzt?`; }
         else { const c = a + b; n = c - b; t = `Auf einem Bild sind ${c} ${pl}. ${b} werden weggewischt. Wie viele bleiben übrig?`; } }
-    else if (kl === 2){ const a = zufall(18, 58), b = zufall(13, 39); if (Math.random() < .5 || a + b > 100){ const g = Math.max(a, b), k = Math.min(a, b); n = g - k; t = `${nm[0]} hat ${g} Sticker mit ${pl}, ${nm[1]} hat ${k}. Wie viele hat ${nm[0]} mehr?`; }
-        else { n = a + b; t = `${nm[0]} hat ${a} Sticker mit ${pl}, ${nm[1]} hat ${b}. Wie viele sind es zusammen?`; } }
-    else if (kl === 3){ const a = zufall(3, 9), b = zufall(4, 9); if (Math.random() < .5){ n = a * b; t = `In einem Stickerheft sind ${a} Seiten mit je ${b} Stickern von ${pl}. Wie viele Sticker sind es?`; }
-        else { n = b; t = `${a * b} Sticker mit ${pl} werden gerecht an ${a} Kinder verteilt. Wie viele bekommt jedes Kind?`; } }
-    else { const a = zufall(1105, 4890), b = zufall(3, 8); if (Math.random() < .5){ n = a * b; t = `Eine Fabrik druckt jeden Tag ${zahl(a)} Sticker mit ${pl}. Wie viele sind es nach ${b} Tagen?`; }
+    else if (kl === 2){ const a = zufall(18, 58); let b = zufall(13, 39); if (b === a) b++; if (Math.random() < .5 || a + b > 100){ const g = Math.max(a, b), k = Math.min(a, b); n = g - k; t = `${nm[0]} hat ${g} Sticker mit ${plD}, ${nm[1]} hat ${k}. Wie viele hat ${nm[0]} mehr?`; }
+        else { n = a + b; t = `${nm[0]} hat ${a} Sticker mit ${plD}, ${nm[1]} hat ${b}. Wie viele sind es zusammen?`; } }
+    else if (kl === 3){ const a = zufall(3, 9), b = zufall(4, 9); if (Math.random() < .5){ n = a * b; t = `In einem Stickerheft sind ${a} Seiten mit je ${b} Stickern von ${plD}. Wie viele Sticker sind es?`; }
+        else { n = b; t = `${a * b} Sticker mit ${plD} werden gerecht an ${a} Kinder verteilt. Wie viele bekommt jedes Kind?`; } }
+    else { const a = zufall(1105, 4890), b = zufall(3, 8); if (Math.random() < .5){ n = a * b; t = `Eine Fabrik druckt jeden Tag ${zahl(a)} Sticker mit ${plD}. Wie viele sind es nach ${b} Tagen?`; }
         else { const g = zufall(6, 9) * 1000; n = g - a; t = `Von ${zahl(g)} Stickern mit ${pl} sind ${zahl(a)} verkauft. Wie viele sind noch übrig?`; } }
     L.push({ key: "neu:" + Math.random(), art: "wahl", t, o: optZahl(n) });
-    return L;
+    // ungefähr jede zweite Rechenaufgabe mit Zahlenfeld statt Auswahl
+    return L.map(a => (Math.random() < .55 ? Object.assign({}, a, { art: "eingabe", loes: +String(a.o[0]).replace(/\D/g, "") }) : a));
 }
 
 /* ===============================================================
@@ -381,6 +451,16 @@ function szene(){
 ${sterne}
 <g data-obj="mond"><circle cx="1450" cy="92" r="90" fill="url(#wbMond)"/><circle cx="1450" cy="92" r="38" fill="#fff3c4"/><circle cx="1438" cy="84" r="6" fill="#efe1a8"/><circle cx="1460" cy="106" r="4.5" fill="#efe1a8"/></g>
 <g data-obj="sternschnuppe"><path d="M410,52 L520,96" stroke="transparent" stroke-width="30"/><path d="M410,52 L520,96" stroke="#fff6c8" stroke-width="3" stroke-linecap="round" opacity=".85"/><circle cx="522" cy="97" r="4" fill="#fff6c8"/></g>
+<g data-obj="q-fisch" data-quatsch="1" transform="translate(1078,72) rotate(-8)"><circle cx="0" cy="0" r="26" fill="transparent"/>
+  <path d="M-18,0 q14,-16 30,0 q-16,16 -30,0 z" fill="#ff8a3d" stroke="#28324a" stroke-width="1.6"/><path d="M-18,0 l-10,-9 v18 z" fill="#ff8a3d" stroke="#28324a" stroke-width="1.6"/>
+  <circle cx="5" cy="-2" r="1.8" fill="#1c1c1c"/><path d="M-4,-6 q-4,-14 8,-14 q-2,8 -8,14" fill="#fff" stroke="#28324a" stroke-width="1.2" opacity=".9"/>
+  <rect x="-10" y="-2" width="8" height="12" rx="2" fill="#2e9e5b" transform="rotate(20)"/></g>
+<g data-obj="q-schwein" data-quatsch="1" transform="translate(1352,176)"><circle cx="0" cy="-6" r="24" fill="transparent"/>
+  <ellipse cx="0" cy="0" rx="18" ry="12" fill="#f5a3b5" stroke="#28324a" stroke-width="1.8"/><circle cx="14" cy="-8" r="10" fill="#f5a3b5" stroke="#28324a" stroke-width="1.8"/>
+  <ellipse cx="21" cy="-6" rx="4.5" ry="3.5" fill="#e98aa0" stroke="#28324a" stroke-width="1.2"/><circle cx="20" cy="-6.5" r=".9" fill="#28324a"/><circle cx="22.5" cy="-6" r=".9" fill="#28324a"/>
+  <circle cx="12" cy="-11" r="1.6" fill="#1c1c1c"/><path d="M-18,-2 q-8,-6 -4,-10" fill="none" stroke="#28324a" stroke-width="1.8"/>
+  <path d="M-8,10 v6 M6,10 v6" stroke="#28324a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M6,-14 l10,-18 l10,14 z" fill="#c62828" stroke="#28324a" stroke-width="1.6"/><circle cx="16" cy="-32" r="3.5" fill="#fff" stroke="#28324a" stroke-width="1"/><rect x="4" y="-16" width="24" height="5" rx="2.5" fill="#fff" stroke="#28324a" stroke-width="1"/></g>
 <g data-obj="himmelschlitten"><rect x="1100" y="40" width="300" height="110" fill="transparent"/>
   ${[[1140, 78], [1180, 88], [1220, 78], [1260, 88]].map(([x, y], i) => `<g transform="translate(${x},${y})">
     <path d="M-8,4 l-6,10 M-2,5 l-2,11 M8,4 l6,9 M12,2 l10,6" stroke="#5a3a26" stroke-width="3" stroke-linecap="round"/>
@@ -416,6 +496,13 @@ ${sterne}
 <g data-obj="haus-gruen">${haus(442, 262, 160, 270, "#a9c99f", "#3f5f4a", [[462, 278], [540, 278], [462, 322], [540, 322], [462, 366], [540, 366]], `<g transform="translate(475,394)"><ellipse cx="0" cy="0" rx="11" ry="3.5" fill="#2e7d5b" stroke="#28324a" stroke-width="1.2"/><rect x="-8" y="-9" width="3" height="8" fill="#d63a3a"/><rect x="-2" y="-11" width="3" height="10" fill="#d63a3a"/><rect x="4" y="-9" width="3" height="8" fill="#d63a3a"/><circle cx="-6.5" cy="-12" r="2" fill="#ffc94a"/></g>`)}</g>
 <g data-obj="haus-gelb">${haus(1000, 280, 150, 250, "#f0d38a", "#8a5a2e", [[1020, 300], [1100, 300], [1020, 360, 52, 40]], `<g data-obj="katze"><rect x="1014" y="318" width="64" height="48" fill="transparent"/><g transform="translate(1048,397)"><path d="M-10,0 Q-12,-16 -6,-22 L-8,-32 L-1,-25 L3,-25 L9,-32 L8,-22 Q13,-16 11,0 Z" fill="#2b2b33"/><circle cx="-3" cy="-21" r="1.6" fill="#f6e05e"/><circle cx="4" cy="-21" r="1.6" fill="#f6e05e"/><path d="M10,-2 Q22,-6 18,-18" fill="none" stroke="#2b2b33" stroke-width="3.5" stroke-linecap="round"/></g></g>`)}</g>
 <g data-obj="haus-blau">${haus(1150, 230, 250, 300, "#9fbadb", "#3e5576", [[1170, 250], [1226, 250], [1282, 250], [1338, 250], [1170, 304], [1226, 304], [1282, 304, 26, 32, "dunkel"], [1338, 304], [1170, 358], [1226, 358], [1282, 358], [1338, 358]])}</g>
+<g data-obj="q-giraffe" data-quatsch="1"><rect x="1570" y="150" width="70" height="140" fill="transparent"/>
+  <path d="M1582,300 L1596,196 L1612,198 L1600,300 Z" fill="#f2c25a" ${L}/>
+  <g fill="#b9772e"><circle cx="1594" cy="262" r="4"/><circle cx="1600" cy="236" r="4.5"/><circle cx="1595" cy="282" r="3.5"/><circle cx="1603" cy="214" r="3.5"/></g>
+  <path d="M1592,198 q10,-20 30,-12 q10,6 2,16 q-16,6 -32,-4 z" fill="#f2c25a" ${L}/><circle cx="1610" cy="190" r="2.2" fill="#1c1c1c"/>
+  <path d="M1598,184 v-10 M1606,182 v-10" stroke="#28324a" stroke-width="2.4"/><circle cx="1598" cy="172" r="3" fill="#b9772e"/><circle cx="1606" cy="170" r="3" fill="#b9772e"/>
+  <path d="M1590,180 q-6,-4 -4,-10 l8,6" fill="#f2c25a" stroke="#28324a" stroke-width="1.4"/>
+  <path d="M1596,176 l8,-26 l10,24 z" fill="#c62828" stroke="#28324a" stroke-width="1.6"/><circle cx="1604" cy="150" r="4" fill="#fff" stroke="#28324a" stroke-width="1.2"/></g>
 <g data-obj="haus-pink">${haus(1400, 300, 200, 230, "#dca7bd", "#6b3f57", [[1420, 322], [1480, 322], [1540, 322], [1420, 380], [1540, 380]], `<g data-obj="frau-holle"><rect x="1462" y="312" width="64" height="72" fill="transparent"/>
   <circle cx="1493" cy="338" r="8" fill="${HAUT[0]}" stroke="#28324a" stroke-width="1.6"/><path d="M1484,336 q9,-14 18,0" fill="#e8c45a" stroke="#28324a" stroke-width="1.4"/>
   <path d="M1484,350 q9,-8 18,0 v4 h-18 z" fill="#e57aa6" stroke="#28324a" stroke-width="1.4"/>
@@ -595,7 +682,7 @@ ${mensch({ id: "kind-zopf", x: 905, y: 690, s: .7, mantel: "#d65f8a", hose: "#2e
   <path d="M1066,596 h34 M1066,604 h30 M1066,612 h34" stroke="#9aa3b2" stroke-width="2" transform="rotate(-6 1084 603)"/>
 </g>
 <!-- Eisbahn mit drei Kindern (eins ist hingefallen) -->
-<g data-obj="eisbahn">
+<g data-obj="eisbahn" id="wbEisbahnStart">
   <ellipse cx="1360" cy="772" rx="228" ry="88" fill="url(#wbEis)" ${L}/>
   <path d="M1220,760 q60,-20 120,0 M1330,800 q70,-14 130,8 M1400,740 q50,-10 90,6" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
   <g>${mensch({ id: "laeufer", x: 1290, y: 770, s: .72, mantel: "#d63a3a", hose: "#2e3446", muetze: "#ffffff", bommel: "#d63a3a", band: "#d63a3a", haut: HAUT[0], arme: "breit", kufen: true })}
@@ -665,6 +752,12 @@ ${mensch({ id: "kind-schlange", x: 1474, y: 678, s: .64, mantel: "#7fc4e8", hose
   <g data-obj="sack" transform="translate(1508,676)"><path d="M-22,0 q-6,-34 8,-44 l14,-6 q20,4 18,20 q2,18 -6,30 z" fill="#a8743e" ${L}/><rect x="-14" y="-58" width="14" height="12" fill="#3a78d6" stroke="#28324a" stroke-width="1.4"/><rect x="0" y="-60" width="12" height="14" fill="#f2c230" stroke="#28324a" stroke-width="1.4"/></g></g>
 
 <!-- Pinguin-Lauflernhilfe auf der Eisbahn -->
+<g data-obj="q-kuh" data-quatsch="1" transform="translate(1372,728)"><circle cx="0" cy="-14" r="32" fill="transparent"/>
+  <path d="M-14,6 v12 M-4,6 v12 M8,6 v12 M18,6 v12" stroke="#28324a" stroke-width="5" stroke-linecap="round"/><path d="M-20,20 h16 M2,20 h20" stroke="#9aa7b8" stroke-width="2.5"/>
+  <ellipse cx="0" cy="-2" rx="24" ry="13" fill="#fff" stroke="#28324a" stroke-width="1.8"/><path d="M-12,-10 q6,4 2,10 q-8,0 -8,-6 z M6,0 q8,-6 10,4 q-6,6 -10,-4 z" fill="#3a3a46"/>
+  <circle cx="24" cy="-14" r="10" fill="#fff" stroke="#28324a" stroke-width="1.8"/><ellipse cx="30" cy="-10" rx="6" ry="4.5" fill="#f5b8c4" stroke="#28324a" stroke-width="1.2"/><circle cx="22" cy="-17" r="1.6" fill="#1c1c1c"/>
+  <path d="M18,-24 l-4,-6 M28,-24 l4,-6" stroke="#c9a43a" stroke-width="3" stroke-linecap="round"/><path d="M-24,-4 q-8,4 -6,12" fill="none" stroke="#28324a" stroke-width="2"/>
+  <path d="M14,-20 q10,-6 20,0" fill="none" stroke="#d63a3a" stroke-width="5" stroke-linecap="round"/></g>
 <g data-obj="pinguin" transform="translate(1226,800)"><circle cx="0" cy="-20" r="28" fill="transparent"/>
   <path d="M-18,-18 q0,-14 18,-14 q18,0 18,14" fill="none" stroke="#3a78d6" stroke-width="4" stroke-linecap="round"/>
   <ellipse cx="0" cy="-16" rx="14" ry="18" fill="#28324a"/><ellipse cx="0" cy="-12" rx="9" ry="12" fill="#fff"/>
@@ -730,6 +823,16 @@ ${[[560, "#2b5c9e", ["#e57aa6", "#f2c230"]], [712, "#2e9e5b", ["#d63a3a", "#7d5a
     extra: `<rect x="-9" y="-104" width="8" height="10" rx="2" fill="#28324a"/><rect x="1" y="-104" width="8" height="10" rx="2" fill="#28324a"/>` })}</g>
 <g data-obj="brezel">${mensch({ x: 692, y: 936, s: .7, mantel: "#d65f8a", hose: "#34405c", haar: "#c8a050", zoepfe: true, haut: HAUT[0], arme: "rechtshoch",
     extra: `<path d="M31,-104 c-12,-14 -16,6 0,4 c16,2 12,-18 0,-4 m-8,6 l8,-6 l8,6" fill="none" stroke="#a0612f" stroke-width="5" stroke-linecap="round"/>` })}</g>
+<g data-obj="q-badehose" data-quatsch="1"><rect x="1830" y="600" width="90" height="130" fill="transparent"/>
+  <path d="M1902,720 L1896,620" stroke="#6b4a2e" stroke-width="3"/><path d="M1856,628 q40,-36 80,0 z" fill="#ffd23f" stroke="#28324a" stroke-width="2"/><path d="M1876,628 q20,-30 40,0 M1896,628 v-18" fill="none" stroke="#e76f51" stroke-width="3"/>
+  <path d="M1838,716 l20,-30 h34 l-12,30 z M1846,704 l28,0" fill="#3a78d6" stroke="#28324a" stroke-width="1.8"/>
+  <g transform="translate(1866,690) rotate(-62)">${mensch({ x: 0, y: 0, s: .6, mantel: "#f6d2b8", hose: "#f6d2b8", haut: HAUT[0], haar: "#6b4a2e", arme: "breit", extra: `<rect x="-14" y="-44" width="28" height="12" fill="#e53935" stroke="#28324a" stroke-width="1.4"/><rect x="-11" y="-101" width="22" height="6" rx="3" fill="#1c1c1c"/>` })}</g></g>
+<g data-obj="q-kaktus" data-quatsch="1"><rect x="18" y="840" width="56" height="90" fill="transparent"/>
+  <path d="M40,920 v-62 q0,-12 10,-12 q10,0 10,12 v62 z" fill="#3d9b5a" stroke="#28324a" stroke-width="2"/><path d="M40,884 h-10 q-6,0 -6,-8 v-14 q0,-6 6,-6 q6,0 6,6 v8 h4 M60,876 h8 q6,0 6,-8 v-10 q0,-6 -6,-6 q-6,0 -6,6 v6" fill="#3d9b5a" stroke="#28324a" stroke-width="2"/>
+  <rect x="34" y="916" width="32" height="14" rx="3" fill="#c8662e" stroke="#28324a" stroke-width="1.8"/>
+  ${[[44, 860, "#ffd84d"], [56, 872, "#ff8a65"], [44, 886, "#9be7ff"], [56, 900, "#ffd84d"], [30, 864, "#ff8a65"], [68, 858, "#9be7ff"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}" stroke="#28324a" stroke-width="1"/>`).join("")}
+  <path d="M46,846 q4,-10 10,-4" fill="#e57aa6" stroke="#28324a" stroke-width="1.2"/></g>
+<g class="wb-wichtel"></g>
 <!-- Wolken -->
 <g opacity=".5" fill="#c9d6ec"><ellipse cx="640" cy="120" rx="70" ry="16"/><ellipse cx="610" cy="108" rx="36" ry="14"/><ellipse cx="1700" cy="170" rx="80" ry="15"/><ellipse cx="1740" cy="158" rx="38" ry="13"/></g>
 <g class="wb-ring"></g>
@@ -774,7 +877,7 @@ const CSS = `
 .wb-auftrag.nein{ animation:wbNein .45s; }
 @keyframes wbNein{ 20%{ rotate:-2.5deg; } 40%{ rotate:2.5deg; } 60%{ rotate:-1.5deg; } 80%{ rotate:1deg; } }
 .wb-auftrag.juhu{ background:#7ee29a; }
-.wb-hinweis{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:4; background:rgba(14,23,48,.82); color:#fff; border-radius:999px; padding:9px 18px; font-weight:800; font-size:clamp(14px,2vmin,22px); pointer-events:none; opacity:0; transition:opacity .4s; white-space:nowrap; }
+.wb-hinweis{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6; background:rgba(14,23,48,.88); color:#fff; border-radius:18px; padding:10px 18px; font-weight:800; font-size:clamp(14px,2vmin,22px); pointer-events:none; opacity:0; transition:opacity .4s; max-width:86%; text-align:center; }
 .wb-hinweis.an{ opacity:1; }
 .wb-karte{ display:none; background:#fffaf0; color:#1d2a44; border-radius:18px; padding:clamp(12px,2vmin,24px) clamp(14px,2.4vmin,30px); box-shadow:0 10px 30px rgba(0,0,0,.35); max-height:46%; overflow:auto; flex:none; position:relative; }
 .wb-karte.an{ display:block; }
@@ -807,6 +910,42 @@ const CSS = `
 .wb-eig button{ border:0; background:rgba(255,255,255,.12); color:#fff; border-radius:999px; width:34px; height:34px; cursor:pointer; }
 .wb-setzen{ position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:4; background:#16233d; color:#fff; border-radius:999px; padding:10px 18px; font-weight:900; display:none; box-shadow:0 8px 24px rgba(0,0,0,.4); }
 #wb.setzen .wb-setzen{ display:block; } #wb.setzen .wb-svg{ cursor:crosshair; }
+.wb-gesch{ display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:18px; background:rgba(255,255,255,.08); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+.wb-gesch .leiste{ width:110px; height:12px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; }
+.wb-gesch .leiste i{ display:block; height:100%; background:linear-gradient(90deg,#ffd23f,#ff8a3d); border-radius:99px; transition:width .5s; }
+.wb-gesch.hops{ animation:wbHops .6s; }
+@keyframes wbHops{ 30%{ transform:scale(1.15); } }
+.wb-ein{ display:flex; align-items:center; gap:12px; margin-top:12px; font:900 clamp(26px,4vmin,48px) "Nunito",sans-serif; }
+.wb-ein b{ min-width:3.2em; text-align:center; background:#fff; border-radius:14px; padding:.1em .5em; box-shadow:inset 0 0 0 3px #e6dcc6; letter-spacing:.06em; }
+.wb-ein b.richtig{ box-shadow:inset 0 0 0 3px #2e9e5b; background:#d9f5df; } .wb-ein b.falsch{ box-shadow:inset 0 0 0 3px #d9534f; background:#fde2df; }
+.wb-tasten{ display:grid; grid-template-columns:repeat(6, minmax(48px, 1fr)); gap:8px; margin-top:12px; max-width:520px; }
+.wb-tasten button{ font:900 clamp(20px,3vmin,32px) "Nunito",sans-serif; border:0; border-radius:14px; background:#fff; box-shadow:inset 0 0 0 3px #e6dcc6; color:#1d2a44; min-height:54px; cursor:pointer; }
+.wb-tasten button.ok{ background:#2e9e5b; color:#fff; box-shadow:none; } .wb-tasten button.weg{ background:#efe7d6; box-shadow:none; }
+.wb-slots{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; min-height:64px; align-items:center; background:#fff; border-radius:14px; padding:8px 12px; box-shadow:inset 0 0 0 2px #efe4c8; font:700 clamp(24px,3.8vmin,48px) "Andika","Nunito",sans-serif; }
+.wb-slots span{ display:inline-block; animation:wbRein .25s; }
+.wb-slots.wortweise span{ margin-right:.25em; }
+@keyframes wbRein{ from{ transform:translateY(10px); opacity:0; } }
+.wb-teile{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.wb-teile button{ font:700 clamp(20px,3.2vmin,40px) "Andika","Nunito",sans-serif; border:3px solid #e6dcc6; background:#fff; color:#1d2a44; border-radius:14px; padding:.15em .6em; min-width:2em; min-height:54px; cursor:pointer; }
+.wb-teile button:disabled{ opacity:.18; cursor:default; }
+.wb-teile button.nein{ animation:wbNein .4s; border-color:#d9534f; }
+.wb-blase{ position:absolute; z-index:5; background:#fff; color:#1d2a44; border-radius:18px; padding:10px 16px; font:800 clamp(15px,2.2vmin,26px) "Nunito",sans-serif; box-shadow:0 10px 30px rgba(0,0,0,.35); max-width:min(380px,70%); pointer-events:none; transform:translate(-50%,-100%) scale(.6); opacity:0; transition:transform .25s, opacity .25s; }
+.wb-blase::after{ content:""; position:absolute; left:50%; bottom:-10px; margin-left:-10px; border:10px solid transparent; border-bottom:0; border-top-color:#fff; }
+.wb-blase.an{ transform:translate(-50%,-100%) scale(1); opacity:1; }
+.wb-konfetti{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:6; }
+.wb-konfetti i{ position:absolute; width:10px; height:14px; border-radius:2px; animation:wbKonf 1.8s ease-out forwards; }
+@keyframes wbKonf{ 0%{ transform:translate(0,0) rotate(0); opacity:1; } 100%{ transform:translate(var(--dx), var(--dy)) rotate(720deg); opacity:0; } }
+.wb-feier{ position:absolute; inset:0; z-index:7; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2vmin; text-align:center; background:radial-gradient(circle at 50% 45%, rgba(255,216,102,.35), rgba(14,23,48,.82) 60%); }
+.wb-feier.an{ display:flex; }
+.wb-feier h2{ margin:0; font:900 clamp(28px,6vmin,80px) "Nunito",sans-serif; color:#ffd866; text-shadow:0 6px 30px rgba(0,0,0,.4); }
+.wb-feier p{ margin:0; font:800 clamp(16px,2.6vmin,32px) "Nunito",sans-serif; color:#fff; max-width:80%; }
+.wb-paket{ font-size:clamp(80px,18vmin,220px); border:0; background:none; cursor:pointer; animation:wbWackel 1.2s ease-in-out infinite; line-height:1; }
+@keyframes wbWackel{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-8deg); } 75%{ transform:rotate(8deg); } }
+.wb-preis{ background:#fffaf0; color:#1d2a44; border-radius:22px; padding:clamp(14px,2.4vmin,30px) clamp(18px,3vmin,40px); font:800 clamp(18px,3vmin,38px) "Andika","Nunito",sans-serif; max-width:min(760px,86%); box-shadow:0 20px 50px rgba(0,0,0,.4); line-height:1.35; animation:wbAuf .5s ease-out; }
+@keyframes wbAuf{ from{ transform:scale(.3) rotate(-10deg); opacity:0; } }
+.wb-preis small{ display:block; font:900 .55em "Nunito",sans-serif; color:#8a7a60; text-transform:uppercase; letter-spacing:.08em; margin-bottom:.4em; }
+.wb-feier button.weiter{ font:900 20px "Nunito",sans-serif; border:0; background:#ffd866; color:#16233d; border-radius:999px; padding:14px 26px; cursor:pointer; }
+.wb-wichtel-el{ cursor:pointer; }
 .wb-tipp{ display:none; text-align:center; color:#8794ad; font-weight:800; font-size:16px; padding:18px 10px; line-height:1.4; }
 @media (max-aspect-ratio:1/1){
   .wb-buehne{ flex:none; aspect-ratio:16/9; overflow:visible; }
@@ -820,6 +959,8 @@ const CSS = `
   .wb-hinweis{ white-space:normal; width:80%; text-align:center; font-size:13px; }
 }
 @media (max-width:700px){
+  .wb-gesch .leiste{ width:60px; } .wb-gesch{ font-size:15px; padding:5px 10px; }
+  .wb-tasten{ grid-template-columns:repeat(4, 1fr); }
   .wb-leiste{ gap:6px; padding:6px 8px; }
   .wb-leiste .wb-wahl{ order:5; max-width:100%; overflow-x:auto; scrollbar-width:none; }
   .wb-wahl button{ min-height:32px; padding:0 9px; font-size:14px; }
@@ -846,7 +987,9 @@ function aufbauen(){
         <span class="wb-wahl" id="wbKl">${["1", "2", "3", "4", "12", "34"].map(k => `<button data-kl="${k}">${k.length > 1 ? "Kl. " + k[0] + "/" + k[1] : "Kl. " + k}</button>`).join("")}</span>
         <span class="wb-wahl" id="wbFach"><button data-fach="d">Deutsch</button><button data-fach="m">Mathe</button><button data-fach="dm">beides</button></span>
         <span style="flex:1"></span>
+        <span class="wb-gesch" id="wbGesch" title="Geschenke sammeln – dann gibt es eine Überraschung">🎁 <span class="leiste"><i></i></span> <span class="zahl"></span></span>
         <span class="wb-stand" id="wbStand"></span>
+        <button class="tb-k" data-a="quatsch" title="Quatsch-Suche: Was gehört hier gar nicht hin?">😜<span class="wb-txt"> Quatsch</span></button>
         <button class="tb-k" data-a="suchen" title="Suchauftrag: lesen und im Bild finden"><i class="fa-solid fa-magnifying-glass"></i><span class="wb-txt"> Suchauftrag</span></button>
         <button class="tb-k rund" data-a="neu" title="Neu starten (Punkte und Häkchen zurücksetzen)"><i class="fa-solid fa-rotate-left"></i></button>
         <button class="tb-k rund" data-a="menue" title="Einstellungen & eigene Fragen"><i class="fa-solid fa-sliders"></i></button>
@@ -859,6 +1002,9 @@ function aufbauen(){
           <div class="wb-schnee">${Array.from({ length: 80 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${(3 + Math.random() * 5).toFixed(1)}px;height:${(3 + Math.random() * 5).toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s;opacity:${(.5 + Math.random() * .45).toFixed(2)}"></i>`).join("")}</div>
           <div class="wb-auftrag" id="wbAuftrag"><span class="lupe">🔍</span><span class="txt"></span><button data-a="aufloesen">Auflösen</button></div>
           <div class="wb-hinweis" id="wbHinweis"></div>
+          <div class="wb-blase" id="wbBlase"></div>
+          <div class="wb-konfetti" id="wbKonfetti"></div>
+          <div class="wb-feier" id="wbFeier"></div>
           <div class="wb-zoom"><button data-a="plus" title="Näher heran">+</button><button data-a="minus" title="Ganzes Bild">−</button></div>
           <div class="wb-setzen">Tippe auf das Ding, an das deine Frage soll · <u data-a="setzenAus" style="cursor:pointer">abbrechen</u></div>
         </div>
@@ -868,6 +1014,7 @@ function aufbauen(){
     document.body.appendChild(el);
     svg = el.querySelector(".wb-svg"); haupt = el.querySelector("#wbHaupt"); karte = el.querySelector("#wbKarte"); buehne = el.querySelector("#wbBuehne");
     el.addEventListener("click", klick);
+    el.addEventListener("input", e => { if (e.target.id === "wbBel"){ S.belohnungen = e.target.value; merken(); } });
     zeigerEinrichten();
 }
 
@@ -926,7 +1073,9 @@ function aufgabeFuer(id, kl, f){
     const eig = S.eigene.filter(a => a.obj === id && a.kl === kl && (a.f === f || !a.f)).map(a => Object.assign({ key: "e" + a.id, eigen: true }, a));
     const auto = f === "d" ? deutschAuto(id, kl) : matheAuto(id, kl);
     const alle = eig.concat(fest, auto);
-    const neu = alle.find(a => !R.erledigt.has(a.key));
+    // feste und eigene Fragen zuerst – sonst die Aufgabenart wechseln
+    let neu = eig.concat(fest).find(a => !R.erledigt.has(a.key) && (Math.random() < .7 || a.eigen));
+    if (!neu) neu = auto.find(a => !R.erledigt.has(a.key) && a.art !== R.letzteArt) || alle.find(a => !R.erledigt.has(a.key));
     if (neu) return neu;
     return f === "m" ? auto[auto.length - 1] : mischen(alle)[0];   // alles schon gelöst: Mathe neu würfeln, Deutsch wiederholen
 }
@@ -939,13 +1088,15 @@ function tippen(ev){
         if (!obj) return hinweis("Bitte genau auf ein Ding im Bild tippen.");
         R.waehlen = false; el.classList.remove("setzen"); return eigeneFormular(obj);
     }
+    if (obj && obj.dataset.obj === "wichtel" && !R.waehlen) return wichtelGefunden(obj);
     if (R.finde) return pruefeFinde(obj);
     if (!obj) return hinweis("Tippt auf etwas im Bild – überall ist eine Frage versteckt.");
+    if (obj.dataset.quatsch) return quatschGefunden(obj);
     oeffne(obj);
 }
 function hinweis(t){
     const h = el.querySelector("#wbHinweis"); h.textContent = t; h.classList.add("an");
-    clearTimeout(hinweisZeit); hinweisZeit = setTimeout(() => h.classList.remove("an"), 2200);
+    clearTimeout(hinweisZeit); hinweisZeit = setTimeout(() => h.classList.remove("an"), t.length > 60 ? 4200 : 2400);
 }
 function ringZeigen(elm, farbe){
     const b = svgBox(elm), p = 8;
@@ -957,11 +1108,21 @@ const ringWeg = () => { el.querySelector(".wb-ring").innerHTML = ""; };
 function oeffne(objEl){
     const id = objEl.dataset.obj, kl = aktKl(), f = aktFach(id);
     const a = aufgabeFuer(id, kl, f);
-    R.offen = { a, id, kl, el: objEl, fertig: false };
+    R.offen = { a, id, kl, el: objEl, fertig: false, ein: "", pos: 0, fehler: 0 }; R.letzteArt = a.art;
     el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag");
     let html = `<div class="kopf">${a.eigen ? "✎ eigene Frage" : (f === "d" ? "📖 Deutsch" : "🔢 Mathe")} · Klasse ${kl}<button class="zu" data-a="karteZu" title="Schließen">✕</button></div>`;
     if (a.art === "wahl"){
         html += `<div class="wb-frage">${a.t}</div>${a.lesen ? `<div class="wb-lesen">${esc(a.lesen)}</div>` : ""}<div class="wb-opts">${mischen(a.o.map((t, j) => ({ t, j }))).map(o => `<button data-opt="${o.j}">${esc(o.t)}</button>`).join("")}</div>`;
+    } else if (a.art === "eingabe"){
+        html += `<div class="wb-frage">${a.t}</div><div class="wb-ein"><b id="wbEin">&nbsp;</b><span>${esc(a.einheit || "")}</span></div>
+          <div class="wb-tasten">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(z => `<button data-ziffer="${z}">${z}</button>`).join("")}<button class="weg" data-a="einWeg">⌫</button><button class="ok" data-a="einOk">✓</button></div>`;
+    } else if (a.art === "ordnen"){
+        let teile = a.teile.map((t, i) => ({ t, i })); do { teile = mischen(teile); } while (teile.length > 1 && teile.every((x, i) => x.i === i));
+        html += `<div class="wb-frage">${a.t}</div>${a.hinweis ? `<div style="font:800 15px Nunito;color:#8a7a60;margin-top:4px">${esc(a.hinweis)}</div>` : ""}
+          <div class="wb-slots ${a.trenn === " " ? "wortweise" : ""}" id="wbSlots"></div><div class="wb-teile">${teile.map(x => `<button data-teil="${esc(x.t)}">${esc(x.t)}</button>`).join("")}</div>
+          <div class="wb-knoepfe"><button class="grau" data-a="ordnenLoes">Auflösen</button></div>`;
+    } else if (a.art === "raetsel"){
+        html += `<div class="wb-frage">🕵️ Rätsel: Wer bin ich?</div><div class="wb-lesen">${esc(a.t)}</div><div class="wb-knoepfe"><button class="gruen" data-a="raetselLos">Wir wissen es – suchen und antippen!</button></div>`;
     } else if (a.art === "rf"){
         html += `<div class="wb-frage" style="font-size:.8em;opacity:.7">Richtig oder falsch? Schaut genau ins Bild.</div><div class="wb-lesen">${a.t}</div><div class="wb-opts"><button data-rf="1">✓ richtig</button><button data-rf="0">✗ falsch</button></div>`;
     } else {
@@ -969,7 +1130,7 @@ function oeffne(objEl){
     }
     html += `<div class="wb-loesung" id="wbLoes">${esc(a.l || "")}</div>`;
     karte.innerHTML = html; karte.classList.add("an"); haupt.classList.add("mitkarte");
-    if (S.silben && kl <= 2 && window.LT_SILBEN) try { karte.querySelectorAll(".wb-frage, .wb-lesen, .wb-opts button").forEach(x => window.LT_SILBEN.faerben(x)); } catch (x) {}
+    if (S.silben && kl <= 2 && window.LT_SILBEN && a.art !== "ordnen") try { karte.querySelectorAll(".wb-frage, .wb-lesen, .wb-opts button").forEach(x => window.LT_SILBEN.faerben(x)); } catch (x) {}
     const b = ringZeigen(objEl, "#ffd23f");
     requestAnimationFrame(() => zoomAuf(b));
 }
@@ -984,8 +1145,71 @@ function aufgeloest(){
 function punkt(wer){
     const o = R.offen; if (!o || o.fertig) return;
     o.fertig = true; R.erledigt.add(o.a.key); R.punkte[wer === "k" ? 0 : 1]++;
-    if (wer === "k"){ const b = svgBox(o.el); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen(); }
+    if (wer === "k"){ const b = svgBox(o.el); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen(); blase(o.el, SPRUCH[o.id] && Math.random() < .75 ? SPRUCH[o.id] : mischen(JUBEL)[0]); geschenk(1); }
     standZeichnen();
+}
+function blase(objEl, text, dauer){
+    const bl = el.querySelector("#wbBlase"), b = svgBox(objEl), m = svg.getScreenCTM(), p = svg.createSVGPoint(), br = buehne.getBoundingClientRect();
+    p.x = b.x + b.w / 2; p.y = b.y; const q = p.matrixTransform(m);
+    bl.textContent = text; bl.style.left = Math.max(90, Math.min(br.width - 90, q.x - br.left)) + "px"; bl.style.top = Math.max(60, q.y - br.top - 8) + "px";
+    bl.classList.add("an"); clearTimeout(bl._t); bl._t = setTimeout(() => bl.classList.remove("an"), dauer || 2600);
+}
+function konfetti(x, y, n){
+    const k = el.querySelector("#wbKonfetti"), br = buehne.getBoundingClientRect(), farben = ["#ffd23f", "#e53935", "#2e9e5b", "#3a78d6", "#e57aa6", "#ff8a3d"];
+    const px = x === undefined ? br.width / 2 : x, py = y === undefined ? br.height / 2 : y;
+    k.insertAdjacentHTML("beforeend", Array.from({ length: n || 60 }, () => `<i style="left:${px}px;top:${py}px;background:${farben[zufall(0, 5)]};--dx:${zufall(-320, 320)}px;--dy:${zufall(-260, 300)}px;animation-delay:${Math.random() * .2}s"></i>`).join(""));
+    setTimeout(() => { k.innerHTML = ""; }, 2300);
+}
+function geschenk(n){
+    if (R.feier) return;
+    R.geschenke = Math.min(S.ziel, R.geschenke + n); geschenkZeichnen();
+    const g = el.querySelector("#wbGesch"); g.classList.remove("hops"); void g.offsetWidth; g.classList.add("hops");
+    if (R.geschenke >= S.ziel) setTimeout(feier, 1400);
+}
+function geschenkZeichnen(){
+    const g = el.querySelector("#wbGesch"); g.querySelector("i").style.width = (100 * R.geschenke / S.ziel) + "%"; g.querySelector(".zahl").textContent = R.geschenke + "/" + S.ziel;
+}
+function klasseKey(){ return "kl" + S.kl; }
+function feier(){
+    if (R.feier) return; R.feier = true; el.querySelector("#wbBlase").classList.remove("an"); el.querySelector("#wbHinweis").classList.remove("an");
+    karte.classList.remove("an"); karte.innerHTML = ""; haupt.classList.remove("mitkarte"); R.offen = null; ringWeg(); ganz();
+    const f = el.querySelector("#wbFeier");
+    f.innerHTML = `<h2>🎉 Alle ${S.ziel} Geschenke gesammelt! 🎉</h2><p>Der Weihnachtsmann hat euch ein Paket dagelassen. Wer darf es öffnen?</p><button class="wb-paket" data-a="paket" title="Antippen zum Öffnen">🎁</button>`;
+    f.classList.add("an"); konfetti(undefined, undefined, 120);
+}
+function paketAuf(){
+    const f = el.querySelector("#wbFeier"), eig = S.belohnungen.split("\n").map(x => x.trim()).filter(Boolean);
+    const k = klasseKey(); S.sterne[k] = (S.sterne[k] || 0) + 1; merken();
+    const preis = eig.length && Math.random() < .7 ? `<small>Eure Belohnung</small>${esc(mischen(eig)[0])}` : `<small>Ein Weihnachtswitz für euch</small>${esc(mischen(WITZE)[0])}`;
+    f.innerHTML = `<div class="wb-preis">${preis}</div><p>⭐ Dafür bekommt eure Klasse einen Stern. Gesammelt: ${"⭐".repeat(Math.min(S.sterne[k], 12))}${S.sterne[k] > 12 ? " " + S.sterne[k] : ""}</p><button class="weiter" data-a="feierZu">Weiter wimmeln</button>`;
+    konfetti(undefined, undefined, 90);
+}
+function feierZu(){ el.querySelector("#wbFeier").classList.remove("an"); R.feier = false; R.geschenke = 0; geschenkZeichnen(); wichtelVerstecken(); }
+
+/* ---------- Wichtel und Quatsch ---------- */
+function wichtelVerstecken(){
+    let i; do { i = zufall(0, VERSTECKE.length - 1); } while (i === R.wichtel && VERSTECKE.length > 1);
+    R.wichtel = i; const [x, y, sc] = VERSTECKE[i];
+    el.querySelector(".wb-wichtel").innerHTML = `<g class="wb-wichtel-el" data-obj="wichtel" transform="translate(${x},${y}) scale(${sc})"><circle cx="0" cy="-14" r="22" fill="transparent"/>
+      <rect x="-7" y="-12" width="14" height="13" rx="4" fill="#2e7d5b" stroke="#28324a" stroke-width="1.4"/><circle cx="0" cy="-17" r="6.5" fill="#f6d2b8" stroke="#28324a" stroke-width="1.4"/>
+      <path d="M-6,-15 q6,10 12,0 q-6,4 -12,0 z" fill="#fff"/><circle cx="-2.4" cy="-18" r="1.1" fill="#1c1c1c"/><circle cx="2.4" cy="-18" r="1.1" fill="#1c1c1c"/>
+      <path d="M-7,-20 q2,-14 18,-20 q-6,8 -4,20 z" fill="#d63a3a" stroke="#28324a" stroke-width="1.4"/><circle cx="11" cy="-40" r="2.6" fill="#ffd23f" stroke="#28324a" stroke-width="1"/>
+      <path d="M-11,-8 l4,-2 M11,-8 l-4,-2" stroke="#2e7d5b" stroke-width="3" stroke-linecap="round"/></g>`;
+}
+function wichtelGefunden(objEl){
+    const b = svgBox(objEl), m = svg.getScreenCTM(), p = svg.createSVGPoint(), br = buehne.getBoundingClientRect();
+    p.x = b.x + b.w / 2; p.y = b.y + b.h / 2; const q = p.matrixTransform(m);
+    konfetti(q.x - br.left, q.y - br.top, 70); blase(objEl, "Hihi, ihr habt mich gefunden! 🎁 +3 Geschenke", 3200);
+    R.punkte[0]++; standZeichnen(); geschenk(3);
+    setTimeout(() => { wichtelVerstecken(); hinweis("Der Wichtel hat sich ein neues Versteck gesucht …"); }, 2400);
+}
+function quatschGefunden(objEl){
+    const id = objEl.dataset.obj, alle = svg.querySelectorAll("[data-quatsch]").length;
+    if (R.quatsch.has(id)) return blase(objEl, "Den Quatsch habt ihr schon entdeckt! 😄");
+    R.quatsch.add(id); R.punkte[0]++; standZeichnen(); geschenk(1);
+    const b = svgBox(objEl); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen();
+    blase(objEl, "😂 " + (QUATSCH_SPRUCH[id] || "Quatsch entdeckt!") + `  (${R.quatsch.size}/${alle})`, 3200);
+    if (R.quatsch.size === alle){ setTimeout(() => { hinweis("Alle Quatsch-Sachen gefunden! Bonus: 2 Geschenke 🎁"); konfetti(); geschenk(2); }, 1600); }
 }
 function hakenZeichnen(){
     el.querySelector(".wb-haken").innerHTML = R.haken.map(([x, y]) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="11" fill="#2e9e5b" stroke="#fff" stroke-width="3"/><path d="M-5,0 l3.5,4 l6.5,-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("");
@@ -1015,6 +1239,8 @@ function pruefeFinde(obj){
         auf.classList.add("juhu"); auf.querySelector(".txt").innerHTML = "Gefunden! ⭐";
         ringZeigen(treffer, "#2e9e5b");
         R.punkte[0]++; const b = svgBox(treffer); R.haken.push([b.x + b.w - 6, b.y + 6]); hakenZeichnen(); standZeichnen();
+        if (f.key) R.erledigt.add(f.key);
+        blase(treffer, f.raetsel ? "Richtig geraten – das bin ich!" : (SPRUCH[treffer.dataset.obj] || mischen(JUBEL)[0])); geschenk(1);
         R.finde = null;
         setTimeout(() => { auf.classList.remove("an", "juhu"); haupt.classList.remove("mitauftrag"); ringWeg(); }, 1800);
     } else { auf.classList.remove("nein"); void auf.offsetWidth; auf.classList.add("nein"); }
@@ -1045,6 +1271,10 @@ function menue(){
       <h4>Lesehilfe Kl. 1/2</h4><div class="wb-reihe"><button data-silben="1" class="${S.silben ? "an" : ""}">Silbenfarben an</button><button data-silben="0" class="${!S.silben ? "an" : ""}">aus</button></div>
       <h4>Häkchen an gelösten Dingen</h4><div class="wb-reihe"><button data-haken="1" class="${S.haken ? "an" : ""}">zeigen</button><button data-haken="0" class="${!S.haken ? "an" : ""}">ausblenden</button></div>
       <h4>Schnee</h4><div class="wb-reihe"><button data-schnee="1" class="${S.schnee ? "an" : ""}">❄ fällt</button><button data-schnee="0" class="${!S.schnee ? "an" : ""}">aus</button></div>
+      <h4>Geschenke bis zur Überraschung</h4><div class="wb-reihe">${[5, 10, 15, 20].map(n => `<button data-ziel="${n}" class="${S.ziel === n ? "an" : ""}">${n}</button>`).join("")}</div>
+      <p>Jede richtige Antwort, jeder gefundene Quatsch bringt ein Geschenk, der Wichtel sogar drei. Ist die Leiste voll, gibt es ein Paket zum Öffnen – darin ein Witz oder eine eurer Belohnungen – und die Klasse bekommt einen Stern.</p>
+      <h4>Eure Belohnungen (eine pro Zeile, freiwillig)</h4><textarea id="wbBel" rows="4" style="width:100%;box-sizing:border-box;font:700 15px Nunito,sans-serif;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:#0f192d;color:#fff;padding:8px 10px" placeholder="z. B. 5 Minuten freie Spielzeit&#10;Ihr dürft euch ein Lied wünschen&#10;Sticker für alle">${esc(S.belohnungen)}</textarea>
+      <p>Sterne der Klassen: ${Object.entries(S.sterne).filter(([, n]) => n > 0).map(([k, n]) => `Kl. ${k.slice(2).split("").join("/")}: ${n} ⭐`).join(" · ") || "noch keine"} ${Object.keys(S.sterne).length ? `<u data-a="sterneWeg" style="cursor:pointer">zurücksetzen</u>` : ""}</p>
       <h4>Eigene Fragen</h4><div class="wb-reihe"><button data-a="setzen">＋ An ein Ding im Bild hängen</button></div>
       <p>Tippe danach auf ein Ding im Bild und schreib deine Frage dazu. Sie kommt als Erstes dran, wenn ihr das Ding in dieser Klasse antippt. Gespeichert wird nur in diesem Browser.</p>
       ${S.eigene.map(a => `<div class="wb-eig"><span>Kl. ${a.kl} · ${esc(wort(a.obj).w)}: ${esc(a.t)}</span><button data-weg="${a.id}" title="Löschen">🗑</button></div>`).join("")}
@@ -1056,7 +1286,7 @@ function zeichnen(){
     el.classList.toggle("ohneschnee", !S.schnee); el.classList.toggle("ohnehaken", !S.haken);
     menue();
 }
-function neuStarten(){ R.punkte = [0, 0]; R.erledigt.clear(); R.haken = []; R.finde = null; hakenZeichnen(); standZeichnen(); karteZu(); el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag"); }
+function neuStarten(){ R.punkte = [0, 0]; R.erledigt.clear(); R.haken = []; R.geschenke = 0; R.quatsch.clear(); geschenkZeichnen(); wichtelVerstecken(); R.finde = null; hakenZeichnen(); standZeichnen(); karteZu(); el.querySelector("#wbAuftrag").classList.remove("an"); haupt.classList.remove("mitauftrag"); }
 
 function klick(e){
     const t = e.target.closest("button, [data-a]");
@@ -1066,6 +1296,7 @@ function klick(e){
     if (t.dataset.silben){ S.silben = t.dataset.silben === "1"; merken(); return zeichnen(); }
     if (t.dataset.schnee){ S.schnee = t.dataset.schnee === "1"; merken(); return zeichnen(); }
     if (t.dataset.haken){ S.haken = t.dataset.haken === "1"; merken(); return zeichnen(); }
+    if (t.dataset.ziel){ S.ziel = +t.dataset.ziel; R.geschenke = Math.min(R.geschenke, S.ziel - 1); merken(); geschenkZeichnen(); return zeichnen(); }
     if (t.dataset.weg){ S.eigene = S.eigene.filter(a => String(a.id) !== t.dataset.weg); merken(); return zeichnen(); }
     if (t.dataset.opt !== undefined){
         const o = R.offen; if (!o || o.fertig) return;
@@ -1078,6 +1309,15 @@ function klick(e){
         punkt(richtig ? "k" : "e"); setTimeout(aufgeloest, richtig ? 0 : 700); return;
     }
     if (t.dataset.punkt){ punkt(t.dataset.punkt); aufgeloest(); return; }
+    if (t.dataset.ziffer !== undefined){ const o = R.offen; if (!o || o.fertig || o.ein.length >= 6) return; o.ein += t.dataset.ziffer; karte.querySelector("#wbEin").textContent = zahl(+o.ein); return; }
+    if (t.dataset.teil !== undefined){
+        const o = R.offen; if (!o || o.fertig) return;
+        if (t.dataset.teil === o.a.teile[o.pos]){
+            t.disabled = true; o.pos++; karte.querySelector("#wbSlots").insertAdjacentHTML("beforeend", `<span>${esc(t.dataset.teil)}</span>`);
+            if (o.pos >= o.a.teile.length){ punkt(o.fehler <= 1 ? "k" : "e"); karte.querySelector("#wbSlots").style.boxShadow = "inset 0 0 0 3px " + (o.fehler <= 1 ? "#2e9e5b" : "#d9a23f"); karte.querySelector("[data-a=ordnenLoes]")?.remove(); aufgeloest(); }
+        } else { o.fehler++; t.classList.remove("nein"); void t.offsetWidth; t.classList.add("nein"); }
+        return;
+    }
     const a = t.dataset.a;
     if (a === "zu") return schliessen();
     if (a === "voll") return (window.vollbild ? window.vollbild() : null);
@@ -1092,7 +1332,7 @@ function klick(e){
         const f = R.finde; if (!f) return;
         const z = svg.querySelector(f.s.ziel.map(x => `[data-obj="${x}"]`).join(","));
         if (z){ const b = ringZeigen(z, "#d9534f"); zoomAuf(b); }
-        R.punkte[1]++; standZeichnen(); R.finde = null;
+        R.punkte[1]++; standZeichnen(); if (f.key) R.erledigt.add(f.key); R.finde = null;
         const auf = el.querySelector("#wbAuftrag"); auf.querySelector(".txt").innerHTML = "Hier ist es!";
         setTimeout(() => { auf.classList.remove("an"); haupt.classList.remove("mitauftrag"); ringWeg(); ganz(); }, 3000);
         return;
@@ -1100,6 +1340,25 @@ function klick(e){
     if (a === "setzen"){ el.querySelector("#wbMenue").classList.remove("an"); karteZu(); R.finde = null; el.querySelector("#wbAuftrag").classList.remove("an"); R.waehlen = true; return el.classList.add("setzen"); }
     if (a === "setzenAus"){ R.waehlen = false; return el.classList.remove("setzen"); }
     if (a === "eigenSpeichern") return eigenSpeichern();
+    if (a === "sterneWeg"){ if (confirm("Alle Klassensterne zurücksetzen?")){ S.sterne = {}; merken(); zeichnen(); } return; }
+    if (a === "einWeg"){ const o = R.offen; if (!o || o.fertig) return; o.ein = o.ein.slice(0, -1); karte.querySelector("#wbEin").innerHTML = o.ein ? zahl(+o.ein) : "&nbsp;"; return; }
+    if (a === "einOk"){
+        const o = R.offen; if (!o || o.fertig || !o.ein) return; const ok = +o.ein === o.a.loes, b = karte.querySelector("#wbEin");
+        b.classList.add(ok ? "richtig" : "falsch"); punkt(ok ? "k" : "e");
+        if (!ok) karte.querySelector(".wb-ein").insertAdjacentHTML("beforeend", `<span style="color:#0f5a2a;font-size:.7em">→ richtig: ${zahl(o.a.loes)} ${esc(o.a.einheit || "")}</span>`);
+        karte.querySelectorAll(".wb-tasten button").forEach(x => x.disabled = true); aufgeloest(); return;
+    }
+    if (a === "ordnenLoes"){ const o = R.offen; if (!o || o.fertig) return; o.fehler = 99; karte.querySelector("#wbSlots").innerHTML = o.a.teile.map(x => `<span>${esc(x)}</span>`).join(""); karte.querySelectorAll("[data-teil]").forEach(x => x.disabled = true); t.remove(); punkt("e"); aufgeloest(); return; }
+    if (a === "raetselLos"){
+        const o = R.offen; if (!o) return;
+        R.finde = { s: { lesen: o.a.t, ziel: [o.a.ziel] }, kl: o.kl, raetsel: true, key: o.a.key };
+        karte.classList.remove("an"); karte.innerHTML = ""; haupt.classList.remove("mitkarte"); R.offen = null; ringWeg(); ganz();
+        const auf = el.querySelector("#wbAuftrag"); auf.querySelector(".txt").innerHTML = "🕵️ " + esc(o.a.t) + ` <small style="font-size:.55em;font-family:Nunito;opacity:.7">· Wer bin ich? Tippt mich an!</small>`;
+        auf.classList.remove("juhu"); auf.classList.add("an"); haupt.classList.add("mitauftrag"); return;
+    }
+    if (a === "quatsch"){ const alle = svg.querySelectorAll("[data-quatsch]").length; hinweis(`😜 Im Bild sind ${alle} Quatsch-Sachen versteckt, die da gar nicht hingehören. Gefunden: ${R.quatsch.size}/${alle}`); return; }
+    if (a === "paket") return paketAuf();
+    if (a === "feierZu") return feierZu();
 }
 
 function oeffnen(){
@@ -1107,7 +1366,9 @@ function oeffnen(){
     el.classList.add("an");
     const ue = document.getElementById("uebersicht"); if (ue) ue.style.display = "none";
     history.replaceState(null, "", "#wimmelbild");
-    zeichnen(); standZeichnen(); Object.assign(VB, { x: 0, y: 0, w: BW, h: BH }); vbSetzen();
+    zeichnen(); standZeichnen(); geschenkZeichnen(); Object.assign(VB, { x: 0, y: 0, w: BW, h: BH }); vbSetzen();
+    if (R.wichtel < 0) wichtelVerstecken();
+    setTimeout(() => hinweis("Psst … irgendwo hat sich ein Wichtel versteckt! Und ein paar Sachen sind Quatsch. 😜"), 700);
 }
 function schliessen(){
     el.classList.remove("an");
