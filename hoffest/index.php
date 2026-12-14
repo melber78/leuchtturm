@@ -144,9 +144,18 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .kachel .kn{font-weight:800;line-height:1.2;color:var(--tief)}
 .kachel .kz{font-size:.82rem;color:var(--grau);font-weight:650}.kachel .kz b{color:var(--text)}
 .kachel .bar{grid-column:1/-1;margin-top:8px}
-.g-todo{grid-template-columns:2fr 1fr}
+.g-todo{grid-template-columns:2.4fr 1fr;margin-bottom:18px}
 @media(max-width:900px){.g-todo{grid-template-columns:1fr}}
 .todo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:14px}
+.todo-karte{background:linear-gradient(180deg,#fff6df 0%,#fffdf8 140px);border:2px solid #e6c77f;box-shadow:0 2px 4px rgba(120,90,20,.08),0 12px 34px rgba(120,90,20,.14)}
+.todo-karte h2{font-size:clamp(1.5rem,2.6vw,2rem);align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.todo-karte h2 small{display:block;font:800 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#9a6f12;margin-bottom:2px}
+.todo-ico{width:52px;height:52px;border-radius:15px;background:var(--stroh);color:#fff;display:grid;place-items:center;flex:none}.todo-ico svg{width:28px;height:28px}
+.todo-zahl{font:800 .85rem var(--sans);background:#fff;border:1px solid #e6c77f;color:#86621b;border-radius:999px;padding:4px 12px}
+.todo-karte .task{background:#fff;border:1px solid #eee3c6;border-radius:14px;padding:12px;margin-bottom:10px}
+.todo-karte .task .tx{font-size:1.08rem}
+.todo-karte .chk{width:30px;height:30px;border-radius:9px}
+.todo-karte .todo-l{column-gap:12px}
 .mnav{display:inline-flex;gap:4px}.mnav button{width:36px;height:36px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);font-size:1.2rem;font-weight:800;color:var(--tief)}
 .mnav button:disabled{opacity:.35;cursor:default}
 .card h2 .btn{padding:8px 12px;font-family:var(--sans);font-size:.92rem;letter-spacing:0}
@@ -671,9 +680,8 @@ function vStart(){
    <circle cx="60" cy="60" r="${R}" stroke="#e9c46a" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="${U*pr/100} ${U}"/></svg>
    <div class="lbl"><div>${pr}%<small>${fertig} von ${alle.length} erledigt</small></div></div></div>
  </section>
- <div class="g-kacheln">${kacheln}</div>
- <div class="grid g-todo">
-  <section class="card"><h2>${ico('kalender')} To-do im ${monatName}<span class="num" style="font-family:var(--sans)">${imMonat.length?nOk+'/'+imMonat.length:''}</span>
+ <div class="grid g-todo" ${zuletzt.length?'':'style="grid-template-columns:1fr"'}>
+  <section class="card todo-karte"><h2><span class="todo-ico">${ico('kalender')}</span><span><small>Das ist jetzt dran</small>To-do im ${monatName}</span>${imMonat.length?`<span class="todo-zahl">${nOk} von ${imMonat.length} erledigt</span>`:''}
     <span class="sp mnav"><button data-a="monat" data-v="-1" ${k<=2027*12?'disabled':''} aria-label="Monat davor">‹</button><button data-a="monat" data-v="1" ${k>=festK?'disabled':''} aria-label="Nächster Monat">›</button></span>
     <button class="btn" data-a="neuTask">${ico('plus')}<span class="lt">Aufgabe</span></button></h2>
    ${monatVersatz&&k!==basis?`<div class="hint" style="margin:-6px 0 10px">Vorschau – <a href="#" data-a="monat" data-v="0" style="color:var(--gruen);font-weight:800">zurück zum aktuellen Monat</a></div>`:''}
@@ -681,10 +689,11 @@ function vStart(){
    <div class="todo-l">${imMonat.length?imMonat.map(t=>taskHTML(t,{bereich:true})).join(''):'<div class="leer">In diesem Monat ist nichts fällig.</div>'}</div>
    ${k===festK?`<div class="pill due" style="margin-top:10px">${ico('aehre')} ${fmt(m.datum)}: Hoffest!</div>`:''}
   </section>
-  <section class="card feed"><h2>${ico('check')} Zuletzt erledigt</h2>
-   ${zuletzt.length?zuletzt.map(t=>`<div class="mini ok"><span class="d ok">${ico('check','')}</span><div><div>${esc(t.text)}</div><div class="hint">${esc(t.doneBy||'')} · ${fmt(t.doneAt)}</div></div></div>`).join(''):'<div class="leer">Noch nichts abgehakt.</div>'}
-  </section>
- </div>`;
+  ${zuletzt.length?`<section class="card feed"><h2>${ico('check')} Zuletzt erledigt</h2>
+   ${zuletzt.length?zuletzt.map(t=>`<div class="mini ok"><span class="d ok">${ico('check','')}</span><div><div>${esc(t.text)}</div><div class="hint">${esc(t.doneBy||'')} · ${fmt(t.doneAt)}</div></div></div>`).join(''):''}
+  </section>`:''}
+ </div>
+ <div class="g-kacheln">${kacheln}</div>`;
 }
 
 function vAufgaben(){
