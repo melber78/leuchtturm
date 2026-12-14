@@ -13,6 +13,7 @@ if ($eingabe !== null && !hf_lehrkraft()) {
 }
 $lehrkraft = hf_lehrkraft();
 if (!$lehrkraft && !hf_schueler()):
+$g = lt_gast();
 ?><!DOCTYPE html>
 <html lang="de">
 <head>
@@ -41,6 +42,8 @@ input{width:100%;font:800 30px "Nunito",sans-serif;text-align:center;letter-spac
 input:focus{outline:3px solid #d9a23f;outline-offset:2px}
 button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:14px;background:#d9a23f;color:#2a1d00;font:900 18px "Nunito",sans-serif;cursor:pointer}
 .fehler{color:#ffc9b8;font-weight:800;margin:12px 0 0}
+.info{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;color:#fff;font-weight:600;font-size:15px;text-align:left}
+.lk{display:block;margin-top:22px;color:#d3e0c2;font-weight:700;font-size:15px}
 </style>
 </head>
 <body>
@@ -48,9 +51,11 @@ button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:14px;ba
   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d9a23f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V6"/><path d="M12 9c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 9c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 13c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 13c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 17c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 17c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8z"/></svg>
   <h1>Hoffest-Planer</h1>
   <p>Gib den Code ein, der an der Tafel steht.</p>
+  <?php if ($g): ?><p class="info">Du bist mit deinem Leuchtturm-Zugang angemeldet, aber der Hoffest-Planer ist dafür noch nicht freigegeben. Melanie schaltet ihn unter <b>Zugänge</b> mit dem Haken „Hoffest-Planer“ frei – danach geht es ohne Code.</p><?php endif; ?>
   <input name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Hoffest-Code" required autofocus>
   <button type="submit">Planer öffnen</button>
   <?php if ($fehler): ?><p class="fehler" role="alert">Der Code stimmt nicht. Schau noch einmal an die Tafel.</p><?php endif; ?>
+  <?php if (!$g): ?><a class="lk" href="../gast.php">Lehrkraft? Mit dem Leuchtturm-Zugang anmelden</a><?php endif; ?>
 </form>
 </body>
 </html>
@@ -341,6 +346,7 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
       <div class="top-actions">
         <div class="sync" id="sync"><i></i><span>verbunden</span></div>
         <button class="ibtn" id="btnInstall" hidden title="Als App auf diesem Gerät installieren"><span id="instIco"></span><span class="lt">Als App installieren</span></button>
+        <?php if (!$lehrkraft): ?><a class="ibtn" href="abmelden.php" title="Schüler-Code auf diesem Gerät vergessen"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span class="lt">Abmelden</span></a><?php endif; ?>
         <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Schüler-Zugang</span></button><?php endif; ?>
       </div>
     </div>
