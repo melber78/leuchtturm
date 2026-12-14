@@ -21,6 +21,7 @@ if (!$lehrkraft && !hf_schueler()):
 <meta name="robots" content="noindex">
 <title>Hoffest-Planer</title>
 <meta name="theme-color" content="#2f4a1f">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.php">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -63,6 +64,7 @@ $HF = ["lehrer" => $lehrkraft, "code" => $lehrkraft ? hf_code() : "", "kurz" => 
 <title>Hoffest 2027 · Planung</title>
 <meta name="theme-color" content="#2f4a1f">
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.php">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1089,9 +1091,20 @@ function installHilfe(){
   :andr?['Oben rechts auf die <b>drei Punkte ⋮</b> tippen.','<b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
   :ff?['Firefox kann Seiten nicht als App installieren.','Öffne den Planer in <b>Chrome</b> oder <b>Edge</b> – dort geht es.','Oder lege hier einfach ein Lesezeichen an.']
   :edge?['Oben rechts auf die <b>drei Punkte …</b> klicken.','<b>„Apps“</b> → <b>„Diese Website als App installieren“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
-  :['In der Adressleiste rechts auf das kleine <b>Bildschirm-Symbol mit Pfeil</b> klicken – oder oben rechts auf die <b>drei Punkte ⋮</b>.','<b>„Streamen, speichern und teilen“</b> → <b>„Seite als App installieren“</b> wählen (ältere Versionen: <b>„Hoffest installieren“</b>).','Mit <b>„Installieren“</b> bestätigen.'];
- dialog(`<h3>Als App installieren</h3><p class="sub">Der Browser hat das Installieren gerade nicht selbst angeboten. So geht es von Hand:</p>
-  <ol style="margin:0 0 14px;padding-left:22px;line-height:1.6">${schritte.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>
+  :['In der Adressleiste rechts auf das kleine <b>Bildschirm-Symbol mit Pfeil</b> klicken – oder oben rechts auf die <b>drei Punkte ⋮</b>.','<b>„Streamen, speichern und teilen“</b> → <b>„Seite als App installieren“</b> wählen (ältere Versionen: <b>„Weitere Tools“</b> → <b>„Verknüpfung erstellen …“</b> → Haken bei <b>„Als Fenster öffnen“</b>).','Mit <b>„Installieren“</b> bestätigen.'];
+ const win=/Windows/.test(ua)&&!andr&&!ios;
+ const appTeil=`<ol style="margin:0 0 6px;padding-left:22px;line-height:1.6">${schritte.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>`;
+ dialog(win?`<h3>Auf die Tafel bringen</h3>
+  <p class="sub">Auf dieser Tafel bietet der Browser das Installieren nicht an – an Schulgeräten ist das oft von der IT gesperrt. So geht es trotzdem:</p>
+  <div style="background:var(--hell);border-radius:14px;padding:14px 16px;margin-bottom:14px">
+   <b style="color:var(--tief)">Verknüpfung auf den Desktop</b>
+   <ol style="margin:8px 0 12px;padding-left:22px;line-height:1.6"><li>Auf <b>„Verknüpfung herunterladen“</b> tippen.</li><li>Die Datei <b>„Hoffest-Planer“</b> aus dem Ordner <b>Downloads</b> auf den Desktop ziehen.</li><li>Doppelklick darauf öffnet den Planer. Mit <b>F11</b> wird er bildschirmfüllend.</li></ol>
+   <a class="btn" href="verknuepfung.php" download="Hoffest-Planer.url" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg> Verknüpfung herunterladen</a>
+  </div>
+  <details><summary style="cursor:pointer;font-weight:800;color:var(--grau)">Oder als App installieren (falls die IT es erlaubt)</summary><div style="margin-top:10px">${appTeil}</div></details>
+  <div class="knoepfe" style="margin-top:14px"><button type="button" class="btn sek" data-zu>Schließen</button></div>`
+ :`<h3>Als App installieren</h3><p class="sub">Der Browser hat das Installieren gerade nicht selbst angeboten. So geht es von Hand:</p>
+  ${appTeil}
   <p class="hint" style="margin:0 0 6px">Danach liegt „Hoffest“ mit der goldenen Ähre auf dem Startbildschirm bzw. Desktop.</p>
   <div class="knoepfe"><button type="button" class="btn" data-zu>Verstanden</button></div>`,()=>{});
 }

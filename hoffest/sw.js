@@ -1,8 +1,8 @@
 // Hoffest-Planer – installierbar (Tafel, Laptop, Handy).
 // Daten (api.php), Karten und Suche kommen immer frisch aus dem Netz, nur die Hülle wird gemerkt.
 // Neue Version: VERSION hochzählen.
-const VERSION = "hoffest-1";
-const DATEIEN = ["./manifest.php", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "../marke/mewe.css"];
+const VERSION = "hoffest-2";
+const DATEIEN = ["./manifest.php", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.ico", "../marke/mewe.css"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("hoffest-") && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
