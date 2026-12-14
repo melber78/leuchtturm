@@ -368,14 +368,14 @@ function startDaten(){
  ];
  const T=(b,text,due,wer='',done=false)=>({id:id('t'),b,text,due,wer,done,doneBy:done?'Planungsteam':'',doneAt:done?'2026-12-14':''});
  const tasks=[
-  T('stand','Stellplan erstellen','','',true),
+  T('stand','Stellplan erstellen'),
   T('stand','Mitmachangebote der Klassen festlegen (GS 1, GS 2, GS 3 & 4, SK 1, SK 3 & 4)',''),
   T('stand','Deko-Liste auf die Klassen verteilen',''),
   T('stand','Pavillons verteilen (8 Pavillons, 1 großer) und Tische zählen',''),
   T('stand','Betreuung der Stände klären (Klassenlehrer)',''),
   T('stand','Deko für die Stände fertig basteln',''),
   T('stand','Stände aufbauen und ausgestalten',''),
-  T('buehne','Position festlegen: Sportplatz','','',true),
+  T('buehne','Position festlegen: Sportplatz'),
   T('buehne','Bühnenprogramm planen (wer tritt wann auf?)',''),
   T('buehne','Technik klären: Strom, Mikrofon, Lautsprecher',''),
   T('buehne','Bühne ausgestalten',''),
@@ -385,7 +385,7 @@ function startDaten(){
   T('weg','Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen',''),
   T('weg','Schilder für Themeninseln und Wegzeiger beschriften',''),
   T('weg','Wegzeiger und Schilder aufstellen',''),
-  T('essen','Essen festlegen: Bauerntopf ohne Fleisch, Grill','','',true),
+  T('essen','Essen festlegen: Bauerntopf ohne Fleisch, Grill'),
   T('essen','Anzahl der Portionen festlegen',''),
   T('essen','Einkaufsliste mit Mengen fertigstellen',''),
   T('essen','Grill, Kohle und großen Topf organisieren',''),
@@ -407,7 +407,7 @@ function startDaten(){
   T('werbung','Plakat gestalten',''),
   T('werbung','Einladung an Eltern und Gäste verteilen','')
  ];
- const S=()=>({thema:true,mitmach:false,deko:false,platz:false,doku:false,aufbau:false});
+ const S=()=>({thema:false,mitmach:false,deko:false,platz:false,doku:false,aufbau:false});
  const K=(kl,lehrer,thema,platz,mitmach)=>({id:id('k'),kl,lehrer,thema,platz,mitmach,steps:S()});
  const klassen=[
   K('GS 1','Frau Panse','Bauernhof entdecken','',true),
@@ -469,6 +469,8 @@ async function nachruesten(){
  if(!doc||nachruesten.lief) return; nachruesten.lief=true;
  for(const it of GESCHIRR) if(!doc.einkauf.some(e=>e.id===it.id)) await senden({op:'add',coll:'einkauf',item:{...it}});
  for(const t of doc.tasks.slice()) if(t.due&&ALT_TERMINE[t.text]===t.due&&!t.dueGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{due:'',dueGeprueft:true}});
+ for(const t of doc.tasks.slice()) if(t.done&&t.doneBy==='Planungsteam'&&!t.doneGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{done:false,doneBy:'',doneAt:'',doneGeprueft:true}});
+ for(const k of doc.klassen.slice()) if(!k.stepsGeprueft&&k.steps&&k.steps.thema&&!['mitmach','deko','platz','doku','aufbau'].some(x=>k.steps[x])) await senden({op:'set',coll:'klassen',id:k.id,f:{steps:{...k.steps,thema:false},stepsGeprueft:true}});
  for(const t of doc.tasks.slice()) if(t.wer==='Tymmeck, Herr Schneider'&&!t.werGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{wer:'',werGeprueft:true}});
 }
 const tippt=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('#main input,#main textarea')};
