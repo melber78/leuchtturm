@@ -25,6 +25,10 @@ $in = json_decode((string)file_get_contents("php://input"), true);
 if (!is_array($in) || empty($in["op"])) antwort(["fehler" => "Ungültige Anfrage"], 400);
 $op = $in["op"];
 
+if ($op === "neuerLehrerCode") {
+    if (!hf_owner()) antwort(["fehler" => "Den Lehrer-Code kann nur Melanie neu erzeugen."], 403);
+    antwort(["code" => hf_neuerLehrerCode()]);
+}
 if ($op === "neuerCode") {
     if (!$lehrkraft) antwort(["fehler" => "Nur für Lehrkräfte."], 403);
     antwort(["code" => hf_neuerCode()]);

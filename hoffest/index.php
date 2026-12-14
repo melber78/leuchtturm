@@ -7,6 +7,7 @@ header("Cache-Control: no-store");
 header("X-Robots-Tag: noindex");
 $fehler = false;
 $eingabe = $_GET["c"] ?? ($_POST["code"] ?? null);
+if ($eingabe !== null && hash_equals(hf_lehrerCode(), hf_codeNorm($eingabe))) { hf_lehrerMerken(); header("Location: ./"); exit; }
 if ($eingabe !== null && !hf_lehrkraft()) {
     if (hash_equals(hf_code(), hf_codeNorm($eingabe))) { $_SESSION["hf_code"] = hf_code(); hf_codeMerken(); header("Location: ./"); exit; }
     usleep(700000); $fehler = true;
@@ -51,9 +52,9 @@ button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:14px;ba
 <form class="box" method="post">
   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d9a23f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V6"/><path d="M12 9c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 9c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 13c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 13c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 17c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 17c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8z"/></svg>
   <h1>Hoffest-Planer</h1>
-  <p>Gib den Code ein, der an der Tafel steht.</p>
+  <p>Gib den Code ein, der an der Tafel steht.<br><span style="font-weight:600;font-size:15px">Lehrkräfte: euren Lehrer-Code eingeben.</span></p>
   <?php if ($g): ?><p class="info">Du bist mit deinem Leuchtturm-Zugang angemeldet, aber der Hoffest-Planer ist dafür noch nicht freigegeben. Melanie schaltet ihn unter <b>Zugänge</b> mit dem Haken „Hoffest-Planer“ frei – danach geht es ohne Code.</p><?php endif; ?>
-  <input name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Hoffest-Code" required autofocus>
+  <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Hoffest-Code" required autofocus>
   <button type="submit">Planer öffnen</button>
   <?php if ($fehler): ?><p class="fehler" role="alert">Der Code stimmt nicht. Schau noch einmal an die Tafel.</p><?php endif; ?>
   <?php if (!$g): ?><a class="lk" href="../gast.php">Lehrkraft? Mit dem Leuchtturm-Zugang anmelden</a><?php endif; ?>
@@ -61,7 +62,7 @@ button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:14px;ba
 </body>
 </html>
 <?php exit; endif;
-$HF = ["lehrer" => $lehrkraft, "code" => $lehrkraft ? hf_code() : "", "kurz" => hf_basisUrl() . "/h", "leuchtturm" => !empty($_SESSION["leuchtturm_eingeloggt"]) ? "../index.php" : ($lehrkraft ? "../gast.php" : "")];
+$HF = ["lehrer" => $lehrkraft, "owner" => hf_owner(), "lcode" => $lehrkraft ? hf_lehrerCode() : "", "code" => $lehrkraft ? hf_code() : "", "kurz" => hf_basisUrl() . "/h", "leuchtturm" => !empty($_SESSION["leuchtturm_eingeloggt"]) ? "../index.php" : ($lehrkraft ? "../gast.php" : "")];
 ?><!DOCTYPE html>
 <html lang="de">
 <head>
@@ -347,8 +348,8 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
       <div class="top-actions">
         <div class="sync" id="sync"><i></i><span>verbunden</span></div>
         <button class="ibtn" id="btnInstall" hidden title="Als App auf diesem Gerät installieren"><span id="instIco"></span><span class="lt">Als App installieren</span></button>
-        <?php if (!$lehrkraft): ?><a class="ibtn" href="abmelden.php" title="Schüler-Code auf diesem Gerät vergessen"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span class="lt">Abmelden</span></a><?php endif; ?>
-        <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Schüler-Zugang</span></button><?php endif; ?>
+        <?php if (!hf_owner()): ?><a class="ibtn" href="abmelden.php" title="Auf diesem Gerät abmelden"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span class="lt">Abmelden</span></a><?php endif; ?>
+        <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Zugänge</span></button><?php endif; ?>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -1018,13 +1019,20 @@ function menuDialog(){
 }
 function qrDialog(){
  const url=HF.kurz+'?'+HF.code;
- dialog(`<h3>Schüler-Zugang</h3><p class="sub">Die Schüler öffnen <b style="color:var(--text)">${esc(HF.kurz.replace(/^https?:\/\//,''))}</b> und geben den Code ein – oder scannen den QR-Code.</p>
+ dialog(`<h3>Schüler-Code</h3><p class="sub">Die Schüler öffnen <b style="color:var(--text)">${esc(HF.kurz.replace(/^https?:\/\//,''))}</b> und geben den Code ein – oder scannen den QR-Code.</p>
   <div style="text-align:center;font:900 2.6rem/1 var(--sans);letter-spacing:.18em;color:var(--tief);background:var(--hell);border-radius:14px;padding:16px;margin-bottom:12px">${esc(HF.code)}</div>
   <div id="qr"></div>
   <div class="feld" style="margin-top:12px"><label>Link mit Code – zum Speichern als Lesezeichen</label><input readonly value="${esc(url)}" onclick="this.select()"></div>
   <p class="hint" style="margin:-4px 0 0">Wer diesen Link als Lesezeichen speichert, kommt immer ohne Code-Eingabe hinein – auch auf Laptops, die beim Neustart alles vergessen.</p>
   <div class="knoepfe"><button type="button" class="btn sek" id="neuCode">${ico('lock')} Neuer Code</button><button type="button" class="btn" data-zu>Schließen</button></div>
-  <p class="hint" style="margin:10px 0 0">Neuer Code: Wer den alten Code hat, kommt nicht mehr hinein.</p>`,()=>{});
+  <p class="hint" style="margin:10px 0 0">Neuer Code: Wer den alten Code hat, kommt nicht mehr hinein.</p>
+  <div style="border-top:1px solid var(--linie);margin-top:16px;padding-top:14px">
+   <h3 style="font-size:1.15rem">Lehrer-Code für Kolleginnen</h3>
+   <p class="sub" style="margin-bottom:8px">Damit melden sich Kolleginnen an jeder Tafel und jedem Gerät als Lehrkraft an – gleiche Adresse, statt des Schüler-Codes. Nicht an die Tafel schreiben!</p>
+   <div style="text-align:center;font:900 1.7rem/1 var(--sans);letter-spacing:.16em;color:#86621b;background:#fff6df;border:1px solid #e6c77f;border-radius:14px;padding:12px">${esc(HF.lcode)}</div>
+   ${HF.owner?`<div class="knoepfe"><button type="button" class="btn sek" id="neuLCode">${ico('lock')} Neuer Lehrer-Code</button></div><p class="hint" style="margin:6px 0 0">Neuer Lehrer-Code: Alle Geräte, die mit dem alten angemeldet sind, sind dann draußen.</p>`:''}
+  </div>`,()=>{});
+ if($('#neuLCode')) $('#neuLCode').onclick=async()=>{try{const r=await fetch('api.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'neuerLehrerCode'})});const j=await r.json();if(j.code){HF.lcode=j.code;$('.ov').remove();qrDialog();toast('Neuer Lehrer-Code: '+j.code)}else toast(j.fehler||'Nicht geklappt.')}catch(e){toast('Nicht geklappt.')}};
  try{new QRCode($('#qr'),{text:url,width:480,height:480,colorDark:'#2f4a1f',colorLight:'#ffffff'})}catch(e){$('#qr').textContent='QR-Code konnte nicht geladen werden.'}
  $('#neuCode').onclick=async()=>{try{const r=await fetch('api.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'neuerCode'})});const j=await r.json();if(j.code){HF.code=j.code;$('.ov').remove();qrDialog();toast('Neuer Code: '+j.code)}}catch(e){toast('Nicht geklappt.')}};
 }

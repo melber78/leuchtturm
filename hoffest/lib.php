@@ -14,7 +14,26 @@ function hf_dir() {
 function hf_datei() { return hf_dir() . "/hoffest.json"; }
 function hf_lehrkraft() {
     if (!empty($_SESSION["leuchtturm_eingeloggt"]) || lt_gastDarf(lt_gast(), "hoffest")) return true;
+    if (!empty($_SESSION["hf_lehrer"]) && hash_equals(hf_lehrerCode(), (string)$_SESSION["hf_lehrer"])) return true;
     return hf_lkAusCookie();
+}
+/* Lehrer-Code: Kolleginnen melden sich damit an jeder Tafel/jedem Gerät als Lehrkraft an (ohne Gastzugang). */
+function hf_neuerLehrerCode() {
+    $z = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; $c = "";
+    for ($i = 0; $i < 8; $i++) $c .= $z[random_int(0, strlen($z) - 1)];
+    @file_put_contents(hf_dir() . "/lehrercode.json", json_encode(["code" => $c]));
+    return $c;
+}
+function hf_lehrerCode() {
+    $f = hf_dir() . "/lehrercode.json";
+    $d = file_exists($f) ? json_decode((string)file_get_contents($f), true) : null;
+    return !empty($d["code"]) ? $d["code"] : hf_neuerLehrerCode();
+}
+function hf_owner() { return !empty($_SESSION["leuchtturm_eingeloggt"]); }
+function hf_lehrerMerken() {
+    $_SESSION["hf_lehrer"] = hf_lehrerCode();
+    $wert = "lc|" . hash_hmac("sha256", "lc|" . hf_lehrerCode(), hf_geheim());
+    setcookie("hf_lk", $wert, ["expires" => time() + 200 * 86400, "path" => hf_cookiePfad(), "secure" => hf_https(), "httponly" => true, "samesite" => "Lax"]);
 }
 /* Lehrkraft auf diesem Gerät merken (200 Tage) – nur für den Hoffest-Planer.
    Gilt nicht mehr, sobald der Gast-Zugang gesperrt/gelöscht oder die Freigabe „hoffest“ entfernt wird.
@@ -38,7 +57,8 @@ function hf_lkSetzen() {
 }
 function hf_lkAusCookie() {
     $c = (string)($_COOKIE["hf_lk"] ?? "");
-    if (!preg_match('/^(owner|g:[a-f0-9]{12})\|([a-f0-9]{64})$/', $c, $m)) return false;
+    if (!preg_match('/^(owner|lc|g:[a-f0-9]{12})\|([a-f0-9]{64})$/', $c, $m)) return false;
+    if ($m[1] === "lc") return hash_equals(hash_hmac("sha256", "lc|" . hf_lehrerCode(), hf_geheim()), $m[2]);
     if (!hash_equals(hash_hmac("sha256", $m[1], hf_geheim()), $m[2])) return false;
     if ($m[1] === "owner") return true;
     $id = substr($m[1], 2);
