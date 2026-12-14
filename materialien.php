@@ -46,6 +46,42 @@ $BEREICHE = [
 $ERLAUBTE_ENDUNGEN = ["pdf","doc","docx","ppt","pptx","xls","xlsx","jpg","jpeg","png","gif"];
 
 // ---------------------------
+// Mitgelieferte Vorlagen (kommen per Update in material-vorlagen/)
+// werden einmalig in die eigene Bibliothek übernommen. Gelöschte kommen nicht wieder.
+// ---------------------------
+
+$MITGELIEFERT = [
+    "grundschullineatur-a4.pdf" => [
+        "titel" => "Grundschullineatur A4 (Lineatur 1, 2, 3)",
+        "bereich" => "symptom", "klasse" => "alle", "ordner" => "Vorlagen",
+        "beschreibung" => "Leere Lineatur zum Ausdrucken – S. 1: Lineatur 1 (Kl. 1, 5 mm), S. 2: Lineatur 2 (Kl. 2, 4 mm), S. 3: Lineatur 3 (Kl. 3/4, 3 mm). Mit „Tatsächlicher Größe“ drucken.",
+    ],
+];
+
+if (!lt_aktuellerGast()) {
+    $importDatei = lt_daten("materialien-mitgeliefert.json");
+    $schonImportiert = is_file($importDatei) ? (json_decode(file_get_contents($importDatei), true) ?: []) : [];
+    $neuImportiert = false;
+    foreach ($MITGELIEFERT as $datei => $info) {
+        $quelle = __DIR__ . "/material-vorlagen/" . $datei;
+        if (in_array($datei, $schonImportiert, true) || !is_file($quelle)) continue;
+        $liste = ladeMaterialien($datenDatei);
+        $id = uniqid("mat_");
+        $gespeichertAls = $id . ".pdf";
+        if (!@copy($quelle, $uploadOrdner . "/" . $gespeichertAls)) continue;
+        $liste[] = [
+            "id" => $id, "titel" => $info["titel"], "bereich" => $info["bereich"], "klasse" => $info["klasse"],
+            "beschreibung" => $info["beschreibung"], "ordner" => $info["ordner"], "dateiname" => $datei,
+            "gespeichert_als" => $gespeichertAls, "hash" => sha1_file($quelle), "hochgeladen_am" => date("Y-m-d"),
+        ];
+        speichereMaterialien($datenDatei, $liste);
+        $schonImportiert[] = $datei;
+        $neuImportiert = true;
+    }
+    if ($neuImportiert) file_put_contents($importDatei, json_encode($schonImportiert));
+}
+
+// ---------------------------
 // Upload verarbeiten
 // ---------------------------
 
