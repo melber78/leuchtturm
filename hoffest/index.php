@@ -292,7 +292,6 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
       <div class="top-actions">
         <div class="sync" id="sync"><i></i><span>verbunden</span></div>
         <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Schüler-Zugang</span></button><?php endif; ?>
-        <?php if ($HF["leuchtturm"]): ?><a class="ibtn" href="<?= htmlspecialchars($HF["leuchtturm"]) ?>" title="Zurück zum Leuchtturm" style="text-decoration:none"><span id="homeIco"></span><span class="lt">Leuchtturm</span></a><?php endif; ?>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -356,8 +355,8 @@ function startDaten(){
   T('buehne','Bühnenprogramm planen (wer tritt wann auf?)','2027-04-16'),
   T('buehne','Technik klären: Strom, Mikrofon, Lautsprecher','2027-05-21'),
   T('buehne','Bühne ausgestalten','2027-06-18'),
-  T('weg','Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung','2027-01-29','Tymmeck, Herr Schneider'),
-  T('weg','Rundweg über das Gelände planen','2027-03-19','Tymmeck, Herr Schneider'),
+  T('weg','Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung','2027-01-29'),
+  T('weg','Rundweg über das Gelände planen','2027-03-19'),
   T('weg','Positionen der Lotsen festlegen','2027-03-19'),
   T('weg','Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen','2027-04-30'),
   T('weg','Schilder für Themeninseln und Wegzeiger beschriften','2027-05-28'),
@@ -444,6 +443,7 @@ function anwenden(d,o){
 async function nachruesten(){
  if(!doc||nachruesten.lief) return; nachruesten.lief=true;
  for(const it of GESCHIRR) if(!doc.einkauf.some(e=>e.id===it.id)) await senden({op:'add',coll:'einkauf',item:{...it}});
+ for(const t of doc.tasks.slice()) if(t.wer==='Tymmeck, Herr Schneider'&&!t.werGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{wer:'',werGeprueft:true}});
 }
 const tippt=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('#main input,#main textarea')};
 function syncAnzeige(z){const s=$('#sync');s.className='sync'+(z==='err'?' err':'');
