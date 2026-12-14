@@ -13,7 +13,42 @@ function hf_dir() {
 }
 function hf_datei() { return hf_dir() . "/hoffest.json"; }
 function hf_lehrkraft() {
-    return !empty($_SESSION["leuchtturm_eingeloggt"]) || lt_gastDarf(lt_gast(), "hoffest");
+    if (!empty($_SESSION["leuchtturm_eingeloggt"]) || lt_gastDarf(lt_gast(), "hoffest")) return true;
+    return hf_lkAusCookie();
+}
+/* Lehrkraft auf diesem Gerät merken (200 Tage) – nur für den Hoffest-Planer.
+   Gilt nicht mehr, sobald der Gast-Zugang gesperrt/gelöscht oder die Freigabe „hoffest“ entfernt wird.
+   Alle Geräte abmelden: material-daten/hoffest/geheim.txt löschen. */
+function hf_geheim() {
+    $f = hf_dir() . "/geheim.txt";
+    $g = file_exists($f) ? trim((string)file_get_contents($f)) : "";
+    if (strlen($g) < 32) { $g = bin2hex(random_bytes(32)); @file_put_contents($f, $g); }
+    return $g;
+}
+function hf_cookiePfad() { return rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/hoffest/index.php")), "/") . "/"; }
+function hf_https() { return (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https"); }
+function hf_lkSetzen() {
+    if (headers_sent()) return;
+    if (!empty($_SESSION["leuchtturm_eingeloggt"])) $wer = "owner";
+    elseif (($g = lt_gast()) && lt_gastDarf($g, "hoffest")) $wer = "g:" . $g["id"];
+    else return;
+    $wert = $wer . "|" . hash_hmac("sha256", $wer, hf_geheim());
+    if (($_COOKIE["hf_lk"] ?? "") === $wert) return;
+    setcookie("hf_lk", $wert, ["expires" => time() + 200 * 86400, "path" => hf_cookiePfad(), "secure" => hf_https(), "httponly" => true, "samesite" => "Lax"]);
+}
+function hf_lkAusCookie() {
+    $c = (string)($_COOKIE["hf_lk"] ?? "");
+    if (!preg_match('/^(owner|g:[a-f0-9]{12})\|([a-f0-9]{64})$/', $c, $m)) return false;
+    if (!hash_equals(hash_hmac("sha256", $m[1], hf_geheim()), $m[2])) return false;
+    if ($m[1] === "owner") return true;
+    $id = substr($m[1], 2);
+    foreach (lt_gaesteLesen() as $g) {
+        if (($g["id"] ?? "") !== $id) continue;
+        if (!empty($g["gesperrt"])) return false;
+        if (!empty($g["bis"]) && strtotime($g["bis"] . " 23:59:59") < time()) return false;
+        return lt_gastDarf($g, "hoffest");
+    }
+    return false;
 }
 function hf_codeNorm($s) { return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)$s)); }
 function hf_neuerCode() {

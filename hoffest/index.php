@@ -12,6 +12,7 @@ if ($eingabe !== null && !hf_lehrkraft()) {
     usleep(700000); $fehler = true;
 }
 $lehrkraft = hf_lehrkraft();
+if ($lehrkraft) hf_lkSetzen();
 if (!$lehrkraft && !hf_schueler()):
 $g = lt_gast();
 ?><!DOCTYPE html>
@@ -1020,6 +1021,8 @@ function qrDialog(){
  dialog(`<h3>Schüler-Zugang</h3><p class="sub">Die Schüler öffnen <b style="color:var(--text)">${esc(HF.kurz.replace(/^https?:\/\//,''))}</b> und geben den Code ein – oder scannen den QR-Code.</p>
   <div style="text-align:center;font:900 2.6rem/1 var(--sans);letter-spacing:.18em;color:var(--tief);background:var(--hell);border-radius:14px;padding:16px;margin-bottom:12px">${esc(HF.code)}</div>
   <div id="qr"></div>
+  <div class="feld" style="margin-top:12px"><label>Link mit Code – zum Speichern als Lesezeichen</label><input readonly value="${esc(url)}" onclick="this.select()"></div>
+  <p class="hint" style="margin:-4px 0 0">Wer diesen Link als Lesezeichen speichert, kommt immer ohne Code-Eingabe hinein – auch auf Laptops, die beim Neustart alles vergessen.</p>
   <div class="knoepfe"><button type="button" class="btn sek" id="neuCode">${ico('lock')} Neuer Code</button><button type="button" class="btn" data-zu>Schließen</button></div>
   <p class="hint" style="margin:10px 0 0">Neuer Code: Wer den alten Code hat, kommt nicht mehr hinein.</p>`,()=>{});
  try{new QRCode($('#qr'),{text:url,width:480,height:480,colorDark:'#2f4a1f',colorLight:'#ffffff'})}catch(e){$('#qr').textContent='QR-Code konnte nicht geladen werden.'}
