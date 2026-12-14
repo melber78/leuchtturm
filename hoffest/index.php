@@ -189,6 +189,13 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .mk-l{margin-top:3px;white-space:nowrap;background:rgba(255,255,255,.94);color:#1f2a1f;font:800 12px/1.2 var(--sans);padding:2px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3);max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .leaflet-container{font-family:var(--sans)}.leaflet-control-layers{border-radius:10px!important}
 @media(max-width:720px){.karte-platz,.karte{height:62vh}}
+.g-kontakte{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.kontakt h3{margin:0;font-family:var(--serif);font-weight:620;font-size:1.2rem;color:var(--tief);overflow-wrap:anywhere}
+.kdaten{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:.95rem}
+.kdaten>div{display:flex;gap:8px;align-items:flex-start;min-width:0}.kdaten svg{color:var(--grau);margin-top:3px}
+.kdaten a{color:var(--gruen);font-weight:700;overflow-wrap:anywhere}
+.knotiz{background:#faf7ef;border-radius:10px;padding:8px 10px;color:var(--grau);font-size:.9rem;white-space:pre-wrap}
+.kfuss{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #efe9db;padding-top:10px}
 .leer{color:#a8ab9f;font-size:.85rem;font-style:italic;padding:4px 2px}
 
 /* Aufgabenzeile */
@@ -344,6 +351,9 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
 const HF=<?= json_encode($HF, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 /* =================== Icons =================== */
 const IC={
+ telefon:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+ adressbuch:'<rect x="5" y="3" width="15" height="18" rx="2.5"/><circle cx="12.5" cy="10" r="2.6"/><path d="M8.5 16.5c.7-2 2.2-3 4-3s3.3 1 4 3M3 7h3M3 12h3M3 17h3"/>',
  zelt:'<path d="M3 19L12 5l9 14z"/><path d="M12 5v14M8.5 19l3.5-6 3.5 6"/>',
  karte:'<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4L15 6.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
@@ -697,8 +707,64 @@ function spDialog(id){
   });
 }
 
+
+/* =================== Kontakte (Firmen, Höfe, Vereine …) =================== */
+const ARTEN={firma:['Firma / Lieferant','#3d6680','einkauf'],hof:['Hof / Landwirt','#6d5a3c','aehre'],tier:['Tiere','#8a6a4b','tier'],aussteller:['Aussteller','#3f7d4a','stand'],
+ sponsor:['Sponsor / Spende','#b88a1e','stern'],verein:['Verein / Gruppe','#6a669c','leute'],presse:['Presse','#a0453a','zeitung'],amt:['Amt / Behörde','#5b6b73','ordner'],sonst:['Sonstiges','#7d7a2a','info']};
+let kFilter='alle', kSuche='';
+function kontaktKarte(k){
+ const [an,af]=ARTEN[k.typ]||ARTEN.sonst; const tel=(k.tel||'').replace(/[^\d+]/g,'');
+ return `<section class="card kontakt"><div class="kkopf" style="display:flex;gap:10px;align-items:flex-start">
+   <span class="bico" style="background:${af};width:38px;height:38px">${ico((ARTEN[k.typ]||ARTEN.sonst)[2])}</span>
+   <div style="flex:1;min-width:0"><h3>${esc(k.name)}</h3><span class="pill" style="margin-top:3px">${esc(an)}</span></div>
+   <button class="edit" style="display:inline-flex" data-a="kEdit" data-id="${k.id}" aria-label="bearbeiten">${ico('edit')}</button></div>
+  <div class="kdaten">
+   ${k.ansprech?`<div>${ico('leute')}<span>${esc(k.ansprech)}</span></div>`:''}
+   ${k.tel?`<div>${ico('telefon')}<a href="tel:${esc(tel)}">${esc(k.tel)}</a></div>`:''}
+   ${k.mail?`<div>${ico('mail')}<a href="mailto:${esc(k.mail)}">${esc(k.mail)}</a></div>`:''}
+   ${k.adresse?`<div>${ico('karte')}<span>${esc(k.adresse)}</span></div>`:''}
+   ${k.was?`<div>${ico('list')}<span>${esc(k.was)}</span></div>`:''}
+   ${k.notiz?`<div class="knotiz">${esc(k.notiz)}</div>`:''}
+  </div>
+  <div class="kfuss"><button class="pill wer ${k.wer?'set':''}" data-a="wer" data-c="kontakte" data-id="${k.id}">${ico('leute')}${esc(k.wer||'Wer kümmert sich?')}</button>
+   <div class="seg">${STAT_K.map((s,i)=>`<button class="${(k.status||0)===i?'on s'+i:''}" data-a="kstat" data-id="${k.id}" data-v="${i}">${s}</button>`).join('')}</div></div>
+ </section>`;
+}
+function vAdressen(){
+ const alle=doc.kontakte||[];
+ const q=kSuche.trim().toLowerCase();
+ let l=alle.filter(k=>(kFilter==='alle'||k.typ===kFilter)&&(!q||[k.name,k.ansprech,k.was,k.adresse,k.notiz,k.wer].join(' ').toLowerCase().includes(q)));
+ l.sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
+ const zu=alle.filter(k=>k.status===2).length;
+ return `<div class="filter">
+  <button class="chip ${kFilter==='alle'?'on':''}" data-a="kFilt" data-v="alle">Alle · ${alle.length}</button>
+  ${Object.entries(ARTEN).map(([t,[n,f]])=>{const c=alle.filter(k=>k.typ===t).length;return c||kFilter===t?`<button class="chip ${kFilter===t?'on':''}" data-a="kFilt" data-v="${t}"><i class="dot" style="background:${f}"></i>${esc(n)} · ${c}</button>`:''}).join('')}
+  <button class="btn ml" data-a="kNeu">${ico('plus')} Kontakt eintragen</button></div>
+ <div class="banner" style="background:var(--hell);border-color:#cfdcbf;color:var(--tief)">${ico('leute')}<span><b>${alle.length} ${alle.length===1?'Kontakt':'Kontakte'}</b> · ${zu} zugesagt · ${alle.filter(k=>(k.status||0)===1).length} angefragt</span>
+  <input id="kSuche" value="${esc(kSuche)}" placeholder="Suchen …" autocomplete="off" style="margin-left:auto;border:1.5px solid #cfdcbf;border-radius:10px;padding:7px 10px;min-width:0;width:200px;font-size:.95rem"></div>
+ ${l.length?`<div class="grid g-kontakte">${l.map(kontaktKarte).join('')}</div>`:`<div class="card"><div class="leer">${alle.length?'Nichts gefunden.':'Noch keine Kontakte. Tippt auf „Kontakt eintragen“ – z. B. für Höfe, Firmen, Vereine, Sponsoren.'}</div></div>`}`;
+}
+function kontaktDialog(k,typVor){
+ const neu=!k; k=k||{typ:typVor||(kFilter!=='alle'?kFilter:'firma'),name:'',ansprech:'',tel:'',mail:'',adresse:'',was:'',notiz:'',wer:'',status:0};
+ const f=(n,l,ph,t='text')=>`<div class="feld"><label>${l}</label><input type="${t}" name="${n}" value="${esc(k[n]||'')}" placeholder="${ph}" autocomplete="off"></div>`;
+ dialog(`<h3>${neu?'Kontakt eintragen':'Kontakt bearbeiten'}</h3><p class="sub">${neu?'Firma, Hof, Verein, Sponsor …':esc(k.name)}</p>
+  <div class="feld"><label>Firma / Name</label><input name="name" value="${esc(k.name)}" required ${!neu&&!lehrer?'readonly title="Den Namen ändert die Lehrkraft"':''}></div>
+  <div class="feld"><label>Art</label><select name="typ">${Object.entries(ARTEN).map(([t,[n]])=>`<option value="${t}" ${t===k.typ?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  ${f('ansprech','Ansprechpartner','z. B. Frau Müller')}
+  <div class="reihe">${f('tel','Telefon','0123 456789','tel')}${f('mail','E-Mail','name@firma.de','email')}</div>
+  ${f('adresse','Adresse','Straße, Ort')}
+  ${f('was','Was / Worum geht es?','z. B. liefert Brötchen, bringt 2 Ziegen')}
+  <div class="feld"><label>Notiz</label><textarea name="notiz" rows="2">${esc(k.notiz||'')}</textarea></div>
+  ${knoepfe(neu?'Eintragen':'Speichern',!neu&&lehrer?`<button type="submit" class="btn rot" name="del" value="1" style="margin-right:auto">${ico('trash')} Löschen</button>`:'')}`,(v,sub)=>{
+   if(sub&&sub.name==='del'){senden({op:'del',coll:'kontakte',id:k.id});return}
+   const daten={typ:v.typ,ansprech:v.ansprech.trim(),tel:v.tel.trim(),mail:v.mail.trim(),adresse:v.adresse.trim(),was:v.was.trim(),notiz:v.notiz.trim()};
+   if(neu) senden({op:'add',coll:'kontakte',item:{id:uid('c'),name:v.name.trim(),wer:'',status:0,...daten}});
+   else { if(lehrer&&v.name.trim()!==k.name) daten.name=v.name.trim(); senden({op:'set',coll:'kontakte',id:k.id,f:daten}); }
+  });
+}
+
 /* =================== Ansichten =================== */
-const TABS=[['start','Start','home'],['aufgaben','Aufgaben','list'],['klassen','Klassen-Projekte','klasse'],['stellplan','Stellplan','karte'],['essen','Essen & Einkauf','topf'],['deko','Deko','blume'],['kontakte','Tiere & Aussteller','tier'],['wer','Wer macht was?','leute']];
+const TABS=[['start','Start','home'],['aufgaben','Aufgaben','list'],['klassen','Klassen-Projekte','klasse'],['stellplan','Stellplan','karte'],['essen','Essen & Einkauf','topf'],['deko','Deko','blume'],['kontakte','Tiere & Aussteller','tier'],['adressen','Kontakte','adressbuch'],['wer','Wer macht was?','leute']];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${ansicht===k?'on':''}" data-a="tab" data-k="${k}">${ico(i)}${l}</button>`).join('')}
 
 function vStart(){
@@ -722,6 +788,7 @@ function vStart(){
    return zielB[b.id]?kachel('tab',`data-k="${zielB[b.id]}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt'):kachel('zuBereich',`data-b="${b.id}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt')}).join('')
   +(()=>{const kf=doc.klassen.filter(k=>SCHRITTE.every(([s])=>(s==='mitmach'&&!k.mitmach)||k.steps[s])).length;return kachel('tab','data-k="klassen"','#2f4a1f','klasse','Klassen-Projekte',kf,doc.klassen.length,'Stände fertig')})()
   +(()=>{const sp=doc.stellplan||[];return kachel('tab','data-k="stellplan"','#46622a','karte','Stellplan',doc.klassen.filter(k=>sp.some(s=>s.klasse===k.id)).length,doc.klassen.length,'Klassen eingezeichnet')})()
+  +(()=>{const k=doc.kontakte||[];return kachel('tab','data-k="adressen"','#3d6680','adressbuch','Kontakte',k.filter(x=>x.status===2).length,k.length,'zugesagt')})()
   +(()=>{const a=doc.deko.filter(d=>!d.aus);return kachel('tab','data-k="deko"','#8a6a4b','blume','Deko',a.filter(d=>d.status===2).length,a.length,'fertig')})();
  const zuletzt=alle.filter(t=>t.done&&t.doneAt).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,7);
  const R=52,U=2*Math.PI*R;
@@ -869,7 +936,7 @@ function render(){
  if(!doc) return;
  document.body.classList.toggle('lehrer',lehrer);
   renderTabs();
- const V={stellplan:vStellplan,start:vStart,aufgaben:vAufgaben,klassen:vKlassen,essen:vEssen,deko:vDeko,kontakte:vKontakte,wer:vWer};
+ const V={adressen:vAdressen,stellplan:vStellplan,start:vStart,aufgaben:vAufgaben,klassen:vKlassen,essen:vEssen,deko:vDeko,kontakte:vKontakte,wer:vWer};
  const y=window.scrollY;
  $('#main').innerHTML=(V[ansicht]||vStart)();
  window.scrollTo(0,y);
@@ -970,6 +1037,9 @@ document.addEventListener('click',e=>{
  if(a==='spGelaendeOk') gelaendeEnde(true);
  if(a==='spGelaendeAbbr') gelaendeEnde(false);
  if(a==='spAusschnitt'&&karte){const c=karte.getCenter();senden({op:'meta',f:{karte:{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:karte.getZoom()}}});toast('Ausschnitt gespeichert – so sehen ihn alle.')}
+ if(a==='kFilt'){kFilter=el.dataset.v;render()}
+ if(a==='kNeu') kontaktDialog(null);
+ if(a==='kEdit') kontaktDialog(doc.kontakte.find(x=>x.id===id));
  if(a==='ohneAlle'){ohneAlle=!ohneAlle;render()}
  if(a==='monat'){monatVersatz=el.dataset.v==='0'?0:monatVersatz+(+el.dataset.v);render()}
  if(a==='fst'){filt.st=el.dataset.v;render()}
@@ -997,6 +1067,7 @@ document.addEventListener('change',e=>{
  if(x&&v!==(x.menge||'')) senden({op:'set',coll:'einkauf',id:x.id,f:{menge:v}});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-anz]'))e.target.blur()});
+document.addEventListener('input',e=>{if(e.target.id!=='kSuche')return;kSuche=e.target.value;const pos=e.target.selectionStart;render();const i=$('#kSuche');if(i){i.focus();i.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const v=Object.fromEntries(new FormData(f));
