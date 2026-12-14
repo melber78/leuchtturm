@@ -1008,9 +1008,26 @@ document.addEventListener('submit',e=>{
 });
 if($('#btnQr'))$('#btnQr').onclick=qrDialog;
 let installEvent=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#btnInstall').hidden=false});
-window.addEventListener('appinstalled',()=>{$('#btnInstall').hidden=true;toast('Installiert – der Hoffest-Planer ist jetzt als App auf diesem Gerät.')});
-$('#btnInstall').onclick=async()=>{if(!installEvent)return;installEvent.prompt();const r=await installEvent.userChoice;if(r.outcome==='accepted')$('#btnInstall').hidden=true;installEvent=null};
+const alsApp=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+if(!alsApp()) $('#btnInstall').hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+window.addEventListener('appinstalled',()=>{$('#btnInstall').hidden=true;installEvent=null;toast('Installiert – der Hoffest-Planer ist jetzt als App auf diesem Gerät.')});
+function installHilfe(){
+ const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), andr=/Android/.test(ua), edge=/Edg\//.test(ua), ff=/Firefox\//.test(ua);
+ const schritte=ios?['Unten (oder oben rechts) auf das <b>Teilen-Symbol</b> tippen (Kästchen mit Pfeil nach oben).','<b>„Zum Home-Bildschirm“</b> wählen.','Oben rechts <b>„Hinzufügen“</b> tippen.']
+  :andr?['Oben rechts auf die <b>drei Punkte ⋮</b> tippen.','<b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
+  :ff?['Firefox kann Seiten nicht als App installieren.','Öffne den Planer in <b>Chrome</b> oder <b>Edge</b> – dort geht es.','Oder lege hier einfach ein Lesezeichen an.']
+  :edge?['Oben rechts auf die <b>drei Punkte …</b> klicken.','<b>„Apps“</b> → <b>„Diese Website als App installieren“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
+  :['In der Adressleiste rechts auf das kleine <b>Bildschirm-Symbol mit Pfeil</b> klicken – oder oben rechts auf die <b>drei Punkte ⋮</b>.','<b>„Streamen, speichern und teilen“</b> → <b>„Seite als App installieren“</b> wählen (ältere Versionen: <b>„Hoffest installieren“</b>).','Mit <b>„Installieren“</b> bestätigen.'];
+ dialog(`<h3>Als App installieren</h3><p class="sub">Der Browser hat das Installieren gerade nicht selbst angeboten. So geht es von Hand:</p>
+  <ol style="margin:0 0 14px;padding-left:22px;line-height:1.6">${schritte.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>
+  <p class="hint" style="margin:0 0 6px">Danach liegt „Hoffest“ mit der goldenen Ähre auf dem Startbildschirm bzw. Desktop.</p>
+  <div class="knoepfe"><button type="button" class="btn" data-zu>Verstanden</button></div>`,()=>{});
+}
+$('#btnInstall').onclick=async()=>{
+ if(installEvent){const e=installEvent;installEvent=null;try{await e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){$('#btnInstall').hidden=true;return}}catch(err){}}
+ installHilfe();
+};
 $('#instIco').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
 $('#markIco').innerHTML=ico('aehre');if($('#qrIco'))$('#qrIco').innerHTML=ico('qr');if($('#homeIco'))$('#homeIco').innerHTML=ico('home');
 laden();
