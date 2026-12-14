@@ -561,6 +561,11 @@ const TYPEN={
 };
 let karte=null, karteEl=null, marker={}, ziehen=false, vollbild=false, gelaendeSig='', maske=null, rahmen=null, festlegen=null;
 const START_KARTE={lat:51.1989,lng:11.9690,zoom:16};
+const SCHUL_ADRESSE={street:'Südring 129',city:'Weißenfels',postalcode:'06667',country:'Deutschland'};
+async function schuleFinden(){
+ try{const q=new URLSearchParams({...SCHUL_ADRESSE,format:'json',limit:'1'});const r=await fetch('https://nominatim.openstreetmap.org/search?'+q);const j=await r.json();
+  if(j[0]&&karte&&!((doc.meta.karte||{}).bounds)) karte.setView([+j[0].lat,+j[0].lon],18);}catch(e){}
+}
 function karteAnsicht(){const k=(doc.meta&&doc.meta.karte)||{};return {lat:+k.lat||START_KARTE.lat,lng:+k.lng||START_KARTE.lng,zoom:+k.zoom||START_KARTE.zoom}}
 function vStellplan(){
  const sp=doc.stellplan||[];
@@ -574,8 +579,8 @@ function vStellplan(){
     <span class="sp" style="display:flex;gap:6px">${lehrer?(festlegen?`<button class="btn" data-a="spGelaendeOk">${ico('check')}<span class="lt">Schulgelände übernehmen</span></button><button class="btn sek" data-a="spGelaendeAbbr">Abbrechen</button>`:`<button class="btn sek" data-a="spGelaende">${ico('ziel')}<span class="lt">Schulgelände festlegen</span></button>`):''}
     <button class="btn sek" data-a="spVoll">${ico(vollbild?'klein':'gross')}<span class="lt">${vollbild?'Verkleinern':'Vollbild'}</span></button></span></h2>
    ${lehrer&&festlegen?`<div class="banner">${ico('ziel')}<span><b>Schulgelände festlegen:</b> Die vier runden Ecken an die Grenzen eures Geländes ziehen, dann „Schulgelände übernehmen“.</span></div>`:''}
-   ${lehrer&&!((doc.meta.karte||{}).bounds)&&!festlegen?`<div class="banner">${ico('ziel')}<span>Noch zu tun: eure Schule suchen und dann <b>„Schulgelände festlegen“</b> – danach sehen alle nur noch euer Gelände.</span></div>`:''}
-   ${lehrer&&(!((doc.meta.karte||{}).bounds)||festlegen)?`<form data-form="spSuche" class="sp-suche"><input name="q" placeholder="Schule oder Adresse suchen, z. B. Weißenfels Straße …" autocomplete="off"><button class="btn">${ico('suche')}</button></form>`:''}
+   ${lehrer&&!((doc.meta.karte||{}).bounds)&&!festlegen?`<div class="banner">${ico('ziel')}<span>Die Karte zeigt den Südring 129. Jetzt <b>„Schulgelände festlegen“</b> und die Ecken ans Gelände ziehen – danach sehen alle nur noch euer Gelände.</span></div>`:''}
+   ${lehrer&&(!((doc.meta.karte||{}).bounds)||festlegen)?`<form data-form="spSuche" class="sp-suche"><input name="q" value="Südring 129, 06667 Weißenfels" placeholder="Adresse suchen" autocomplete="off"><button class="btn">${ico('suche')}</button></form>`:''}
    <div id="kartePlatz" class="karte-platz"></div>
    <p class="hint" style="margin:8px 0 0">Stellplatz antippen zum Umbenennen · mit dem Finger oder der Maus verschieben · oben rechts zwischen Luftbild und Karte wechseln.</p>
   </section>
@@ -601,7 +606,8 @@ function karteMontieren(){
   karte=L.map(karteEl,{zoomControl:true,maxZoom:21,zoomSnap:0.25,zoomDelta:0.5,maxBoundsViscosity:1}).setView([v.lat,v.lng],v.zoom);
   const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Luftbild: Esri, Maxar, Earthstar Geographics'});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-Mitwirkende'});
-  sat.addTo(karte); L.control.layers({'Satellit':sat,'Karte':osm},null,{position:'topright'}).addTo(karte);
+  sat.addTo(karte); L.control.layers({'Luftbild':sat,'Karte':osm},null,{position:'topright'}).addTo(karte);
+  if(!doc.meta.karte) schuleFinden();
  } else platz.appendChild(karteEl);
  setTimeout(()=>{karte.invalidateSize();gelaendeAnwenden(true)},30);
  markerAbgleichen();
