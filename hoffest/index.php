@@ -135,6 +135,20 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .fahrplan .task .tx{font-size:.93rem;font-weight:650;line-height:1.35;hyphens:auto;-webkit-hyphens:auto}
 .fahrplan .chk{width:23px;height:23px;border-radius:7px}
 .fahrplan .meta{gap:4px}.fahrplan .pill{font-size:.74rem;padding:1px 8px}
+.g-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.kachel{border:1px solid var(--linie);background:var(--karte);border-radius:16px;box-shadow:var(--schatten);padding:14px;text-align:left;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:3px;align-items:center;transition:.15s;min-width:0}
+.kachel:hover{transform:translateY(-2px);border-color:#d5ccb4}
+.kachel .bico{grid-row:1/3}
+.kachel .kn{font-weight:800;line-height:1.2;color:var(--tief)}
+.kachel .kz{font-size:.82rem;color:var(--grau);font-weight:650}.kachel .kz b{color:var(--text)}
+.kachel .bar{grid-column:1/-1;margin-top:8px}
+.g-todo{grid-template-columns:2fr 1fr}
+@media(max-width:900px){.g-todo{grid-template-columns:1fr}}
+.todo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:14px}
+.mnav{display:inline-flex;gap:4px}.mnav button{width:36px;height:36px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);font-size:1.2rem;font-weight:800;color:var(--tief)}
+.mnav button:disabled{opacity:.35;cursor:default}
+.card h2 .btn{padding:8px 12px}
+@media(max-width:520px){.g-kacheln{grid-template-columns:1fr 1fr;gap:8px}.kachel{padding:11px;grid-template-columns:1fr;column-gap:0}.kachel .bico{grid-row:auto;width:34px;height:34px;margin-bottom:4px}.kachel .kn{font-size:.92rem}.todo-l{grid-template-columns:1fr}.card h2 .btn .lt{display:none}}
 .leer{color:#a8ab9f;font-size:.85rem;font-style:italic;padding:4px 2px}
 
 /* Aufgabenzeile */
@@ -188,6 +202,10 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .zeile{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #efe9db}
 .zeile:last-child{border-bottom:0}
 .zeile .grow{flex:1;min-width:0;font-weight:650;hyphens:auto;-webkit-hyphens:auto}
+.anz{width:150px;flex:none;border:1.5px dashed #c9c2ad;background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:.88rem;text-align:center;color:var(--tief);outline:none}
+.anz.set{border-style:solid;border-color:#d8d1bd}
+.anz:focus{border-color:var(--blatt);border-style:solid}
+.anz::placeholder{color:#9a9a8c;font-weight:700}
 .zeile .menge{color:var(--grau);font-weight:700;font-size:.9rem;white-space:nowrap}
 .gruppe-t{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--erde);margin:18px 0 4px}
 .gruppe-t:first-child{margin-top:0}
@@ -261,8 +279,8 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
   .ibtn .lt{display:none}.sync span{display:none}
   .fahrplan{grid-auto-columns:82%}
   .schritte{grid-template-columns:1fr}
-  .zeile{flex-wrap:wrap;row-gap:6px}.zeile .grow{flex:1 1 calc(100% - 50px)}
-  .zeile>.pill,.zeile>.seg{margin-left:36px}.zeile>.pill+.pill,.zeile>.pill+.seg{margin-left:0}
+  .zeile{flex-wrap:wrap;row-gap:6px}.zeile .grow{flex:1 1 calc(100% - 90px)}.zeile>.edit{order:1}.zeile>.pill,.zeile>.seg,.zeile>.anz{order:2}
+  .zeile>.pill,.zeile>.seg,.zeile>.anz{margin-left:36px}.zeile>.pill+.pill,.zeile>.pill+.seg,.zeile>.anz+.pill{margin-left:0}
 }
 </style>
 </head>
@@ -385,7 +403,8 @@ function startDaten(){
   E('Bauerntopf','Kartoffeln','50 kg'),
   E('Grill','Bratwürste'),E('Grill','Brötchen'),E('Grill','Senf'),E('Grill','Ketchup'),
   E('Grill','Maiskolben'),E('Grill','Salz'),E('Grill','Butter'),
-  E('Grill','Grillkohle')
+  E('Grill','Grillkohle'),
+  ...GESCHIRR.map(x=>({...x}))
  ];
  const dekoN=['Wimpelketten','Lichterketten','Lampionketten','Papierlaternen','Strohkränze','Blumenampeln','Trockenblumen-Bündel','Sonnenblumen-Girlanden','Bauernhof-Girlanden','Holzschilder zum Aufhängen','Windspiele','Dekorative Milchkannen zum Aufhängen','Jute-Girlanden','Wagenrad-Dekoration','Emaille-Schilder','Hängende Weidenkränze','Maiskolben-Dekoration','Kleine Vogelscheuchen','Bauernhof-Windräder','Heuballen-Dekoration mit Bändern'];
  const weg=['Lichterketten','Windspiele','Kleine Vogelscheuchen'];
@@ -394,10 +413,13 @@ function startDaten(){
    menu:['Bauerntopf ohne Fleisch','Bratwurst mit Brötchen (Senf & Ketchup)','Gegrillter Mais (Salz & Butter)'],portionen:''},
    bereiche:B,tasks,klassen,einkauf,deko,kontakte:[]};
 }
+const GESCHIRR=[['e-gt-teller','Teller'],['e-gt-schalen','Suppenschalen für den Bauerntopf'],['e-gt-loeffel','Löffel'],['e-gt-gabeln','Gabeln'],['e-gt-messer','Messer'],['e-gt-becher','Becher'],['e-gt-servietten','Servietten'],['e-gt-decken','Karierte Tischdecken']]
+ .map(([id,artikel])=>({id,gruppe:'Geschirr & Tisch',artikel,menge:'',wer:'',done:false}));
 const SCHRITTE=[['thema','Thema steht'],['mitmach','Mitmachangebot'],['deko','Deko'],['platz','Platz & Pavillon'],['doku','Projekthefter'],['aufbau','Stand aufgebaut']];
 const STAT_K=['Idee','angefragt','zugesagt','abgesagt'];
 
 /* =================== Zustand & Speicher =================== */
+let monatVersatz=0;
 let doc=null, lehrer=!!HF.lehrer;
 let ansicht=(()=>{try{return localStorage.getItem('hf_tab')||'start'}catch(e){return 'start'}})(), filt={st:'offen',b:'alle'};
 const $=(s,r=document)=>r.querySelector(s);
@@ -419,6 +441,11 @@ function anwenden(d,o){
  if(o.op==='del'&&L) d[o.coll]=L.filter(x=>x.id!==o.id);
  d.v=(d.v||0)+1; return d;
 }
+async function nachruesten(){
+ if(!doc||nachruesten.lief) return; nachruesten.lief=true;
+ for(const it of GESCHIRR) if(!doc.einkauf.some(e=>e.id===it.id)) await senden({op:'add',coll:'einkauf',item:{...it}});
+}
+const tippt=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('#main input,#main textarea')};
 function syncAnzeige(z){const s=$('#sync');s.className='sync'+(z==='err'?' err':'');
  s.querySelector('span').textContent=z==='err'?'keine Verbindung':'gespeichert';}
 
@@ -428,7 +455,8 @@ async function laden(still){
   if(r.status===401){location.reload();return}
   if(!r.ok) throw 0; const j=await r.json(); if(!('doc' in j)) throw 0;
   if(!j.doc){ await senden({op:'init',doc:startDaten()}); return; }
-  if(!doc||j.doc.v!==doc.v){ doc=j.doc; if(!dialogOffen()) render(); }
+  if(!doc||j.doc.v!==doc.v){ doc=j.doc; if(!dialogOffen()&&!tippt()) render(); }
+  nachruesten();
   syncAnzeige('ok');
  }catch(e){
   syncAnzeige('err');
@@ -494,30 +522,23 @@ function vStart(){
  const m=doc.meta, tage=tageBis(m.datum);
  const alle=doc.tasks, fertig=alle.filter(t=>t.done).length, pr=alle.length?Math.round(fertig/alle.length*100):0;
  const datumLang=new Date(m.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- // Monate von jetzt bis Fest
- const start=new Date();start.setDate(1);const ende=new Date(m.datum+'T12:00');
- const monate=[];const d=new Date(start.getFullYear(),start.getMonth(),1);
- while(d<=ende){monate.push([d.getFullYear(),d.getMonth()]);d.setMonth(d.getMonth()+1)}
- const jetztKey=new Date().getFullYear()*12+new Date().getMonth();
- const ueberfaellig=alle.filter(t=>!t.done&&t.due&&tageBis(t.due)<0);
- const spalten=monate.map(([y,mo])=>{
-  const key=y*12+mo;
-  let ts=alle.filter(t=>{if(!t.due)return false;const dd=new Date(t.due+'T12:00');return dd.getFullYear()===y&&dd.getMonth()===mo});
-  ts.sort((a,b)=>a.due.localeCompare(b.due)||(a.done-b.done));
-  const name=new Date(y,mo,1).toLocaleDateString('de-DE',{month:'long'});
-  const ist=key===jetztKey, fest=key===ende.getFullYear()*12+ende.getMonth();
-  const n=ts.filter(t=>t.done).length;
-  return `<div class="monat ${ist?'jetzt':''} ${fest?'fest':''}"><h3><b>${name}</b><span>${ts.length?n+'/'+ts.length:''}</span></h3>
-   ${ist&&ueberfaellig.length?`<div class="gruppe-t" style="color:var(--rot);margin:0">Noch offen von vorher</div>${ueberfaellig.map(t=>taskHTML(t,{bereich:true})).join('')}`:''}
-   ${ts.length?ts.map(t=>taskHTML(t,{bereich:true})).join(''):'<div class="leer">Nichts fällig</div>'}
-   ${fest?`<div class="pill due" style="align-self:flex-start;margin-top:4px">${ico('aehre')} ${fmt(m.datum)}: Hoffest!</div>`:''}</div>`;
- }).join('');
- const bereiche=doc.bereiche.map(b=>{const ts=alle.filter(t=>t.b===b.id),f=ts.filter(t=>t.done).length;const p=ts.length?f/ts.length*100:0;
-  return `<button class="bereich-k" data-a="zuBereich" data-b="${b.id}"><span class="bico" style="background:${b.farbe}">${ico(b.icon)}</span>
-   <span style="flex:1;min-width:0"><span class="n">${esc(b.name)}</span><div class="bar"><i style="width:${p}%;background:${b.farbe}"></i></div></span><span class="num">${f}/${ts.length}</span></button>`}).join('');
- const kl=doc.klassen.map(k=>{const st=SCHRITTE.filter(([s])=>!(s==='mitmach'&&!k.mitmach));const f=st.filter(([s])=>k.steps[s]).length;
-  return `<button class="bereich-k" data-a="tab" data-k="klassen" style="padding:7px 10px"><span class="kl-badge ${k.kl.startsWith('GS')?'gs':''}">${esc(k.kl)}</span>
-   <span style="flex:1;min-width:0"><span class="n" style="font-size:.92rem">${esc(k.thema)}</span><div class="bar"><i style="width:${f/st.length*100}%"></i></div></span><span class="num">${f}/${st.length}</span></button>`}).join('');
+ // Monat: aktueller Monat, frühestens Januar 2027, spätestens Festmonat
+ const fest=new Date(m.datum+'T12:00'), festK=fest.getFullYear()*12+fest.getMonth();
+ const jetzt=new Date(); let basis=Math.max(jetzt.getFullYear()*12+jetzt.getMonth(), 2027*12+0); basis=Math.min(basis,festK);
+ const k=Math.min(Math.max(basis+monatVersatz,2027*12+0),festK); const y=Math.floor(k/12), mo=k%12;
+ const monatName=new Date(y,mo,1).toLocaleDateString('de-DE',{month:'long'});
+ const imMonat=alle.filter(t=>{if(!t.due)return false;const d=new Date(t.due+'T12:00');return d.getFullYear()===y&&d.getMonth()===mo}).sort((a,b)=>(a.done-b.done)||a.due.localeCompare(b.due));
+ const monatsStart=`${y}-${String(mo+1).padStart(2,'0')}-01`;
+ const vorher=k===basis?alle.filter(t=>!t.done&&t.due&&t.due<monatsStart).sort((a,b)=>a.due.localeCompare(b.due)):[];
+ const nOk=imMonat.filter(t=>t.done).length;
+ // Kacheln
+ const kachel=(ziel,data,farbe,icon,name,f,n,einheit)=>`<button class="kachel" data-a="${ziel}" ${data}><span class="bico" style="background:${farbe}">${ico(icon)}</span>
+   <span class="kn">${esc(name)}</span><span class="kz"><b>${f}</b> von ${n} ${einheit}</span><span class="bar"><i style="width:${n?f/n*100:0}%;background:${farbe}"></i></span></button>`;
+ const zielB={essen:'essen',tiere:'kontakte'};
+ const kacheln=doc.bereiche.map(b=>{const ts=alle.filter(t=>t.b===b.id),f=ts.filter(t=>t.done).length;
+   return zielB[b.id]?kachel('tab',`data-k="${zielB[b.id]}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt'):kachel('zuBereich',`data-b="${b.id}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt')}).join('')
+  +(()=>{const kf=doc.klassen.filter(k=>SCHRITTE.every(([s])=>(s==='mitmach'&&!k.mitmach)||k.steps[s])).length;return kachel('tab','data-k="klassen"','#2f4a1f','klasse','Klassen-Projekte',kf,doc.klassen.length,'Stände fertig')})()
+  +(()=>{const a=doc.deko.filter(d=>!d.aus);return kachel('tab','data-k="deko"','#8a6a4b','blume','Deko',a.filter(d=>d.status===2).length,a.length,'fertig')})();
  const zuletzt=alle.filter(t=>t.done&&t.doneAt).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,7);
  const R=52,U=2*Math.PI*R;
  return `
@@ -528,7 +549,7 @@ function vStart(){
    <path d="M290 190v-40M290 160c-10-2-14-10-14-18 9 1 14 8 14 18zM290 160c10-2 14-10 14-18-9 1-14 8-14 18zM290 145c-9-2-12-9-12-16 8 1 12 7 12 16zM290 145c9-2 12-9 12-16-8 1-12 7-12 16z"/>
    <path d="M330 190v-30M330 168c-8-1-11-8-11-14 7 1 11 6 11 14zM330 168c8-1 11-8 11-14-7 1-11 6-11 14z"/><circle cx="360" cy="40" r="18"/>
   </svg>
-  <div><div class="eyebrow">Lernwerkstatt · Wir planen gemeinsam</div><h1>${esc(m.titel)} ${new Date(m.datum).getFullYear()}</h1>
+  <div><div class="eyebrow">Lernwerkstatt · Wir planen gemeinsam</div><h1>${esc(m.titel)} ${fest.getFullYear()}</h1>
    <p>${esc(datumLang)}${m.untertitel?' · '+esc(m.untertitel):''}</p>
    ${lehrer?`<button class="btn sek" style="margin-top:12px;background:rgba(255,255,255,.15);color:#fff" data-a="editMeta">${ico('edit')} Grunddaten</button>`:''}</div>
   <div class="count"><b>${Math.max(tage,0)}</b><span>${tage===1?'Tag':'Tage'} bis zum Fest</span></div>
@@ -536,12 +557,16 @@ function vStart(){
    <circle cx="60" cy="60" r="${R}" stroke="#e9c46a" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="${U*pr/100} ${U}"/></svg>
    <div class="lbl"><div>${pr}%<small>${fertig} von ${alle.length} erledigt</small></div></div></div>
  </section>
- <section class="card" style="margin-bottom:18px"><h2>${ico('kalender')} Fahrplan: Was ist bis wann zu erledigen?
-   <button class="btn sp" data-a="neuTask">${ico('plus')} Aufgabe</button></h2>
-  <div class="fahrplan">${spalten}</div></section>
- <div class="grid g-start">
-  <section class="card"><h2>${ico('list')} Bereiche</h2>${bereiche}</section>
-  <section class="card"><h2>${ico('klasse')} Projekte der Klassen</h2>${kl}</section>
+ <div class="g-kacheln">${kacheln}</div>
+ <div class="grid g-todo">
+  <section class="card"><h2>${ico('kalender')} To-do im ${monatName}<span class="num" style="font-family:var(--sans)">${imMonat.length?nOk+'/'+imMonat.length:''}</span>
+    <span class="sp mnav"><button data-a="monat" data-v="-1" ${k<=2027*12?'disabled':''} aria-label="Monat davor">‹</button><button data-a="monat" data-v="1" ${k>=festK?'disabled':''} aria-label="Nächster Monat">›</button></span>
+    <button class="btn" data-a="neuTask">${ico('plus')}<span class="lt">Aufgabe</span></button></h2>
+   ${monatVersatz&&k!==basis?`<div class="hint" style="margin:-6px 0 10px">Vorschau – <a href="#" data-a="monat" data-v="0" style="color:var(--gruen);font-weight:800">zurück zum aktuellen Monat</a></div>`:''}
+   ${vorher.length?`<div class="gruppe-t" style="color:var(--rot);margin-top:0">Noch offen aus den Monaten davor</div><div class="todo-l">${vorher.map(t=>taskHTML(t,{bereich:true})).join('')}</div><div class="gruppe-t">${monatName}</div>`:''}
+   <div class="todo-l">${imMonat.length?imMonat.map(t=>taskHTML(t,{bereich:true})).join(''):'<div class="leer">In diesem Monat ist nichts fällig.</div>'}</div>
+   ${k===festK?`<div class="pill due" style="margin-top:10px">${ico('aehre')} ${fmt(m.datum)}: Hoffest!</div>`:''}
+  </section>
   <section class="card feed"><h2>${ico('check')} Zuletzt erledigt</h2>
    ${zuletzt.length?zuletzt.map(t=>`<div class="mini ok"><span class="d ok">${ico('check','')}</span><div><div>${esc(t.text)}</div><div class="hint">${esc(t.doneBy||'')} · ${fmt(t.doneAt)}</div></div></div>`).join(''):'<div class="leer">Noch nichts abgehakt.</div>'}
   </section>
@@ -590,7 +615,7 @@ function vEssen(){
  const liste=gruppen.map(g=>`<div class="gruppe-t">${esc(g)}</div>`+doc.einkauf.filter(e=>e.gruppe===g).map(e=>`
   <div class="zeile"><button class="chk ${e.done?'ok':''}" data-a="tglE" data-id="${e.id}">${ico('check','')}</button>
    <span class="grow" style="${e.done?'text-decoration:line-through;color:#8d927f':''}">${esc(e.artikel)}</span>
-   <button class="pill wer ${e.menge?'set':''}" data-a="menge" data-id="${e.id}">${esc(e.menge||'Menge?')}</button>
+   <input class="anz ${e.menge?'set':''}" data-anz="${e.id}" value="${esc(e.menge)}" placeholder="benötigte Anzahl" aria-label="Benötigte Anzahl: ${esc(e.artikel)}" autocomplete="off">
    <button class="pill wer ${e.wer?'set':''}" data-a="wer" data-c="einkauf" data-id="${e.id}">${ico('leute')}${esc(e.wer||'Wer kauft?')}</button>
    ${lehrer?`<button class="edit" data-a="del" data-c="einkauf" data-id="${e.id}">${ico('trash')}</button>`:''}</div>`).join('')).join('');
  const essTasks=doc.tasks.filter(t=>t.b==='essen').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
@@ -603,9 +628,9 @@ function vEssen(){
   </div>
   <section class="card"><h2>${ico('einkauf')} Einkaufsliste<span class="num sp">${f}/${doc.einkauf.length}</span></h2>${liste}
    <form data-form="einkauf" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-    <select name="gruppe" class="feldmini" style="border:1.5px solid var(--linie);border-radius:12px;padding:10px">${[...new Set([...gruppen,'Bauerntopf','Grill','Getränke','Deko','Sonstiges'])].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
+    <select name="gruppe" class="feldmini" style="border:1.5px solid var(--linie);border-radius:12px;padding:10px">${[...new Set([...gruppen,'Bauerntopf','Grill','Geschirr & Tisch','Getränke','Deko','Sonstiges'])].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
     <input name="artikel" placeholder="Was wird gebraucht?" required style="flex:1;min-width:150px;border:1.5px solid var(--linie);border-radius:12px;padding:10px">
-    <input name="menge" placeholder="Menge" style="width:100px;border:1.5px solid var(--linie);border-radius:12px;padding:10px">
+    <input name="menge" placeholder="Anzahl" style="width:110px;border:1.5px solid var(--linie);border-radius:12px;padding:10px">
     <button class="btn">${ico('plus')}</button></form></section>
  </div>`;
 }
@@ -748,6 +773,7 @@ document.addEventListener('click',e=>{
  if(el.tagName==='A')e.preventDefault();
  if(a==='tab'){ansicht=el.dataset.k;try{localStorage.setItem('hf_tab',ansicht)}catch(e){};render();window.scrollTo(0,0)}
  if(a==='zuBereich'){ansicht='aufgaben';filt={st:'alle',b:el.dataset.b};render();window.scrollTo(0,0)}
+ if(a==='monat'){monatVersatz=el.dataset.v==='0'?0:monatVersatz+(+el.dataset.v);render()}
  if(a==='fst'){filt.st=el.dataset.v;render()}
  if(a==='fb'){filt.b=el.dataset.v;render()}
  if(a==='tgl'){const t=doc.tasks.find(x=>x.id===id);
@@ -767,6 +793,12 @@ document.addEventListener('click',e=>{
  if(a==='dAus'){const d=doc.deko.find(z=>z.id===id);senden({op:'set',coll:'deko',id,f:{aus:!d.aus}})}
  if(a==='del') senden({op:'del',coll:el.dataset.c,id});
 });
+document.addEventListener('change',e=>{
+ const i=e.target.closest('[data-anz]');if(!i||!doc)return;
+ const x=doc.einkauf.find(z=>z.id===i.dataset.anz);const v=i.value.trim();
+ if(x&&v!==(x.menge||'')) senden({op:'set',coll:'einkauf',id:x.id,f:{menge:v}});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-anz]'))e.target.blur()});
 document.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const v=Object.fromEntries(new FormData(f));

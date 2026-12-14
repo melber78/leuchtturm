@@ -65,7 +65,7 @@ switch ($op) {
     case "reset": if (is_array($in["doc"] ?? null)) $doc = $in["doc"]; break;
     case "meta":  if ($doc && is_array($in["f"] ?? null)) $doc["meta"] = array_merge($doc["meta"] ?? [], $in["f"]); break;
     case "add":
-        if ($doc && in_array($c, $colls, true) && is_array($in["item"] ?? null) && !empty($in["item"]["id"])) $doc[$c][] = $in["item"];
+        if ($doc && in_array($c, $colls, true) && is_array($in["item"] ?? null) && !empty($in["item"]["id"]) && !in_array($in["item"]["id"], array_column($doc[$c], "id"), true)) $doc[$c][] = $in["item"];
         break;
     case "set":
         if ($doc && in_array($c, $colls, true)) {
