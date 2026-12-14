@@ -8,7 +8,7 @@ header("X-Robots-Tag: noindex");
 $fehler = false;
 $eingabe = $_GET["c"] ?? ($_POST["code"] ?? null);
 if ($eingabe !== null && !hf_lehrkraft()) {
-    if (hash_equals(hf_code(), hf_codeNorm($eingabe))) { $_SESSION["hf_code"] = hf_code(); header("Location: ./"); exit; }
+    if (hash_equals(hf_code(), hf_codeNorm($eingabe))) { $_SESSION["hf_code"] = hf_code(); hf_codeMerken(); header("Location: ./"); exit; }
     usleep(700000); $fehler = true;
 }
 $lehrkraft = hf_lehrkraft();
@@ -20,6 +20,14 @@ if (!$lehrkraft && !hf_schueler()):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Hoffest-Planer</title>
+<meta name="theme-color" content="#2f4a1f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.php">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hoffest">
+<script>if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}));</script>
 <link rel="stylesheet" href="../marke/mewe.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +63,13 @@ $HF = ["lehrer" => $lehrkraft, "code" => $lehrkraft ? hf_code() : "", "kurz" => 
 <title>Hoffest 2027 · Planung</title>
 <meta name="theme-color" content="#2f4a1f">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="../app-icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.php">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hoffest">
+<script>if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}));</script>
 <link rel="stylesheet" href="../marke/mewe.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -317,6 +331,7 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
       <div class="brand"><div class="mark" id="markIco"></div><div>Hoffest-Planer<small><?= $lehrkraft ? "Lernwerkstatt · Lehrkraft" : "Lernwerkstatt" ?></small></div></div>
       <div class="top-actions">
         <div class="sync" id="sync"><i></i><span>verbunden</span></div>
+        <button class="ibtn" id="btnInstall" hidden title="Als App auf diesem Gerät installieren"><span id="instIco"></span><span class="lt">Als App installieren</span></button>
         <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Schüler-Zugang</span></button><?php endif; ?>
       </div>
     </div>
@@ -992,6 +1007,11 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='kontakt') senden({op:'add',coll:'kontakte',item:{id:uid('c'),typ:f.dataset.typ,name:v.name.trim(),was:v.was.trim(),wer:'',status:0}});
 });
 if($('#btnQr'))$('#btnQr').onclick=qrDialog;
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#btnInstall').hidden=false});
+window.addEventListener('appinstalled',()=>{$('#btnInstall').hidden=true;toast('Installiert – der Hoffest-Planer ist jetzt als App auf diesem Gerät.')});
+$('#btnInstall').onclick=async()=>{if(!installEvent)return;installEvent.prompt();const r=await installEvent.userChoice;if(r.outcome==='accepted')$('#btnInstall').hidden=true;installEvent=null};
+$('#instIco').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
 $('#markIco').innerHTML=ico('aehre');if($('#qrIco'))$('#qrIco').innerHTML=ico('qr');if($('#homeIco'))$('#homeIco').innerHTML=ico('home');
 laden();
 </script>

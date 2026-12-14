@@ -28,7 +28,15 @@ function hf_code() {
     return !empty($d["code"]) ? $d["code"] : hf_neuerCode();
 }
 function hf_schueler() {
-    return !empty($_SESSION["hf_code"]) && hash_equals(hf_code(), (string)$_SESSION["hf_code"]);
+    if (!empty($_SESSION["hf_code"]) && hash_equals(hf_code(), (string)$_SESSION["hf_code"])) return true;
+    // installierte App / Schülerlaptop: Code bleibt gemerkt, bis „Neuer Code“ gedrückt wird
+    if (!empty($_COOKIE["hf_code"]) && hash_equals(hf_code(), hf_codeNorm($_COOKIE["hf_code"]))) { $_SESSION["hf_code"] = hf_code(); return true; }
+    return false;
+}
+function hf_codeMerken() {
+    $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https");
+    $pfad = rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/hoffest/index.php")), "/") . "/";
+    setcookie("hf_code", hf_code(), ["expires" => time() + 200 * 86400, "path" => $pfad, "secure" => $https, "httponly" => true, "samesite" => "Lax"]);
 }
 function hf_basisUrl() {
     $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https");
