@@ -346,7 +346,7 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
         <div class="sync" id="sync"><i></i><span>verbunden</span></div>
         <button class="ibtn" id="btnInstall" hidden title="Als App auf diesem Gerät installieren"><span id="instIco"></span><span class="lt">Als App installieren</span></button>
         <?php if (!hf_owner()): ?><a class="ibtn" href="abmelden.php" title="Auf diesem Gerät abmelden"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span class="lt">Abmelden</span></a><?php endif; ?>
-        <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Code und QR-Code für die Schüler"><span id="qrIco"></span><span class="lt">Zugänge</span></button><?php endif; ?>
+        <?php if ($lehrkraft): ?><button class="ibtn" id="btnQr" title="Schüler-Code und Lehrer-Code"><span id="qrIco"></span><span class="lt">Codes</span></button><?php endif; ?>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
