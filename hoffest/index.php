@@ -15,7 +15,6 @@ if ($eingabe !== null && !hf_lehrkraft()) {
 $lehrkraft = hf_lehrkraft();
 if ($lehrkraft) hf_lkSetzen();
 if (!$lehrkraft && !hf_schueler()):
-$g = lt_gast();
 ?><!DOCTYPE html>
 <html lang="de">
 <head>
@@ -53,16 +52,14 @@ button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:14px;ba
   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d9a23f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V6"/><path d="M12 9c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 9c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 13c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 13c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8zM12 17c-2-.3-3.2-1.8-3.2-3.8 2 .2 3.2 1.6 3.2 3.8zM12 17c2-.3 3.2-1.8 3.2-3.8-2 .2-3.2 1.6-3.2 3.8z"/></svg>
   <h1>Hoffest-Planer</h1>
   <p>Gib den Code ein, der an der Tafel steht.<br><span style="font-weight:600;font-size:15px">Lehrkräfte: euren Lehrer-Code eingeben.</span></p>
-  <?php if ($g): ?><p class="info">Du bist mit deinem Leuchtturm-Zugang angemeldet, aber der Hoffest-Planer ist dafür noch nicht freigegeben. Melanie schaltet ihn unter <b>Zugänge</b> mit dem Haken „Hoffest-Planer“ frei – danach geht es ohne Code.</p><?php endif; ?>
   <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Hoffest-Code" required autofocus>
   <button type="submit">Planer öffnen</button>
   <?php if ($fehler): ?><p class="fehler" role="alert">Der Code stimmt nicht. Schau noch einmal an die Tafel.</p><?php endif; ?>
-  <?php if (!$g): ?><a class="lk" href="../gast.php">Lehrkraft? Mit dem Leuchtturm-Zugang anmelden</a><?php endif; ?>
 </form>
 </body>
 </html>
 <?php exit; endif;
-$HF = ["lehrer" => $lehrkraft, "owner" => hf_owner(), "lcode" => $lehrkraft ? hf_lehrerCode() : "", "code" => $lehrkraft ? hf_code() : "", "kurz" => hf_basisUrl() . "/h", "leuchtturm" => !empty($_SESSION["leuchtturm_eingeloggt"]) ? "../index.php" : ($lehrkraft ? "../gast.php" : "")];
+$HF = ["lehrer" => $lehrkraft, "owner" => hf_owner(), "lcode" => $lehrkraft ? hf_lehrerCode() : "", "code" => $lehrkraft ? hf_code() : "", "kurz" => hf_basisUrl() . "/h"];
 ?><!DOCTYPE html>
 <html lang="de">
 <head>
