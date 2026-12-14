@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-14", "Hoffest-Planer", "Neuer Bereich Schulprojekte: Das Hoffest am 23.06.2027 gemeinsam mit den Schülern planen – Fahrplan nach Monaten zum Abhaken (wer hat's erledigt?), Klassen-Projekte mit Pavillons, Essen &amp; Einkaufsliste, Deko, Tiere &amp; Aussteller und „Wer macht was?“. Schüler kommen mit dem Hoffest-Code über …/h hinein.", "hoffest/"],
     ["2026-12-14", "Grundschullineatur A4", "In den Materialien (Ordner „Vorlagen“): leere Lineatur 1, 2 und 3 für Kl. 1–4 als PDF zum Ausdrucken.", "materialien.php?filter_ordner=Vorlagen"],
     ["2026-12-13", "Wimmelbild Weihnachtsmarkt", "Neues Tafelbild für Kl. 1–4: ein selbst gezeichnetes, prall gefülltes Wimmelbild. Jedes Ding antippen – dahinter steckt eine Frage: Auswahl, Richtig/Falsch, Zahlenfeld, Buchstabensalat, Silben-Puzzle, Satz-Baustelle, Lückenwörter, Quatsch-Sätze und Rätsel. Versteckte Quatsch-Sachen, ein Wichtel als Überraschung und Geschenke sammeln bis zum Belohnungs-Paket mit Klassenstern.", "tafelbilder.php#wimmelbild"],
     ["2026-12-10", "Ballon-Jagd", "Neues Mathespiel für die Tafel, Kl. 1/2 und 3/4: Ballons mit Zahlen steigen auf – das Kind tippt den mit der richtigen Lösung an, bevor er davonfliegt. Mit Goldrunden, Klasse gegen Eule Ella oder Team gegen Team.", "tafelbilder.php#ballons"],
@@ -379,6 +380,11 @@ $BEREICHE = [
         ]],
         ["Ohne Geräte", [
             ["tafel-informatik.php", "fa-microchip", "Informatik Kl. 7", "Doppelstunde: Passwörter, Fake-Nachrichten, Binärcode, Roboter"],
+        ]],
+    ]],
+    ["schulprojekte", "fa-wheat-awn", "Schulprojekte", [
+        ["Hoffest 23.06.2027", [
+            ["hoffest/", "fa-wheat-awn", "Hoffest-Planer", "Mit den Schülern planen: Fahrplan zum Abhaken, Klassen-Projekte, Essen, Deko, Tiere &amp; Aussteller", true],
         ]],
     ]],
     ["familie", "fa-house", "Familie", [

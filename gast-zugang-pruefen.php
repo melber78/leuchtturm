@@ -13,6 +13,7 @@ define("LT_GAST_GRUPPEN", [
     "Informatik" => ["informatik" => "Informatik: Sicher & schlau am Computer (Kl. 7)", "code-werkstatt" => "Code-Werkstatt: HTML & CSS (Kl. 6–9)"],
     "LRS-Förderung" => ["lrs" => "Material-Generator", "akten" => "Kinder-Akten", "gutachten" => "Gutachten", "anamnese" => "Anamnesebogen", "materialien" => "Materialien", "timer" => "Stunden-Timer", "stundenplan" => "Stundenplan"],
     "Planung" => ["tagesplan" => "Mein Tag (eigener Stundenplan & Tagesplan)"],
+    "Schulprojekte" => ["hoffest" => "Hoffest-Planer (darf alles ändern)"],
 ]);
 unset($__tb, $__k, $__x);
 define("LT_GAST_BEREICHE", array_merge(...array_values(LT_GAST_GRUPPEN)));
