@@ -30,7 +30,7 @@ if ($op === "neuerCode") {
     antwort(["code" => hf_neuerCode()]);
 }
 
-$colls = ["tasks", "klassen", "einkauf", "deko", "kontakte", "bereiche"];
+$colls = ["tasks", "klassen", "einkauf", "deko", "kontakte", "bereiche", "stellplan"];
 $geschuetzt = ["text", "artikel", "name", "thema", "lehrer", "kl", "platz", "aus", "mitmach", "b", "gruppe"];
 $braucht = in_array($op, ["del", "meta", "reset"], true);
 if ($op === "set" && is_array($in["f"] ?? null)) {
@@ -65,6 +65,7 @@ switch ($op) {
     case "reset": if (is_array($in["doc"] ?? null)) $doc = $in["doc"]; break;
     case "meta":  if ($doc && is_array($in["f"] ?? null)) $doc["meta"] = array_merge($doc["meta"] ?? [], $in["f"]); break;
     case "add":
+        if ($doc && in_array($c, $colls, true) && !is_array($doc[$c] ?? null)) $doc[$c] = [];
         if ($doc && in_array($c, $colls, true) && is_array($in["item"] ?? null) && !empty($in["item"]["id"]) && !in_array($in["item"]["id"], array_column($doc[$c], "id"), true)) $doc[$c][] = $in["item"];
         break;
     case "set":

@@ -58,6 +58,8 @@ $HF = ["lehrer" => $lehrkraft, "code" => $lehrkraft ? hf_code() : "", "kurz" => 
 <link rel="icon" type="image/png" href="../app-icon-192.png">
 <link rel="stylesheet" href="../marke/mewe.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -147,8 +149,22 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .todo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:14px}
 .mnav{display:inline-flex;gap:4px}.mnav button{width:36px;height:36px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);font-size:1.2rem;font-weight:800;color:var(--tief)}
 .mnav button:disabled{opacity:.35;cursor:default}
-.card h2 .btn{padding:8px 12px}
+.card h2 .btn{padding:8px 12px;font-family:var(--sans);font-size:.92rem;letter-spacing:0}
 @media(max-width:520px){.g-kacheln{grid-template-columns:1fr 1fr;gap:8px}.kachel{padding:11px;grid-template-columns:1fr;column-gap:0}.kachel .bico{grid-row:auto;width:34px;height:34px;margin-bottom:4px}.kachel .kn{font-size:.92rem}.todo-l{grid-template-columns:1fr}.card h2 .btn .lt{display:none}}
+.g-plan{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+@media(max-width:1000px){.g-plan{grid-template-columns:1fr}}
+.karte-platz,.karte{height:min(68vh,720px);border-radius:14px;overflow:hidden;background:#dfe3d6}
+.karte-platz{position:relative}.karte{height:100%}
+.karte-card.vollbild{position:fixed;inset:0;z-index:45;border-radius:0;display:flex;flex-direction:column}
+.karte-card.vollbild .karte-platz{flex:1;height:auto}
+.sp-suche{display:flex;gap:8px;margin-bottom:10px}.sp-suche input{flex:1;min-width:0;border:1.5px solid var(--linie);border-radius:12px;padding:10px 12px;font-size:1rem}
+.sp-chips{display:flex;flex-wrap:wrap;gap:6px}.sp-chips .chip{font-size:.84rem;padding:6px 11px}
+.mk{display:flex;flex-direction:column;align-items:center;width:34px;cursor:grab}
+.mk-i{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.mk-i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk-i b{font-size:.62rem;letter-spacing:.02em}
+.mk-l{margin-top:3px;white-space:nowrap;background:rgba(255,255,255,.94);color:#1f2a1f;font:800 12px/1.2 var(--sans);padding:2px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.leaflet-container{font-family:var(--sans)}.leaflet-control-layers{border-radius:10px!important}
+@media(max-width:720px){.karte-platz,.karte{height:62vh}}
 .leer{color:#a8ab9f;font-size:.85rem;font-style:italic;padding:4px 2px}
 
 /* Aufgabenzeile */
@@ -303,6 +319,14 @@ footer{max-width:1500px;margin:0 auto;padding:10px 20px 30px;color:#9a9a8c;font-
 const HF=<?= json_encode($HF, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 /* =================== Icons =================== */
 const IC={
+ zelt:'<path d="M3 19L12 5l9 14z"/><path d="M12 5v14M8.5 19l3.5-6 3.5 6"/>',
+ karte:'<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4L15 6.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ stern:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>',
+ ziel:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+ gross:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ klein:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+ suche:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -410,7 +434,7 @@ function startDaten(){
  const deko=dekoN.map(name=>({id:id('d'),name,aus:weg.includes(name),wer:'',status:0}));
  return {v:1,meta:{titel:'Hoffest',untertitel:'Rund um den Bauernhof',datum:'2027-06-23',
    menu:['Bauerntopf ohne Fleisch','Bratwurst mit Brötchen (Senf & Ketchup)','Gegrillter Mais (Salz & Butter)'],portionen:''},
-   bereiche:B,tasks,klassen,einkauf,deko,kontakte:[]};
+   bereiche:B,tasks,klassen,einkauf,deko,kontakte:[],stellplan:[]};
 }
 const ALT_TERMINE={"Stellplan erstellen": "2026-12-18", "Mitmachangebote der Klassen festlegen (GS 1, GS 2, GS 3 & 4, SK 1, SK 3 & 4)": "2027-02-26", "Deko-Liste auf die Klassen verteilen": "2027-03-19", "Pavillons verteilen (8 Pavillons, 1 großer) und Tische zählen": "2027-04-30", "Betreuung der Stände klären (Klassenlehrer)": "2027-04-30", "Deko für die Stände fertig basteln": "2027-06-11", "Stände aufbauen und ausgestalten": "2027-06-22", "Position festlegen: Sportplatz": "2026-12-18", "Bühnenprogramm planen (wer tritt wann auf?)": "2027-04-16", "Technik klären: Strom, Mikrofon, Lautsprecher": "2027-05-21", "Bühne ausgestalten": "2027-06-18", "Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung": "2027-01-29", "Rundweg über das Gelände planen": "2027-03-19", "Positionen der Lotsen festlegen": "2027-03-19", "Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen": "2027-04-30", "Schilder für Themeninseln und Wegzeiger beschriften": "2027-05-28", "Wegzeiger und Schilder aufstellen": "2027-06-22", "Essen festlegen: Bauerntopf ohne Fleisch, Grill": "2026-12-18", "Anzahl der Portionen festlegen": "2027-03-19", "Einkaufsliste mit Mengen fertigstellen": "2027-05-21", "Grill, Kohle und großen Topf organisieren": "2027-05-28", "Einkauf haltbare Zutaten": "2027-06-11", "Einkauf frische Zutaten": "2027-06-21", "Ideen sammeln: Welche Tiere sollen kommen?": "2027-01-29", "Höfe und Tierhalter anfragen": "2027-02-26", "Aussteller anfragen": "2027-02-26", "Zusagen einholen und eintragen": "2027-04-30", "Ablauf am Festtag absprechen (Ankunft, Platz, Wasser)": "2027-05-28", "Redaktionsteam für die Sonderausgabe bilden": "2027-01-29", "Themen und Artikel verteilen": "2027-02-26", "Artikel schreiben und Fotos machen": "2027-04-30", "Layout fertigstellen und Verkaufspreis festlegen": "2027-05-28", "Sonderausgabe drucken": "2027-06-11", "Jede Klasse führt einen Projekthefter": "2027-06-11", "Hefter an den Ständen auslegen": "2027-06-23", "Fotos am Festtag machen": "2027-06-23", "Plakat gestalten": "2027-04-30", "Einladung an Eltern und Gäste verteilen": "2027-05-21"};
 const GESCHIRR=[['e-gt-teller','Teller'],['e-gt-schalen','Suppenschalen für den Bauerntopf'],['e-gt-loeffel','Löffel'],['e-gt-gabeln','Gabeln'],['e-gt-messer','Messer'],['e-gt-becher','Becher'],['e-gt-servietten','Servietten'],['e-gt-decken','Karierte Tischdecken']]
@@ -436,7 +460,7 @@ function anwenden(d,o){
  if(!d) return d;
  if(o.op==='meta') Object.assign(d.meta,o.f);
  const L=d[o.coll];
- if(o.op==='add'&&Array.isArray(L)) L.push(o.item);
+ if(o.op==='add'){ if(Array.isArray(L)) L.push(o.item); else d[o.coll]=[o.item]; }
  if(o.op==='set'&&L){const it=L.find(x=>x.id===o.id); if(it) Object.assign(it,o.f);}
  if(o.op==='del'&&L) d[o.coll]=L.filter(x=>x.id!==o.id);
  d.v=(d.v||0)+1; return d;
@@ -457,7 +481,7 @@ async function laden(still){
   if(r.status===401){location.reload();return}
   if(!r.ok) throw 0; const j=await r.json(); if(!('doc' in j)) throw 0;
   if(!j.doc){ await senden({op:'init',doc:startDaten()}); return; }
-  if(!doc||j.doc.v!==doc.v){ doc=j.doc; if(!dialogOffen()&&!tippt()) render(); }
+  if(!doc||j.doc.v!==doc.v){ doc=j.doc; if(!dialogOffen()&&!tippt()&&!ziehen) render(); }
   nachruesten();
   syncAnzeige('ok');
  }catch(e){
@@ -516,8 +540,93 @@ function taskHTML(t,opt={}){
  </div>`;
 }
 
+
+/* =================== Stellplan (Karte) =================== */
+const TYPEN={
+ stand:['Stand / Themeninsel','#3f7d4a','stand'], pavillon:['Pavillon','#2f4a1f','zelt'], buehne:['Bühne','#b5652e','buehne'],
+ essen:['Essen & Grill','#a0453a','topf'], tiere:['Tiere','#6d5a3c','tier'], aussteller:['Aussteller','#3d6680','einkauf'],
+ lotse:['Lotse / Wegzeiger','#b88a1e','schild'], info:['Info','#6a669c','info'], wc:['Toiletten','#5b6b73','wc'], sonst:['Sonstiges','#7d7a2a','stern']
+};
+let karte=null, karteEl=null, marker={}, ziehen=false, vollbild=false;
+const START_KARTE={lat:51.1989,lng:11.9690,zoom:16};
+function karteAnsicht(){const k=(doc.meta&&doc.meta.karte)||{};return {lat:+k.lat||START_KARTE.lat,lng:+k.lng||START_KARTE.lng,zoom:+k.zoom||START_KARTE.zoom}}
+function vStellplan(){
+ const sp=doc.stellplan||[];
+ const offen=doc.klassen.filter(k=>!sp.some(s=>s.klasse===k.id));
+ const pav=sp.filter(s=>s.typ==='pavillon').length;
+ const liste=Object.keys(TYPEN).map(t=>{const l=sp.filter(s=>s.typ===t);if(!l.length)return '';
+   return `<div class="gruppe-t">${esc(TYPEN[t][0])} · ${l.length}</div>`+l.map(s=>`<div class="zeile"><span class="dot" style="background:${TYPEN[t][1]};width:12px;height:12px"></span><span class="grow">${esc(s.titel)}</span>
+    <button class="pill" data-a="spZeigen" data-id="${s.id}">${ico('ziel')}zeigen</button><button class="edit" style="display:inline-flex" data-a="spEdit" data-id="${s.id}">${ico('edit')}</button></div>`).join('')}).join('');
+ return `<div class="grid g-plan">
+  <section class="card karte-card ${vollbild?'vollbild':''}"><h2>${ico('karte')} Stellplan auf dem Schulgelände
+    <span class="sp" style="display:flex;gap:6px">${lehrer?`<button class="btn sek" data-a="spAusschnitt" title="Diesen Ausschnitt für alle speichern">${ico('ziel')}<span class="lt">Ausschnitt speichern</span></button>`:''}
+    <button class="btn sek" data-a="spVoll">${ico(vollbild?'klein':'gross')}<span class="lt">${vollbild?'Verkleinern':'Vollbild'}</span></button></span></h2>
+   ${lehrer?`<form data-form="spSuche" class="sp-suche"><input name="q" placeholder="Schule oder Adresse suchen, z. B. Weißenfels Straße …" autocomplete="off"><button class="btn">${ico('suche')}</button></form>`:''}
+   <div id="kartePlatz" class="karte-platz"></div>
+   <p class="hint" style="margin:8px 0 0">Stellplatz antippen zum Umbenennen · mit dem Finger oder der Maus verschieben · oben rechts zwischen Satellit und Karte wechseln.</p>
+  </section>
+  <div class="grid" style="align-content:start">
+   <section class="card"><h2>${ico('plus')} Stellplatz eintragen</h2>
+    ${offen.length?`<div class="gruppe-t" style="margin-top:0">Klassen-Stände · noch ${offen.length}</div><div class="sp-chips">${offen.map(k=>`<button class="chip" data-a="spKlasse" data-id="${k.id}"><span class="kl-badge ${k.kl.startsWith('GS')?'gs':''}" style="font-size:.72rem;padding:2px 6px">${esc(k.kl)}</span>${esc(k.thema)}</button>`).join('')}</div>`:`<p class="hint" style="margin-top:0">Alle Klassen-Stände sind eingezeichnet.</p>`}
+    <div class="gruppe-t">Weitere Stellplätze</div><div class="sp-chips">${Object.entries(TYPEN).map(([t,[n,f,i]])=>`<button class="chip" data-a="spNeu" data-t="${t}"><span class="dot" style="background:${f}"></span>${esc(n)}</button>`).join('')}</div>
+    <p class="hint">Der neue Stellplatz erscheint in der Mitte der Karte – dann an die richtige Stelle ziehen.</p>
+   </section>
+   <section class="card"><h2>${ico('list')} Eingezeichnet<span class="num sp">${sp.length}</span></h2>
+    <div class="banner" style="margin-bottom:8px">${ico('zelt')}<span><b>Pavillons:</b> ${pav} von 8 eingezeichnet</span></div>
+    ${liste||'<div class="leer">Noch nichts eingezeichnet.</div>'}</section>
+  </div></div>`;
+}
+function markerIcon(s){const [n,f,i]=TYPEN[s.typ]||TYPEN.sonst;
+ return L.divIcon({className:'mk-wrap',iconSize:null,iconAnchor:[17,17],html:`<div class="mk" style="--c:${f}"><span class="mk-i">${i==='wc'?'<b>WC</b>':ico(i,'')}</span><span class="mk-l">${esc(s.titel)}</span></div>`})}
+function karteMontieren(){
+ const platz=$('#kartePlatz'); if(!platz) return;
+ if(typeof L==='undefined'){platz.innerHTML='<div class="leer" style="padding:30px">Die Karte konnte nicht geladen werden (keine Internetverbindung?).</div>';return}
+ if(!karte){
+  karteEl=document.createElement('div');karteEl.className='karte';platz.appendChild(karteEl);
+  const v=karteAnsicht();
+  karte=L.map(karteEl,{zoomControl:true,maxZoom:21}).setView([v.lat,v.lng],v.zoom);
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Luftbild: Esri, Maxar, Earthstar Geographics'});
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-Mitwirkende'});
+  sat.addTo(karte); L.control.layers({'Satellit':sat,'Karte':osm},null,{position:'topright'}).addTo(karte);
+ } else platz.appendChild(karteEl);
+ setTimeout(()=>karte.invalidateSize(),30);
+ markerAbgleichen();
+}
+function markerAbgleichen(){
+ if(!karte) return; const sp=doc.stellplan||[];
+ for(const id in marker) if(!sp.some(s=>s.id===id)){karte.removeLayer(marker[id].m);delete marker[id]}
+ sp.forEach(s=>{
+  const sig=s.titel+'|'+s.typ; let e=marker[s.id];
+  if(!e){
+   const m=L.marker([s.lat,s.lng],{icon:markerIcon(s),draggable:true,autoPan:true}).addTo(karte);
+   m.on('dragstart',()=>{ziehen=true});
+   m.on('dragend',ev=>{ziehen=false;const p=ev.target.getLatLng();senden({op:'set',coll:'stellplan',id:s.id,f:{lat:+p.lat.toFixed(7),lng:+p.lng.toFixed(7)}})});
+   m.on('click',()=>spDialog(s.id));
+   e=marker[s.id]={m,sig};
+  } else {
+   if(e.sig!==sig){e.m.setIcon(markerIcon(s));e.sig=sig}
+   const p=e.m.getLatLng(); if(!ziehen&&(Math.abs(p.lat-s.lat)>1e-7||Math.abs(p.lng-s.lng)>1e-7)) e.m.setLatLng([s.lat,s.lng]);
+  }
+ });
+}
+function spNeu(item){
+ const c=karte?karte.getCenter():karteAnsicht();
+ const n=(doc.stellplan||[]).length; const off=((n%5)-2)*0.00008;
+ senden({op:'add',coll:'stellplan',item:{id:uid('p'),lat:+(c.lat+off).toFixed(7),lng:+(c.lng+off).toFixed(7),...item}});
+}
+function spDialog(id){
+ const s=(doc.stellplan||[]).find(x=>x.id===id); if(!s) return;
+ dialog(`<h3>Stellplatz</h3><p class="sub">Name und Art ändern</p>
+  <div class="feld"><label>Name</label><input name="titel" value="${esc(s.titel)}" required></div>
+  <div class="feld"><label>Art</label><select name="typ">${Object.entries(TYPEN).map(([t,[n]])=>`<option value="${t}" ${t===s.typ?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  ${knoepfe('Speichern',lehrer?`<button type="submit" class="btn rot" name="del" value="1" style="margin-right:auto">${ico('trash')} Entfernen</button>`:'')}`,(v,sub)=>{
+   if(sub&&sub.name==='del') senden({op:'del',coll:'stellplan',id});
+   else senden({op:'set',coll:'stellplan',id,f:{titel:v.titel.trim()||s.titel,typ:v.typ}});
+  });
+}
+
 /* =================== Ansichten =================== */
-const TABS=[['start','Start','home'],['aufgaben','Aufgaben','list'],['klassen','Klassen-Projekte','klasse'],['essen','Essen & Einkauf','topf'],['deko','Deko','blume'],['kontakte','Tiere & Aussteller','tier'],['wer','Wer macht was?','leute']];
+const TABS=[['start','Start','home'],['aufgaben','Aufgaben','list'],['klassen','Klassen-Projekte','klasse'],['stellplan','Stellplan','karte'],['essen','Essen & Einkauf','topf'],['deko','Deko','blume'],['kontakte','Tiere & Aussteller','tier'],['wer','Wer macht was?','leute']];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${ansicht===k?'on':''}" data-a="tab" data-k="${k}">${ico(i)}${l}</button>`).join('')}
 
 function vStart(){
@@ -533,7 +642,6 @@ function vStart(){
  const monatsStart=`${y}-${String(mo+1).padStart(2,'0')}-01`;
  const vorher=k===basis?alle.filter(t=>!t.done&&t.due&&t.due<monatsStart).sort((a,b)=>a.due.localeCompare(b.due)):[];
  const nOk=imMonat.filter(t=>t.done).length;
- const ohne=alle.filter(t=>!t.done&&!t.due).sort((a,b)=>doc.bereiche.findIndex(x=>x.id===a.b)-doc.bereiche.findIndex(x=>x.id===b.b));
  // Kacheln
  const kachel=(ziel,data,farbe,icon,name,f,n,einheit)=>`<button class="kachel" data-a="${ziel}" ${data}><span class="bico" style="background:${farbe}">${ico(icon)}</span>
    <span class="kn">${esc(name)}</span><span class="kz"><b>${f}</b> von ${n} ${einheit}</span><span class="bar"><i style="width:${n?f/n*100:0}%;background:${farbe}"></i></span></button>`;
@@ -541,6 +649,7 @@ function vStart(){
  const kacheln=doc.bereiche.map(b=>{const ts=alle.filter(t=>t.b===b.id),f=ts.filter(t=>t.done).length;
    return zielB[b.id]?kachel('tab',`data-k="${zielB[b.id]}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt'):kachel('zuBereich',`data-b="${b.id}"`,b.farbe,b.icon,b.name,f,ts.length,'erledigt')}).join('')
   +(()=>{const kf=doc.klassen.filter(k=>SCHRITTE.every(([s])=>(s==='mitmach'&&!k.mitmach)||k.steps[s])).length;return kachel('tab','data-k="klassen"','#2f4a1f','klasse','Klassen-Projekte',kf,doc.klassen.length,'Stände fertig')})()
+  +(()=>{const sp=doc.stellplan||[];return kachel('tab','data-k="stellplan"','#46622a','karte','Stellplan',doc.klassen.filter(k=>sp.some(s=>s.klasse===k.id)).length,doc.klassen.length,'Klassen eingezeichnet')})()
   +(()=>{const a=doc.deko.filter(d=>!d.aus);return kachel('tab','data-k="deko"','#8a6a4b','blume','Deko',a.filter(d=>d.status===2).length,a.length,'fertig')})();
  const zuletzt=alle.filter(t=>t.done&&t.doneAt).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,7);
  const R=52,U=2*Math.PI*R;
@@ -568,7 +677,6 @@ function vStart(){
    ${monatVersatz&&k!==basis?`<div class="hint" style="margin:-6px 0 10px">Vorschau – <a href="#" data-a="monat" data-v="0" style="color:var(--gruen);font-weight:800">zurück zum aktuellen Monat</a></div>`:''}
    ${vorher.length?`<div class="gruppe-t" style="color:var(--rot);margin-top:0">Noch offen aus den Monaten davor</div><div class="todo-l">${vorher.map(t=>taskHTML(t,{bereich:true})).join('')}</div><div class="gruppe-t">${monatName}</div>`:''}
    <div class="todo-l">${imMonat.length?imMonat.map(t=>taskHTML(t,{bereich:true})).join(''):'<div class="leer">In diesem Monat ist nichts fällig.</div>'}</div>
-   ${ohne.length?`<div class="gruppe-t">Noch ohne Termin · ${ohne.length}</div><p class="hint" style="margin:0 0 6px">Auf „Bis wann?“ tippen und einplanen.</p><div class="todo-l">${(ohneAlle?ohne:ohne.slice(0,6)).map(t=>taskHTML(t,{bereich:true})).join('')}</div>${ohne.length>6?`<button class="btn sek" style="margin-top:8px" data-a="ohneAlle">${ohneAlle?'weniger anzeigen':'alle '+ohne.length+' anzeigen'}</button>`:''}`:''}
    ${k===festK?`<div class="pill due" style="margin-top:10px">${ico('aehre')} ${fmt(m.datum)}: Hoffest!</div>`:''}
   </section>
   <section class="card feed"><h2>${ico('check')} Zuletzt erledigt</h2>
@@ -689,10 +797,11 @@ function render(){
  if(!doc) return;
  document.body.classList.toggle('lehrer',lehrer);
   renderTabs();
- const V={start:vStart,aufgaben:vAufgaben,klassen:vKlassen,essen:vEssen,deko:vDeko,kontakte:vKontakte,wer:vWer};
+ const V={stellplan:vStellplan,start:vStart,aufgaben:vAufgaben,klassen:vKlassen,essen:vEssen,deko:vDeko,kontakte:vKontakte,wer:vWer};
  const y=window.scrollY;
  $('#main').innerHTML=(V[ansicht]||vStart)();
  window.scrollTo(0,y);
+ if(ansicht==='stellplan') karteMontieren();
 }
 
 /* =================== Dialoge =================== */
@@ -780,6 +889,12 @@ document.addEventListener('click',e=>{
  if(a==='due'){const t=doc.tasks.find(x=>x.id===id);dialog(`<h3>Bis wann?</h3><p class="sub">${esc(t.text)}</p>
    <div class="feld"><label>Erledigt bis</label><input type="date" name="due" value="${esc(t.due||'')}" min="${heute()}" max="${doc.meta.datum}"></div>
    ${knoepfe('Speichern',t.due?`<button type="submit" class="btn rot" name="weg" value="1" style="margin-right:auto">Termin entfernen</button>`:'')}`,(v,sub)=>senden({op:'set',coll:'tasks',id,f:{due:sub&&sub.name==='weg'?'':(v.due||'')}}))}
+ if(a==='spKlasse'){const k=doc.klassen.find(x=>x.id===id);spNeu({klasse:k.id,typ:/pavillon/i.test(k.platz)?'pavillon':'stand',titel:k.kl+' · '+k.thema})}
+ if(a==='spNeu'){const t=el.dataset.t;dialog(`<h3>${esc(TYPEN[t][0])}</h3><p class="sub">Wie soll der Stellplatz heißen?</p><div class="feld"><label>Name</label><input name="titel" value="${esc(TYPEN[t][0])}" required></div>${knoepfe('Eintragen')}`,v=>spNeu({typ:t,titel:v.titel.trim()}))}
+ if(a==='spEdit') spDialog(id);
+ if(a==='spZeigen'){const s=doc.stellplan.find(x=>x.id===id);if(karte){karte.flyTo([s.lat,s.lng],Math.max(karte.getZoom(),19));window.scrollTo({top:$('#kartePlatz').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}}
+ if(a==='spVoll'){vollbild=!vollbild;render()}
+ if(a==='spAusschnitt'&&karte){const c=karte.getCenter();senden({op:'meta',f:{karte:{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:karte.getZoom()}}});toast('Ausschnitt gespeichert – so sehen ihn alle.')}
  if(a==='ohneAlle'){ohneAlle=!ohneAlle;render()}
  if(a==='monat'){monatVersatz=el.dataset.v==='0'?0:monatVersatz+(+el.dataset.v);render()}
  if(a==='fst'){filt.st=el.dataset.v;render()}
@@ -811,6 +926,8 @@ document.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const v=Object.fromEntries(new FormData(f));
  if(f.dataset.form==='einkauf') senden({op:'add',coll:'einkauf',item:{id:uid('e'),gruppe:v.gruppe,artikel:v.artikel.trim(),menge:v.menge.trim(),wer:'',done:false}});
+ if(f.dataset.form==='spSuche'){(async()=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q='+encodeURIComponent(v.q));const j=await r.json();
+   if(j[0]&&karte){karte.setView([+j[0].lat,+j[0].lon],18);toast('Gefunden. Passt der Ausschnitt? Dann „Ausschnitt speichern“.')}else toast('Nichts gefunden – anders schreiben oder Karte von Hand verschieben.')}catch(e){toast('Suche geht gerade nicht.')}})();return}
  if(f.dataset.form==='deko') senden({op:'add',coll:'deko',item:{id:uid('d'),name:v.name.trim(),aus:false,wer:'',status:0}});
  if(f.dataset.form==='kontakt') senden({op:'add',coll:'kontakte',item:{id:uid('c'),typ:f.dataset.typ,name:v.name.trim(),was:v.was.trim(),wer:'',status:0}});
 });
