@@ -31,7 +31,7 @@ if ($op === "neuerCode") {
 }
 
 $colls = ["tasks", "klassen", "einkauf", "deko", "kontakte", "bereiche"];
-$geschuetzt = ["text", "due", "artikel", "name", "thema", "lehrer", "kl", "platz", "aus", "mitmach", "b", "gruppe"];
+$geschuetzt = ["text", "artikel", "name", "thema", "lehrer", "kl", "platz", "aus", "mitmach", "b", "gruppe"];
 $braucht = in_array($op, ["del", "meta", "reset"], true);
 if ($op === "set" && is_array($in["f"] ?? null)) {
     foreach (array_keys($in["f"]) as $k) if (in_array($k, $geschuetzt, true)) { $braucht = true; break; }

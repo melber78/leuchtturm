@@ -344,44 +344,44 @@ function startDaten(){
  ];
  const T=(b,text,due,wer='',done=false)=>({id:id('t'),b,text,due,wer,done,doneBy:done?'Planungsteam':'',doneAt:done?'2026-12-14':''});
  const tasks=[
-  T('stand','Stellplan erstellen','2026-12-18','',true),
-  T('stand','Mitmachangebote der Klassen festlegen (GS 1, GS 2, GS 3 & 4, SK 1, SK 3 & 4)','2027-02-26'),
-  T('stand','Deko-Liste auf die Klassen verteilen','2027-03-19'),
-  T('stand','Pavillons verteilen (8 Pavillons, 1 großer) und Tische zählen','2027-04-30'),
-  T('stand','Betreuung der Stände klären (Klassenlehrer)','2027-04-30'),
-  T('stand','Deko für die Stände fertig basteln','2027-06-11'),
-  T('stand','Stände aufbauen und ausgestalten','2027-06-22'),
-  T('buehne','Position festlegen: Sportplatz','2026-12-18','',true),
-  T('buehne','Bühnenprogramm planen (wer tritt wann auf?)','2027-04-16'),
-  T('buehne','Technik klären: Strom, Mikrofon, Lautsprecher','2027-05-21'),
-  T('buehne','Bühne ausgestalten','2027-06-18'),
-  T('weg','Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung','2027-01-29'),
-  T('weg','Rundweg über das Gelände planen','2027-03-19'),
-  T('weg','Positionen der Lotsen festlegen','2027-03-19'),
-  T('weg','Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen','2027-04-30'),
-  T('weg','Schilder für Themeninseln und Wegzeiger beschriften','2027-05-28'),
-  T('weg','Wegzeiger und Schilder aufstellen','2027-06-22'),
-  T('essen','Essen festlegen: Bauerntopf ohne Fleisch, Grill','2026-12-18','',true),
-  T('essen','Anzahl der Portionen festlegen','2027-03-19'),
-  T('essen','Einkaufsliste mit Mengen fertigstellen','2027-05-21'),
-  T('essen','Grill, Kohle und großen Topf organisieren','2027-05-28'),
-  T('essen','Einkauf haltbare Zutaten','2027-06-11'),
-  T('essen','Einkauf frische Zutaten','2027-06-21'),
-  T('tiere','Ideen sammeln: Welche Tiere sollen kommen?','2027-01-29'),
-  T('tiere','Höfe und Tierhalter anfragen','2027-02-26'),
-  T('tiere','Aussteller anfragen','2027-02-26'),
-  T('tiere','Zusagen einholen und eintragen','2027-04-30'),
-  T('tiere','Ablauf am Festtag absprechen (Ankunft, Platz, Wasser)','2027-05-28'),
-  T('zeitung','Redaktionsteam für die Sonderausgabe bilden','2027-01-29'),
-  T('zeitung','Themen und Artikel verteilen','2027-02-26'),
-  T('zeitung','Artikel schreiben und Fotos machen','2027-04-30'),
-  T('zeitung','Layout fertigstellen und Verkaufspreis festlegen','2027-05-28'),
-  T('zeitung','Sonderausgabe drucken','2027-06-11'),
-  T('doku','Jede Klasse führt einen Projekthefter','2027-06-11'),
-  T('doku','Hefter an den Ständen auslegen','2027-06-23'),
-  T('doku','Fotos am Festtag machen','2027-06-23'),
-  T('werbung','Plakat gestalten','2027-04-30'),
-  T('werbung','Einladung an Eltern und Gäste verteilen','2027-05-21')
+  T('stand','Stellplan erstellen','','',true),
+  T('stand','Mitmachangebote der Klassen festlegen (GS 1, GS 2, GS 3 & 4, SK 1, SK 3 & 4)',''),
+  T('stand','Deko-Liste auf die Klassen verteilen',''),
+  T('stand','Pavillons verteilen (8 Pavillons, 1 großer) und Tische zählen',''),
+  T('stand','Betreuung der Stände klären (Klassenlehrer)',''),
+  T('stand','Deko für die Stände fertig basteln',''),
+  T('stand','Stände aufbauen und ausgestalten',''),
+  T('buehne','Position festlegen: Sportplatz','','',true),
+  T('buehne','Bühnenprogramm planen (wer tritt wann auf?)',''),
+  T('buehne','Technik klären: Strom, Mikrofon, Lautsprecher',''),
+  T('buehne','Bühne ausgestalten',''),
+  T('weg','Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung',''),
+  T('weg','Rundweg über das Gelände planen',''),
+  T('weg','Positionen der Lotsen festlegen',''),
+  T('weg','Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen',''),
+  T('weg','Schilder für Themeninseln und Wegzeiger beschriften',''),
+  T('weg','Wegzeiger und Schilder aufstellen',''),
+  T('essen','Essen festlegen: Bauerntopf ohne Fleisch, Grill','','',true),
+  T('essen','Anzahl der Portionen festlegen',''),
+  T('essen','Einkaufsliste mit Mengen fertigstellen',''),
+  T('essen','Grill, Kohle und großen Topf organisieren',''),
+  T('essen','Einkauf haltbare Zutaten',''),
+  T('essen','Einkauf frische Zutaten',''),
+  T('tiere','Ideen sammeln: Welche Tiere sollen kommen?',''),
+  T('tiere','Höfe und Tierhalter anfragen',''),
+  T('tiere','Aussteller anfragen',''),
+  T('tiere','Zusagen einholen und eintragen',''),
+  T('tiere','Ablauf am Festtag absprechen (Ankunft, Platz, Wasser)',''),
+  T('zeitung','Redaktionsteam für die Sonderausgabe bilden',''),
+  T('zeitung','Themen und Artikel verteilen',''),
+  T('zeitung','Artikel schreiben und Fotos machen',''),
+  T('zeitung','Layout fertigstellen und Verkaufspreis festlegen',''),
+  T('zeitung','Sonderausgabe drucken',''),
+  T('doku','Jede Klasse führt einen Projekthefter',''),
+  T('doku','Hefter an den Ständen auslegen',''),
+  T('doku','Fotos am Festtag machen',''),
+  T('werbung','Plakat gestalten',''),
+  T('werbung','Einladung an Eltern und Gäste verteilen','')
  ];
  const S=()=>({thema:true,mitmach:false,deko:false,platz:false,doku:false,aufbau:false});
  const K=(kl,lehrer,thema,platz,mitmach)=>({id:id('k'),kl,lehrer,thema,platz,mitmach,steps:S()});
@@ -412,13 +412,14 @@ function startDaten(){
    menu:['Bauerntopf ohne Fleisch','Bratwurst mit Brötchen (Senf & Ketchup)','Gegrillter Mais (Salz & Butter)'],portionen:''},
    bereiche:B,tasks,klassen,einkauf,deko,kontakte:[]};
 }
+const ALT_TERMINE={"Stellplan erstellen": "2026-12-18", "Mitmachangebote der Klassen festlegen (GS 1, GS 2, GS 3 & 4, SK 1, SK 3 & 4)": "2027-02-26", "Deko-Liste auf die Klassen verteilen": "2027-03-19", "Pavillons verteilen (8 Pavillons, 1 großer) und Tische zählen": "2027-04-30", "Betreuung der Stände klären (Klassenlehrer)": "2027-04-30", "Deko für die Stände fertig basteln": "2027-06-11", "Stände aufbauen und ausgestalten": "2027-06-22", "Position festlegen: Sportplatz": "2026-12-18", "Bühnenprogramm planen (wer tritt wann auf?)": "2027-04-16", "Technik klären: Strom, Mikrofon, Lautsprecher": "2027-05-21", "Bühne ausgestalten": "2027-06-18", "Entscheiden: Schülerlotsen (Jungbauern) oder Beschilderung": "2027-01-29", "Rundweg über das Gelände planen": "2027-03-19", "Positionen der Lotsen festlegen": "2027-03-19", "Vertrauenswürdige Schülerinnen und Schüler als Lotsen auswählen": "2027-04-30", "Schilder für Themeninseln und Wegzeiger beschriften": "2027-05-28", "Wegzeiger und Schilder aufstellen": "2027-06-22", "Essen festlegen: Bauerntopf ohne Fleisch, Grill": "2026-12-18", "Anzahl der Portionen festlegen": "2027-03-19", "Einkaufsliste mit Mengen fertigstellen": "2027-05-21", "Grill, Kohle und großen Topf organisieren": "2027-05-28", "Einkauf haltbare Zutaten": "2027-06-11", "Einkauf frische Zutaten": "2027-06-21", "Ideen sammeln: Welche Tiere sollen kommen?": "2027-01-29", "Höfe und Tierhalter anfragen": "2027-02-26", "Aussteller anfragen": "2027-02-26", "Zusagen einholen und eintragen": "2027-04-30", "Ablauf am Festtag absprechen (Ankunft, Platz, Wasser)": "2027-05-28", "Redaktionsteam für die Sonderausgabe bilden": "2027-01-29", "Themen und Artikel verteilen": "2027-02-26", "Artikel schreiben und Fotos machen": "2027-04-30", "Layout fertigstellen und Verkaufspreis festlegen": "2027-05-28", "Sonderausgabe drucken": "2027-06-11", "Jede Klasse führt einen Projekthefter": "2027-06-11", "Hefter an den Ständen auslegen": "2027-06-23", "Fotos am Festtag machen": "2027-06-23", "Plakat gestalten": "2027-04-30", "Einladung an Eltern und Gäste verteilen": "2027-05-21"};
 const GESCHIRR=[['e-gt-teller','Teller'],['e-gt-schalen','Suppenschalen für den Bauerntopf'],['e-gt-loeffel','Löffel'],['e-gt-gabeln','Gabeln'],['e-gt-messer','Messer'],['e-gt-becher','Becher'],['e-gt-servietten','Servietten'],['e-gt-decken','Karierte Tischdecken']]
  .map(([id,artikel])=>({id,gruppe:'Geschirr & Tisch',artikel,menge:'',wer:'',done:false}));
 const SCHRITTE=[['thema','Thema steht'],['mitmach','Mitmachangebot'],['deko','Deko'],['platz','Platz & Pavillon'],['doku','Projekthefter'],['aufbau','Stand aufgebaut']];
 const STAT_K=['Idee','angefragt','zugesagt','abgesagt'];
 
 /* =================== Zustand & Speicher =================== */
-let monatVersatz=0;
+let monatVersatz=0, ohneAlle=false;
 let doc=null, lehrer=!!HF.lehrer;
 let ansicht=(()=>{try{return localStorage.getItem('hf_tab')||'start'}catch(e){return 'start'}})(), filt={st:'offen',b:'alle'};
 const $=(s,r=document)=>r.querySelector(s);
@@ -427,7 +428,7 @@ const uid=p=>p+Math.random().toString(36).slice(2,8)+Date.now().toString(36).sli
 const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const tageBis=iso=>{const a=new Date();a.setHours(0,0,0,0);return Math.round((new Date(iso+'T00:00')-a)/864e5)};
 const fmt=iso=>iso?new Date(iso+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'';
-const PROT=['text','due','artikel','name','thema','lehrer','kl','platz','aus','mitmach','b','gruppe'];
+const PROT=['text','artikel','name','thema','lehrer','kl','platz','aus','mitmach','b','gruppe'];
 
 function anwenden(d,o){
  if(o.op==='init') return d||o.doc;
@@ -443,6 +444,7 @@ function anwenden(d,o){
 async function nachruesten(){
  if(!doc||nachruesten.lief) return; nachruesten.lief=true;
  for(const it of GESCHIRR) if(!doc.einkauf.some(e=>e.id===it.id)) await senden({op:'add',coll:'einkauf',item:{...it}});
+ for(const t of doc.tasks.slice()) if(t.due&&ALT_TERMINE[t.text]===t.due&&!t.dueGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{due:'',dueGeprueft:true}});
  for(const t of doc.tasks.slice()) if(t.wer==='Tymmeck, Herr Schneider'&&!t.werGeprueft) await senden({op:'set',coll:'tasks',id:t.id,f:{wer:'',werGeprueft:true}});
 }
 const tippt=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('#main input,#main textarea')};
@@ -481,12 +483,12 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 const bereich=id=>doc.bereiche.find(b=>b.id===id)||{name:id,farbe:'#888',icon:'list'};
 const offen=t=>!t.done;
 function duePill(t){
- if(!t.due) return '';
+ if(!t.due) return t.done?'':`<button class="pill wer" data-a="due" data-id="${t.id}">${ico('kalender')}Bis wann?</button>`;
  if(t.done) return `<span class="pill due">${ico('kalender')}${fmt(t.due)}</span>`;
  const d=tageBis(t.due);
  const cls=d<0?'spaet':d<=14?'bald':'due';
  const z=d<0?`überfällig seit ${fmt(t.due)}`:d===0?'heute':d===1?'morgen':`bis ${fmt(t.due)}`;
- return `<span class="pill ${cls}">${ico('kalender')}${z}</span>`;
+ return `<button class="pill ${cls}" data-a="due" data-id="${t.id}">${ico('kalender')}${z}</button>`;
 }
 function namenListe(){
  const s=new Set();
@@ -531,6 +533,7 @@ function vStart(){
  const monatsStart=`${y}-${String(mo+1).padStart(2,'0')}-01`;
  const vorher=k===basis?alle.filter(t=>!t.done&&t.due&&t.due<monatsStart).sort((a,b)=>a.due.localeCompare(b.due)):[];
  const nOk=imMonat.filter(t=>t.done).length;
+ const ohne=alle.filter(t=>!t.done&&!t.due).sort((a,b)=>doc.bereiche.findIndex(x=>x.id===a.b)-doc.bereiche.findIndex(x=>x.id===b.b));
  // Kacheln
  const kachel=(ziel,data,farbe,icon,name,f,n,einheit)=>`<button class="kachel" data-a="${ziel}" ${data}><span class="bico" style="background:${farbe}">${ico(icon)}</span>
    <span class="kn">${esc(name)}</span><span class="kz"><b>${f}</b> von ${n} ${einheit}</span><span class="bar"><i style="width:${n?f/n*100:0}%;background:${farbe}"></i></span></button>`;
@@ -565,6 +568,7 @@ function vStart(){
    ${monatVersatz&&k!==basis?`<div class="hint" style="margin:-6px 0 10px">Vorschau – <a href="#" data-a="monat" data-v="0" style="color:var(--gruen);font-weight:800">zurück zum aktuellen Monat</a></div>`:''}
    ${vorher.length?`<div class="gruppe-t" style="color:var(--rot);margin-top:0">Noch offen aus den Monaten davor</div><div class="todo-l">${vorher.map(t=>taskHTML(t,{bereich:true})).join('')}</div><div class="gruppe-t">${monatName}</div>`:''}
    <div class="todo-l">${imMonat.length?imMonat.map(t=>taskHTML(t,{bereich:true})).join(''):'<div class="leer">In diesem Monat ist nichts fällig.</div>'}</div>
+   ${ohne.length?`<div class="gruppe-t">Noch ohne Termin · ${ohne.length}</div><p class="hint" style="margin:0 0 6px">Auf „Bis wann?“ tippen und einplanen.</p><div class="todo-l">${(ohneAlle?ohne:ohne.slice(0,6)).map(t=>taskHTML(t,{bereich:true})).join('')}</div>${ohne.length>6?`<button class="btn sek" style="margin-top:8px" data-a="ohneAlle">${ohneAlle?'weniger anzeigen':'alle '+ohne.length+' anzeigen'}</button>`:''}`:''}
    ${k===festK?`<div class="pill due" style="margin-top:10px">${ico('aehre')} ${fmt(m.datum)}: Hoffest!</div>`:''}
   </section>
   <section class="card feed"><h2>${ico('check')} Zuletzt erledigt</h2>
@@ -723,7 +727,7 @@ function taskDialog(t,b){
  dialog(`<h3>${neu?'Neue Aufgabe':'Aufgabe bearbeiten'}</h3><p class="sub">${neu?'Was muss noch erledigt werden?':''}</p>
   <div class="feld"><label>Aufgabe</label><textarea name="text" rows="2" required>${esc(t.text)}</textarea></div>
   <div class="reihe"><div class="feld"><label>Bereich</label><select name="b">${doc.bereiche.map(x=>`<option value="${x.id}" ${x.id===t.b?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
-  <div class="feld"><label>Erledigt bis</label><input type="date" name="due" value="${esc(t.due)}" ${!neu&&!lehrer?'disabled':''}></div></div>
+  <div class="feld"><label>Erledigt bis</label><input type="date" name="due" value="${esc(t.due)}"></div></div>
   <div class="feld"><label>Wer übernimmt?</label><input name="wer" value="${esc(t.wer)}" autocomplete="off" placeholder="Name oder Klasse"></div>${namenSchnell()}
   ${knoepfe(neu?'Hinzufügen':'Speichern',!neu&&lehrer?`<button type="submit" class="btn rot" name="del" value="1" style="margin-right:auto">${ico('trash')} Löschen</button>`:'')}`,(v,sub)=>{
    if(sub&&sub.name==='del'){if(confirmBox())senden({op:'del',coll:'tasks',id:t.id});return}
@@ -773,6 +777,10 @@ document.addEventListener('click',e=>{
  if(el.tagName==='A')e.preventDefault();
  if(a==='tab'){ansicht=el.dataset.k;try{localStorage.setItem('hf_tab',ansicht)}catch(e){};render();window.scrollTo(0,0)}
  if(a==='zuBereich'){ansicht='aufgaben';filt={st:'alle',b:el.dataset.b};render();window.scrollTo(0,0)}
+ if(a==='due'){const t=doc.tasks.find(x=>x.id===id);dialog(`<h3>Bis wann?</h3><p class="sub">${esc(t.text)}</p>
+   <div class="feld"><label>Erledigt bis</label><input type="date" name="due" value="${esc(t.due||'')}" min="${heute()}" max="${doc.meta.datum}"></div>
+   ${knoepfe('Speichern',t.due?`<button type="submit" class="btn rot" name="weg" value="1" style="margin-right:auto">Termin entfernen</button>`:'')}`,(v,sub)=>senden({op:'set',coll:'tasks',id,f:{due:sub&&sub.name==='weg'?'':(v.due||'')}}))}
+ if(a==='ohneAlle'){ohneAlle=!ohneAlle;render()}
  if(a==='monat'){monatVersatz=el.dataset.v==='0'?0:monatVersatz+(+el.dataset.v);render()}
  if(a==='fst'){filt.st=el.dataset.v;render()}
  if(a==='fb'){filt.b=el.dataset.v;render()}
