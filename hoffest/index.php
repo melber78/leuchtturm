@@ -545,6 +545,8 @@ async function senden(o){
  }catch(e){syncAnzeige('err');toast('Nicht gespeichert – keine Verbindung.');}
 }
 setInterval(()=>{if(document.visibilityState==='visible'&&!dialogOffen())laden(true)},8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!dialogOffen())laden(true)});
+window.addEventListener('focus',()=>{if(!dialogOffen())laden(true)});
 
 /* =================== Hilfen =================== */
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
