@@ -168,6 +168,7 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .karte-card.vollbild .karte-platz{flex:1;height:auto}
 .sp-suche{display:flex;gap:8px;margin-bottom:10px}.sp-suche input{flex:1;min-width:0;border:1.5px solid var(--linie);border-radius:12px;padding:10px 12px;font-size:1rem}
 .sp-chips{display:flex;flex-wrap:wrap;gap:6px}.sp-chips .chip{font-size:.84rem;padding:6px 11px}
+.griff{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #d9a23f;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:move}
 .mk{display:flex;flex-direction:column;align-items:center;width:34px;cursor:grab}
 .mk-i{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .mk-i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk-i b{font-size:.62rem;letter-spacing:.02em}
@@ -558,7 +559,7 @@ const TYPEN={
  essen:['Essen & Grill','#a0453a','topf'], tiere:['Tiere','#6d5a3c','tier'], aussteller:['Aussteller','#3d6680','einkauf'],
  lotse:['Lotse / Wegzeiger','#b88a1e','schild'], info:['Info','#6a669c','info'], wc:['Toiletten','#5b6b73','wc'], sonst:['Sonstiges','#7d7a2a','stern']
 };
-let karte=null, karteEl=null, marker={}, ziehen=false, vollbild=false;
+let karte=null, karteEl=null, marker={}, ziehen=false, vollbild=false, gelaendeSig='', maske=null, rahmen=null, festlegen=null;
 const START_KARTE={lat:51.1989,lng:11.9690,zoom:16};
 function karteAnsicht(){const k=(doc.meta&&doc.meta.karte)||{};return {lat:+k.lat||START_KARTE.lat,lng:+k.lng||START_KARTE.lng,zoom:+k.zoom||START_KARTE.zoom}}
 function vStellplan(){
@@ -570,11 +571,13 @@ function vStellplan(){
     <button class="pill" data-a="spZeigen" data-id="${s.id}">${ico('ziel')}zeigen</button><button class="edit" style="display:inline-flex" data-a="spEdit" data-id="${s.id}">${ico('edit')}</button></div>`).join('')}).join('');
  return `<div class="grid g-plan">
   <section class="card karte-card ${vollbild?'vollbild':''}"><h2>${ico('karte')} Stellplan auf dem Schulgelände
-    <span class="sp" style="display:flex;gap:6px">${lehrer?`<button class="btn sek" data-a="spAusschnitt" title="Diesen Ausschnitt für alle speichern">${ico('ziel')}<span class="lt">Ausschnitt speichern</span></button>`:''}
+    <span class="sp" style="display:flex;gap:6px">${lehrer?(festlegen?`<button class="btn" data-a="spGelaendeOk">${ico('check')}<span class="lt">Schulgelände übernehmen</span></button><button class="btn sek" data-a="spGelaendeAbbr">Abbrechen</button>`:`<button class="btn sek" data-a="spGelaende">${ico('ziel')}<span class="lt">Schulgelände festlegen</span></button>`):''}
     <button class="btn sek" data-a="spVoll">${ico(vollbild?'klein':'gross')}<span class="lt">${vollbild?'Verkleinern':'Vollbild'}</span></button></span></h2>
-   ${lehrer?`<form data-form="spSuche" class="sp-suche"><input name="q" placeholder="Schule oder Adresse suchen, z. B. Weißenfels Straße …" autocomplete="off"><button class="btn">${ico('suche')}</button></form>`:''}
+   ${lehrer&&festlegen?`<div class="banner">${ico('ziel')}<span><b>Schulgelände festlegen:</b> Die vier runden Ecken an die Grenzen eures Geländes ziehen, dann „Schulgelände übernehmen“.</span></div>`:''}
+   ${lehrer&&!((doc.meta.karte||{}).bounds)&&!festlegen?`<div class="banner">${ico('ziel')}<span>Noch zu tun: eure Schule suchen und dann <b>„Schulgelände festlegen“</b> – danach sehen alle nur noch euer Gelände.</span></div>`:''}
+   ${lehrer&&(!((doc.meta.karte||{}).bounds)||festlegen)?`<form data-form="spSuche" class="sp-suche"><input name="q" placeholder="Schule oder Adresse suchen, z. B. Weißenfels Straße …" autocomplete="off"><button class="btn">${ico('suche')}</button></form>`:''}
    <div id="kartePlatz" class="karte-platz"></div>
-   <p class="hint" style="margin:8px 0 0">Stellplatz antippen zum Umbenennen · mit dem Finger oder der Maus verschieben · oben rechts zwischen Satellit und Karte wechseln.</p>
+   <p class="hint" style="margin:8px 0 0">Stellplatz antippen zum Umbenennen · mit dem Finger oder der Maus verschieben · oben rechts zwischen Luftbild und Karte wechseln.</p>
   </section>
   <div class="grid" style="align-content:start">
    <section class="card"><h2>${ico('plus')} Stellplatz eintragen</h2>
@@ -595,15 +598,52 @@ function karteMontieren(){
  if(!karte){
   karteEl=document.createElement('div');karteEl.className='karte';platz.appendChild(karteEl);
   const v=karteAnsicht();
-  karte=L.map(karteEl,{zoomControl:true,maxZoom:21}).setView([v.lat,v.lng],v.zoom);
+  karte=L.map(karteEl,{zoomControl:true,maxZoom:21,zoomSnap:0.25,zoomDelta:0.5,maxBoundsViscosity:1}).setView([v.lat,v.lng],v.zoom);
   const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Luftbild: Esri, Maxar, Earthstar Geographics'});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-Mitwirkende'});
   sat.addTo(karte); L.control.layers({'Satellit':sat,'Karte':osm},null,{position:'topright'}).addTo(karte);
  } else platz.appendChild(karteEl);
- setTimeout(()=>karte.invalidateSize(),30);
+ setTimeout(()=>{karte.invalidateSize();gelaendeAnwenden(true)},30);
  markerAbgleichen();
 }
+function gelaendeAnwenden(neu){
+ if(!karte||festlegen) return;
+ const b=(doc.meta.karte||{}).bounds; const sig=JSON.stringify(b||null);
+ if(sig===gelaendeSig&&!neu) return; const geaendert=sig!==gelaendeSig; gelaendeSig=sig;
+ if(maske){karte.removeLayer(maske);maske=null} if(rahmen){karte.removeLayer(rahmen);rahmen=null}
+ if(!b){karte.setMaxBounds(null);karte.setMinZoom(0);return}
+ const g=L.latLngBounds(b);
+ maske=L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],[g.getSouthWest(),g.getNorthWest(),g.getNorthEast(),g.getSouthEast()]],{stroke:false,fillColor:'#f7f4ec',fillOpacity:1,interactive:false}).addTo(karte);
+ rahmen=L.rectangle(g,{color:'#d9a23f',weight:3,fill:false,interactive:false}).addTo(karte);
+ if(geaendert||neu){karte.setMinZoom(0);karte.fitBounds(g,{padding:[8,8]});}
+ karte.setMinZoom(karte.getBoundsZoom(g,false,[8,8]));
+ karte.setMaxBounds(g.pad(0.06));
+}
+function gelaendeStart(){
+ festlegen={}; render();
+ if(!karte) return;
+ if(maske){karte.removeLayer(maske);maske=null} if(rahmen){karte.removeLayer(rahmen);rahmen=null}
+ karte.setMaxBounds(null); karte.setMinZoom(0);
+ const alt=(doc.meta.karte||{}).bounds; let g=alt?L.latLngBounds(alt):karte.getBounds().pad(-0.2);
+ if(alt) karte.fitBounds(g.pad(0.3));
+ const ecken=()=>[g.getSouthWest(),g.getNorthWest(),g.getNorthEast(),g.getSouthEast()];
+ festlegen.rect=L.rectangle(g,{color:'#d9a23f',weight:3,fillColor:'#d9a23f',fillOpacity:.12,interactive:false}).addTo(karte);
+ festlegen.griffe=ecken().map((p,i)=>{const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div class="griff"></div>'})}).addTo(karte);
+  m.on('drag',()=>{const q=m.getLatLng();const gegen=festlegen.griffe[(i+2)%4].getLatLng();g=L.latLngBounds(q,gegen);festlegen.rect.setBounds(g);
+   const e=ecken();festlegen.griffe.forEach((h,j)=>{if(j!==i&&j!==(i+2)%4)h.setLatLng(e[j])})});
+  m.on('dragend',()=>{const e=ecken();festlegen.griffe.forEach((h,j)=>h.setLatLng(e[j]))});
+  return m});
+ festlegen.bounds=()=>g;
+}
+function gelaendeEnde(speichern){
+ if(!festlegen) return; const g=festlegen.bounds&&festlegen.bounds();
+ if(karte){festlegen.rect&&karte.removeLayer(festlegen.rect);(festlegen.griffe||[]).forEach(m=>karte.removeLayer(m))}
+ festlegen=null; gelaendeSig='-';
+ if(speichern&&g){const c=g.getCenter();senden({op:'meta',f:{karte:{bounds:[[+g.getSouth().toFixed(7),+g.getWest().toFixed(7)],[+g.getNorth().toFixed(7),+g.getEast().toFixed(7)]],lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:karte.getZoom()}}});toast('Schulgelände gespeichert – alle sehen jetzt nur noch euer Gelände.')}
+ else render();
+}
 function markerAbgleichen(){
+ gelaendeAnwenden();
  if(!karte) return; const sp=doc.stellplan||[];
  for(const id in marker) if(!sp.some(s=>s.id===id)){karte.removeLayer(marker[id].m);delete marker[id]}
  sp.forEach(s=>{
@@ -621,7 +661,7 @@ function markerAbgleichen(){
  });
 }
 function spNeu(item){
- const c=karte?karte.getCenter():karteAnsicht();
+ let c=karte?karte.getCenter():karteAnsicht(); const gb=(doc.meta.karte||{}).bounds; if(gb&&karte&&!L.latLngBounds(gb).contains(c)) c=L.latLngBounds(gb).getCenter();
  const n=(doc.stellplan||[]).length; const off=((n%5)-2)*0.00008;
  senden({op:'add',coll:'stellplan',item:{id:uid('p'),lat:+(c.lat+off).toFixed(7),lng:+(c.lng+off).toFixed(7),...item}});
 }
@@ -905,6 +945,9 @@ document.addEventListener('click',e=>{
  if(a==='spEdit') spDialog(id);
  if(a==='spZeigen'){const s=doc.stellplan.find(x=>x.id===id);if(karte){karte.flyTo([s.lat,s.lng],Math.max(karte.getZoom(),19));window.scrollTo({top:$('#kartePlatz').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}}
  if(a==='spVoll'){vollbild=!vollbild;render()}
+ if(a==='spGelaende') gelaendeStart();
+ if(a==='spGelaendeOk') gelaendeEnde(true);
+ if(a==='spGelaendeAbbr') gelaendeEnde(false);
  if(a==='spAusschnitt'&&karte){const c=karte.getCenter();senden({op:'meta',f:{karte:{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:karte.getZoom()}}});toast('Ausschnitt gespeichert – so sehen ihn alle.')}
  if(a==='ohneAlle'){ohneAlle=!ohneAlle;render()}
  if(a==='monat'){monatVersatz=el.dataset.v==='0'?0:monatVersatz+(+el.dataset.v);render()}
