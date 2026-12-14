@@ -1092,13 +1092,14 @@ if(!alsApp()) $('#btnInstall').hidden=false;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 window.addEventListener('appinstalled',()=>{$('#btnInstall').hidden=true;installEvent=null;toast('Installiert – der Hoffest-Planer ist jetzt als App auf diesem Gerät.')});
 function installHilfe(){
- const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), andr=/Android/.test(ua), edge=/Edg\//.test(ua), ff=/Firefox\//.test(ua);
+ const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), andr=/Android/.test(ua)||(navigator.userAgentData&&navigator.userAgentData.platform==='Android')||(/X11|Linux/.test(ua)&&!/Windows|Mac/.test(ua)&&navigator.maxTouchPoints>1), edge=/Edg\//.test(ua), ff=/Firefox\//.test(ua);
  const schritte=ios?['Unten (oder oben rechts) auf das <b>Teilen-Symbol</b> tippen (Kästchen mit Pfeil nach oben).','<b>„Zum Home-Bildschirm“</b> wählen.','Oben rechts <b>„Hinzufügen“</b> tippen.']
-  :andr?['Oben rechts auf die <b>drei Punkte ⋮</b> tippen.','<b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
+  :andr?['Oben rechts auf die <b>drei Punkte ⋮</b> tippen.','Ganz oben im Menü auf den <b>Stern ☆</b> tippen – der Planer ist jetzt ein <b>Lesezeichen</b>.','Ab dann: <b>⋮ → Lesezeichen → Hoffest-Planer</b>. Mit dem Schüler-Code bleibt die Tafel angemeldet.']
   :ff?['Firefox kann Seiten nicht als App installieren.','Öffne den Planer in <b>Chrome</b> oder <b>Edge</b> – dort geht es.','Oder lege hier einfach ein Lesezeichen an.']
   :edge?['Oben rechts auf die <b>drei Punkte …</b> klicken.','<b>„Apps“</b> → <b>„Diese Website als App installieren“</b> wählen.','Mit <b>„Installieren“</b> bestätigen.']
   :['In der Adressleiste rechts auf das kleine <b>Bildschirm-Symbol mit Pfeil</b> klicken – oder oben rechts auf die <b>drei Punkte ⋮</b>.','<b>„Streamen, speichern und teilen“</b> → <b>„Seite als App installieren“</b> wählen (ältere Versionen: <b>„Weitere Tools“</b> → <b>„Verknüpfung erstellen …“</b> → Haken bei <b>„Als Fenster öffnen“</b>).','Mit <b>„Installieren“</b> bestätigen.'];
  const win=/Windows/.test(ua)&&!andr&&!ios;
+ const androidText=andr?`<p class="sub">Auf dieser Tafel bzw. diesem Gerät bietet Chrome das Installieren nicht an (bei SMART-Tafeln fehlt „Zum Startbildschirm hinzufügen“). So ist der Planer trotzdem mit zwei Tipps da:</p>`:'';
  const appTeil=`<ol style="margin:0 0 6px;padding-left:22px;line-height:1.6">${schritte.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>`;
  dialog(win?`<h3>Auf die Tafel bringen</h3>
   <p class="sub">Auf dieser Tafel bietet der Browser das Installieren nicht an – an Schulgeräten ist das oft von der IT gesperrt. So geht es trotzdem:</p>
@@ -1109,6 +1110,8 @@ function installHilfe(){
   </div>
   <details><summary style="cursor:pointer;font-weight:800;color:var(--grau)">Oder als App installieren (falls die IT es erlaubt)</summary><div style="margin-top:10px">${appTeil}</div></details>
   <div class="knoepfe" style="margin-top:14px"><button type="button" class="btn sek" data-zu>Schließen</button></div>`
+ :andr?`<h3>Auf der Tafel schnell öffnen</h3>${androidText}${appTeil}
+  <p class="hint" style="margin:0 0 6px">Gibt es im Menü doch „App installieren“ oder „Zum Startbildschirm hinzufügen“, kann man auch das nehmen.</p>`
  :`<h3>Als App installieren</h3><p class="sub">Der Browser hat das Installieren gerade nicht selbst angeboten. So geht es von Hand:</p>
   ${appTeil}
   <p class="hint" style="margin:0 0 6px">Danach liegt „Hoffest“ mit der goldenen Ähre auf dem Startbildschirm bzw. Desktop.</p>
