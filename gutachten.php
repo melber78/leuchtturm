@@ -158,7 +158,7 @@ Läuft komplett im Browser — nichts wird gespeichert oder irgendwohin geschick
         <div class="gruppe-titel"><i class="fa-solid fa-wand-magic-sparkles"></i> Baukasten: AFS-Ergebnistext generieren</div>
         <p class="klein-hinweis" style="margin:0 0 10px;">Stufe jeden der acht Wahrnehmungsbereiche genau wie auf deinem AFS-Auswertungsbogen ein (Training erforderlich / ratsam / nicht erforderlich). Diese Einstufung steuert automatisch sowohl den Testergebnis-Text hier als auch die Liste unter "Pädagogischer Förderbedarf".</p>
         <div id="afs-baukasten-felder"></div>
-        <button class="btn" style="padding:9px 18px; font-size:13px;" onclick="afsTextGenerieren()"><i class="fa-solid fa-pen"></i> Testergebnis-Text einfügen</button>
+        <button class="btn" style="padding:9px 18px; font-size:13px;" onclick="afsTextGenerieren()" type="button"><i class="fa-solid fa-pen"></i> Testergebnis-Text einfügen</button>
     </div>
 
     <label>AFS-Testergebnis (Funktionsebene)</label>
@@ -490,7 +490,7 @@ function afsEinstufungLesen(){
     }));
 }
 
-function afsTextGenerieren(){
+function afsTextGenerieren(nurText){
     const eingestuft = afsEinstufungLesen();
     const erforderlich = eingestuft.filter(b => b.stufe === "erforderlich");
     const ratsam = eingestuft.filter(b => b.stufe === "ratsam");
@@ -522,8 +522,17 @@ function afsTextGenerieren(){
     }
 
     const text = saetze.join(" ");
+    if (nurText) return text;
     const feld = document.getElementById("afs-ergebnis");
     feld.value = feld.value.trim() ? feld.value.trim() + "\n\n" + text : text;
+    afsFelderZeigen(["afs-ergebnis"]);
+}
+// Sichtbare Rückmeldung: eingefügte Felder kurz grün aufleuchten lassen und zum ersten scrollen
+function afsFelderZeigen(ids){
+    ids.forEach(id => { const el = document.getElementById(id); if (!el) return;
+        el.style.transition = "background-color .3s, box-shadow .3s"; el.style.backgroundColor = "#e3f0d3"; el.style.boxShadow = "0 0 0 3px #8fb35a";
+        setTimeout(() => { el.style.backgroundColor = ""; el.style.boxShadow = ""; }, 2500); });
+    const erstes = document.getElementById(ids[0]); if (erstes) erstes.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 // ---------------------------
@@ -671,6 +680,7 @@ async function afsAuswertungEinlesen(input){
                 ${knapp.length ? `<div class="afs-warnung">⚠ Knapp an einer Zonengrenze: ${knapp.join(", ")}. Bitte auf dem Bogen nachsehen und die Einstufung im Baukasten ggf. ändern.</div>` : ""}
                 <div class="klein-hinweis" style="margin-top:6px;">Die Einstufung steht jetzt im Baukasten (gelb umrandet = knapp). Bitte einmal mit dem Bogen vergleichen – dann die Texte einfügen.</div>
                 <button class="btn" style="padding:9px 18px; font-size:13px; margin-top:8px;" onclick="afsTexteAusEinlesen()"><i class="fa-solid fa-pen"></i> Texte ins Gutachten einfügen (Funktion, Symptom, Aufmerksamkeit, Einordnung)</button>
+                <div id="afs-einfuegen-status" class="klein-hinweis" style="margin-top:6px; font-weight:700;"></div>
             </div>`;
         afsEinordnungZeigen();
     } catch (err){
@@ -725,26 +735,38 @@ function afsEinordnungText(){
     return `${start} ein unauffälliges, altersgemäßes Bild. Eine Legasthenie bzw. Lese-Rechtschreibproblematik liegt nicht vor.`;
 }
 function afsTexteAusEinlesen(){
-    const e = window.AFS_EINGELESEN; if (!e) return;
+    const e = window.AFS_EINGELESEN;
+    const status = document.getElementById("afs-einfuegen-status");
+    if (!e){ if (status) status.textContent = "Bitte zuerst die AFS-Auswertung (PDF) einlesen."; return; }
     const feld = id => document.getElementById(id);
-    if (!feld("afs-ergebnis").value.trim()) afsTextGenerieren();
     const s = e.symptom.stufe;
-    if (!feld("symptomtest-ergebnis").value.trim() && ["erforderlich", "ratsam", "keiner"].includes(s)){
-        feld("symptomtest-ergebnis").value = s === "erforderlich"
+    const neu = {};
+    neu["afs-ergebnis"] = afsTextGenerieren(true);
+    if (["erforderlich", "ratsam", "nicht", "keiner"].includes(s)){
+        neu["symptomtest-ergebnis"] = s === "erforderlich"
             ? "Auch der Symptomtest Lesen/Schreiben erbrachte ein deutlich unterdurchschnittliches Ergebnis mit ausgeprägtem Förderbedarf. Der Befund bestätigt die auf Funktionsebene festgestellten Auffälligkeiten damit auch auf symptomatischer Ebene."
             : s === "ratsam"
             ? "Der Symptomtest Lesen/Schreiben erbrachte ein leicht unterdurchschnittliches Ergebnis; auch auf symptomatischer Ebene zeigen sich förderrelevante Abweichungen, die die Befunde auf Funktionsebene stützen."
             : "Der Symptomtest Lesen/Schreiben erbrachte ein unauffälliges, altersgemäßes Ergebnis.";
     }
     const ein = afsEinordnungText();
-    if (ein && !feld("gesamtschau").value.trim()) feld("gesamtschau").value = ein;
+    if (ein) neu["gesamtschau"] = ein;
     const auff = e.aufmerksamkeit.filter(a => !a.voll);
-    if (!feld("foerder-aufmerksamkeit").value.trim()){
-        const namen = { Bilder: "Bildern", Halbsymbole: "Halbsymbolen", Symbole: "Buchstabensymbolen" };
-        feld("foerder-aufmerksamkeit").value = auff.length
-            ? `Im Aufmerksamkeitstest wurde ${auff.length === 3 ? "in allen drei Teilbereichen" : "im Umgang mit " + auff.map(a => namen[a.name]).join(" und ")} nicht durchgehend die volle Aufmerksamkeitsleistung erreicht. Es zeigt sich eine zeitweise Unaufmerksamkeit, wie sie im Zusammenhang mit dem Schreiben und Lesen typisch ist. Empfohlen werden regelmäßige Übungen zur Aufmerksamkeitslenkung, Aufmerksamkeitsfokussierung und -stabilisierung, insbesondere im Zusammenhang mit dem Lesen und Schreiben.`
-            : "Im Aufmerksamkeitstest wurde in allen Teilbereichen die volle Aufmerksamkeitsleistung erreicht. Übungen zur Aufmerksamkeitsfokussierung werden begleitend zum Lesen und Schreiben empfohlen.";
-    }
+    const namen = { Bilder: "Bildern", Halbsymbole: "Halbsymbolen", Symbole: "Buchstabensymbolen" };
+    neu["foerder-aufmerksamkeit"] = auff.length
+        ? `Im Aufmerksamkeitstest wurde ${auff.length === 3 ? "in allen drei Teilbereichen" : "im Umgang mit " + auff.map(a => namen[a.name]).join(" und ")} nicht durchgehend die volle Aufmerksamkeitsleistung erreicht. Es zeigt sich eine zeitweise Unaufmerksamkeit, wie sie im Zusammenhang mit dem Schreiben und Lesen typisch ist. Empfohlen werden regelmäßige Übungen zur Aufmerksamkeitslenkung, Aufmerksamkeitsfokussierung und -stabilisierung, insbesondere im Zusammenhang mit dem Lesen und Schreiben.`
+        : "Im Aufmerksamkeitstest wurde in allen Teilbereichen die volle Aufmerksamkeitsleistung erreicht. Übungen zur Aufmerksamkeitsfokussierung werden begleitend zum Lesen und Schreiben empfohlen.";
+    // Felder, in denen schon (anderer) Text steht: nachfragen statt still überspringen
+    const NAMEN = { "afs-ergebnis": "AFS-Ergebnis", "symptomtest-ergebnis": "Symptomtest", "gesamtschau": "Gesamtschau", "foerder-aufmerksamkeit": "Förderung Aufmerksamkeit" };
+    const belegt = Object.keys(neu).filter(id => feld(id).value.trim() && feld(id).value.trim() !== neu[id]);
+    let ersetzen = true;
+    if (belegt.length) ersetzen = confirm(`In diesen Feldern steht schon Text:\n${belegt.map(id => "• " + NAMEN[id]).join("\n")}\n\nOK = durch die neuen Texte ersetzen\nAbbrechen = vorhandene Texte behalten, nur leere Felder füllen`);
+    const gefuellt = [];
+    Object.keys(neu).forEach(id => { if (!feld(id).value.trim() || ersetzen){ feld(id).value = neu[id]; gefuellt.push(id); } });
+    if (status) status.innerHTML = gefuellt.length
+        ? `<i class="fa-solid fa-circle-check" style="color:#557428;"></i> Eingefügt: ${gefuellt.map(id => NAMEN[id]).join(", ")}`
+        : "Nichts geändert – alle Felder hatten schon Text.";
+    if (gefuellt.length) afsFelderZeigen(gefuellt);
 }
 
 // ---------------------------
