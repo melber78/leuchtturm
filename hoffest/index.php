@@ -180,9 +180,10 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .mnav button:disabled{opacity:.35;cursor:default}
 .card h2 .btn{padding:8px 12px;font-family:var(--sans);font-size:.92rem;letter-spacing:0}
 @media(max-width:520px){.g-kacheln{grid-template-columns:1fr 1fr;gap:8px}.kachel{padding:11px;grid-template-columns:1fr;column-gap:0}.kachel .bico{grid-row:auto;width:34px;height:34px;margin-bottom:4px}.kachel .kn{font-size:.92rem}.todo-l{grid-template-columns:1fr}.card h2 .btn .lt{display:none}}
-.g-plan{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
-@media(max-width:1000px){.g-plan{grid-template-columns:1fr}}
-.karte-platz,.karte{height:min(68vh,720px);border-radius:14px;overflow:hidden;background:#dfe3d6}
+.g-plan{grid-template-columns:1fr}
+.g-plan-unten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:900px){.g-plan-unten{grid-template-columns:1fr}}
+.karte-platz,.karte{height:max(420px,calc(100vh - 210px));border-radius:14px;overflow:hidden;background:#dfe3d6}
 .karte-platz{position:relative}.karte{height:100%}
 .karte-card.vollbild{position:fixed;inset:0;z-index:45;border-radius:0;display:flex;flex-direction:column}
 .karte-card.vollbild .karte-platz{flex:1;height:auto}
@@ -194,7 +195,7 @@ main{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .mk-i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk-i b{font-size:.62rem;letter-spacing:.02em}
 .mk-l{margin-top:3px;white-space:nowrap;background:rgba(255,255,255,.94);color:#1f2a1f;font:800 12px/1.2 var(--sans);padding:2px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3);max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .leaflet-container{font-family:var(--sans)}.leaflet-control-layers{border-radius:10px!important}
-@media(max-width:720px){.karte-platz,.karte{height:62vh}}
+@media(max-width:720px){.karte-platz,.karte{height:max(380px,calc(100vh - 190px))}}
 .g-kontakte{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
 .kontakt h3{margin:0;font-family:var(--serif);font-weight:620;font-size:1.2rem;color:var(--tief);overflow-wrap:anywhere}
 .kdaten{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:.95rem}
@@ -618,7 +619,7 @@ function vStellplan(){
    <div id="kartePlatz" class="karte-platz"></div>
    <p class="hint" style="margin:8px 0 0">Stellplatz antippen zum Umbenennen · mit dem Finger oder der Maus verschieben · oben rechts zwischen Luftbild und Karte wechseln.</p>
   </section>
-  <div class="grid" style="align-content:start">
+  <div class="g-plan-unten">
    <section class="card"><h2>${ico('plus')} Stellplatz eintragen</h2>
     ${offen.length?`<div class="gruppe-t" style="margin-top:0">Klassen-Stände · noch ${offen.length}</div><div class="sp-chips">${offen.map(k=>`<button class="chip" data-a="spKlasse" data-id="${k.id}"><span class="kl-badge ${k.kl.startsWith('GS')?'gs':''}" style="font-size:.72rem;padding:2px 6px">${esc(k.kl)}</span>${esc(k.thema)}</button>`).join('')}</div>`:`<p class="hint" style="margin-top:0">Alle Klassen-Stände sind eingezeichnet.</p>`}
     <div class="gruppe-t">Weitere Stellplätze</div><div class="sp-chips">${Object.entries(TYPEN).map(([t,[n,f,i]])=>`<button class="chip" data-a="spNeu" data-t="${t}"><span class="dot" style="background:${f}"></span>${esc(n)}</button>`).join('')}</div>
