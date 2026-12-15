@@ -50,7 +50,7 @@ header.kopf p{ font-size:14px; opacity:.9; font-weight:700; margin:0; }
 .karte h3{ font-size:14px; font-weight:800; margin:18px 0 8px; color:#3a4a55; }
 
 label{ display:block; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.3px; color:#7c8a94; margin:12px 0 4px; }
-input[type="text"], input[type="date"], textarea, select{
+input[type="text"], input[type="date"], input[type="number"], textarea, select{
     width:100%; border:2px solid #ececec; border-radius:12px; padding:9px 14px;
     font-family:"Nunito",sans-serif; font-size:14px; color:var(--text);
 }
@@ -89,6 +89,8 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 .ew-btn{ border:none; border-radius:999px; padding:8px 14px; font-family:"Nunito",sans-serif; font-weight:800; font-size:13px; cursor:pointer; background:#eef3e6; color:var(--nacht); }
 .ew-btn:hover{ background:var(--meer); color:#fff; } .ew-weg{ background:#f6ece9; color:#8a3b2a; } .ew-weg:hover{ background:#a3412f; color:#fff; }
 .ew-info{ font-size:12px; color:#557428; font-weight:700; margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 12px; } #ew-anzahl{ color:#9aa5ab; font-weight:600; }
+.frage-box{ margin:8px 0; background:#fff8e6; border:2px solid var(--gold); border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; color:#5c4a1c; }
+.frage-knoepfe{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .gruppe-titel{ font-weight:800; font-size:13px; color:var(--meer); margin-bottom:6px; }
 
 .btn{ border:none; border-radius:999px; padding:13px 28px; margin-top:10px; font-family:"Nunito",sans-serif; font-weight:800; font-size:15px; cursor:pointer; color:white; background:var(--nacht); transition:.15s; }
@@ -472,6 +474,26 @@ function fehlerVerbergen(){
     document.getElementById("fehler-box").classList.remove("zeigen");
 }
 
+// Rückfrage direkt auf der Seite (statt Browser-Dialog – der wird in App-Fenstern oft gar nicht angezeigt)
+function frage(nach, text, optionen){
+    return new Promise(fertig => {
+        const ziel = typeof nach === "string" ? document.getElementById(nach) : nach;
+        document.querySelectorAll(".frage-box").forEach(x => x.remove());
+        const box = document.createElement("div"); box.className = "frage-box";
+        box.innerHTML = `<div>${text}</div><div class="frage-knoepfe">${optionen.map((o, i) => `<button type="button" class="ew-btn${o.gefahr ? " ew-weg" : ""}" data-i="${i}">${o.l}</button>`).join("")}</div>`;
+        box.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; box.remove(); fertig(optionen[+b.dataset.i].w); });
+        ziel.insertAdjacentElement("afterend", box);
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+}
+const ERSETZEN_FRAGE = [{ l: "Ersetzen", w: "ersetzen" }, { l: "Unten anhängen", w: "anhaengen" }, { l: "Abbrechen", w: "nichts" }];
+// Text in ein Feld schreiben; beim Anhängen ans Ende scrollen, damit man ihn sieht
+function textSetzen(feld, alt, neu, art){
+    feld.value = art === "anhaengen" ? alt + "\n\n" + neu : neu;
+    feld.dispatchEvent(new Event("input", { bubbles: true }));
+    feld.scrollTop = art === "anhaengen" ? feld.scrollHeight : 0;
+}
+
 // Lädt eine Datei (Word-Vorlage) als Binärdaten, relativ zu dieser Seite.
 async function ladeVorlage(dateiname){
     let antwort;
@@ -778,7 +800,7 @@ function afsEinordnungText(){
     if (x.art === "teil") return `${start} kein Hinweis auf eine Lese-Rechtschreibproblematik: Der Symptombereich Lesen/Schreiben ist unauffällig. Abweichungen zeigen sich lediglich auf Funktionsebene (${bereiche}); hier wird ein begleitendes Training empfohlen, um die Wahrnehmungsleistungen weiter zu festigen.`;
     return `${start} ein unauffälliges, altersgemäßes Bild. Eine Legasthenie bzw. Lese-Rechtschreibproblematik liegt nicht vor.`;
 }
-function afsTexteAusEinlesen(){
+async function afsTexteAusEinlesen(){
     const e = window.AFS_EINGELESEN;
     const status = document.getElementById("afs-einfuegen-status");
     if (!e){ if (status) status.textContent = "Bitte zuerst die AFS-Auswertung (PDF) einlesen."; return; }
@@ -804,7 +826,12 @@ function afsTexteAusEinlesen(){
     const NAMEN = { "afs-ergebnis": "AFS-Ergebnis", "symptomtest-ergebnis": "Symptomtest", "gesamtschau": "Gesamtschau", "foerder-aufmerksamkeit": "Förderung Aufmerksamkeit" };
     const belegt = Object.keys(neu).filter(id => feld(id).value.trim() && feld(id).value.trim() !== neu[id]);
     let ersetzen = true;
-    if (belegt.length) ersetzen = confirm(`In diesen Feldern steht schon Text:\n${belegt.map(id => "• " + NAMEN[id]).join("\n")}\n\nOK = durch die neuen Texte ersetzen\nAbbrechen = vorhandene Texte behalten, nur leere Felder füllen`);
+    if (belegt.length){
+        const w = await frage(status, `In diesen Feldern steht schon Text: <b>${belegt.map(id => NAMEN[id]).join(", ")}</b>. Was soll passieren?`,
+            [{ l: "Durch neue Texte ersetzen", w: "ersetzen" }, { l: "Behalten, nur leere Felder füllen", w: "leer" }, { l: "Abbrechen", w: "nichts" }]);
+        if (w === "nichts") return;
+        ersetzen = w === "ersetzen";
+    }
     const gefuellt = [];
     Object.keys(neu).forEach(id => { if (!feld(id).value.trim() || ersetzen){ feld(id).value = neu[id]; gefuellt.push(id); } });
     if (status) status.innerHTML = gefuellt.length
@@ -1132,7 +1159,7 @@ function dkBeispiele(liste, max){
 }
 const dkEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function diktatAnalysieren(){
+async function diktatAnalysieren(){
     const zielText = document.getElementById("diktat-ziel").value, kindText = document.getElementById("diktat-kind").value;
     const box = document.getElementById("diktat-vorschau");
     if (!zielText.trim() || !kindText.trim()){ box.innerHTML = `<div class="klein-hinweis">Bitte Zieltext und Text des Kindes eintragen.</div>`; return; }
@@ -1167,10 +1194,13 @@ function diktatAnalysieren(){
     const feld = document.getElementById("diktatanalyse");
     const STANDARD = "Die Diktatanalyse bestätigt den Befund auf orthografischer Ebene.";
     const alt = feld.value.trim();
-    if (!alt || alt === STANDARD || alt === window.DK_LETZTER_TEXT || confirm("Im Feld „Diktatanalyse“ steht schon eigener Text.\n\nOK = durch den neuen Text ersetzen\nAbbrechen = neuen Text unten anhängen")) feld.value = vorschlag;
-    else feld.value = alt + "\n\n" + vorschlag;
+    let art = "ersetzen";
+    if (alt && alt !== STANDARD && alt !== window.DK_LETZTER_TEXT && !alt.startsWith("Im Diktat (")){
+        art = await frage(feld, "Im Feld „Diktatanalyse“ steht schon eigener Text. Was soll mit dem neuen Text passieren?", ERSETZEN_FRAGE);
+        if (art === "nichts") return;
+    }
+    textSetzen(feld, alt, vorschlag, art);
     window.DK_LETZTER_TEXT = vorschlag;
-    feld.dispatchEvent(new Event("input", { bubbles: true }));
     if (typeof afsFelderZeigen === "function") afsFelderZeigen(["diktatanalyse"]);
 }
 
@@ -1362,7 +1392,7 @@ function leseTextErzeugen(){
     }
     return s.length > 1 ? s.join(" ") : "";
 }
-function leseTextEinfuegen(){
+async function leseTextEinfuegen(){
     const status = document.getElementById("lb-status");
     if (!(parseInt(document.getElementById("kind-klasse").value, 10) || 0)){
         status.innerHTML = `<span style="color:#a3412f;">Bitte oben bei den Kopfdaten zuerst die Klasse wählen.</span>`;
@@ -1371,11 +1401,14 @@ function leseTextEinfuegen(){
     const text = leseTextErzeugen();
     if (!text){ status.textContent = "Bitte zuerst mindestens einen Baustein anklicken."; return; }
     const feld = document.getElementById("lesetest"), alt = feld.value.trim();
-    if (!alt || alt === window.LB_LETZTER_TEXT || confirm("Im Feld „Lesetest – Beobachtung“ steht schon Text.\n\nOK = durch den neuen Text ersetzen\nAbbrechen = neuen Text unten anhängen")) feld.value = text;
-    else feld.value = alt + "\n\n" + text;
+    let art = "ersetzen";
+    if (alt && alt !== window.LB_LETZTER_TEXT && !alt.startsWith("Im Lesetest wurde ein der Klassenstufe")){
+        art = await frage(status, "Im Feld „Lesetest – Beobachtung“ steht schon eigener Text. Was soll mit dem neuen Text passieren?", ERSETZEN_FRAGE);
+        if (art === "nichts") return;
+    }
+    textSetzen(feld, alt, text, art);
     window.LB_LETZTER_TEXT = text;
-    feld.dispatchEvent(new Event("input", { bubbles: true }));
-    status.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#557428;"></i> Text eingefügt`;
+    status.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#557428;"></i> Text ${art === "anhaengen" ? "unten angehängt" : "eingefügt"} (${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
     afsFelderZeigen(["lesetest"]);
 }
 
@@ -1551,10 +1584,10 @@ function ewNeu(){
     document.getElementById("ew-status").textContent = "Neues, leeres Gutachten";
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function ewLoeschen(){
+async function ewLoeschen(){
     if (!ewAktuell){ ewNeu(); return; }
     const alle = ewAlle(), name = (alle[ewAktuell] || {}).name || "diesen Entwurf";
-    if (!confirm(`Entwurf „${name}“ wirklich löschen?\nDas lässt sich nicht rückgängig machen.`)) return;
+    if (await frage(document.querySelector(".ew-zeile"), `Entwurf „${dkEsc(name)}“ wirklich löschen? Das lässt sich nicht rückgängig machen.`, [{ l: "Ja, löschen", w: "ja", gefahr: true }, { l: "Abbrechen", w: "nein" }]) !== "ja") return;
     delete alle[ewAktuell]; ewSchreiben(alle);
     ewAktuell = null; try { localStorage.removeItem(EW_AKT); } catch (x) {}
     ewAnwenden(null); ewZuletzt = ""; ewAuswahlZeigen();
