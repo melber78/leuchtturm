@@ -966,6 +966,7 @@ const DK_TYPEN = {
     umstellung:  { e: "A", label: "Umstellung der Buchstabenfolge" },
     konsonant:   { e: "A", label: "Verwechslung klangähnlicher Konsonanten (hart/weich)" },
     vokal:       { e: "A", label: "Vokalverwechslung" },
+    spiegel:     { e: "A", label: "Verwechslung von Spiegelbuchstaben (b/d, p/q)" },
     optisch:     { e: "A", label: "Verwechslung formähnlicher Buchstaben" },
     ersetzung:   { e: "A", label: "Sonstige Buchstabenersetzung" },
     schaerfung:  { e: "O", label: "Doppelkonsonant / Schärfung fehlt (tz, ck, nn …)" },
@@ -986,7 +987,7 @@ const DK_TYPEN = {
     wortzuviel:  { e: "W", label: "Wort hinzugefügt" },
 };
 // Ab welcher Klasse ein Bereich in der Regel sicher beherrscht wird (Fehler davor = noch altersgemäß)
-const DK_AB_KLASSE = { auslassung: 2, hinzu: 2, umstellung: 2, konsonant: 2, vokal: 2, optisch: 2, ersetzung: 2, diphthong: 2, endung: 2,
+const DK_AB_KLASSE = { spiegel: 2, auslassung: 2, hinzu: 2, umstellung: 2, konsonant: 2, vokal: 2, optisch: 2, ersetzung: 2, diphthong: 2, endung: 2,
     satzanfang: 2, grenze: 2, wortfehlt: 2, wortzuviel: 2, gross: 3, klein: 3, schaerfung: 3, dehnung: 3, auslaut: 3, umlaut: 3,
     schaerfungX: 4, dehnungX: 4, slaut: 5, merk: 5 };
 const dkKlasse = () => parseInt(document.getElementById("kind-klasse").value, 10) || 0;
@@ -1095,6 +1096,7 @@ function dkEinzelTyp(s, a, b){
     if (Z === "ä" && K === "e") return "umlaut";
     if ((Z === "v" && /[fw]/.test(K)) || (Z === "f" && K === "v") || (Z === "y" && /[iü]/.test(K))) return "merk";
     if ((Z === "ß" && K === "s") || (Z === "s" && K === "ß")) return "slaut";
+    if (dkPaar(["bd", "pq"], Z, K)) return "spiegel";
     if (dkPaar(DK_OPT_PAARE, Z, K)) return "optisch";
     if (dkPaar(DK_KONS_PAARE, Z, K)) return "konsonant";
     if (DK_VOKAL.test(Z) && DK_VOKAL.test(K)) return "vokal";
@@ -1172,6 +1174,7 @@ async function diktatAnalysieren(){
     const r = dkAnalyse(zielText, kindText);
     r.klasse = kl;
     window.DK_LETZTE = r;
+    dkBogenFuellen(r, zielText, kindText);
     const quote = r.woerter ? Math.round(r.fehlerWoerter / r.woerter * 100) : 0;
 
     // Übersicht
@@ -1234,6 +1237,7 @@ function dkGutachtenText(r, quote){
         s.push(`Auf der Lautebene zeigen sich Auslassungen, Hinzufügungen bzw. Umstellungen von Buchstaben (z. B. ${bsp(["auslassung", "hinzu", "umstellung"])}). Dies weist auf Unsicherheiten in der Serialität hin, also im Erfassen der Lautfolge innerhalb eines Wortes.`);
     if (hat("konsonant")) s.push(`Klangähnliche Konsonanten werden verwechselt (z. B. ${bsp(["konsonant"])}), was auf eine noch unsichere akustische Differenzierung hindeutet.`);
     if (hat("vokal")) s.push(`Darüber hinaus treten Vokalverwechslungen auf (z. B. ${bsp(["vokal"])}).`);
+    if (hat("spiegel")) s.push(`Spiegelbildliche Buchstaben werden verwechselt (z. B. ${bsp(["spiegel"])}), was auf Unsicherheiten in der Raumlage-Wahrnehmung hinweist.`);
     if (hat("optisch")) s.push(`Formähnliche Buchstaben werden verwechselt (z. B. ${bsp(["optisch"])}), was auf eine unsichere optische Differenzierung hinweist.`);
     if (hat("ersetzung")) s.push(`Vereinzelt kommt es zu weiteren Buchstabenersetzungen (z. B. ${bsp(["ersetzung"], 3)}).`);
     // Orthografie
@@ -1262,7 +1266,7 @@ function dkGutachtenText(r, quote){
     // Fehler, die in dieser Klasse noch altersgemäß sind, zusammenfassend erwähnen
     const nochOk = [...new Set(r.fehler.filter(f => !dkAuffaellig(f.typ, kl)).map(f => f.typ))];
     if (nochOk.length){
-        const namen = { auslassung: "Auslassungen", hinzu: "Hinzufügungen", umstellung: "Umstellungen", konsonant: "Konsonantenverwechslungen", vokal: "Vokalverwechslungen", optisch: "Verwechslungen formähnlicher Buchstaben", ersetzung: "Buchstabenersetzungen", diphthong: "Doppellaute", endung: "Wortendungen", satzanfang: "Großschreibung am Satzanfang", grenze: "Wortgrenzen", wortfehlt: "ausgelassene Wörter", wortzuviel: "hinzugefügte Wörter", gross: "Großschreibung von Nomen", klein: "Kleinschreibung", schaerfung: "Doppelkonsonanten", dehnung: "Dehnungszeichen", auslaut: "Auslautverhärtung", umlaut: "Umlautschreibung", schaerfungX: "übergeneralisierte Doppelkonsonanten", dehnungX: "übergeneralisierte Dehnungszeichen", slaut: "s-Laute", merk: "Merkschreibungen" };
+        const namen = { spiegel: "Spiegelbuchstaben", auslassung: "Auslassungen", hinzu: "Hinzufügungen", umstellung: "Umstellungen", konsonant: "Konsonantenverwechslungen", vokal: "Vokalverwechslungen", optisch: "Verwechslungen formähnlicher Buchstaben", ersetzung: "Buchstabenersetzungen", diphthong: "Doppellaute", endung: "Wortendungen", satzanfang: "Großschreibung am Satzanfang", grenze: "Wortgrenzen", wortfehlt: "ausgelassene Wörter", wortzuviel: "hinzugefügte Wörter", gross: "Großschreibung von Nomen", klein: "Kleinschreibung", schaerfung: "Doppelkonsonanten", dehnung: "Dehnungszeichen", auslaut: "Auslautverhärtung", umlaut: "Umlautschreibung", schaerfungX: "übergeneralisierte Doppelkonsonanten", dehnungX: "übergeneralisierte Dehnungszeichen", slaut: "s-Laute", merk: "Merkschreibungen" };
         s.push(`Fehler bei ${liste(nochOk.map(t => namen[t]))} (z. B. ${bsp(nochOk, 3)}) entsprechen dagegen dem Lernstand der ${kl}. Klasse und sind noch nicht als auffällig zu werten.`);
     }
     // Schwerpunkt (nur aus den nicht altersgemäßen Fehlern)
@@ -1413,6 +1417,93 @@ async function leseTextEinfuegen(){
 }
 
 // ---------------------------
+// Diktat → Auswertungsbogen (Wahrnehmungsbereiche) und Word-Tabellen
+// ---------------------------
+// Zuordnung der Fehlertypen zu den Wahrnehmungsbereichen des Auswertungsbogens
+const DK_BEREICH = { spiegel: "raumlage", optisch: "optik", merk: "optik", dehnung: "optik", dehnungX: "optik", slaut: "optik", schaerfungX: "optik",
+    konsonant: "akustik", vokal: "akustik", schaerfung: "akustik", auslaut: "akustik", diphthong: "akustik", endung: "akustik", ersetzung: "akustik", umlaut: "akustik",
+    auslassung: "serialitaet", hinzu: "serialitaet", umstellung: "serialitaet",
+    satzanfang: "aufmerksamkeit", gross: "aufmerksamkeit", klein: "aufmerksamkeit", grenze: "aufmerksamkeit", wortfehlt: "aufmerksamkeit", wortzuviel: "aufmerksamkeit" };
+
+// Füllt den Auswertungsbogen unten auf der Seite automatisch
+function dkBogenFuellen(r, zielText, kindText){
+    const kl = r.klasse;
+    const setze = (id, w, nurLeer) => { const el = document.getElementById(id); if (el && (!nurLeer || !el.value.trim())) el.value = w; };
+    setze("diktatbogen-ziel", zielText); setze("diktatbogen-kind", kindText);
+    const kls = document.getElementById("diktatbogen-klassenstufe");
+    if (kls && !/\d/.test(kls.value)) kls.value = `${kl}. Klasse`;
+    setze("diktatbogen-datum", document.getElementById("test-datum").value, true);
+    const ergebnis = {}; let bestId = null, bestN = -1;
+    DIKTATBOGEN_BEREICHE.forEach(b => {
+        const liste = r.fehler.filter(f => DK_BEREICH[f.typ] === b.id);
+        const nA = liste.filter(f => dkAuffaellig(f.typ, kl)).length;
+        let woerter = liste.length ? dkBeispiele(liste).join(", ") : "-";
+        if (liste.length) woerter += nA === liste.length ? " – nicht altersgemäß" : !nA ? " – noch altersgemäß" : ` – davon ${nA} nicht altersgemäß`;
+        ergebnis[b.id] = { anzahl: String(liste.length), woerter };
+        if (nA > bestN){ bestN = nA; bestId = b.id; }
+    });
+    ergebnis.intermodalitaet = { anzahl: "-", woerter: "aus dem Text nicht bestimmbar" };
+    diktatbogenTabelleRendern(ergebnis);
+    // Platzhalter (z. B. " – nicht altersgemäß") sicher in die Inputs schreiben
+    DIKTATBOGEN_BEREICHE.forEach(b => { const el = document.getElementById("diktatbogen-woerter-" + b.id); if (el) el.value = ergebnis[b.id].woerter; });
+    const nAges = r.fehler.filter(f => dkAuffaellig(f.typ, kl)).length;
+    setze("diktatbogen-gesamt", `${r.fehler.length} (davon ${nAges} nicht altersgemäß für Kl. ${kl})`);
+    setze("diktatbogen-auffaelligster", bestN > 0 ? DIKTATBOGEN_BEREICHE.find(b => b.id === bestId).label : "keiner – alle Fehler altersgemäß");
+}
+
+// aktuelle Analyse fürs Exportieren (frisch berechnet, falls Texte und Klasse da sind)
+function dkFuerExport(){
+    const z = document.getElementById("diktat-ziel").value, k = document.getElementById("diktat-kind").value, kl = dkKlasse();
+    if (z.trim() && k.trim() && kl){ const r = dkAnalyse(z, k); r.klasse = kl; return r; }
+    return null;
+}
+const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function dkWordTabelle(r, mitUeberschrift){
+    const kl = r.klasse, quote = r.woerter ? Math.round(r.fehlerWoerter / r.woerter * 100) : 0;
+    const lauf = (t, o = {}) => `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.farbe ? `<w:color w:val="${o.farbe}"/>` : ""}<w:sz w:val="${o.gr || 18}"/><w:szCs w:val="${o.gr || 18}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
+    const abs = (inhalt, o = {}) => `<w:p><w:pPr><w:spacing w:before="${o.vor || 0}" w:after="${o.nach || 0}"/>${o.zusammen ? "<w:keepNext/>" : ""}</w:pPr>${inhalt}</w:p>`;
+    const zelle = (inhalt, breite, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${breite}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ""}${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ""}</w:tcPr>${abs(inhalt)}</w:tc>`;
+    const B = [2850, 820, 3500, 2468];
+    let rows = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${zelle(lauf("Fehlertyp", { b: true }), B[0], { fill: "EEF3E6" })}${zelle(lauf("Anzahl", { b: true }), B[1], { fill: "EEF3E6" })}${zelle(lauf("Beispiele (Zielwort/geschrieben)", { b: true }), B[2], { fill: "EEF3E6" })}${zelle(lauf(`Einschätzung Klasse ${kl}`, { b: true }), B[3], { fill: "EEF3E6" })}</w:tr>`;
+    DK_EBENEN.forEach(eb => {
+        const typen = Object.keys(DK_TYPEN).filter(t => DK_TYPEN[t].e === eb.id && r.fehler.some(f => f.typ === t));
+        if (!typen.length) return;
+        rows += `<w:tr><w:trPr><w:cantSplit/></w:trPr>${zelle(lauf(eb.label, { b: true, farbe: "557428" }), B[0] + B[1] + B[2] + B[3], { span: 4, fill: "F7F9F3" })}</w:tr>`;
+        typen.forEach(t => {
+            const liste = r.fehler.filter(f => f.typ === t), auff = dkAuffaellig(t, kl);
+            rows += `<w:tr><w:trPr><w:cantSplit/></w:trPr>${zelle(lauf(DK_TYPEN[t].label), B[0])}${zelle(lauf(String(liste.length)), B[1])}${zelle(lauf(dkBeispiele(liste).join(", ")), B[2])}${zelle(auff ? lauf("nicht altersgemäß", { b: true, farbe: "A3412F" }) : lauf("altersgemäß", { farbe: "56664A" }) + lauf(` (sicher ab Kl. ${DK_AB_KLASSE[t]})`, { farbe: "8A968F", gr: 16 }), B[3])}</w:tr>`;
+        });
+    });
+    const nA = r.fehler.filter(f => dkAuffaellig(f.typ, kl)).length;
+    const tbl = `<w:tbl><w:tblPr><w:tblW w:w="${B.reduce((a, b) => a + b)}" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="B3C69A"/><w:left w:val="single" w:sz="4" w:color="B3C69A"/><w:bottom w:val="single" w:sz="4" w:color="B3C69A"/><w:right w:val="single" w:sz="4" w:color="B3C69A"/><w:insideH w:val="single" w:sz="4" w:color="DFE6D4"/><w:insideV w:val="single" w:sz="4" w:color="DFE6D4"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${B.map(b => `<w:gridCol w:w="${b}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>`;
+    const kopf = (mitUeberschrift ? abs(lauf(`Fehlerübersicht Diktat (Klasse ${kl})`, { b: true, gr: 22, farbe: "2F4A1F" }), { vor: 200, nach: 60, zusammen: true }) : "")
+        + abs(lauf(`${r.woerter} Wörter · ${r.fehlerWoerter} Fehlerwörter (${quote} %) · ${r.fehler.length} Fehler, davon ${nA} nicht altersgemäß${r.mitRechtschreibfehler ? ` · ${r.lautgetreu} von ${r.mitRechtschreibfehler} falsch geschriebenen Wörtern lautgetreu` : ""}`, { gr: 18, farbe: "56664A" }), { vor: mitUeberschrift ? 0 : 160, nach: 80, zusammen: true });
+    return kopf + tbl + `<w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr></w:p>`;
+}
+// Tabelle hinter dem letzten Absatz der Diktatanalyse einfügen (sonst am Dokumentende)
+function dkTabelleInsGutachten(zip, r){
+    const pfad = "word/document.xml"; let xml = zip.file(pfad).asText();
+    const zeilenText = zeilen(document.getElementById("diktatanalyse").value);
+    const tabelle = dkWordTabelle(r, true);
+    let pos = -1;
+    if (zeilenText.length){
+        const suche = xmlEsc(zeilenText[zeilenText.length - 1].text).slice(0, 60);
+        const i = xml.indexOf(suche);
+        if (i >= 0) pos = xml.indexOf("</w:p>", i);
+    }
+    if (pos >= 0) xml = xml.slice(0, pos + 6) + tabelle + xml.slice(pos + 6);
+    else { const s = xml.lastIndexOf("<w:sectPr"); xml = xml.slice(0, s) + tabelle + xml.slice(s); }
+    zip.file(pfad, xml);
+}
+// Auswertungsbogen: ausführliche Tabelle am Ende anhängen
+function dkTabelleInDenBogen(zip, r){
+    const pfad = "word/document.xml"; let xml = zip.file(pfad).asText();
+    const s = xml.lastIndexOf("<w:sectPr");
+    xml = xml.slice(0, s) + dkWordTabelle(r, true) + xml.slice(s);
+    zip.file(pfad, xml);
+}
+
+// ---------------------------
 // Diktat-Auswertungsbogen: Fehler nach Wahrnehmungsbereichen klassifizieren
 // ---------------------------
 
@@ -1462,50 +1553,13 @@ function diktatbogenTabelleRendern(ergebnis){
 diktatbogenTabelleRendern({});
 
 function diktatbogenAnalysieren(){
-    const bereinigen = w => w.replace(/[.,!?;:„"]/g, "");
-    const zielWoerter = document.getElementById("diktatbogen-ziel").value.trim().split(/\s+/).filter(Boolean).map(bereinigen);
-    const kindWoerter = document.getElementById("diktatbogen-kind").value.trim().split(/\s+/).filter(Boolean).map(bereinigen);
-
-    const treffer = { optik: [], akustik: [], raumlage: [], serialitaet: [], intermodalitaet: [], aufmerksamkeit: [] };
-
-    for (let i = 0; i < Math.min(zielWoerter.length, kindWoerter.length); i++){
-        const z = zielWoerter[i], k = kindWoerter[i];
-        if (z.toLowerCase() === k.toLowerCase()) continue;
-
-        if (istRaumSpiegelung(z, k)){ treffer.raumlage.push(`${z}/${k}`); continue; }
-        if (istVisuelleVerwechslung(z, k)){ treffer.optik.push(`${z}/${k}`); continue; }
-        if (istKonsonantenVerwechslung(z, k)){ treffer.akustik.push(`${z}/${k}`); continue; }
-        if (istBuchstabendreher(z, k)){ treffer.serialitaet.push(`${z}/${k}`); continue; }
-        if (Math.abs(z.length - k.length) === 1 && z.length > k.length){ treffer.optik.push(`${z}/${k}`); continue; }
-
-        // Stark abweichende, nicht eindeutig zuordenbare Wörter (z.B. mehrere Fehler im selben Wort)
-        // werden hier der Serialität zugeschlagen, da meist Buchstabenfolge/-anzahl betroffen ist —
-        // bitte insbesondere diese Fälle von Hand gegenprüfen.
-        treffer.serialitaet.push(`${z}/${k}`);
-    }
-
-    if (zielWoerter.length !== kindWoerter.length){
-        treffer.aufmerksamkeit.push(`Wortanzahl weicht ab (Ziel: ${zielWoerter.length}, Kind: ${kindWoerter.length}) — auf Wortverschmelzungen/-auslassungen prüfen`);
-    }
-
-    const ergebnis = {};
-    let gesamt = 0;
-    let auffaelligsterId = null, auffaelligsteAnzahl = -1;
-    DIKTATBOGEN_BEREICHE.forEach(b => {
-        const liste = treffer[b.id];
-        const anzahlZaehlbar = liste.filter(t => !t.includes("Wortanzahl weicht")).length;
-        ergebnis[b.id] = { anzahl: liste.length ? String(anzahlZaehlbar || liste.length) : "0", woerter: liste.length ? liste.join(", ") : "-" };
-        gesamt += anzahlZaehlbar;
-        if (anzahlZaehlbar > auffaelligsteAnzahl){ auffaelligsteAnzahl = anzahlZaehlbar; auffaelligsterId = b.id; }
-    });
-    // Intermodalität lässt sich aus reinem Textvergleich nicht bestimmen.
-    ergebnis.intermodalitaet = { anzahl: "-", woerter: "manuell prüfen" };
-
-    diktatbogenTabelleRendern(ergebnis);
-    document.getElementById("diktatbogen-gesamt").value = String(gesamt);
-    if (auffaelligsteAnzahl > 0){
-        document.getElementById("diktatbogen-auffaelligster").value = DIKTATBOGEN_BEREICHE.find(b => b.id === auffaelligsterId).label;
-    }
+    // nutzt dieselbe Erkennung wie die Diktatanalyse oben
+    const z = document.getElementById("diktatbogen-ziel").value, k = document.getElementById("diktatbogen-kind").value;
+    if (!z.trim() || !k.trim()) return;
+    const kl = dkKlasse();
+    if (!kl){ fehlerAnzeigen("Bitte oben bei den Kopfdaten zuerst die Klasse wählen."); document.getElementById("kind-klasse").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const r = dkAnalyse(z, k); r.klasse = kl;
+    dkBogenFuellen(r, z, k);
 }
 
 // ---------------------------
@@ -1790,6 +1844,8 @@ async function erstelleGutachten(){
         const zip1 = new PizZip(vorlage1);
         const doc1 = new window.docxtemplater(zip1, { paragraphLoop: true, linebreaks: true });
         doc1.render(gutachtenData);
+        const dkExport = dkFuerExport();
+        if (dkExport && dkExport.fehler.length) dkTabelleInsGutachten(doc1.getZip(), dkExport);
         await bbAnwenden(doc1.getZip());
         const blob1 = doc1.getZip().generate({
             type: "blob",
@@ -1847,6 +1903,7 @@ async function erstelleGutachten(){
         const zip3 = new PizZip(vorlage3);
         const doc3 = new window.docxtemplater(zip3, { paragraphLoop: true, linebreaks: true });
         doc3.render(diktatbogenData);
+        if (dkExport && dkExport.fehler.length) dkTabelleInDenBogen(doc3.getZip(), dkExport);
         await bbAnwenden(doc3.getZip());
         const blob3 = doc3.getZip().generate({
             type: "blob",
