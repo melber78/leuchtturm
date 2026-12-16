@@ -27,6 +27,8 @@
 <script src="vendor/pizzip.min.js"></script>
 <script src="vendor/FileSaver.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/docx-preview.min.js"></script>
 <script>
 // Ersatz: falls eine lokale Datei fehlt, vom CDN nachladen
 if (!window.docxtemplater) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.66.4/docxtemplater.js"><\/script>');
@@ -102,6 +104,22 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 .frage-knoepfe{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .erstellen-status{ margin-top:10px; font-size:13px; font-weight:700; color:#56664a; }
 .erstellen-status.fehler-text{ color:#a3412f; } .erstellen-status.ok-text{ color:#557428; }
+#druck-bereich{ display:none; }
+@media print{
+    @page{ size:A4; margin:20mm 20mm 18mm 22mm; }
+    @page pdfseite{ margin:0; }
+    body.druckt > *:not(#druck-bereich){ display:none !important; }
+    body.druckt{ background:#fff !important; margin:0 !important; padding:0 !important; }
+    body.druckt #druck-bereich{ display:block !important; }
+    /* Seitenränder kommen vom Drucker (@page), damit auch Folgeseiten Rand haben */
+    #druck-bereich section.docx{ box-shadow:none !important; margin:0 !important; padding:0 !important; width:auto !important; min-height:0 !important; height:auto !important; background:#fff !important; }
+    #druck-bereich table{ max-width:100% !important; }
+    #druck-bereich img{ max-width:100%; }
+    #druck-bereich .druck-teil{ break-after:page; page-break-after:always; }
+    #druck-bereich .druck-teil:last-child{ break-after:auto; page-break-after:auto; }
+    #druck-bereich .druck-pdfseite{ page:pdfseite; display:block; width:210mm; height:297mm; object-fit:contain; break-after:page; page-break-after:always; }
+    #druck-bereich .druck-teil:last-child .druck-pdfseite:last-child{ break-after:auto; page-break-after:auto; }
+}
 .gruppe-titel{ font-weight:800; font-size:13px; color:var(--meer); margin-bottom:6px; }
 
 .btn{ border:none; border-radius:999px; padding:13px 28px; margin-top:10px; font-family:"Nunito",sans-serif; font-weight:800; font-size:15px; cursor:pointer; color:white; background:var(--nacht); transition:.15s; }
@@ -458,6 +476,7 @@ Ein enger Austausch zwischen Fördertraining, Elternhaus und Schule ist Teil des
 </div>
 
 <div class="btn-leiste">
+    <button class="btn" id="drucken-btn" type="button" onclick="erstelleGutachten('druck')" style="margin-bottom:10px;"><i class="fa-solid fa-print"></i> Alles drucken / als eine PDF speichern</button>
     <button class="btn" id="erstellen-btn" onclick="erstelleGutachten()"><i class="fa-solid fa-file-word"></i> Word-Dateien erstellen &amp; herunterladen (Gutachten + Förderaufbau + Diktat-Auswertungsbogen + AFS-PDF)</button>
     <div id="erstellen-status" class="erstellen-status"></div>
 </div>
@@ -633,7 +652,7 @@ function afsFelderZeigen(ids){
 // sonst zeitweise Unaufmerksamkeit. Funktions-/Symptomtest – Zone, in der der Balken endet.
 // Alles läuft nur im Browser, die PDF verlässt das Gerät nicht.
 // ---------------------------
-const AFS_PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const AFS_PDFJS = "vendor/pdfjs/"; // lokal (früher cdnjs)
 // Lage auf dem Bogen (relativ zur Seite, DRC-Layout); Zonengrenzen werden zusätzlich im Bild gesucht
 const AFS_LAYOUT = {
     funktionY: [0.5629, 0.5956, 0.6256, 0.6645, 0.6960, 0.7257, 0.7625, 0.7919],
@@ -1706,7 +1725,7 @@ function dkWordTabelle(r, mitUeberschrift){
     const lauf = (t, o = {}) => `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.farbe ? `<w:color w:val="${o.farbe}"/>` : ""}<w:sz w:val="${o.gr || 18}"/><w:szCs w:val="${o.gr || 18}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
     const abs = (inhalt, o = {}) => `<w:p><w:pPr><w:spacing w:before="${o.vor || 0}" w:after="${o.nach || 0}"/>${o.zusammen ? "<w:keepNext/>" : ""}</w:pPr>${inhalt}</w:p>`;
     const zelle = (inhalt, breite, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${breite}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ""}${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ""}</w:tcPr>${abs(inhalt)}</w:tc>`;
-    const B = [2850, 820, 3500, 2468];
+    const B = [2750, 780, 3420, 2350]; // gesamt 16,4 cm – passt auch bei 2,5 cm Rand links
     let rows = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${zelle(lauf("Fehlertyp", { b: true }), B[0], { fill: "EEF3E6" })}${zelle(lauf("Anzahl", { b: true }), B[1], { fill: "EEF3E6" })}${zelle(lauf("Beispiele (Zielwort/geschrieben)", { b: true }), B[2], { fill: "EEF3E6" })}${zelle(lauf(`Einschätzung Klasse ${kl}`, { b: true }), B[3], { fill: "EEF3E6" })}</w:tr>`;
     DK_EBENEN.forEach(eb => {
         const typen = Object.keys(DK_TYPEN).filter(t => DK_TYPEN[t].e === eb.id && r.fehler.some(f => f.typ === t));
@@ -2020,14 +2039,16 @@ async function afsPdfFotoEntfernen(datei){
 // Word-Dateien erstellen
 // ---------------------------
 
-async function erstelleGutachten(){
+async function erstelleGutachten(modus = "word"){
+    const druck = modus === "druck", dateien = [];
+    const ausgeben = (blob, name, warten) => druck ? dateien.push({ blob, name }) : setTimeout(() => saveAs(blob, name), warten);
     fehlerVerbergen();
-    const btn = document.getElementById("erstellen-btn");
+    const btn = document.getElementById(druck ? "drucken-btn" : "erstellen-btn");
     btn.disabled = true;
     const urspruenglicherText = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird erstellt …';
     const st = document.getElementById("erstellen-status");
-    if (st){ st.className = "erstellen-status"; st.textContent = "Word-Dateien werden erstellt …"; }
+    if (st){ st.className = "erstellen-status"; st.textContent = druck ? "Druckansicht wird vorbereitet …" : "Word-Dateien werden erstellt …"; }
     const hinweise = [];
 
     try {
@@ -2105,7 +2126,7 @@ async function erstelleGutachten(){
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             compression: "DEFLATE",
         });
-        saveAs(blob1, `Gutachten_${dateiName}.docx`);
+        ausgeben(blob1, `Gutachten_${dateiName}.docx`, 0);
 
         // --- Dokument 2: Erläuterungen zum Förderaufbau ---
         const foerderaufbauItems = (document.getElementById("foerderaufbau-text").value || "")
@@ -2135,9 +2156,7 @@ async function erstelleGutachten(){
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             compression: "DEFLATE",
         });
-        setTimeout(() => {
-            saveAs(blob2, `Erlaeuterungen_zum_Foerderaufbau_${dateiName}.docx`);
-        }, 400);
+        ausgeben(blob2, `Erlaeuterungen_zum_Foerderaufbau_${dateiName}.docx`, 400);
 
         // --- Dokument 3: Auswertungsbogen Diktattext ---
         const diktatbogenData = {
@@ -2166,19 +2185,21 @@ async function erstelleGutachten(){
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             compression: "DEFLATE",
         });
-        setTimeout(() => {
-            saveAs(blob3, `Auswertungsbogen_Diktattext_${dateiName}.docx`);
-        }, 800);
+        ausgeben(blob3, `Auswertungsbogen_Diktattext_${dateiName}.docx`, 800);
 
         // --- Beilage 4: AFS-Auswertungsbogen (PDF), Foto entfernt ---
         const pdfDatei = document.getElementById("afs-pdf-upload").files[0];
         if (pdfDatei){
             const pdfOhneFoto = await afsPdfFotoEntfernen(pdfDatei);
-            setTimeout(() => {
-                saveAs(pdfOhneFoto, `AFS_Auswertung_ohne_Foto_${dateiName}.pdf`);
-            }, 1200);
+            ausgeben(pdfOhneFoto, `AFS_Auswertung_ohne_Foto_${dateiName}.pdf`, 1200);
         }
-        if (st){
+        if (druck){
+            await allesDrucken(dateien);
+            if (st){
+                st.className = "erstellen-status" + (hinweise.length ? " fehler-text" : " ok-text");
+                st.innerHTML = `<i class="fa-solid fa-print"></i> Druckansicht geöffnet (${dateien.length} Dokumente). Im Druckfenster „Als PDF speichern“ wählen, um eine einzige PDF zu bekommen.` + (hinweise.length ? "<br>" + hinweise.map(dkEsc).join("<br>") : "");
+            }
+        } else if (st){
             st.className = "erstellen-status" + (hinweise.length ? " fehler-text" : " ok-text");
             st.innerHTML = `<i class="fa-solid fa-circle-check"></i> Fertig (${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}): ${pdfDatei ? 4 : 3} Dateien wurden zum Herunterladen übergeben – sie liegen in deinem Download-Ordner.`
                 + (hinweise.length ? "<br>" + hinweise.map(dkEsc).join("<br>") : "")
@@ -2212,6 +2233,45 @@ async function erstelleGutachten(){
         btn.disabled = false;
         btn.innerHTML = urspruenglicherText;
     }
+}
+
+
+// ---------------------------
+// Alles drucken: Word-Dokumente im Browser darstellen (docx-preview), AFS-PDF als Seitenbilder,
+// alles in einen Druckbereich – im Druckfenster „Als PDF speichern“ ergibt eine einzige PDF.
+// ---------------------------
+async function allesDrucken(dateien){
+    if (!window.docx || !window.docx.renderAsync) throw new Error("Die Druckansicht konnte nicht geladen werden (docx-preview fehlt).");
+    let bereich = document.getElementById("druck-bereich");
+    if (bereich) bereich.remove();
+    bereich = document.createElement("div"); bereich.id = "druck-bereich";
+    document.body.appendChild(bereich);
+    for (const d of dateien){
+        const teil = document.createElement("div"); teil.className = "druck-teil";
+        bereich.appendChild(teil);
+        if (/\.docx$/i.test(d.name)){
+            await window.docx.renderAsync(d.blob, teil, teil, { inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: true, renderHeaders: true, renderFooters: true, renderFootnotes: true, experimental: true, useBase64URL: true });
+        } else if (/\.pdf$/i.test(d.name)){
+            await afsSkriptLaden(AFS_PDFJS + "pdf.min.js", () => window.pdfjsLib);
+            pdfjsLib.GlobalWorkerOptions.workerSrc = AFS_PDFJS + "pdf.worker.min.js";
+            const pdf = await pdfjsLib.getDocument({ data: await d.blob.arrayBuffer() }).promise;
+            for (let i = 1; i <= pdf.numPages; i++){
+                const seite = await pdf.getPage(i), vp = seite.getViewport({ scale: 2.2 });
+                const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+                await seite.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+                const img = document.createElement("img"); img.src = c.toDataURL("image/jpeg", 0.92); img.className = "druck-pdfseite";
+                teil.appendChild(img);
+            }
+        }
+    }
+    // Bilder fertig laden, dann drucken
+    await Promise.all([...bereich.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    const titelVorher = document.title;
+    document.title = "Gutachten " + (document.getElementById("kind-name").value.trim() || "");
+    document.body.classList.add("druckt");
+    const aufraeumen = () => { document.body.classList.remove("druckt"); document.title = titelVorher; window.removeEventListener("afterprint", aufraeumen); };
+    window.addEventListener("afterprint", aufraeumen);
+    setTimeout(() => window.print(), 300);
 }
 
 
