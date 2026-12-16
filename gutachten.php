@@ -22,10 +22,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <!-- Erzeugt echte .docx-Dateien im Browser, direkt aus den beiden Word-Vorlagen -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.66.4/docxtemplater.js"></script>
-<script src="https://unpkg.com/[email protected]/dist/pizzip.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<!-- Bibliotheken liegen lokal im Leuchtturm (vendor/), damit Word-Export auch bei blockierten CDNs funktioniert -->
+<script src="vendor/docxtemplater.js"></script>
+<script src="vendor/pizzip.min.js"></script>
+<script src="vendor/FileSaver.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script>
+// Ersatz: falls eine lokale Datei fehlt, vom CDN nachladen
+if (!window.docxtemplater) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.66.4/docxtemplater.js"><\/script>');
+if (!window.PizZip) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.2.0/pizzip.min.js"><\/script>');
+if (!window.saveAs) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.js"><\/script>');
+if (!window.PDFLib) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"><\/script>');
+</script>
 
 <style>
 :root{
