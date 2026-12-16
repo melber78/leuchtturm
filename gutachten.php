@@ -1243,6 +1243,12 @@ async function diktatAnalysieren(){
     if (typeof afsFelderZeigen === "function") afsFelderZeigen(["diktatanalyse"]);
 }
 
+document.addEventListener("change", ev => {
+    if (!ev.target || !/^afs-stufe-/.test(ev.target.id) || !window.DK_LETZTE) return;
+    const t = document.getElementById("diktatanalyse").value.trim();
+    if (!t || t === window.DK_LETZTER_TEXT || t.startsWith("Im Diktat (")) diktatAnalysieren();
+});
+
 function dkGutachtenText(r, quote){
     const name = (document.getElementById("kind-name").value.trim().split(/\s+/)[0]) || "Das Kind";
     const ist = name;
@@ -1270,13 +1276,50 @@ function dkGutachtenText(r, quote){
         else s.push(`Lediglich ${r.lautgetreu} der ${r.mitRechtschreibfehler} Wörter mit Rechtschreibfehlern sind lautgetreu verschriftet. Die Mehrzahl der Fehlschreibungen ist bereits auf der Ebene der Laut-Buchstaben-Zuordnung nicht nachvollziehbar; die alphabetische Strategie ist somit noch nicht gesichert, was für die ${kl}. Klasse deutlich unterhalb der Erwartung liegt.`);
     }
     const liste = t => t.join(", ").replace(/, ([^,]*)$/, " und $1");
-    // Lautebene
-    if (hat("auslassung") || hat("hinzu") || hat("umstellung"))
-        s.push(`Auf der Lautebene zeigen sich Auslassungen, Hinzufügungen bzw. Umstellungen von Buchstaben (z. B. ${bsp(["auslassung", "hinzu", "umstellung"])}). Dies weist auf Unsicherheiten in der Serialität hin, also im Erfassen der Lautfolge innerhalb eines Wortes.`);
-    if (hat("konsonant")) s.push(`Klangähnliche Konsonanten werden verwechselt (z. B. ${bsp(["konsonant"])}), was auf eine noch unsichere akustische Differenzierung hindeutet.`);
+    // Abgleich mit dem Funktionstest (AFS-Einstufung): stimmen Diktat und Funktionsbereiche überein?
+    const afsSt = id => { const el = document.getElementById(`afs-stufe-${id}`); return el ? el.value : ""; };
+    // Funktionstest gilt als vorhanden, wenn die AFS-PDF eingelesen wurde oder mindestens ein Bereich von der Vorgabe abweicht
+    const afsVorhanden = !!window.AFS_EINGELESEN || AFS_BEREICHE.some(b => afsSt(b.id) && afsSt(b.id) !== "nicht");
+    const afsBekannt = id => afsVorhanden && ["erforderlich", "ratsam", "nicht"].includes(afsSt(id));
+    const afsAuff = id => ["erforderlich", "ratsam"].includes(afsSt(id));
+    const aufmAuff = !!(window.AFS_EINGELESEN && window.AFS_EINGELESEN.aufmerksamkeit && window.AFS_EINGELESEN.aufmerksamkeit.some(x => !x.voll));
+    const aufmZusatz = aufmAuff ? " Zusätzlich dürfte die im Funktionstest festgestellte zeitweise Unaufmerksamkeit hierzu beitragen." : "";
+    // Lautebene – Serialität
+    if (hat("auslassung") || hat("hinzu") || hat("umstellung")){
+        let satz = `Auf der Lautebene zeigen sich Auslassungen, Hinzufügungen bzw. Umstellungen von Buchstaben (z. B. ${bsp(["auslassung", "hinzu", "umstellung"])}).`;
+        const aS = afsAuff("akser"), oS = afsAuff("optser");
+        if (!afsBekannt("akser") && !afsBekannt("optser")) satz += ` Dies weist auf Unsicherheiten in der Serialität hin, also im Erfassen der Reihenfolge von Lauten bzw. Buchstaben innerhalb eines Wortes.`;
+        else if (aS && oS) satz += ` Dies steht im Einklang mit den im Funktionstest festgestellten Auffälligkeiten in der akustischen und optischen Serialität.`;
+        else if (aS) satz += ` Dies steht im Einklang mit der im Funktionstest auffälligen akustischen Serialität, also dem Erfassen der Lautfolge innerhalb eines Wortes.`;
+        else if (oS) satz += ` Da die akustische Serialität im Funktionstest unauffällig war, die optische Serialität jedoch nicht, sind diese Fehler weniger auf ein unsicheres Erfassen der Lautfolge zurückzuführen als vielmehr auf eine noch nicht sicher gespeicherte Buchstabenfolge im Wortbild.${aufmZusatz}`;
+        else satz += ` Obwohl die Serialität im Funktionstest sowohl akustisch als auch optisch unauffällig war, treten diese Fehler im Diktat auf. Sie sind daher ${aufmAuff ? "im Zusammenhang mit der festgestellten zeitweisen Unaufmerksamkeit sowie " : ""}im Zusammenhang mit der Mehrfachbelastung beim Schreiben zu sehen, bei der Hören, Erinnern und Verschriften gleichzeitig koordiniert werden müssen (Intermodalität).`;
+        s.push(satz);
+    }
+    // Lautebene – klangähnliche Konsonanten ↔ akustische Differenzierung
+    if (hat("konsonant")){
+        let satz = `Klangähnliche Konsonanten werden verwechselt (z. B. ${bsp(["konsonant"])})`;
+        if (!afsBekannt("akdiff")) satz += `, was auf eine noch unsichere akustische Differenzierung hindeutet.`;
+        else if (afsAuff("akdiff")) satz += `, was mit der im Funktionstest auffälligen akustischen Differenzierung übereinstimmt.`;
+        else satz += `. Da die akustische Differenzierung im Funktionstest unauffällig war, zeigt sich die Unsicherheit vor allem beim Übertragen des Gehörten in Schrift unter Schreibbedingungen.`;
+        s.push(satz);
+    }
     if (hat("vokal")) s.push(`${hat("auslassung") || hat("hinzu") || hat("umstellung") || hat("konsonant") ? "Darüber hinaus treten" : "Auf der Lautebene treten"} Vokalverwechslungen auf (z. B. ${bsp(["vokal"])}).`);
-    if (hat("spiegel")) s.push(`Spiegelbildliche Buchstaben werden verwechselt (z. B. ${bsp(["spiegel"])}), was auf Unsicherheiten in der Raumlage-Wahrnehmung hinweist.`);
-    if (hat("optisch")) s.push(`Formähnliche Buchstaben werden verwechselt (z. B. ${bsp(["optisch"])}), was auf eine unsichere optische Differenzierung hinweist.`);
+    // Spiegelbuchstaben ↔ Raumorientierung / Körperschema
+    if (hat("spiegel")){
+        let satz = `Spiegelbildliche Buchstaben werden verwechselt (z. B. ${bsp(["spiegel"])})`;
+        if (!afsBekannt("raum") && !afsBekannt("koerper")) satz += `, was auf Unsicherheiten in der Raumlage-Wahrnehmung hinweist.`;
+        else if (afsAuff("raum") || afsAuff("koerper")) satz += `, was mit den im Funktionstest festgestellten Auffälligkeiten in der Raumorientierung übereinstimmt.`;
+        else satz += `. Da Raumorientierung und Körperschema im Funktionstest unauffällig waren, sind diese Verwechslungen eher auf eine noch nicht sicher gespeicherte Buchstabenform zurückzuführen.${aufmZusatz}`;
+        s.push(satz);
+    }
+    // formähnliche Buchstaben ↔ optische Differenzierung
+    if (hat("optisch")){
+        let satz = `Formähnliche Buchstaben werden verwechselt (z. B. ${bsp(["optisch"])})`;
+        if (!afsBekannt("optdiff")) satz += `, was auf eine unsichere optische Differenzierung hinweist.`;
+        else if (afsAuff("optdiff")) satz += `, was mit der im Funktionstest auffälligen optischen Differenzierung übereinstimmt.`;
+        else satz += `. Da die optische Differenzierung im Funktionstest unauffällig war, ist hier eher von Flüchtigkeit beim Schreiben auszugehen.${aufmZusatz}`;
+        s.push(satz);
+    }
     if (hat("ersetzung")) s.push(`Vereinzelt kommt es zu weiteren Buchstabenersetzungen (z. B. ${bsp(["ersetzung"], 3)}).`);
     // Orthografie
     { const t = [];
@@ -1287,6 +1330,10 @@ function dkGutachtenText(r, quote){
       if (hat("merk")) t.push(`Merkschreibungen (z. B. ${bsp(["merk"])})`);
       if (hat("gleitlaut")) t.push(`lautnahen Schreibungen, bei denen gesprochene Übergangslaute mitverschriftet werden (z. B. ${bsp(["gleitlaut"])})`);
       if (t.length) s.push(`Im orthografischen Bereich bestehen Unsicherheiten bei ${liste(t)}.`);
+      if ((hat("dehnung") || hat("merk") || hat("slaut")) && afsBekannt("optged")){
+          if (afsAuff("optged")) s.push(`Insbesondere die Unsicherheiten bei Schreibungen, die sich vor allem über das Einprägen von Wortbildern sichern (Dehnung, s-Laute, Merkschreibungen), passen zu dem im Funktionstest auffälligen optischen Gedächtnis.`);
+          else s.push(`Da das optische Gedächtnis im Funktionstest unauffällig war, sind die Unsicherheiten bei Dehnungs- und Merkschreibungen eher auf noch fehlendes Regelwissen als auf eine Schwäche im Einprägen von Wortbildern zurückzuführen.`);
+      }
       if (hat("schaerfungX") || hat("dehnungX")) s.push(`Vereinzelt werden Rechtschreibregeln übergeneralisiert, also auch dort angewandt, wo sie nicht gelten (z. B. ${bsp(["schaerfungX", "dehnungX"])}).`); }
     // Morphematik
     { const t = [];
@@ -1305,7 +1352,7 @@ function dkGutachtenText(r, quote){
     // Fehler, die in dieser Klasse noch altersgemäß sind, zusammenfassend erwähnen
     const nochOk = [...new Set(r.fehler.filter(f => !dkZaehlt(f, kl)).map(f => f.typ))];
     if (nochOk.length){
-        const namen = { gleitlaut: "lautnahen Schreibungen", spiegel: "Spiegelbuchstaben", auslassung: "Auslassungen", hinzu: "Hinzufügungen", umstellung: "Umstellungen", konsonant: "Konsonantenverwechslungen", vokal: "Vokalverwechslungen", optisch: "Verwechslungen formähnlicher Buchstaben", ersetzung: "Buchstabenersetzungen", diphthong: "Doppellaute", endung: "Wortendungen", satzanfang: "Großschreibung am Satzanfang", grenze: "Wortgrenzen", wortfehlt: "ausgelassene Wörter", wortzuviel: "hinzugefügte Wörter", gross: "Großschreibung von Nomen", klein: "Kleinschreibung", schaerfung: "Doppelkonsonanten", dehnung: "Dehnungszeichen", auslaut: "Auslautverhärtung", umlaut: "Umlautschreibung", schaerfungX: "übergeneralisierte Doppelkonsonanten", dehnungX: "übergeneralisierte Dehnungszeichen", slaut: "s-Laute", merk: "Merkschreibungen" };
+        const namen = { gleitlaut: "lautnahen Schreibungen", spiegel: "Spiegelbuchstaben", auslassung: "Auslassungen", hinzu: "Hinzufügungen", umstellung: "Umstellungen", konsonant: "Konsonantenverwechslungen", vokal: "Vokalverwechslungen", optisch: "Verwechslungen formähnlicher Buchstaben", ersetzung: "Buchstabenersetzungen", diphthong: "Doppellaute", endung: "Wortendungen", satzanfang: "Großschreibung am Satzanfang", grenze: "Wortgrenzen", wortfehlt: "ausgelassene Wörter", wortzuviel: "hinzugefügte Wörter", gross: "Großschreibung von Nomen", klein: "Kleinschreibung", schaerfung: "Doppelkonsonanten", dehnung: "Dehnungszeichen", auslaut: "Auslautverhärtung", umlaut: "Umlautschreibung", schaerfungX: "übergeneralisierte Doppelkonsonanten", dehnungX: "übergeneralisierte Dehnungszeichen", slaut: "s-Lauten", merk: "Merkschreibungen" };
         s.push(`Fehler bei ${liste(nochOk.map(t => namen[t]))} (z. B. ${bspOk(nochOk)}) entsprechen dagegen dem Lernstand der ${kl}. Klasse bzw. betreffen Wörter, deren Schreibung in dieser Klassenstufe noch nicht sicher erwartet wird, und sind nicht als auffällig zu werten.`);
     }
     // Schwerpunkt (nur aus den nicht altersgemäßen Fehlern)
