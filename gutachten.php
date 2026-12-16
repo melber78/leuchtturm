@@ -470,8 +470,10 @@ function zeilen(text){
         .split("\n")
         .map(z => z.trim())
         .filter(z => z.length > 0)
-        .map(z => ({ text: z }));
+        .map(z => ({ text: z.replace(/\[Name( des Kindes)?\]/g, vorname()) }));
 }
+// Vorname aus den Kopfdaten (für Texte), sonst Platzhalter
+function vorname(){ const el = document.getElementById("kind-name"); return (el && el.value.trim().split(/\s+/)[0]) || "[Name]"; }
 
 function fehlerAnzeigen(nachricht){
     const box = document.getElementById("fehler-box");
@@ -1396,6 +1398,42 @@ async function symptomTextEinfuegen(){
 }
 
 // ---------------------------
+// Empfehlung schulische Unterstützung: erster Satz füllt sich automatisch
+// (Name, betroffene Bereiche aus dem Symptomtest-Baukasten, Wahrnehmungsbereiche aus der AFS-Einstufung)
+// ---------------------------
+const SU_VORLAGE = "Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei [Name] nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung festzustellen.";
+function suErsterSatz(){
+    const L = sbGewaehlt("lesen")[0], S = sbGewaehlt("schreiben")[0];
+    const lAuff = L ? L.wert > 0 : null, sAuff = S ? S.wert > 0 : null;
+    let bereich = "Lese- und Rechtschreibbereich";
+    if (lAuff === false && sAuff) bereich = "Rechtschreibbereich";
+    else if (sAuff === false && lAuff) bereich = "Lesebereich";
+    else if (lAuff === null && sAuff) bereich = "Rechtschreibbereich";
+    else if (sAuff === null && lAuff) bereich = "Lesebereich";
+    const ein = afsEinstufungLesen().filter(b => b.stufe === "erforderlich" || b.stufe === "ratsam");
+    const adj = { optisch: "optischen", akustisch: "akustischen", raum: "räumlichen" };
+    const gruppen = [...new Set(ein.map(b => b.gruppe))].map(g => adj[g]);
+    const wahrnehmung = gruppen.length ? ` sowie im Bereich der zugrunde liegenden ${gruppen.join(", ").replace(/, ([^,]*)$/, " und $1")} Wahrnehmungsleistung` : "";
+    return `Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei ${vorname()} nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ${bereich}${wahrnehmung} festzustellen.`;
+}
+function suAktualisieren(){
+    const feld = document.getElementById("schulische-unterstuetzung"); if (!feld) return;
+    const teile = feld.value.split("\n"), erste = teile[0].trim();
+    // nur ersetzen, solange der Satz noch die Vorlage bzw. der zuletzt automatisch erzeugte ist
+    if (erste !== SU_VORLAGE && erste !== window.SU_LETZTER_SATZ && !/^Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei .* festzustellen\.$/.test(erste)) return;
+    const neu = suErsterSatz();
+    if (neu === erste) return;
+    teile[0] = neu; feld.value = teile.join("\n"); window.SU_LETZTER_SATZ = neu;
+}
+(function suStart(){
+    let t = null;
+    const bald = ev => { if (ev && ev.target && ev.target.id === "schulische-unterstuetzung") return; clearTimeout(t); t = setTimeout(suAktualisieren, 300); };
+    document.addEventListener("input", bald); document.addEventListener("change", bald);
+    setInterval(suAktualisieren, 2000); // fängt auch automatisch gesetzte Einstufungen (AFS-PDF) ab
+    suAktualisieren();
+})();
+
+// ---------------------------
 // Baukasten Leseanalyse: Beobachtungen anklicken → Text passend zur Klassenstufe
 // ---------------------------
 const LB_GRUPPEN = [
@@ -1896,6 +1934,7 @@ async function erstelleGutachten(){
     btn.disabled = true;
     const urspruenglicherText = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird erstellt …';
+    suAktualisieren();
 
     try {
         const kindName = document.getElementById("kind-name").value.trim() || "[Name des Kindes]";
