@@ -104,16 +104,23 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 .frage-knoepfe{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .erstellen-status{ margin-top:10px; font-size:13px; font-weight:700; color:#56664a; }
 .erstellen-status.fehler-text{ color:#a3412f; } .erstellen-status.ok-text{ color:#557428; }
+@font-face{ font-family:"Lato"; font-weight:400; src:url("vendor/fonts/Lato-Regular.ttf") format("truetype"); }
+@font-face{ font-family:"Lato"; font-weight:700; src:url("vendor/fonts/Lato-Bold.ttf") format("truetype"); }
 #druck-bereich{ display:none; }
 @media print{
-    @page{ size:A4; margin:20mm 20mm 18mm 22mm; }
+    @page{ size:A4; margin:14mm 20mm 16mm 22mm; }
     @page pdfseite{ margin:0; }
     body.druckt > *:not(#druck-bereich){ display:none !important; }
     body.druckt{ background:#fff !important; margin:0 !important; padding:0 !important; }
     body.druckt #druck-bereich{ display:block !important; }
     /* Seitenränder kommen vom Drucker (@page), damit auch Folgeseiten Rand haben */
     #druck-bereich section.docx{ box-shadow:none !important; margin:0 !important; padding:0 !important; width:auto !important; min-height:0 !important; height:auto !important; background:#fff !important; }
+    #druck-bereich, #druck-bereich *{ hyphens:manual !important; -webkit-hyphens:manual !important; }
+    #druck-bereich section.docx{ font-family:Lato, Calibri, Carlito, "Segoe UI", Arial, sans-serif; }
     #druck-bereich table{ max-width:100% !important; }
+    /* Kopf-/Fußzeile gehören in der Druckansicht in den Seiteninhalt (sonst wird das Logo oben abgeschnitten) */
+    #druck-bereich section.docx > header{ margin-top:0 !important; margin-bottom:8mm !important; }
+    #druck-bereich section.docx > footer{ margin-bottom:0 !important; margin-top:8mm !important; }
     #druck-bereich img{ max-width:100%; }
     #druck-bereich .druck-teil{ break-after:page; page-break-after:always; }
     #druck-bereich .druck-teil:last-child{ break-after:auto; page-break-after:auto; }
@@ -964,9 +971,22 @@ async function bbAnwenden(zip){
         let ct = zip.file("[Content_Types].xml").asText();
         if (!/Extension="png"/i.test(ct)) zip.file("[Content_Types].xml", ct.replace("<Types ", "<Types ").replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>'));
     }
-    // Hinweis, falls im Text selbst noch etwas von der Schule steht
-    const text = zip.file("word/document.xml").asText();
-    if (/CJD|Christophorus/i.test(text)) console.warn("Im Text der Vorlage steht noch der Schulname.");
+    // Absenderzeile der Schule im Textteil (z. B. „CJD Sachsen-Anhalt · Südring 129 · 06667 Weißenfels“) durch die eigene ersetzen
+    const absender = [d.name, d.adresse].filter(Boolean).join(" · ");
+    let xml = zip.file("word/document.xml").asText();
+    xml = xml.replace(/<w:p[ >](?:(?!<w:p[ >])[\s\S])*?<\/w:p>/g, abs => {
+        const inhalt = [...abs.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map(m => m[1]).join("");
+        // nur echte Adresszeilen der Schule (Straße/PLZ/Ort), keine normalen Sätze
+        const istAdresse = /Südring|S&#252;dring|0666\d|Weißenfels|Wei&#223;enfels/i.test(inhalt) && /(CJD|Christophorus|Südring|S&#252;dring)/i.test(inhalt);
+        if (inhalt.length > 160 || !istAdresse) return abs;
+        let erster = true;
+        return abs.replace(/(<w:t(?: [^>]*)?>)([^<]*)(<\/w:t>)/g, (m, a, t, e) => {
+            if (erster){ erster = false; return '<w:t xml:space="preserve">' + xmlEsc(absender) + e; }
+            return a + e;
+        });
+    });
+    zip.file("word/document.xml", xml);
+    if (/CJD|Christophorus/i.test(xml)) console.warn("Im Text der Vorlage steht noch der Schulname.");
 }
 
 // ---------------------------
@@ -2121,6 +2141,7 @@ async function erstelleGutachten(modus = "word"){
             catch (x) { console.error(x); hinweise.push("Die Fehlertabelle zum Diktat konnte nicht ins Gutachten eingefügt werden (" + (x.message || x) + ")."); }
         }
         await bbAnwenden(doc1.getZip());
+        try { await docSchriftSetzen(doc1.getZip()); } catch (x) { console.error(x); hinweise.push("Die Schrift Lato konnte nicht eingebettet werden (" + (x.message || x) + ")."); }
         const blob1 = doc1.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -2151,6 +2172,7 @@ async function erstelleGutachten(modus = "word"){
         const doc2 = new window.docxtemplater(zip2, { paragraphLoop: true, linebreaks: true });
         doc2.render(foerderaufbauData);
         await bbAnwenden(doc2.getZip());
+        try { await docSchriftSetzen(doc2.getZip()); } catch (x) { console.error(x); hinweise.push("Die Schrift Lato konnte nicht eingebettet werden (" + (x.message || x) + ")."); }
         const blob2 = doc2.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -2180,6 +2202,7 @@ async function erstelleGutachten(modus = "word"){
             catch (x) { console.error(x); hinweise.push("Die Fehlertabelle konnte nicht in den Auswertungsbogen eingefügt werden (" + (x.message || x) + ")."); }
         }
         await bbAnwenden(doc3.getZip());
+        try { await docSchriftSetzen(doc3.getZip()); } catch (x) { console.error(x); hinweise.push("Die Schrift Lato konnte nicht eingebettet werden (" + (x.message || x) + ")."); }
         const blob3 = doc3.getZip().generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -2264,6 +2287,10 @@ async function allesDrucken(dateien){
             }
         }
     }
+    // Schriften, die der Browser nicht kennt (z. B. Aptos/Calibri-Designschriften), sauber ersetzen statt auf Times zu fallen
+    const ERSATZ = ', Lato, Calibri, Carlito, "Segoe UI", Arial, sans-serif';
+    bereich.querySelectorAll("style").forEach(st => { st.textContent = st.textContent.replace(/font-family:\s*([^;}]+)/g, (m, f) => /sans-serif|serif|monospace/.test(f) ? m : `font-family: ${f.trim()}${ERSATZ}`); });
+    bereich.querySelectorAll("[style*='font-family']").forEach(el => { const f = el.style.fontFamily; if (f && !/sans-serif|serif|monospace/.test(f)) el.style.fontFamily = f + ERSATZ; });
     // Bilder fertig laden, dann drucken
     await Promise.all([...bereich.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
     const titelVorher = document.title;
@@ -2274,6 +2301,67 @@ async function allesDrucken(dateien){
     setTimeout(() => window.print(), 300);
 }
 
+
+// ---------------------------
+// Einheitliche Schrift „Lato“ in allen Word-Dateien – die Schrift wird in die .docx eingebettet,
+// damit Word sie auch auf Rechnern ohne installiertes Lato anzeigt (OFL-Lizenz erlaubt das).
+// ---------------------------
+const DOC_SCHRIFT = "Lato";
+let docSchriftDaten = null;
+async function docSchriftLaden(){
+    if (docSchriftDaten) return docSchriftDaten;
+    const lade = async n => new Uint8Array(await (await fetch("vendor/fonts/" + n)).arrayBuffer());
+    docSchriftDaten = { regular: await lade("Lato-Regular.ttf"), bold: await lade("Lato-Bold.ttf") };
+    return docSchriftDaten;
+}
+// Schrift nach ECMA-376 „verschleiern“ (so verlangt es Word für eingebettete Schriften)
+function docSchriftVerschleiern(daten, guid){
+    const hex = guid.replace(/[{}-]/g, ""), schluessel = [];
+    for (let i = 0; i < 16; i++) schluessel.push(parseInt(hex.substr(30 - 2 * i, 2), 16));
+    const out = new Uint8Array(daten); // Kopie
+    for (let i = 0; i < 32; i++) out[i] ^= schluessel[i % 16];
+    return out;
+}
+async function docSchriftSetzen(zip){
+    const fonts = await docSchriftLaden();
+    const rf = `<w:rFonts w:ascii="${DOC_SCHRIFT}" w:hAnsi="${DOC_SCHRIFT}" w:cs="${DOC_SCHRIFT}" w:eastAsia="${DOC_SCHRIFT}"/>`;
+    // 1) alle Schriftangaben in Text, Formatvorlagen, Kopf-/Fußzeilen auf Lato
+    Object.keys(zip.files).filter(p => /^word\/(document|styles|numbering|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(p)).forEach(p => {
+        let x = zip.file(p).asText();
+        x = x.replace(/<w:rFonts\b[^>]*\/>/g, rf);
+        if (p === "word/styles.xml" && !/<w:rPrDefault>[\s\S]*?<w:rFonts/.test(x)){
+            x = x.replace(/<w:rPrDefault>\s*<w:rPr>/, m => m + rf).replace(/<w:rPrDefault\/>/, `<w:rPrDefault><w:rPr>${rf}</w:rPr></w:rPrDefault>`);
+        }
+        zip.file(p, x);
+    });
+    // 2) Designschriften (Überschriften/Text) im Theme
+    Object.keys(zip.files).filter(p => /^word\/theme\/theme\d*\.xml$/.test(p)).forEach(p => {
+        zip.file(p, zip.file(p).asText().replace(/(<a:(?:majorFont|minorFont)>\s*<a:latin typeface=")[^"]*"/g, `$1${DOC_SCHRIFT}"`));
+    });
+    // 3) Schrift einbetten
+    const guidR = "{" + crypto.randomUUID().toUpperCase() + "}", guidB = "{" + crypto.randomUUID().toUpperCase() + "}";
+    zip.file("word/fonts/lato-regular.odttf", docSchriftVerschleiern(fonts.regular, guidR));
+    zip.file("word/fonts/lato-bold.odttf", docSchriftVerschleiern(fonts.bold, guidB));
+    const ftPfad = "word/fontTable.xml";
+    let ft = zip.file(ftPfad) ? zip.file(ftPfad).asText()
+        : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"></w:fonts>`;
+    if (!/xmlns:r=/.test(ft)) ft = ft.replace(/<w:fonts\b/, '<w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"');
+    ft = ft.replace(/<w:font w:name="Lato">[\s\S]*?<\/w:font>/g, "");
+    ft = ft.replace("</w:fonts>", `<w:font w:name="${DOC_SCHRIFT}"><w:panose1 w:val="020F0502020204030203"/><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/><w:embedRegular r:id="rIdLatoR" w:fontKey="${guidR}"/><w:embedBold r:id="rIdLatoB" w:fontKey="${guidB}"/></w:font></w:fonts>`);
+    zip.file(ftPfad, ft);
+    const relPfad = "word/_rels/fontTable.xml.rels";
+    let rel = zip.file(relPfad) ? zip.file(relPfad).asText() : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+    rel = rel.replace(/<Relationship Id="rIdLato[RB]"[^>]*\/>/g, "").replace("</Relationships>",
+        `<Relationship Id="rIdLatoR" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/lato-regular.odttf"/><Relationship Id="rIdLatoB" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/lato-bold.odttf"/></Relationships>`);
+    zip.file(relPfad, rel);
+    // fontTable muss im Dokument verknüpft sein
+    const docRels = zip.file("word/_rels/document.xml.rels").asText();
+    if (!/fontTable\.xml/.test(docRels)) zip.file("word/_rels/document.xml.rels", docRels.replace("</Relationships>", `<Relationship Id="rIdFontTbl" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>`));
+    let ct = zip.file("[Content_Types].xml").asText();
+    if (!/Extension="odttf"/i.test(ct)) ct = ct.replace(/(<Types[^>]*>)/, '$1<Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/>');
+    if (!/PartName="\/word\/fontTable.xml"/.test(ct)) ct = ct.replace("</Types>", '<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/></Types>');
+    zip.file("[Content_Types].xml", ct);
+}
 
 // Übergabe aus dem Anamnesebogen (anamnese.php) – nur einmalig, nur in diesem Tab
 (function(){
