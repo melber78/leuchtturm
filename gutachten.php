@@ -92,6 +92,8 @@ textarea{ min-height:90px; resize:vertical; font-weight:400; line-height:1.5; }
 .ew-info{ font-size:12px; color:#557428; font-weight:700; margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 12px; } #ew-anzahl{ color:#9aa5ab; font-weight:600; }
 .frage-box{ margin:8px 0; background:#fff8e6; border:2px solid var(--gold); border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; color:#5c4a1c; }
 .frage-knoepfe{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.erstellen-status{ margin-top:10px; font-size:13px; font-weight:700; color:#56664a; }
+.erstellen-status.fehler-text{ color:#a3412f; } .erstellen-status.ok-text{ color:#557428; }
 .gruppe-titel{ font-weight:800; font-size:13px; color:var(--meer); margin-bottom:6px; }
 
 .btn{ border:none; border-radius:999px; padding:13px 28px; margin-top:10px; font-family:"Nunito",sans-serif; font-weight:800; font-size:15px; cursor:pointer; color:white; background:var(--nacht); transition:.15s; }
@@ -449,6 +451,7 @@ Ein enger Austausch zwischen Fördertraining, Elternhaus und Schule ist Teil des
 
 <div class="btn-leiste">
     <button class="btn" id="erstellen-btn" onclick="erstelleGutachten()"><i class="fa-solid fa-file-word"></i> Word-Dateien erstellen &amp; herunterladen (Gutachten + Förderaufbau + Diktat-Auswertungsbogen + AFS-PDF)</button>
+    <div id="erstellen-status" class="erstellen-status"></div>
 </div>
 
 </div>
@@ -480,6 +483,9 @@ function fehlerAnzeigen(nachricht){
     const box = document.getElementById("fehler-box");
     document.getElementById("fehler-text").textContent = nachricht;
     box.classList.add("zeigen");
+    // zusätzlich direkt unter dem Erstellen-Button, damit man es dort sieht
+    const st = document.getElementById("erstellen-status");
+    if (st){ st.className = "erstellen-status fehler-text"; st.textContent = nachricht; }
 }
 
 function fehlerVerbergen(){
@@ -2012,9 +2018,12 @@ async function erstelleGutachten(){
     btn.disabled = true;
     const urspruenglicherText = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird erstellt …';
-    suAktualisieren();
+    const st = document.getElementById("erstellen-status");
+    if (st){ st.className = "erstellen-status"; st.textContent = "Word-Dateien werden erstellt …"; }
+    const hinweise = [];
 
     try {
+        try { suAktualisieren(); } catch (x) { console.error(x); }
         const kindName = document.getElementById("kind-name").value.trim() || "[Name des Kindes]";
         const geburtsdatum = formatiertesDatum(document.getElementById("kind-geburtsdatum").value);
         const testDatum = formatiertesDatum(document.getElementById("test-datum").value);
@@ -2078,7 +2087,10 @@ async function erstelleGutachten(){
         const doc1 = new window.docxtemplater(zip1, { paragraphLoop: true, linebreaks: true });
         doc1.render(gutachtenData);
         const dkExport = dkFuerExport();
-        if (dkExport && dkExport.fehler.length) dkTabelleInsGutachten(doc1.getZip(), dkExport);
+        if (dkExport && dkExport.fehler.length){
+            try { dkTabelleInsGutachten(doc1.getZip(), dkExport); }
+            catch (x) { console.error(x); hinweise.push("Die Fehlertabelle zum Diktat konnte nicht ins Gutachten eingefügt werden (" + (x.message || x) + ")."); }
+        }
         await bbAnwenden(doc1.getZip());
         const blob1 = doc1.getZip().generate({
             type: "blob",
@@ -2136,7 +2148,10 @@ async function erstelleGutachten(){
         const zip3 = new PizZip(vorlage3);
         const doc3 = new window.docxtemplater(zip3, { paragraphLoop: true, linebreaks: true });
         doc3.render(diktatbogenData);
-        if (dkExport && dkExport.fehler.length) dkTabelleInDenBogen(doc3.getZip(), dkExport);
+        if (dkExport && dkExport.fehler.length){
+            try { dkTabelleInDenBogen(doc3.getZip(), dkExport); }
+            catch (x) { console.error(x); hinweise.push("Die Fehlertabelle konnte nicht in den Auswertungsbogen eingefügt werden (" + (x.message || x) + ")."); }
+        }
         await bbAnwenden(doc3.getZip());
         const blob3 = doc3.getZip().generate({
             type: "blob",
@@ -2154,6 +2169,12 @@ async function erstelleGutachten(){
             setTimeout(() => {
                 saveAs(pdfOhneFoto, `AFS_Auswertung_ohne_Foto_${dateiName}.pdf`);
             }, 1200);
+        }
+        if (st){
+            st.className = "erstellen-status" + (hinweise.length ? " fehler-text" : " ok-text");
+            st.innerHTML = `<i class="fa-solid fa-circle-check"></i> Fertig (${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}): ${pdfDatei ? 4 : 3} Dateien wurden zum Herunterladen übergeben – sie liegen in deinem Download-Ordner.`
+                + (hinweise.length ? "<br>" + hinweise.map(dkEsc).join("<br>") : "")
+                + `<br><span style="font-weight:600; color:#8a968f;">Kommt nichts an? Dann blockiert das Fenster Downloads – die Seite bitte einmal in Chrome oder Edge öffnen.</span>`;
         }
 
     } catch (fehler) {
