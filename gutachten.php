@@ -302,8 +302,8 @@ select.afs-knapp{ outline:3px solid #e8b923; }
     <div class="klein-hinweis">Der Schlusssatz mit dem Namen des Kindes wird automatisch ergänzt.</div>
 
     <h2 style="margin-top:20px;"><i class="fa-solid fa-school-flag"></i> Empfehlung hinsichtlich schulischer Unterstützung und Nachteilsausgleich</h2>
-    <textarea id="schulische-unterstuetzung" style="min-height:120px;">Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei [Name] nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung festzustellen.
-Aus pädagogischer Sicht wird daher empfohlen, im schulischen Kontext zu prüfen, welche individuellen Unterstützungsmaßnahmen und gegebenenfalls Formen des Nachteilsausgleichs aufgrund der festgestellten Beeinträchtigungen erforderlich und angemessen sind.
+    <textarea id="schulische-unterstuetzung" style="min-height:120px;">Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik zeigt sich bei [Name] ein nachvollziehbarer und dokumentierter Förderbedarf insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung.
+Aus pädagogischer Sicht wird daher empfohlen, im schulischen Kontext zu prüfen, welche individuellen Unterstützungsmaßnahmen und gegebenenfalls Formen des Nachteilsausgleichs aufgrund des festgestellten Förderbedarfs erforderlich und angemessen sind.
 Die konkrete Entscheidung über Art und Umfang schulischer Unterstützungsmaßnahmen bzw. eines Nachteilsausgleichs obliegt der zuständigen Schule und dem hierfür zuständigen schulischen Gremium.
 Die vorliegende Förderdiagnostik kann hierfür als pädagogische Grundlage und fachliche Dokumentation des individuellen Förderbedarfs herangezogen werden.</textarea>
 
@@ -587,7 +587,7 @@ function afsTextGenerieren(nurText){
             if (erforderlich.length === 1){
                 saetze.push(`Als besonders defizitär, das heißt deutlich unterhalb der Altersnorm liegend, erwies sich hierbei die ${erforderlich[0].label}.`);
             } else if (erforderlich.length <= 5){
-                saetze.push(`Die betroffenen Bereiche sind nicht in exakt identischem Ausmaß beeinträchtigt; sämtliche liegen jedoch übereinstimmend unterhalb der Altersnorm und damit im Bereich mit Förderbedarf.`);
+                saetze.push(`Die betroffenen Bereiche sind nicht in exakt identischem Ausmaß betroffen; sämtliche liegen jedoch übereinstimmend unterhalb der Altersnorm und damit im Bereich mit Förderbedarf.`);
             }
         }
         if (ratsam.length){
@@ -1401,7 +1401,7 @@ async function symptomTextEinfuegen(){
 // Empfehlung schulische Unterstützung: erster Satz füllt sich automatisch
 // (Name, betroffene Bereiche aus dem Symptomtest-Baukasten, Wahrnehmungsbereiche aus der AFS-Einstufung)
 // ---------------------------
-const SU_VORLAGE = "Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei [Name] nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung festzustellen.";
+const SU_VORLAGEN = ["Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik zeigen sich bei [Name] nachvollziehbare und dokumentierte Schwierigkeiten insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung.", "Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei [Name] nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung festzustellen.", "Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik zeigt sich bei [Name] ein nachvollziehbarer und dokumentierter Förderbedarf insbesondere im ...-Bereich sowie im Bereich der zugrunde liegenden ... Wahrnehmungsleistung."];
 function suErsterSatz(){
     const L = sbGewaehlt("lesen")[0], S = sbGewaehlt("schreiben")[0];
     const lAuff = L ? L.wert > 0 : null, sAuff = S ? S.wert > 0 : null;
@@ -1414,16 +1414,16 @@ function suErsterSatz(){
     const adj = { optisch: "optischen", akustisch: "akustischen", raum: "räumlichen" };
     const gruppen = [...new Set(ein.map(b => b.gruppe))].map(g => adj[g]);
     const wahrnehmung = gruppen.length ? ` sowie im Bereich der zugrunde liegenden ${gruppen.join(", ").replace(/, ([^,]*)$/, " und $1")} Wahrnehmungsleistung` : "";
-    return `Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei ${vorname()} nachvollziehbare und dokumentierte Beeinträchtigungen insbesondere im ${bereich}${wahrnehmung} festzustellen.`;
+    return `Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik zeigt sich bei ${vorname()} ein nachvollziehbarer und dokumentierter Förderbedarf insbesondere im ${bereich}${wahrnehmung}.`;
 }
 function suAktualisieren(){
     const feld = document.getElementById("schulische-unterstuetzung"); if (!feld) return;
     const teile = feld.value.split("\n"), erste = teile[0].trim();
     // nur ersetzen, solange der Satz noch die Vorlage bzw. der zuletzt automatisch erzeugte ist
-    if (erste !== SU_VORLAGE && erste !== window.SU_LETZTER_SATZ && !/^Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik sind bei .* festzustellen\.$/.test(erste)) return;
+    if (!SU_VORLAGEN.includes(erste) && erste !== window.SU_LETZTER_SATZ && !/^Auf Grundlage der vorliegenden pädagogischen Förderdiagnostik (sind|zeigen sich|zeigt sich) bei \S+ (ein )?nachvollziehbare[r]? und dokumentierte[r]? (Beeinträchtigungen|Schwierigkeiten|Förderbedarf) insbesondere im (Lese- und Rechtschreib|Rechtschreib|Lese)bereich( sowie im Bereich der zugrunde liegenden [a-zäöüß ,]+ Wahrnehmungsleistung)?( festzustellen)?\.$/.test(erste)) return;
     const neu = suErsterSatz();
     if (neu === erste) return;
-    teile[0] = neu; feld.value = teile.join("\n"); window.SU_LETZTER_SATZ = neu;
+    teile[0] = neu; feld.value = teile.join("\n").replace(/aufgrund der festgestellten (Beeinträchtigungen|Schwierigkeiten)/, "aufgrund des festgestellten Förderbedarfs"); window.SU_LETZTER_SATZ = neu;
 }
 (function suStart(){
     let t = null;
