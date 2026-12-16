@@ -194,6 +194,15 @@ select.afs-knapp{ outline:3px solid #e8b923; }
     <label>AFS-Testergebnis (Funktionsebene)</label>
     <textarea id="afs-ergebnis" placeholder="Die Überprüfung mittels AFS-Test erbrachte im ... Wahrnehmungsbereich einen auffälligen Befund ... Als besonders defizitär erwies sich hierbei ..."></textarea>
 
+    <div class="gruppe" style="background:#f8fafb;">
+        <div class="gruppe-titel"><i class="fa-solid fa-scale-balanced"></i> Baukasten: Symptomtest differenzieren</div>
+        <p class="klein-hinweis" style="margin:0 0 8px;">Lesen und Schreiben getrennt einstufen – der Text beschreibt dann das Leistungsbild passend zur Klassenstufe.</p>
+        <div id="sb-felder"></div>
+        <button class="btn" style="padding:9px 18px; font-size:13px;" type="button" onclick="symptomTextEinfuegen()"><i class="fa-solid fa-pen"></i> Symptomtext einfügen</button>
+        <button class="btn" style="padding:9px 18px; font-size:13px; background:#8a968f;" type="button" onclick="symptomBausteineLeeren()"><i class="fa-solid fa-eraser"></i> Auswahl leeren</button>
+        <div id="sb-status" class="klein-hinweis" style="margin-top:6px; font-weight:700;"></div>
+    </div>
+
     <label>Symptomtest Lesen/Schreiben</label>
     <textarea id="symptomtest-ergebnis" placeholder="Auch der Symptomtest Lesen/Schreiben liegt ... Der Befund bestätigt die auf Funktionsebene festgestellte Auffälligkeit auch auf symptomatischer Ebene ..."></textarea>
 
@@ -1280,6 +1289,113 @@ function dkGutachtenText(r, quote){
 }
 
 // ---------------------------
+// Baukasten Symptomtest: Lesen und Schreiben getrennt einstufen
+// ---------------------------
+const SB_GRUPPEN = [
+    { id: "lesen", titel: "Lesen", art: "eins", optionen: [
+        { l: "noch nicht möglich", wert: 3, kurz: "noch nicht möglich" },
+        { l: "deutlich unterdurchschnittlich", wert: 2, kurz: "deutlich unterdurchschnittlich" },
+        { l: "leicht unterdurchschnittlich", wert: 1, kurz: "leicht unterdurchschnittlich" },
+        { l: "altersgemäß", wert: 0, kurz: "altersgemäß" },
+    ]},
+    { id: "schreiben", titel: "Schreiben", art: "eins", optionen: [
+        { l: "kaum möglich", wert: 3, kurz: "kaum möglich" },
+        { l: "deutlich unterdurchschnittlich", wert: 2, kurz: "deutlich unterdurchschnittlich" },
+        { l: "leicht unterdurchschnittlich", wert: 1, kurz: "leicht unterdurchschnittlich" },
+        { l: "altersgemäß", wert: 0, kurz: "altersgemäß" },
+    ]},
+    { id: "lesendetail", titel: "Beim Lesen außerdem", art: "mehr", optionen: [
+        { l: "liest langsam, versteht aber", t: "Das Lesen erfolgt zwar verlangsamt, der Sinn des Gelesenen wird jedoch weitgehend erfasst." },
+        { l: "liest flüssig, versteht wenig", t: "Trotz recht flüssigem Lesen wird der Inhalt nur unzureichend erfasst." },
+        { l: "erliest mühsam Wort für Wort", t: "Wörter werden mühsam und einzeln erlesen, ein zusammenhängender Lesefluss entsteht nicht." },
+    ]},
+    { id: "schreibdetail", titel: "Beim Schreiben außerdem", art: "mehr", optionen: [
+        { l: "lautorientiert, aber kaum lesbar", t: "{N} versucht, nach dem Gehör zu verschriften; die Schreibungen sind jedoch für andere kaum lesbar und nicht nachvollziehbar." },
+        { l: "schreibt lautgetreu", t: "Die Schreibungen sind überwiegend lautgetreu und damit nachvollziehbar; Rechtschreibregeln werden jedoch kaum berücksichtigt." },
+        { l: "Abschreiben gelingt besser", t: "Das Abschreiben gelingt deutlich besser als das freie bzw. diktierte Schreiben." },
+        { l: "schreibt sehr langsam", t: "Das Schreibtempo ist deutlich verlangsamt." },
+        { l: "Schriftbild schwer lesbar", t: "Das Schriftbild ist unregelmäßig und erschwert das Lesen des Geschriebenen zusätzlich." },
+        { l: "vermeidet Schreiben", t: "Schreibanlässen wird nach Möglichkeit ausgewichen." },
+    ]},
+];
+(function symptomBausteineAufbauen(){
+    const box = document.getElementById("sb-felder"); if (!box) return;
+    box.innerHTML = SB_GRUPPEN.map(g => `<div class="lb-gruppe"><div class="lb-titel">${g.titel}${g.art === "mehr" ? ' <span>(optional, mehrere möglich)</span>' : ""}</div><div class="lb-chips">${
+        g.optionen.map((o, i) => `<label><input type="checkbox" id="sb-${g.id}-${i}" data-gruppe="${g.id}" data-art="${g.art}"><span>${o.l}</span></label>`).join("")}</div></div>`).join("");
+    box.addEventListener("change", ev => {
+        const el = ev.target; if (!el.dataset || el.dataset.art !== "eins" || !el.checked) return;
+        box.querySelectorAll(`input[data-gruppe="${el.dataset.gruppe}"]`).forEach(x => { if (x !== el) x.checked = false; });
+    });
+})();
+function sbGewaehlt(gid){ const g = SB_GRUPPEN.find(x => x.id === gid); return g.optionen.filter((o, i) => { const el = document.getElementById(`sb-${gid}-${i}`); return el && el.checked; }); }
+function symptomBausteineLeeren(){
+    document.querySelectorAll("#sb-felder input").forEach(x => x.checked = false);
+    document.getElementById("sb-status").textContent = "";
+    document.dispatchEvent(new Event("input"));
+}
+function symptomTextErzeugen(){
+    const kl = dkKlasse();
+    const N = (document.getElementById("kind-name").value.trim().split(/\s+/)[0]) || "Das Kind";
+    const L = sbGewaehlt("lesen")[0], S = sbGewaehlt("schreiben")[0];
+    if (!L && !S) return "";
+    const fuer = kl ? ` für die ${kl}. Klasse` : "";
+    const s = [];
+    const lesenSatz = o => o.wert === 3 ? `Im Lesen kann ${N} bislang nur einzelne Buchstaben bzw. kurze Wörter erlesen; das Erlesen von Sätzen und Texten ist noch nicht möglich.`
+        : o.wert === 0 ? `Die Leseleistung ist${fuer} altersgemäß.`
+        : `Die Leseleistung liegt${fuer} ${o.wert === 2 ? "deutlich" : "leicht"} unterhalb der Erwartung.`;
+    const schreibSatz = o => o.wert === 3 ? `Ein freies bzw. diktiertes Schreiben ist ${N === "Das Kind" ? "dem Kind" : N} bislang kaum möglich; verschriftet werden allenfalls einzelne Buchstaben oder kurze, bekannte Wörter.`
+        : o.wert === 0 ? `Die Schreibleistung ist${fuer} altersgemäß.`
+        : `Die Schreibleistung liegt${fuer} ${o.wert === 2 ? "deutlich" : "leicht"} unterhalb der Erwartung.`;
+
+    // Einleitung je nach Leistungsbild
+    const beideSchwach = L && S && L.wert >= 2 && S.wert >= 2;
+    if (L && S){
+        if (beideSchwach) s.push(`Der Symptomtest Lesen/Schreiben ergab sowohl im Lesen als auch im Schreiben ${L.wert === 3 || S.wert === 3 ? "erheblich" : "deutlich"} unterdurchschnittliche Leistungen mit ausgeprägtem Förderbedarf in beiden Bereichen.`);
+        else if (L.wert === 0 && S.wert === 0) s.push(`Der Symptomtest Lesen/Schreiben erbrachte sowohl im Lesen als auch im Schreiben ein altersgemäßes Ergebnis.`);
+        else if (L.wert === 1 && S.wert === 1) s.push(`Der Symptomtest Lesen/Schreiben ergab im Lesen und im Schreiben${fuer} leicht unterdurchschnittliche Leistungen.`);
+        else s.push(`Der Symptomtest Lesen/Schreiben zeigt ein unterschiedliches Leistungsbild in den beiden Bereichen.`);
+        if (L.wert !== S.wert || L.wert === 3) { s.push(lesenSatz(L)); s.push(schreibSatz(S)); }
+    } else {
+        const satz = L ? lesenSatz(L) : schreibSatz(S);
+        s.push(satz.replace(/^Die (Lese|Schreib)leistung (ist|liegt)/, "Im Symptomtest $2 die $1leistung").replace(/^Im (Lesen) kann/, "Im Symptomtest kann").replace(/^Ein freies/, "Im Symptomtest zeigt sich: Ein freies"));
+    }
+    sbGewaehlt("lesendetail").forEach(o => s.push(o.t.replace(/\{N\}/g, N)));
+    sbGewaehlt("schreibdetail").forEach(o => s.push(o.t.replace(/\{N\}/g, N)));
+
+    // Schwerpunkt
+    if (L && S){
+        if (S.wert > L.wert && L.wert <= 1) s.push(`Die Schwierigkeiten betreffen damit vorrangig das Schreiben${L.wert === 0 ? ", während das Lesen weitgehend gesichert ist" : ""}; der Förderschwerpunkt liegt im Bereich der Rechtschreibung.`);
+        else if (L.wert > S.wert && S.wert <= 1) s.push(`Die Schwierigkeiten betreffen damit vorrangig das Lesen${S.wert === 0 ? ", während das Schreiben weitgehend altersgemäß gelingt" : ""}; der Förderschwerpunkt liegt im Bereich des Lesens.`);
+    }
+    // Bezug zur Funktionsebene
+    const auff = (L && L.wert) || (S && S.wert);
+    const funktionAuff = afsEinstufungLesen().some(b => b.stufe === "erforderlich" || b.stufe === "ratsam");
+    if (auff && funktionAuff) s.push(`Der Befund bestätigt die auf Funktionsebene festgestellten Auffälligkeiten damit auch auf symptomatischer Ebene.`);
+    return s.join(" ");
+}
+async function symptomTextEinfuegen(){
+    const status = document.getElementById("sb-status");
+    if (!dkKlasse()){
+        status.innerHTML = `<span style="color:#a3412f;">Bitte oben bei den Kopfdaten zuerst die Klasse wählen.</span>`;
+        const sel = document.getElementById("kind-klasse"); sel.scrollIntoView({ behavior: "smooth", block: "center" }); sel.focus(); return;
+    }
+    const text = symptomTextErzeugen();
+    if (!text){ status.textContent = "Bitte mindestens Lesen oder Schreiben einstufen."; return; }
+    const feld = document.getElementById("symptomtest-ergebnis"), alt = feld.value.trim();
+    // automatisch erzeugte Texte (Baukasten oder AFS-Auswertung) dürfen ohne Rückfrage ersetzt werden
+    const automatisch = alt === window.SB_LETZTER_TEXT || /^(Auch der Symptomtest Lesen\/Schreiben|Der Symptomtest Lesen\/Schreiben|Im Symptomtest Lesen\/Schreiben)/.test(alt);
+    let art = "ersetzen";
+    if (alt && !automatisch){
+        art = await frage(status, "Im Feld „Symptomtest Lesen/Schreiben“ steht schon eigener Text. Was soll mit dem neuen Text passieren?", ERSETZEN_FRAGE);
+        if (art === "nichts") return;
+    }
+    textSetzen(feld, alt, text, art);
+    window.SB_LETZTER_TEXT = text;
+    status.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#557428;"></i> Text ${art === "anhaengen" ? "unten angehängt" : "eingefügt"} (${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
+    afsFelderZeigen(["symptomtest-ergebnis"]);
+}
+
+// ---------------------------
 // Baukasten Leseanalyse: Beobachtungen anklicken → Text passend zur Klassenstufe
 // ---------------------------
 const LB_GRUPPEN = [
@@ -1568,7 +1684,7 @@ function diktatbogenAnalysieren(){
 // ---------------------------
 const EW_KEY = "lt-gutachten-entwuerfe", EW_AKT = "lt-gutachten-aktuell";
 const EW_HTML = ["afs-einlesen-ergebnis", "diktat-vorschau"];
-const EW_VARS = ["AFS_EINGELESEN", "DK_LETZTE", "DK_LETZTER_TEXT", "LB_LETZTER_TEXT"];
+const EW_VARS = ["AFS_EINGELESEN", "DK_LETZTE", "DK_LETZTER_TEXT", "LB_LETZTER_TEXT", "SB_LETZTER_TEXT"];
 let ewAktuell = null, ewZuletzt = "";
 function ewAlle(){ try { return JSON.parse(localStorage.getItem(EW_KEY) || "{}"); } catch (x) { return {}; } }
 function ewSchreiben(alle){ try { localStorage.setItem(EW_KEY, JSON.stringify(alle)); return true; } catch (x) { return false; } }
