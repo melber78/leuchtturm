@@ -167,6 +167,9 @@ sup{font-size:.7em}
 .sgl small{font-size:.65rem;font-weight:600;color:var(--mut);margin-top:2px}
 .sgl i{position:absolute;top:-16px;font-size:.6rem;font-style:normal;color:#f87171}
 .bigsent{font-size:1.6rem;font-weight:800;text-align:center;padding:24px 6px}
+/* markiertes Wort in Aufgaben gut sichtbar (z. B. „Welcher Fall?“) */
+.q b,.rev>div:first-child b,.abq b,.lsg b{color:#fde047;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ask{display:block;margin-top:8px;font-size:.88em;color:var(--mut);font-weight:600}
 
 </style>
 </head>
@@ -306,7 +309,7 @@ const SUBJECTS=[
 const WA=['Nomen','Verb','Adjektiv','Artikel','Pronomen','Präposition','Konjunktion','Adverb'];
 const wa=(q,c,ex)=>['m',q,[c,...WA.filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,3)],ex];
 const KAS=['Nominativ','Genitiv','Dativ','Akkusativ'];
-const kas=(q,c,ex)=>['m',q,[c,...KAS.filter(x=>x!==c)],ex];
+const kas=(q,c,ex)=>{const m=q.match(/<b>(.*?)<\/b>/);return ['m',q+(m?` <span class="ask">In welchem Fall steht „${m[1]}“?</span>`:''),[c,...KAS.filter(x=>x!==c)],ex]};
 const ZF=['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'];
 const zf=(q,c,ex)=>['m',q,[c,...ZF.filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,3)],ex];
 const SG=['Subjekt','Prädikat','Dativobjekt','Akkusativobjekt','Adverbiale der Zeit','Adverbiale des Ortes','Adverbiale der Art und Weise','Adverbiale des Grundes'];
@@ -842,6 +845,9 @@ const TH={
 'en-questions':[['m','Wann fragst du mit „How many“?',['nach einer Anzahl (zählbar)','nach dem Preis','nach dem Alter','nach der Uhrzeit'],'How many pets …? How much is …?'],['m','Was gilt für „can“ bei he, she, it?',['Es bekommt kein -s.','Es bekommt ein -s.','Man sagt dann „cans“ nur in Fragen.','Man benutzt stattdessen „is can“.'],'He can swim.']]
 };
 TOPICS.forEach(t=>{if(TH[t.id])t.th=TH[t.id]});
+/* Markiertes Wort ohne Frage → klare Frage dazuschreiben */
+(()=>{const ASK={'de-wortarten':w=>`Welche Wortart ist „${w}“?`,'de-zeiten':w=>`In welcher Zeitform steht „${w}“?`,'de-satzglieder':w=>`Welches Satzglied ist „${w}“?`};
+ TOPICS.forEach(t=>{const f=ASK[t.id];if(!f)return;(t.tasks||[]).forEach(x=>{if(!Array.isArray(x)||typeof x[1]!=='string'||/class="ask"/.test(x[1]))return;const m=[...x[1].matchAll(/<b>(.*?)<\/b>/g)].map(a=>a[1]);if(m.length&&!/\?/.test(x[1].replace(/<b>.*?<\/b>/g,'')))x[1]+=` <span class="ask">${f(m.join(' … '))}</span>`})})})();
 
 /* ===== Lernbasis – App ===== */
 const LS='lernbasis_v1',LSPIN='lernbasis_pin';
