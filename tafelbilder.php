@@ -368,6 +368,13 @@ body{ background:#f6f2ea; }
 .mg-zeit{ font:800 clamp(13px,min(1.3vw,2.2vh),24px) "Nunito",sans-serif; color:#7c8a85; font-variant-numeric:tabular-nums; }
 .mg-stunden li.jetzt{ background:white; box-shadow:0 0 0 4px var(--ff), 0 8px 20px rgba(0,0,0,.12); transform:scale(1.02); }
 .mg-stunden li.vorbei{ opacity:.45; }
+/* Überraschungsstunde: Geschenk wackelt leicht, Karte schimmert */
+.mg-stunden li.mg-ueb{ background:linear-gradient(110deg,#fdf0f5 0%,#fdf0f5 40%,#fff9fc 50%,#fdf0f5 60%,#fdf0f5 100%); background-size:250% 100%; animation:mgUebGlanz 4.5s ease-in-out infinite; }
+.mg-stunden li.mg-ueb .mg-fe{ display:inline-block; animation:mgUebWackel 3s ease-in-out infinite; transform-origin:50% 80%; }
+.mg-stunden li.mg-ueb.vorbei, .mg-stunden li.mg-ueb.ausfall{ animation:none; } .mg-stunden li.mg-ueb.vorbei .mg-fe, .mg-stunden li.mg-ueb.ausfall .mg-fe{ animation:none; }
+@keyframes mgUebGlanz{ 0%,100%{ background-position:100% 0; } 50%{ background-position:0 0; } }
+@keyframes mgUebWackel{ 0%,70%,100%{ transform:rotate(0); } 75%{ transform:rotate(-12deg) scale(1.08); } 80%{ transform:rotate(10deg) scale(1.08); } 85%{ transform:rotate(-6deg); } 90%{ transform:rotate(4deg); } }
+@media (prefers-reduced-motion: reduce){ .mg-stunden li.mg-ueb, .mg-stunden li.mg-ueb .mg-fe{ animation:none; } }
 .mg-jetzt{ background:var(--ff); color:white; border-radius:999px; padding:.15em .7em; font:900 clamp(13px,min(1.3vw,2.2vh),24px) "Nunito",sans-serif; }
 .mg-pause{ background:transparent !important; border-left:0 !important; justify-content:center; font:800 clamp(13px,min(1.3vw,2.2vh),24px) "Nunito",sans-serif; color:#9a8a6a; padding:0 !important; gap:.5vw !important; }
 .mg-pause small{ color:#b0a58f; }

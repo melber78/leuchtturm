@@ -37,6 +37,7 @@ const DEF_FAECHER = {
     sozial:    { n: "Sozialtraining", e: "💛", f: "#d4a017", m: [] },
     foerder:   { n: "IFZ", e: "⭐", f: "#5b8def", m: [] },
     arbeitszeit: { n: "Arbeitszeit", e: "🗂️", f: "#607d8b", m: ["lernpfad"] },
+    ueberraschung: { n: "Überraschungsstunde", e: "🎁", f: "#c2185b", m: [] },
     ausflug:   { n: "Ausflug", e: "🚌", f: "#ef6c00", m: ["trinkflasche", "fruehstueck"] },
     frei:      { n: "frei", e: "🏠", f: "#9aa5ad", m: [] },
 };
@@ -145,6 +146,8 @@ FAECHER = D.katalog.faecher; MATERIAL = D.katalog.material;
 // Fächer und Material für Klasse 5–9 einmal ergänzen
 // Lernwerkstatt nachträglich ergänzen
 if (!D.katalog.lw) { if (!FAECHER.lernwerkstatt) FAECHER.lernwerkstatt = kopie(SEK_FAECHER.lernwerkstatt); D.katalog.lw = true; }
+// Überraschungsstunde nachträglich ergänzen
+if (!D.katalog.ueb) { if (!FAECHER.ueberraschung) FAECHER.ueberraschung = kopie(DEF_FAECHER.ueberraschung); D.katalog.ueb = true; }
 // HWi und IT nachträglich ergänzen
 if (!D.katalog.hwi) { ["hwi", "it"].forEach(f => { if (!FAECHER[f]) FAECHER[f] = kopie(SEK_FAECHER[f]); }); D.katalog.hwi = true; }
 // Lernbüro nachträglich ergänzen
@@ -456,7 +459,7 @@ function zeichnen(){
           `<ol class="mg-stunden">${ab.map(x => {
             if (x.art === "pause") return `<li class="mg-pause ${x.status}"><span>${esc(x.e || "🛝")}</span> ${esc(x.name)}${!klein && x.von ? ` <small>${x.bis ? esc(x.von) + "–" + esc(x.bis) : "ab " + esc(x.von)}</small>` : ""}${x.status === "jetzt" ? ` <b class="mg-jetzt klein">jetzt</b>` : ""}</li>`;
             const f = fachInfo(x.f);
-            return `<li class="${x.status} ${x.ausfall ? "ausfall" : ""}" style="--ff:${f.f}" data-stunde="${x.nr}">
+            return `<li class="${x.status} ${x.ausfall ? "ausfall" : ""} ${x.f === "ueberraschung" ? "mg-ueb" : ""}" style="--ff:${f.f}" data-stunde="${x.nr}">
               <span class="mg-nr">${x.nr}</span><span class="mg-fe">${f.e}</span>
               <span class="mg-fach"><b>${esc(f.n)}</b>${x.l ? `<small>${esc(x.l)}</small>` : ""}</span>
               ${x.ausfall ? `<span class="mg-marke rot">fällt aus</span>` : x.geaendert ? `<span class="mg-marke">${x.geaendert}</span>` : ""}
