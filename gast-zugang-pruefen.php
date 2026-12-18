@@ -152,7 +152,7 @@ function lt_tafelZugang($schluessel = null){
    nur die Tafelbilder, die Melanie für sie angekreuzt hat – mit ihren eigenen Daten. */
 // Welcher Gast-Bereich gehört zu welchem einzeln installierbaren Tafelbild?
 const LT_BAUSTEIN_BEREICH = ["morgen" => "morgen", "morgen-sek" => "morgen", "startklar" => "morgen", "pause" => "morgen", "leise" => "leise", "ruhig" => "leise",
-    "buchstabenkurs" => "buchstabenkurs", "einmaleins" => "einmaleins", "brueche" => "brueche", "taschenlampe" => "taschenlampe", "wimmelbild" => "wimmelbild", "gluecksrad" => "gluecksrad",
+    "buchstabenkurs" => "buchstabenkurs", "einmaleins" => "einmaleins", "brueche" => "brueche", "taschenlampe" => "taschenlampe", "wimmelbild" => "wimmelbild", "schuettelbox" => ["mathe-12", "wortarten"], "gluecksrad" => "gluecksrad",
     "schriftlich" => ["mathe-34", "mathe-sek"], "stellen" => ["mathe-34", "mathe-sek"], "uhr" => "mathe-34", "groessen" => "mathe-sek", "prozent" => "mathe-sek",
     "symmetrie" => ["mathe-34", "mathe-sek"], "gleichung" => "mathe-sek", "negativ" => "mathe-sek", "koord" => "mathe-sek", "dreisatz" => "mathe-sek", "winkel" => "mathe-sek",
     "zehner" => "mathe-12", "hunderter" => "mathe-12", "geld" => "mathe-12", "zahlen20" => "mathe-12", "kalender" => "mathe-12", "formen" => "mathe-12",

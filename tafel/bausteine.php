@@ -21,6 +21,7 @@ const LT_BAUSTEINE = [
     "prozent"        => ["Prozent & Dezimalzahlen", "Hunderterfeld, Prozentstreifen", "#prozent", "tafelMathe.prozent.oeffnen()", "#16a085"],
     "wortarten"      => ["Wortarten & Satzglieder", "Wörter einfärben, Umstellprobe", "#wortarten", "tafelDeutsch.wortarten.oeffnen()", "#d1342b"],
     "wimmelbild"     => ["Wimmelbild Weihnachtsmarkt", "Alles antippen – überall eine Frage: Deutsch & Mathe Kl. 1–4", "#wimmelbild", "tafelWimmelbild.oeffnen()", "#2d4a85"],
+    "schuettelbox"   => ["Schüttelbox", "Box schütteln: Zahlen zerlegen, Silben, Buchstaben und Sätze ordnen", "#schuettelbox", "tafelSchuettelbox.oeffnen(", "#c9955a"],
     "taschenlampe"   => ["Taschenlampen-Lesen", "Mit dem Finger leuchten und lesen", "#taschenlampe", "tafelTaschenlampe.oeffnen()", "#ffd23f"],
     "brueche"        => ["Brüche", "Erklär-Tafel für Klasse 5/6", "#brueche", "tafelBrueche.oeffnen()", "#00897b"],
     "silben"         => ["Silben-Werkstatt", "Silben trennen, zusammensetzen, Selbstlaute", "#silben", "tafelRS.silben.oeffnen()", "#1d5fa8"],

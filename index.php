@@ -148,6 +148,7 @@ details.bereich[open] .pfeil{ transform:rotate(180deg); }
 <?php
 // Neu im Leuchtturm: wird nach Updates kurz oben angezeigt (Einträge der letzten 3 Wochen)
 $NEU = [
+    ["2026-12-18", "Schüttelbox", "Neues Tafelbild für Kl. 1–4: eine Holzbox zum Schütteln – per Knopf, mit dem Finger oder am Tablet. Mathe: Plättchen fallen auf zwei Seiten (Zerlegen, Deckel drauf, Zahlenhaus mit Tauschaufgaben). Deutsch: Silben, Buchstaben oder Wörter purzeln heraus und werden geordnet – mit Rätsel-Tipp und Silbenfarben.", "tafelbilder.php#schuettelbox"],
     ["2026-12-14", "Hoffest-Planer", "Neuer Bereich Schulprojekte: Das Hoffest am 23.06.2027 gemeinsam mit den Schülern planen – Kacheln zu allen Bereichen, To-do des aktuellen Monats zum Abhaken (wer hat's erledigt?), Stellplan auf dem Luftbild des Schulgeländes zum Eintragen und Verschieben. Auf der Tafel als App installierbar, Klassen-Projekte mit Pavillons, Essen &amp; Einkaufsliste mit benötigter Anzahl (auch Geschirr, Becher, Tischdecken), Deko, Tiere &amp; Aussteller und „Wer macht was?“. Schüler kommen mit dem Hoffest-Code über …/h hinein.", "hoffest/"],
     ["2026-12-14", "Grundschullineatur A4", "In den Materialien (Ordner „Vorlagen“): leere Lineatur 1, 2 und 3 für Kl. 1–4 als PDF zum Ausdrucken.", "materialien.php?filter_ordner=Vorlagen"],
     ["2026-12-13", "Wimmelbild Weihnachtsmarkt", "Neues Tafelbild für Kl. 1–4: ein selbst gezeichnetes, prall gefülltes Wimmelbild. Jedes Ding antippen – dahinter steckt eine Frage: Auswahl, Richtig/Falsch, Zahlenfeld, Buchstabensalat, Silben-Puzzle, Satz-Baustelle, Lückenwörter, Quatsch-Sätze und Rätsel. Versteckte Quatsch-Sachen, ein Wichtel als Überraschung und Geschenke sammeln bis zum Belohnungs-Paket mit Klassenstern.", "tafelbilder.php#wimmelbild"],
@@ -348,6 +349,7 @@ $BEREICHE = [
             ["tafelbilder.php#stellen", "fa-table-columns", "Stellenwerttafel", "Darstellen, Bündeln, Kommazahlen"],
             ["tafelbilder.php#1x1-tabelle", "fa-table-cells-large", "Das Einmaleins", "Tabelle, Punktefeld, Tricks, Geteilt, Üben"],
             ["tafelbilder.php#buchstabenkurs", "fa-pen-fancy", "Buchstabenkurs", "Nachspuren und schreiben in der Lineatur"],
+            ["tafelbilder.php#schuettelbox", "fa-box-open", "Schüttelbox", "Zahlen zerlegen – Silben, Buchstaben, Sätze ordnen"],
             ["tafelbilder.php#wimmelbild", "fa-tree", "Wimmelbild Weihnachtsmarkt", "Alles antippen – überall eine Frage"],
             ["tafelbilder.php#taschenlampe", "fa-lightbulb", "Taschenlampen-Lesen", "Im Dunkeln leuchten und lesen – auch Wort suchen"],
         ]],
